@@ -1,0 +1,239 @@
+# TolBazar — API Contract (v1)
+
+> Phase 1 contract design. **No endpoint is implemented yet.** From Phase 3 the machine-readable spec is generated into `backend/openapi/openapi.yaml` (OpenAPI 3.1). CI fails if the generated spec and this contract diverge on route or verb.
+
+## 1. Conventions
+
+| Item | Rule |
+|---|---|
+| Base URL | `https://api.tolbazar.com/api/v1` |
+| Versioning | URI major version (`/v1`). Additive changes only within a version; breaking change → `/v2` with ≥ 6 months overlap for mobile apps. `Sunset` header on deprecated routes |
+| Format | JSON, `Content-Type: application/json`, gzip/br compression |
+| IDs | Public `uuid` only (never internal integer ids) |
+| Money | `{"amount": 110000, "currency": "AFN", "formatted": "۱٬۱۰۰ ؋"}`. `amount` in minor units (puls) |
+| Time | ISO-8601 UTC (`2026-12-01T09:00:00Z`); client renders in Asia/Kabul + Solar Hijri |
+| Language | `Accept-Language: ps-AF \| fa-AF \| en`. Translatable fields are returned resolved, with `?include_translations=1` for editors |
+| Auth | `Authorization: Bearer <sanctum token>` (mobile and BFF server-side) |
+| App identity | `X-Client: customer-app/1.4.0 (android 10)` (min-version enforcement → `426 Upgrade Required`) |
+| Idempotency | `Idempotency-Key: <uuid>` **required** on: place order, payments, bids, redemptions, payouts, refunds. Replays return the original response |
+| Pagination | Cursor: `?cursor=…&limit=20` (max 100) → `meta.next_cursor` |
+| Filtering | `?filter[category]=electronics&filter[price_min]=1000&sort=-created_at` |
+| Conditional GET | `ETag` / `If-None-Match` on catalog reads (saves bandwidth) |
+| Rate limits | `X-RateLimit-Limit/Remaining`, `429` + `Retry-After` |
+
+### Envelope
+
+```json
+{ "data": { ... } | [ ... ], "meta": { "next_cursor": "…" } }
+```
+
+### Errors
+
+RFC 9457 problem details:
+
+```json
+{
+  "type": "https://api.tolbazar.com/problems/validation",
+  "title": "The given data was invalid.",
+  "status": 422,
+  "code": "VALIDATION_FAILED",
+  "errors": { "amount": ["BID_BELOW_MINIMUM"] },
+  "trace_id": "01JD…"
+}
+```
+
+`code` and the error keys are stable machine codes; the apps localize them.
+
+Status codes:
+- 400 malformed
+- 401 unauthenticated
+- 403 forbidden (policy)
+- 404 not found (also used instead of 403 for cross-tenant resources, so existence isn't leaked)
+- 409 state conflict (e.g. `AUCTION_CLOSED`, `STOCK_CHANGED`)
+- 422 validation
+- 426 app too old
+- 429 rate limited
+
+## 2. Authentication Architecture
+
+```mermaid
+sequenceDiagram
+  participant App as App / BFF
+  participant API
+  participant SMS
+  App->>API: POST /auth/otp/request {phone, purpose}
+  API->>API: rate-limit (phone + IP + device), store hash(code), TTL 5 min
+  API->>SMS: send code
+  App->>API: POST /auth/otp/verify {phone, code, device}
+  API->>API: ≤5 attempts, constant-time compare, consume
+  API-->>App: {token, user, is_new_user}
+  Note over App,API: Mobile stores token in secure storage.<br/>BFF stores it in an HttpOnly cookie; the browser never sees it.
+```
+
+- Tokens are per device, with abilities scoped by app:
+  - customer-app: `customer:*`
+  - vendor: `vendor:*` plus business scope
+  - driver: `driver:*`
+  - admin: `admin:*`
+- Default lifetime: 60 days for mobile with sliding renewal; 12 h for admin.
+- Admin and vendor owner/manager logins require password + OTP (2FA). Admin requires TOTP.
+- Logout revokes the token. "Log out all devices" revokes every token.
+
+## 3. Endpoint Catalogue
+
+`[C]` customer · `[V]` vendor (business-scoped) · `[D]` platform driver · `[VD]` vendor driver · `[A]` admin · `[P]` public. Endpoints marked ⚡ require `Idempotency-Key`.
+
+### 3.1 Identity
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| POST | `/auth/otp/request` | P | Send OTP (`login`, `register`, `change_phone`) |
+| POST | `/auth/otp/verify` | P | Verify OTP → token |
+| POST | `/auth/password/login` | P | Staff/admin password step (then OTP/TOTP) |
+| POST | `/auth/logout` | any | Revoke current token |
+| GET/PATCH | `/me` | any | Profile, locale |
+| GET/POST/PATCH/DELETE | `/me/addresses[/{uuid}]` | C | Addresses (pin + landmark) |
+| GET/DELETE | `/me/sessions[/{uuid}]` | any | Device sessions |
+| POST | `/me/push-tokens` | any | Register FCM token |
+| POST | `/me/verifications` | C/V/D | Upload KYC document (multipart, private) |
+| GET | `/geo/provinces`, `/geo/provinces/{id}/districts` | P | Geography (cached, ETag) |
+
+### 3.2 Vendor & stores
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| POST | `/vendor/businesses` | C | Apply to become vendor |
+| GET/PATCH | `/vendor/businesses/{uuid}` | V | Business profile |
+| POST | `/vendor/businesses/{uuid}/documents` | V | Licence etc. |
+| GET/POST/PATCH | `/vendor/businesses/{uuid}/members` | V owner | Staff invite/roles |
+| GET/POST/PATCH | `/vendor/stores[/{uuid}]` | V | Branches |
+| PUT | `/vendor/stores/{uuid}/hours` | V | Opening hours |
+| PUT | `/vendor/stores/{uuid}/delivery-settings` | V | Vendor delivery config |
+| GET/POST/PATCH | `/vendor/drivers[/{uuid}]` | V | Vendor-owned drivers |
+| GET | `/stores/{slug}` | P | Public storefront |
+
+### 3.3 Catalog & inventory
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| GET | `/categories` | P | Tree |
+| GET | `/products`, `/products/{uuid}` | P | Browse / detail |
+| GET | `/search?q=` | P | Meilisearch-backed search |
+| GET/POST/PATCH/DELETE | `/vendor/products[/{uuid}]` | V | Product CRUD (submit for approval) |
+| POST | `/vendor/products/{uuid}/images` | V | Image upload (resumable, server resizes) |
+| PUT | `/vendor/store-products/{uuid}` | V | Price/active per store |
+| POST | `/vendor/store-products/{uuid}/stock-movements` | V | Receive/adjust stock |
+| GET/POST/DELETE | `/me/wishlist[/{uuid}]` | C | Wishlist |
+
+### 3.4 Cart, checkout, orders
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| GET/POST/PATCH/DELETE | `/cart`, `/cart/items[/{uuid}]` | C/guest | Cart |
+| POST | `/checkout/quote` | C | Server-computed totals per vendor, available fulfillment methods, fees, Stars usable |
+| POST ⚡ | `/orders` | C | Place order from a quote (per-vendor fulfillment choices) |
+| GET | `/orders`, `/orders/{uuid}` | C | Unified parent + sub-orders |
+| POST | `/orders/{uuid}/vendor-orders/{vo}/cancel` | C | Cancel sub-order (if allowed) |
+| GET | `/vendor/orders?status=` | V | Vendor's sub-orders only |
+| POST | `/vendor/orders/{vo}/{accept\|reject\|preparing\|ready\|ready-for-pickup}` | V | Transitions |
+| POST | `/vendor/orders/{vo}/pickup-confirm` | V | Customer shows pickup code |
+| POST | `/vendor/orders/{vo}/assign-driver` | V | Vendor delivery: assign own driver |
+
+`POST /orders` request (abridged):
+
+```json
+{
+  "quote_id": "0193…",
+  "address_id": "0193…",
+  "payment_method": "cod",
+  "stars_to_redeem": 0,
+  "fulfillment": [
+    {"store": "…A", "method": "platform_delivery"},
+    {"store": "…B", "method": "vendor_delivery"},
+    {"store": "…C", "method": "pickup", "pickup_slot": "2026-12-02T10:00:00Z"}
+  ]
+}
+```
+
+`409 QUOTE_EXPIRED` / `STOCK_CHANGED` / `PRICE_CHANGED` means the client must re-quote.
+
+### 3.5 Delivery
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| POST | `/driver/applications` | C | Apply as platform driver |
+| PUT | `/driver/status` | D | online / offline |
+| POST | `/driver/locations` | D/VD | Batched positions |
+| GET | `/driver/offers` | D | Pending job offers (redacted address) |
+| POST | `/driver/offers/{uuid}/{accept\|reject}` | D | First accept wins (`409 OFFER_TAKEN`) |
+| GET | `/driver/jobs[/{uuid}]` | D/VD | Own active/past jobs only |
+| POST | `/driver/jobs/{uuid}/{arrived-pickup\|picked-up\|arrived-dropoff\|failed}` | D/VD | Progress |
+| POST | `/driver/jobs/{uuid}/deliver` | D/VD | With customer OTP + optional photo |
+| GET | `/driver/earnings?period=day\|month` | D | Earnings & deductions |
+| POST ⚡ | `/driver/payouts` | D | Payout request |
+| GET | `/orders/{uuid}/tracking` | C | Status + courier position (while active) |
+
+Realtime (Reverb, private channels, token-authorized):
+- `vendor-order.{uuid}`: customer and vendor
+- `driver.{uuid}`: offers
+- `auction.{uuid}`: public price ticks
+- `user.{uuid}`: notifications
+
+### 3.6 Payments & finance
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| POST ⚡ | `/payments` | C | Start provider payment for order/auction transaction |
+| POST | `/webhooks/payments/{provider}` | provider | Signature-verified, deduplicated by event id |
+| GET | `/vendor/finance/statement?from=&to=` | V | Sales, commission, net |
+| POST ⚡ | `/vendor/finance/payouts` | V owner | Settlement request |
+| GET | `/admin/finance/journal`, `/admin/finance/reconciliations` | A finance | Ledger views |
+| POST ⚡ | `/admin/refunds/{uuid}/approve` | A | Approve refund → journal entry |
+| POST ⚡ | `/admin/cod-remittances` | A finance | Record driver cash hand-in |
+
+### 3.7 Auctions (C2C)
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| GET | `/auctions?filter[status]=live` | P | Browse |
+| GET | `/auctions/{uuid}`, `/auctions/{uuid}/bids` | P | Detail, bid history (bidder names masked) |
+| POST/PATCH | `/me/auctions[/{uuid}]` | C (verified seller) | Create draft / edit before live |
+| POST | `/me/auctions/{uuid}/submit` | C | Send to moderation |
+| POST ⚡ | `/auctions/{uuid}/bids` | C | Place bid → `201` or `409 AUCTION_CLOSED` / `422 BID_BELOW_MINIMUM` / `403 SELF_BID` |
+| PUT/DELETE | `/me/watchlist/auctions/{uuid}` | C | Watchlist |
+| GET | `/me/auction-transactions` | C | Won/sold |
+| POST | `/me/auction-transactions/{uuid}/{confirm-received\|dispute}` | C | Completion / dispute |
+
+### 3.8 Stars (loyalty)
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| GET | `/me/stars` | C | Wallet: available, pending, earned, redeemed, expired, next expiry |
+| GET | `/me/stars/transactions` | C | Ledger history |
+| GET | `/stars/rewards` | C | Redeemable items |
+| POST ⚡ | `/me/stars/redemptions` | C | Redeem → coupon |
+| CRUD | `/admin/stars/rules`, `/admin/stars/campaigns`, `/admin/stars/rewards` | A | Configuration |
+| POST | `/admin/stars/adjustments` → `/approve` | A (maker → checker) | Manual award/deduction |
+| POST | `/admin/stars/wallets/{user}/freeze` | A | Fraud hold |
+
+### 3.9 Ratings (feedback)
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| GET | `/me/rating-opportunities` | C | Eligible vendors/drivers to rate |
+| POST/PATCH | `/ratings[/{uuid}]` | C | Create / edit within window (`subject`, `context`, `overall`, `scores{}`, `comment`) |
+| GET | `/stores/{slug}/ratings`, `/drivers/{uuid}/rating-summary` | P | Public view |
+| POST | `/vendor/ratings/{uuid}/response` | V | Public reply (cannot edit or delete the rating) |
+| POST | `/ratings/{uuid}/report` | any | Report abuse |
+| POST | `/admin/ratings/{uuid}/{hide\|restore\|remove}` | A moderator | Moderation (logged) |
+
+### 3.10 Specialized listings, support, notifications, admin
+- `/listings` (C2C classifieds) with `filter[vertical]=real_estate|vehicles|handicrafts`; vertical details are nested `property` / `vehicle` / `handicraft` objects.
+- `/support/tickets[/{uuid}/messages]`, `/disputes`.
+- `/me/notifications`, `/me/notification-preferences`.
+- `/admin/*`: users, businesses (approve/suspend), drivers (approve), products (moderate), categories, orders, auctions (moderate), commission rules, delivery fee rules, settings, feature flags, audit log, reports. Every admin write is audited.
+
+## 4. Authorization Model
+
+Every controller action is backed by a Policy, plus tenant scoping:
+
+| Actor | Scope rule (enforced in query scopes **and** policies, tested) |
+|---|---|
+| Customer | own orders, addresses, auctions, ratings, stars |
+| Vendor member | `business_id IN (businesses where user is member)`; staff further limited to assigned stores |
+| Platform driver | offers sent to them; jobs with an active assignment to them; address revealed only after accept |
+| Vendor driver | jobs with `mode='vendor' AND business_id = their business AND assigned to them` |
+| Admin | by permission (`orders.view`, `finance.approve`, …); finance and Stars approvals require a *different* admin than the requester |
+
+Cross-tenant access returns **404**, not 403, to avoid leaking existence.
