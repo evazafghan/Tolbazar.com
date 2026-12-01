@@ -1,0 +1,15 @@
+# Encrypted off-site PostgreSQL backup for one environment.
+#   systemctl enable --now tolbazar-backup@prod.timer
+[Unit]
+Description=TolBazar encrypted PostgreSQL backup (%i)
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+Environment=BACKUP_ENV=/etc/tolbazar/backup-%i.env
+ExecStart=/opt/tolbazar/app/infra/backup/pg-backup.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=3h

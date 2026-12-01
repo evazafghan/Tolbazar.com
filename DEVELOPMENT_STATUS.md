@@ -1,8 +1,8 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-01
-**Current phase:** Phase 1, Architecture & Planning: **COMPLETE, awaiting project-owner approval**
-**Next phase:** Phase 2, Namecheap VPS & Infrastructure: **NOT STARTED** (blocked on access, see below)
+**Current phase:** Phase 2, Namecheap VPS & Infrastructure: **IN PROGRESS** (server-independent work only; VPS access not yet provided)
+**Previous phase:** Phase 1, Architecture & Planning: **APPROVED** by project owner on 2026-12-01
 
 ---
 
@@ -17,8 +17,85 @@
 | Laravel backend | ❌ not started (Phase 3) |
 | Next.js apps | ❌ not started (Phase 6 / 13) |
 | Flutter apps | ❌ not started (Phase 6 / 8) |
-| VPS, Docker, DNS, TLS, backups | ❌ not started (Phase 2) |
+| Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
+| Namecheap VPS configured | ❌ **blocked: no access** |
+| DNS records / real TLS certificates | ❌ blocked: needs VPS IP + DNS access |
+| Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
+
+## P2. Phase 2 progress report: Namecheap VPS & Infrastructure
+
+**Status: IN PROGRESS. Every server-independent deliverable is built and tested. The on-server steps are blocked on access.**
+
+### Done and verified locally (2026-12-01)
+
+| Deliverable | Files | Verification |
+|---|---|---|
+| Read-only VPS inspection | `infra/scripts/vps-inspect.sh` | ran on Ubuntu 24.04; all 13 sections produced; no changes |
+| Server hardening (dry-run by default) | `infra/scripts/vps-harden.sh` | shellcheck clean. Dry run produced a 35-action plan and **modified 0 files**. ⚠️ `--apply` can only be verified on the real VPS (this container has no systemd) |
+| Data stack (PostgreSQL 16 + PostGIS, Redis 7.2, Meilisearch 1.11) | `infra/compose/stack/`, `infra/scripts/stack.sh` | all services healthy; 17 security checks passed (below) |
+| Edge Nginx (5 prod + 4 staging hosts) | `infra/compose/edge/`, `infra/scripts/edge.sh` | `nginx -t` ok; **30/30 smoke checks** (`infra/tests/edge-smoke.sh`) |
+| Let's Encrypt issue/renew | `infra/scripts/tls-issue.sh`, `infra/systemd/tolbazar-certbot-renew.*` | ⚠️ not run: needs public DNS pointing at the VPS |
+| Encrypted off-site backups + restore drill | `infra/backup/`, `infra/systemd/tolbazar-backup@.*` | backup → restore round trip passed; restored data md5-identical; tamper / wrong-key / private-key-on-server cases all rejected |
+| CI | `.github/workflows/infra.yml` | YAML and Compose configs validate locally. ⚠️ first GitHub run is pending push |
+| Runbooks | `NAMECHEAP_DEPLOYMENT.md`, `BACKUP_RECOVERY.md` | none |
+
+**Stack security checks (all PASS):**
+- Required extensions are installed.
+- The app role can read and write data but **cannot create or drop tables**.
+- The read-only role cannot write.
+- Wrong passwords are rejected over the network **and** on in-container loopback.
+- Redis rejects unauthenticated commands, uses `noeviction` and AOF.
+- The data network is `internal` with no internet route.
+- Meilisearch requires its master key.
+
+**Edge checks (30/30 PASS):**
+- HTTP→HTTPS redirects preserve the path; ACME challenges are reachable.
+- Honest 503 "coming soon" for undeployed apps; RFC 9457 JSON on the API.
+- HSTS, nosniff, frame-deny and request-id headers present; Nginx version hidden.
+- `noindex` on vendor, admin and staging; the public site stays indexable.
+- `www`→apex redirect; unknown hosts get their TLS handshake refused.
+- Staging web needs basic auth; the staging API needs `X-Staging-Key`.
+- OTP endpoint returns 429 after its burst.
+- Routing reaches a live upstream with request-id forwarding, and falls back to 503 when the upstream disappears.
+
+**Bugs found and fixed while testing:**
+1. The official PostgreSQL image trusts all loopback connections. `pg_hba` now requires passwords for every role except `postgres` on the local socket.
+2. A duplicate `proxy_read_timeout` stopped Nginx from starting.
+3. Error pages dropped the `noindex` header (Nginx `add_header` inheritance). Moved it to a host map.
+4. The restore drill compared against a database pre-populated by the image's init. It now restores into a clean `template0` database.
+
+### Decisions made in Phase 2
+- **One edge Nginx + one Compose project per environment** (`tolbazar-prod`, `tolbazar-staging`). Only Nginx publishes ports.
+- **Staging is protected:**
+  - web apps by basic auth
+  - the API by an `X-Staging-Key` header, because basic auth would clash with Bearer tokens
+- **Least-privilege DB roles:** `tolbazar_owner` (migrations), `tolbazar_app` (DML only, 30 s statement timeout), `tolbazar_readonly`.
+- **Redis uses `noeviction`:** evicting keys would silently drop queued jobs.
+- **Backups:**
+  - every 6 h, `age`-encrypted with a public key only; the private key stays off the server
+  - off-site via `rclone`; 35-day retention
+  - **WAL/PITR (RPO ≤ 5 min) is a Phase 9 entry criterion** before live payments
+- **DNS cut-over is staged.** API, dashboard and staging subdomains first. The apex and `www` keep the Netlify page until the customer site exists.
+- **Edge certificates:** a self-signed placeholder, generated on the host, lets Nginx start before Let's Encrypt issuance; the stock `nginx` image is kept.
+
+### Blocked: needs project owner
+1. **VPS access:**
+   - Run `infra/scripts/vps-inspect.sh` (read-only) and send the output, **or**
+   - add the dev team's SSH public key to the server.
+2. **DNS access:** where are tolbazar.com's nameservers managed (Namecheap, Netlify, other)?
+3. **Off-site backup storage:** choose an S3-compatible provider in a different company and region from the VPS, with object lock/versioning.
+4. **Backup encryption key:** generate it on your laptop (`age-keygen`) and keep 2 offline copies (see `BACKUP_RECOVERY.md` §4).
+5. **Let's Encrypt contact e-mail** for expiry notices.
+
+### Remaining Phase 2 steps once unblocked
+- Inspect, then harden (`--apply`) and confirm deploy-user SSH login.
+- Bring up the prod and staging stacks, then the edge.
+- Add DNS records for the subdomains and issue staging/prod certificates (prod once DNS allows).
+- Enable the backup and renewal timers.
+- Run the first off-site backup and the first restore drill against real storage.
+- Run `edge-smoke.sh` against the VPS IP with `INSECURE=0`.
+- Then the Phase 2 completion report → owner approval → Phase 3.
 
 ## 2. Environment inspection (Phase 1, step 1)
 
@@ -109,4 +186,5 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 ## Approval log
 | Phase | Approved by | Date |
 |---|---|---|
-| 1 | *pending* | none |
+| 1 | Project owner (chat approval; PR #1 open, not yet merged) | 2026-12-01 |
+| 2 | *pending* | none |

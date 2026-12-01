@@ -1,0 +1,59 @@
+# TolBazar — edge proxy (single Nginx for all environments on the VPS).
+# The ONLY project that publishes ports (80, 443). Routes:
+#   prod:    tolbazar.com, www., api., vendor., admin.
+#   staging: staging.tolbazar.com, api.staging., vendor.staging., admin.staging.  (basic-auth + noindex)
+#
+#   docker compose -p tolbazar-edge --env-file /etc/tolbazar/edge.env -f compose.yml up -d
+name: tolbazar-edge
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PROD_DOMAIN: ${PROD_DOMAIN:-tolbazar.com}
+      STAGING_DOMAIN: ${STAGING_DOMAIN:-staging.tolbazar.com}
+      STAGING_API_KEY: ${STAGING_API_KEY:?required (openssl rand -hex 24)}
+      NGINX_ENVSUBST_OUTPUT_DIR: /etc/nginx/conf.d
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ./nginx/entrypoint/15-tls-bootstrap.sh:/docker-entrypoint.d/15-tls-bootstrap.sh:ro
+      - ${SELFSIGNED_DIR:-./.selfsigned}:/etc/nginx/selfsigned:ro   # created by infra/scripts/edge.sh
+      - letsencrypt:/etc/letsencrypt:ro
+      - acme-webroot:/var/www/acme:ro
+      - ${STAGING_HTPASSWD_FILE:-./nginx/staging.htpasswd.example}:/etc/nginx/staging.htpasswd:ro
+    networks: [edge, prod_app, staging_app]
+    logging:
+      driver: json-file
+      options: { max-size: "50m", max-file: "5" }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/nginx-health | grep -q ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  certbot:
+    image: certbot/certbot:v2.11.0
+    profiles: ["tls"]          # run on demand by infra/scripts/tls-issue.sh and the renewal timer
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - acme-webroot:/var/www/acme
+
+networks:
+  edge: {}
+  prod_app:
+    name: tolbazar-prod_app
+    external: true
+  staging_app:
+    name: tolbazar-staging_app
+    external: true
+
+volumes:
+  letsencrypt:
+  acme-webroot:

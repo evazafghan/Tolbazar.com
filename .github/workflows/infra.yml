@@ -1,0 +1,94 @@
+name: infra
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q shellcheck
+          shellcheck -S warning infra/scripts/*.sh infra/backup/*.sh infra/tests/*.sh \
+            infra/compose/edge/nginx/entrypoint/*.sh infra/compose/stack/postgres/initdb/*.sh docs/schema/*.sh
+      - name: Design tokens are valid JSON
+        run: jq empty design/tokens.json
+      - name: No secrets committed
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  schema:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: ci }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: ci }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Phase 1 schema invariants (54 checks)
+        run: bash docs/schema/validate_core.sh
+
+  stack-edge-backup:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q age rclone jq
+      - name: Generate throwaway secrets and config
+        run: |
+          T=$RUNNER_TEMP/tb; mkdir -p $T/offsite $T/localbk $T/keys
+          r() { openssl rand -hex 16; }
+          sed -e "s/CHANGE_ME_superuser/$(r)/" -e "s/CHANGE_ME_owner/$(r)/" -e "s/CHANGE_ME_app/$(r)/" \
+              -e "s/CHANGE_ME_readonly/$(r)/" -e "s/CHANGE_ME_redis/$(r)/" -e "s/CHANGE_ME_meili_at_least_16_bytes/$(r)/" \
+              infra/compose/stack/stack.env.example > $T/dev.env
+          KEY=$(openssl rand -hex 24); echo "STAGING_API_KEY=$KEY" >> $GITHUB_ENV
+          printf 'ci:%s\n' "$(openssl passwd -apr1 ci-pass)" > $T/staging.htpasswd
+          sed -e "s|STAGING_API_KEY=CHANGE_ME|STAGING_API_KEY=$KEY|" -e "s|/etc/tolbazar/staging.htpasswd|$T/staging.htpasswd|" \
+              -e "s|/etc/tolbazar/selfsigned|$T/selfsigned|" infra/compose/edge/edge.env.example > $T/edge.env
+          age-keygen -o $T/keys/backup.key 2> $T/keys/pub.txt
+          grep -o 'age1[0-9a-z]*' $T/keys/pub.txt > $T/keys/recipients.txt
+          printf '[offsite]\ntype = local\n' > $T/rclone.conf
+          cat > $T/backup.env <<EOF
+          STACK_NAME=tolbazar-dev
+          PG_DATABASE=tolbazar
+          AGE_RECIPIENTS_FILE=$T/keys/recipients.txt
+          RCLONE_CONFIG=$T/rclone.conf
+          RCLONE_REMOTE=offsite:$T/offsite/dev
+          LOCAL_DIR=$T/localbk
+          EOF
+          sed -i 's/^ *//' $T/backup.env
+          echo "T=$T" >> $GITHUB_ENV
+      - name: Compose files validate
+        run: |
+          docker network create tolbazar-prod_app; docker network create tolbazar-staging_app
+          ENV_FILE=$T/dev.env PROFILES=search infra/scripts/stack.sh dev config -q
+          ENV_FILE=$T/edge.env infra/scripts/edge.sh config -q
+      - name: Start stack (postgres, redis, meilisearch)
+        run: ENV_FILE=$T/dev.env PROFILES=search infra/scripts/stack.sh dev up -d --wait
+      - name: Start edge and run smoke tests
+        run: |
+          ENV_FILE=$T/edge.env infra/scripts/edge.sh up
+          for i in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' tolbazar-edge-nginx-1)" = healthy ] && break; sleep 2; done
+          ENV_FILE=$T/edge.env infra/scripts/edge.sh test
+          STAGING_BASIC=ci:ci-pass WITH_FAKE_UPSTREAM=1 infra/tests/edge-smoke.sh
+      - name: Backup → restore drill
+        run: |
+          docker exec -i tolbazar-dev-postgres-1 psql -U postgres -d tolbazar -Xq -v ON_ERROR_STOP=1 < docs/schema/reference_core.sql
+          BACKUP_ENV=$T/backup.env infra/backup/pg-backup.sh
+          BACKUP_ENV=$T/backup.env AGE_IDENTITY_FILE=$T/keys/backup.key infra/backup/restore-test.sh
+      - name: Logs on failure
+        if: failure()
+        run: |
+          ENV_FILE=$T/edge.env infra/scripts/edge.sh logs --tail 100 || true
+          ENV_FILE=$T/dev.env infra/scripts/stack.sh dev logs --tail 100 || true

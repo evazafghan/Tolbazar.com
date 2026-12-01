@@ -4,8 +4,8 @@
 
 🌐 https://tolbazar.com
 
-> **Current status: Phase 1 (architecture & planning) complete, awaiting owner approval.**
-> No application code, servers or deployments exist yet. See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md).
+> **Current status: Phase 1 approved. Phase 2 (infrastructure) in progress: scripts built and tested locally; waiting for VPS access.**
+> No application code or live deployment exists yet. See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md).
 
 ## Platform at a glance
 
@@ -31,6 +31,8 @@
 | [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) | 16 phases, exit criteria, acceptance-scenario mapping |
 | [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) | Honest current status, blockers, open questions |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) · [design/tokens.json](design/tokens.json) | UI/UX system and tokens |
+| [NAMECHEAP_DEPLOYMENT.md](NAMECHEAP_DEPLOYMENT.md) | VPS inspection, hardening, stack, DNS/TLS runbook |
+| [BACKUP_RECOVERY.md](BACKUP_RECOVERY.md) | Encrypted off-site backups, restore drills, disaster recovery |
 | [CLAUDE.md](CLAUDE.md) | Rules for AI-assisted development in this repo |
 | [CHANGELOG.md](CHANGELOG.md) | Change history |
 

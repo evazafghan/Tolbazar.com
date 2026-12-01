@@ -1,0 +1,9 @@
+[Unit]
+Description=TolBazar Let's Encrypt renewal
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+Environment=ENV_FILE=/etc/tolbazar/edge.env
+ExecStart=/opt/tolbazar/app/infra/scripts/tls-issue.sh renew
