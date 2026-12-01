@@ -1,0 +1,74 @@
+# TolBazar — Module Dependency Map
+
+> Phase 1 design. Arrows point from a module **to what it depends on**. Enforced from Phase 3 by Pest architecture tests: a module may use another only via its `Contracts/` or by listening to its events.
+
+```mermaid
+flowchart BT
+  Identity
+  Geography
+  Audit --> Identity
+  Notifications --> Identity
+  Vendor --> Identity & Geography
+  Catalog --> Vendor
+  Inventory --> Catalog
+  Search -. projections .-> Catalog
+  Cart --> Inventory & Identity
+  Orders --> Cart & Inventory & Catalog & Identity
+  Delivery --> Orders & Geography & Vendor
+  Payments --> Orders
+  Finance --> Orders & Delivery & Payments
+  Auctions --> Identity & Notifications & Payments & Delivery
+  Listings --> Catalog & Identity
+  Stars --> Identity
+  Ratings --> Orders & Delivery & Auctions
+  Support --> Identity
+  Admin --> Identity & Vendor & Catalog & Orders & Delivery & Finance & Auctions & Stars & Ratings & Listings & Support
+```
+
+## Dependency table
+
+| Module | Depends on (hard) | Listens to events from (soft) | Publishes events consumed by |
+|---|---|---|---|
+| Identity | none | none | all (`UserRegistered`, `UserSuspended`) |
+| Geography | none | none | none |
+| Audit | Identity | all privileged actions | none |
+| Notifications | Identity | Orders, Delivery, Auctions, Stars, Ratings, Support | none |
+| Vendor | Identity, Geography | none | Catalog, Admin (`BusinessApproved`) |
+| Catalog | Vendor | none | Search, Inventory (`ProductApproved`) |
+| Inventory | Catalog | Orders (reserve/commit/release) | Search (`StockChanged`) |
+| Search | none (read projections) | Catalog, Inventory, Auctions | none |
+| Cart | Identity, Inventory | none | none |
+| Orders | Identity, Catalog, Inventory, Cart | Payments, Delivery | Delivery, Finance, Stars, Ratings, Notifications |
+| Delivery | Orders, Geography, Vendor | Orders (`VendorOrderReady`) | Orders, Finance, Ratings |
+| Payments | Orders (via contract `Payable`) | none | Orders, Auctions, Finance |
+| Finance | Orders, Delivery, Payments | Orders, Delivery, Payments, Auctions, Refunds | none |
+| Auctions | Identity, Notifications, Payments, Delivery | Payments | Finance, Ratings, Notifications |
+| Stars | Identity | Orders (`VendorOrderCompleted`, `RefundCompleted`), Identity (`UserRegistered`) | Notifications |
+| Ratings | Orders, Delivery, Auctions (eligibility contracts) | Orders, Delivery, Auctions | Notifications |
+| Listings | Catalog, Identity | none | Search |
+| Support | Identity | none | Notifications |
+| Admin | all relevant modules | none | none |
+
+**Note on Stars:** per spec, Stars depends only on Identity plus *eligible business events*. It never queries Orders tables directly; it learns about purchases through the `VendorOrderCompleted` outbox event payload (amount, customer, order uuid). This keeps the loyalty engine independent.
+
+## Build order derived from the graph
+
+1. Identity → Geography → Audit → Notifications (skeleton)
+2. Vendor
+3. Catalog → Inventory → Search
+4. Cart → Orders
+5. Delivery
+6. Payments → Finance
+7. Auctions
+8. Stars
+9. Ratings, Listings
+10. Admin (incrementally alongside each module), Support
+
+This matches the 16-phase roadmap in `DEVELOPMENT_ROADMAP.md`.
+
+## Forbidden dependencies (tested)
+
+- `Stars` ↛ `Ratings` and `Ratings` ↛ `Stars` (rule 8)
+- Delivery platform-driver code ↛ vendor-driver models and vice versa, except via the `Courier` contract (rule 9)
+- No module ↛ another module's `Models\*` (only `Contracts\*`)
+- No module ↛ `Admin`
