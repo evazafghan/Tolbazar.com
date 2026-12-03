@@ -109,9 +109,16 @@ export function formatDate(
   locale: Locale,
   options: Intl.DateTimeFormatOptions = { dateStyle: 'medium' },
 ): string {
-  return new Intl.DateTimeFormat(formatTags[locale], { timeZone: TIME_ZONE, ...options }).format(
+  const parts = new Intl.DateTimeFormat(formatTags[locale], { timeZone: TIME_ZONE, ...options }).formatToParts(
     typeof iso === 'string' ? new Date(iso) : iso,
   );
+  // ICU's Pashto Solar Hijri pattern adds a Latin era marker ("AP"); nobody writes it.
+  return parts
+    .filter((p) => p.type !== 'era')
+    .map((p) => p.value)
+    .join('')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 }
 
 /**

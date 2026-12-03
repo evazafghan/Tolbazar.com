@@ -1,0 +1,58 @@
+name: mobile
+
+on:
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'design/tokens.json'
+      - 'web/packages/tokens/scripts/**'
+      - 'web/packages/i18n/messages/**'
+      - 'web/packages/i18n/scripts/**'
+      - 'web/packages/api-client/fixtures/**'
+      - '.github/workflows/mobile.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - 'design/tokens.json'
+      - 'web/packages/tokens/scripts/**'
+      - 'web/packages/i18n/messages/**'
+      - 'web/packages/i18n/scripts/**'
+      - 'web/packages/api-client/fixtures/**'
+      - '.github/workflows/mobile.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Generated tokens and messages are up to date
+        run: |
+          node web/packages/tokens/scripts/build.mjs --check
+          node web/packages/i18n/scripts/build-arb.mjs --check
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.47.9, channel: stable, cache: true }
+      - name: Design system package
+        working-directory: mobile/packages/ui
+        run: flutter pub get && flutter analyze && flutter test
+      - name: Customer app
+        working-directory: mobile/apps/customer
+        run: flutter pub get && flutter analyze && flutter test
+
+  android-build:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.47.9, channel: stable, cache: true }
+      - name: Debug APK
+        working-directory: mobile/apps/customer
+        run: flutter build apk --debug --dart-define=API_URL=https://api.tolbazar.com/api/v1

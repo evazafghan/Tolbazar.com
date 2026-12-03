@@ -1,0 +1,32 @@
+name: tolbazar_ui
+description: TolBazar design system for Flutter (tokens, theme, shared widgets).
+publish_to: none
+version: 0.0.1
+
+environment:
+  sdk: ^3.13.7
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  fonts:
+    # Vazirmatn 33.0.3 (OFL, fonts/Vazirmatn-OFL.txt): Pashto and Dari text.
+    - family: Vazirmatn
+      fonts:
+        - asset: fonts/Vazirmatn-Regular.ttf
+        - asset: fonts/Vazirmatn-Bold.ttf
+          weight: 700
+    # Only U+060B AFGHANI SIGN (Vazirmatn lacks it), subset of Noto Sans Arabic (OFL).
+    - family: TbAfghaniSign
+      fonts:
+        - asset: fonts/AfghaniSign-400.ttf
+        - asset: fonts/AfghaniSign-700.ttf
+          weight: 700

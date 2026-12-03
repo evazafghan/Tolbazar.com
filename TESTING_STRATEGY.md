@@ -66,6 +66,13 @@ pnpm e2e --trace off   # Playwright, Pixel 7: per-locale dir/lang, no horizontal
 ```
 `pnpm e2e` starts its own API through `e2e/backend.sh`, which **refuses any database whose name does not end in `_e2e`**, runs `migrate:fresh` plus the labelled `DemoCatalogSeeder` (DEMO DATA, refuses production) and serves on :8001 with the log SMS driver.
 
+### Mobile (Phase 6, `mobile/`)
+```bash
+(cd mobile/packages/ui && flutter analyze && flutter test)      # theme, RTL mirroring, Solar Hijri vs ICU, AFN vs the website, conventions
+(cd mobile/apps/customer && flutter analyze && flutter test)    # widget tests of the whole app in ps/fa/en
+```
+The customer app's tests run the real app against a fake API serving the responses recorded from the real backend (`web/packages/api-client/fixtures`), at 412 and 320 px wide, failing on any overflow. CI (`.github/workflows/mobile.yml`) also checks the generated tokens and ARB files and builds a debug APK.
+
 **Lighthouse (Phase 6 exit criterion)**: `pnpm lighthouse` against a running production build (`BASE_URL`, `API_URL`), mobile, 3G (300 ms RTT, 700 kbps, 4× CPU), median of 3 runs, fails below 85 on `/ps` and a product page. It uses DevTools (per-request) throttling. Lighthouse's default simulated mode mis-estimates an image LCP against a local server, where every request finishes before first paint (product page: simulated LCP 5.0 s vs 2.4 s measured). `LH_THROTTLING=simulate` shows that number for comparison.
 
 ## 5. Test-only code

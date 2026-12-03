@@ -1,7 +1,7 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-03
-**Current phase:** Phase 6, Customer web & mobile: **IN PROGRESS** (local).
+**Current phase:** Phase 6, Customer web & mobile: **BUILT AND TESTED LOCALLY, awaiting owner approval** (§P6).
 **Phase 5:** Catalog & Inventory: **APPROVED** 2026-12-03
 **Phase 4:** Vendor & Store Management: **APPROVED** 2026-12-03
 **Phase 3:** Backend & Authentication: **APPROVED** 2026-12-03 (real SMS delivery still blocked on the provider choice, §P3)
@@ -20,7 +20,7 @@
 | Brand references stored in repo | ✅ `docs/brand/references/` |
 | Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search; plus Phase 6 cart and wishlist; **218 tests pass** on PostgreSQL 16 + Meilisearch 1.11 (see §P6, §P5, §P4, §P3). Not deployed |
 | Next.js apps | 🟡 customer website built and tested locally (Phase 6, see §P6); vendor/admin not started (Phase 13) |
-| Flutter apps | 🟡 Phase 6 customer app in progress (design tokens generated) |
+| Flutter apps | 🟡 customer app and design-system package built and tested (Phase 6, see §P6); vendor/driver apps later. No store build yet (no signing keys) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
 | Namecheap VPS configured | ❌ **blocked: no access** |
 | DNS records / real TLS certificates | ❌ blocked: needs VPS IP + DNS access |
@@ -29,7 +29,7 @@
 
 ## P6. Phase 6 progress report: Customer web & mobile
 
-**Status: in progress.** The backend (cart, wishlist) and the **customer website are built and tested locally**. The Flutter customer app is next. Not deployed (no VPS).
+**Status: built and tested locally; awaiting owner approval.** The backend (cart, wishlist), the **customer website** and the **Flutter customer app** are done. Not deployed (no VPS, no app-store accounts).
 
 ### What was built
 | Area | What exists |
@@ -42,18 +42,21 @@
 | Customer website | `web/apps/customer` (Next.js 16): home, categories, search with filters and sort, product page (offers from several stores, gallery, sale end date), storefront, cart, wishlist, account, SMS sign-in, in **ps / fa / en** with RTL. Language from URL → saved choice → `Accept-Language` → ps. Catalogue pages are cached and refreshed every 60 s |
 | Session security (ADR-11) | The browser never sees an API token. A same-origin BFF (`/bff/*`) keeps the Sanctum token and guest cart token in **HttpOnly `__Host-` cookies**, refuses cross-site writes (Origin check) and forwards the client IP |
 | Fonts | Self-hosted Vazirmatn and Inter, subset by `unicode-range`. **Vazirmatn has no Afghani sign ؋**, so an 800-byte subset of Noto Sans Arabic (OFL) supplies only that glyph; a test checks glyph coverage |
+| Flutter design system | `mobile/packages/ui` (`tolbazar_ui`): generated tokens, Material theme (Vazirmatn + ؋ fallback, line-height 1.7 for ps/fa), Pashto/Dari digits, **Kabul-time Solar Hijri dates and AFN formatting that match the website byte for byte** (tested against ICU output), product card, price, status badge, quantity stepper, empty state. A test bans `left`/`right` layout and raw colours in all mobile code |
+| Flutter customer app | `mobile/apps/customer`: home, search (sort, in-stock, category), product (offers from several stores, sale end, add to cart, save), storefront, cart (per store, issues, minimum-order shortfall, checkout disabled until Phase 7), wishlist, SMS sign-in with guest-cart merge, account with language switch; ps / fa / en. **Its ps/fa/en text is generated from the web catalogues** (one source of truth). Tokens are kept in the platform keystore; release builds are HTTPS-only |
 
 ### Exit criteria (measured 2026-12-03)
 | Criterion | Result |
 |---|---|
 | Lighthouse mobile performance ≥ 85, throttled 3G | ✅ **home 95, product page 93** (median of 3; 300 ms RTT, 700 kbps, 4× CPU; LCP 1.5 s / 2.4 s, CLS 0). `pnpm lighthouse` |
 | RTL visual tests | ✅ Playwright, Pixel 7: `dir`/`lang`, no horizontal overflow on every page, Arabic-script line-height 1.7, fonts loaded, wordmark side, screenshot baselines for home and product in ps / fa / en |
-| Flutter widget tests | ⏳ next |
+| Flutter widget tests | ✅ **48 passing**: design system 29 (theme, RTL mirroring, dates vs ICU, money vs the website), customer app 19 (every tab in ps/fa/en at 412 and 320 px without overflow, search, product → guest cart, cart minimum order, sign-in with wrong/right code and cart merge, sign-out offline, language switch, offline errors), against responses recorded from the real API |
 
 ### Test results (2026-12-03)
 - Backend: **218 passed, 0 failed** (with real Meilisearch). Pint passes. OpenAPI unchanged since the cart export.
 - Web: tokens 10, i18n 13, api-client 21, ui 13, customer app 12 unit tests (**69 passed**); typecheck clean; **16/16 Playwright end-to-end tests** (RTL and visual per locale; guest cart; SMS sign-in with a wrong then right code, cart merge, wishlist, sign-out; cross-site BFF write refused; tokens not readable by JavaScript).
 - Edge Nginx smoke test with a stand-in upstream: **28/28**, incl. the new site-origin `/storage/media/` route.
+- Flutter: `tolbazar_ui` **29 passed**, customer app **19 passed**, `flutter analyze` clean on both. **Not verified here:** an Android/iOS build (no Android SDK or Xcode in this environment). The new `mobile` CI workflow builds a debug APK.
 
 **Bugs found while testing (all fixed, each with a regression test):**
 1. **Rate limits leaked across routes.** Every unnamed `throttle:N,M` shared one counter per client, so browsing could lock a user out of the cart or OTP. Each limiter now has its own key.
@@ -62,6 +65,8 @@
 4. The production session cookie was not cleared at sign-out (`__Host-` cookies must be cleared with `Secure`).
 5. The locale redirect caught `/storage/media/` image URLs.
 6. Lighthouse 81 → 95 on home: deal images were lazy-loaded above the fold. Product page 81 → 93: the main photo now preloads from `<head>`, and the 6 KB stylesheet is inlined (one 3G round trip saved).
+7. Pashto dates on the website showed a stray Latin era marker ("AP ۱۴۰۵ …", from ICU); removed.
+8. Flutter: Pashto had no Cupertino (iOS menu) strings, so the app failed to localize; product cards overflowed with long Pashto names (fixed-height grid); the filter bar overflowed on narrow phones; parallel loads hid the "offline" message behind a generic error.
 
 ### Decisions and deviations (please review)
 1. **danger colour darkened to #D03F3F** (was #D64545) so white text on it passes WCAG AA; chips on `primary-soft` use the `text` colour; status badges are a dot plus a text label (DESIGN_SYSTEM.md §3).
@@ -70,11 +75,17 @@
 4. **Checkout is not in Phase 6.** The cart shows a disabled "checkout soon" button (Phase 7).
 5. Demo catalogue for development and tests: `DemoCatalogSeeder`, **labelled DEMO DATA, refuses production**, with flat-colour placeholder images (not product photos).
 6. Product images are served as the API's own WebP/AVIF renditions (Next image optimisation off), so no second resizing pipeline runs on the VPS.
+7. **Mobile app id `com.tolbazar.customer`**; launcher name "ټول بازار" (ps/fa) / "TolBazar" (en).
+8. iOS copy/paste menus in Pashto use the **Dari** strings (Flutter has none for Pashto).
+9. English in the app uses the platform font (Roboto / San Francisco) until an Inter TTF is added; Pashto and Dari use Vazirmatn as on the web.
+10. The app shows money as the API formats it; only the "add X more" amount is formatted on the device, with the same rules as the website.
 
 ### Needs the project owner
 1. **Native-speaker review** of the Pashto and Dari UI text (`web/packages/i18n/messages/{ps,fa}.json`).
 2. Approve the **danger colour change** (#D64545 → #D03F3F) and the other proposed colours (pending orange, accessible grey).
-3. **Logo files** (the header uses the text wordmark "ټول بازار" until then).
+3. **Logo files** (the header uses the text wordmark "ټول بازار" until then) and an **app icon** (the Flutter default icon is still in place).
+4. For store releases later: Google Play and Apple developer accounts, and signing keys (never in git).
+5. Review the results above and **approve Phase 6** (or request changes) before Phase 7 (checkout, orders, payments).
 
 ## P5. Phase 5 progress report: Catalog & Inventory
 

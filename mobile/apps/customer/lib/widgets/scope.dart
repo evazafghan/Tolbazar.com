@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+import 'package:tolbazar_ui/tolbazar_ui.dart';
+
+import '../api/api_client.dart';
+import '../l10n/app_localizations.dart';
+import '../state/app_session.dart';
+
+/// Makes the [AppSession] available to the tree and rebuilds dependents when it changes.
+class SessionScope extends InheritedNotifier<AppSession> {
+  const SessionScope({
+    super.key,
+    required AppSession session,
+    required super.child,
+  }) : super(notifier: session);
+
+  static AppSession of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SessionScope>()!.notifier!;
+
+  /// Without subscribing (for callbacks).
+  static AppSession read(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<SessionScope>()!.notifier!;
+}
+
+extension TbContext on BuildContext {
+  AppLocalizations get l10n => AppLocalizations.of(this);
+  AppSession get session => SessionScope.of(this);
+  AppSession get readSession => SessionScope.read(this);
+  Locale get locale => Localizations.localeOf(this);
+
+  /// Numbers with Pashto/Dari digits in ps/fa.
+  String digits(Object n) => localDigits(n, locale);
+
+  /// User-facing text for an API error code (never the raw code or server text).
+  String errorText(Object error) {
+    final l = l10n;
+    if (error is! ApiException) return l.error_generic;
+    return switch (error.code) {
+      'NETWORK' => l.error_offline,
+      'OFFER_UNAVAILABLE' => l.error_OFFER_UNAVAILABLE,
+      'INSUFFICIENT_STOCK' => l.error_INSUFFICIENT_STOCK,
+      'QUANTITY_LIMIT' => l.error_QUANTITY_LIMIT,
+      'CART_FULL' => l.error_CART_FULL,
+      'WISHLIST_FULL' => l.error_WISHLIST_FULL,
+      'OTP_INVALID' => l.error_OTP_INVALID,
+      'OTP_EXPIRED' => l.error_OTP_EXPIRED,
+      'OTP_ATTEMPTS_EXCEEDED' => l.error_OTP_ATTEMPTS_EXCEEDED,
+      'OTP_LIMIT_REACHED' => l.error_OTP_LIMIT_REACHED,
+      'OTP_RESEND_TOO_SOON' => l.error_OTP_RESEND_TOO_SOON,
+      'RATE_LIMITED' => l.error_RATE_LIMITED,
+      'VALIDATION_FAILED' => l.error_VALIDATION_FAILED,
+      _ when error.status == 404 => l.error_notFound,
+      _ => l.error_generic,
+    };
+  }
+
+  void toast(String message) => ScaffoldMessenger.of(this)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+}

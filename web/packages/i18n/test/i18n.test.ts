@@ -80,6 +80,12 @@ describe('formatting', () => {
     );
   });
 
+  it('never shows the Latin era marker ICU adds to Pashto dates (same output as the Flutter app)', () => {
+    expect(formatDate('2026-12-03T10:00:00Z', 'ps')).toBe('۱۴۰۵ لیندۍ ۱۲');
+    expect(formatDate('2026-12-03T10:00:00Z', 'fa')).toBe('۱۲ قوس ۱۴۰۵');
+    expect(formatDate('2026-12-03T10:00:00Z', 'en')).toBe('Dec 3, 2026');
+  });
+
   it('formats AFN from integer minor units, hiding zero puls', () => {
     expect(formatMoney(1250000, 'AFN', 'en')).toBe('AFN\u00a012,500');
     expect(formatMoney(1250050, 'AFN', 'en')).toBe('AFN\u00a012,500.50');

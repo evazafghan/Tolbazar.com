@@ -3,10 +3,15 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts", "./core": "./src/core.ts", "./boundary": "./src/boundary.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./boundary": "./src/boundary.ts"
+  },
   "scripts": {
-    "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "test": "node scripts/build-arb.mjs --check && vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "generate": "node scripts/build-arb.mjs"
   },
   "devDependencies": {
     "vitest": "5.1.1"
