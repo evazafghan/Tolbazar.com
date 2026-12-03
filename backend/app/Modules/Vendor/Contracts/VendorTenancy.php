@@ -20,6 +20,9 @@ interface VendorTenancy
     /** Store by internal id, any status (null if it does not exist). */
     public function storeById(int $storeId): ?TenantStore;
 
+    /** @param list<int> $storeIds @return array<int,TenantStore> */
+    public function storesByIds(array $storeIds): array;
+
     /** @return array{uuid:string,display_name:array<string,string>,status:string}|null */
     public function businessSummary(int $businessId): ?array;
 

@@ -95,7 +95,7 @@ final class MeController
         /** @var User $user */
         $user = $request->user();
         $data = $request->validate([
-            'current_password' => [$user->password ? 'required' : 'prohibited', 'string', 'max:200'],
+            'current_password' => [$user?->password ? 'required' : 'prohibited', 'string', 'max:200'],
             'password' => ['required', 'string', 'max:200', 'confirmed', Password::min(10)->letters()->numbers()],
         ]);
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Cart\CartServiceProvider;
 use App\Modules\Catalog\CatalogServiceProvider;
 use App\Modules\Geography\GeographyServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
@@ -19,4 +20,5 @@ return [
     CatalogServiceProvider::class,
     InventoryServiceProvider::class,
     SearchServiceProvider::class,
+    CartServiceProvider::class,
 ];

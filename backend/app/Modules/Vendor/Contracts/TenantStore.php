@@ -14,6 +14,7 @@ final readonly class TenantStore
         public string $status,
         public string $currency,
         public int $provinceId,
+        public int $minOrderAmount = 0,
     ) {}
 
     /** @return array{uuid:string,slug:string,name:array<string,string>} */

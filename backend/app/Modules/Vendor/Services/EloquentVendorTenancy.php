@@ -37,6 +37,11 @@ final class EloquentVendorTenancy implements VendorTenancy
         return $s ? $this->map($s) : null;
     }
 
+    public function storesByIds(array $storeIds): array
+    {
+        return Store::query()->whereIn('id', $storeIds)->get()->mapWithKeys(fn (Store $s) => [$s->id => $this->map($s)])->all();
+    }
+
     public function businessSummary(int $businessId): ?array
     {
         $b = Business::query()->find($businessId);
@@ -54,6 +59,6 @@ final class EloquentVendorTenancy implements VendorTenancy
 
     private function map(Store $s): TenantStore
     {
-        return new TenantStore($s->id, $s->uuid, $s->business_id, $s->slug, (array) $s->name, $s->status, $s->currency, $s->province_id);
+        return new TenantStore($s->id, $s->uuid, $s->business_id, $s->slug, (array) $s->name, $s->status, $s->currency, $s->province_id, (int) $s->min_order_amount);
     }
 }

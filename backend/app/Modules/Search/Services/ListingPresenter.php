@@ -3,16 +3,19 @@
 namespace App\Modules\Search\Services;
 
 use App\Modules\Inventory\Contracts\OfferPricing;
+use App\Modules\Search\Contracts\OfferListing;
+use App\Modules\Search\Contracts\OfferListings;
 use App\Modules\Shared\Media\ImageProcessor;
 use App\Modules\Shared\Support\MoneyPresenter;
 use App\Modules\Shared\Support\Translations;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Turns offer uuids into customer-facing listings, always from live data (the index may
  * lag by up to a minute; anything no longer visible is dropped here).
  */
-final class ListingPresenter
+final class ListingPresenter implements OfferListings
 {
     public function __construct(private readonly OfferPricing $pricing) {}
 
@@ -29,6 +32,37 @@ final class ListingPresenter
             if (isset($rows[$uuid])) {
                 $out[] = $this->present($rows[$uuid], $quotes[$rows[$uuid]->offer_id] ?? null);
             }
+        }
+
+        return $out;
+    }
+
+    public function byUuids(array $offerUuids): array
+    {
+        $uuids = array_values(array_filter($offerUuids, fn ($u) => is_string($u) && Str::isUuid($u)));
+
+        return $uuids === [] ? [] : $this->snapshots(DB::table('search_offers')->whereIn('offer_uuid', $uuids)->get()->all(), 'offer_uuid');
+    }
+
+    public function byIds(array $offerIds): array
+    {
+        return $offerIds === [] ? [] : $this->snapshots(DB::table('search_offers')->whereIn('offer_id', $offerIds)->get()->all(), 'offer_id');
+    }
+
+    /** @param list<object> $rows */
+    private function snapshots(array $rows, string $key): array
+    {
+        $quotes = $this->pricing->quote(array_map(fn ($r) => (int) $r->offer_id, $rows));
+        $out = [];
+        foreach ($rows as $r) {
+            $q = $quotes[$r->offer_id] ?? null;
+            $out[$r->{$key}] = new OfferListing(
+                (int) $r->offer_id, $r->offer_uuid, (int) $r->store_id, (bool) $r->is_visible,
+                $r->track_stock ? max(0, $r->on_hand - $r->reserved) : null,
+                $r->max_per_order !== null ? (int) $r->max_per_order : null,
+                $q?->amount ?? (int) $r->price_amount, $r->currency,
+                $r->is_visible ? $this->present($r, $q) : null,
+            );
         }
 
         return $out;

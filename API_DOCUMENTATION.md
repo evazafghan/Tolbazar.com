@@ -167,9 +167,20 @@ Same vendor rules as 3.2: business-scoped, another business's resources are `404
 | POST | `/admin/products/{p}/approve` \| `reject` | `products.review` | Decision (`reason` required to reject); audited, outbox `catalog.product_status_changed` |
 
 ### 3.4 Cart, checkout, orders
+Cart and wishlist were implemented in Phase 6. Checkout and orders come in Phase 7.
+
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET/POST/PATCH/DELETE | `/cart`, `/cart/items[/{uuid}]` | C/guest | Cart |
+| POST | `/cart` | C/guest | Guest: create a cart and get `cart_token` once (201); signed-in customer: their account cart |
+| GET | `/cart` | C/guest | Cart grouped by store, live prices, per-line `issues` (`UNAVAILABLE`, `INSUFFICIENT_STOCK`, `QUANTITY_LIMIT`), per-store `min_order` / `meets_min_order` |
+| PUT | `/cart/items/{offer}` | C/guest | Set quantity (`qty` 0–999; 0 removes). `409 OFFER_UNAVAILABLE` / `INSUFFICIENT_STOCK` / `QUANTITY_LIMIT` / `CART_FULL` |
+| DELETE | `/cart/items/{offer}`, `/cart/items` | C/guest | Remove one line / clear |
+| POST | `/cart/merge` | C | Merge a guest cart (`cart_token`) into the account cart after sign-in; quantities are summed and capped; the guest cart is deleted |
+| GET | `/me/wishlist` | C | Saved offers with live listing (`listing: null`, `available: false` when hidden) |
+| PUT / DELETE | `/me/wishlist/{offer}` | C | Save (idempotent, 204, max 500) / remove |
+
+Guests send `X-Cart-Token`; only its SHA-256 is stored. A bearer token on cart routes must carry a `customer:*` ability (vendor/admin tokens → `403 TOKEN_ABILITY_MISSING`). Guest carts idle for 30 days are pruned daily (`cart:prune-guests`).
+
 | POST | `/checkout/quote` | C | Server-computed totals per vendor, available fulfillment methods, fees, Stars usable |
 | POST ⚡ | `/orders` | C | Place order from a quote (per-vendor fulfillment choices) |
 | GET | `/orders`, `/orders/{uuid}` | C | Unified parent + sub-orders |

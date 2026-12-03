@@ -179,7 +179,7 @@ Rating aggregates:
 > - `inventories.on_hand` changes **only** through `inventory_movements`: a BEFORE INSERT trigger applies each movement and records `on_hand_after`; a guard trigger refuses any other change (and a non-zero starting value). Together with the CHECKs, `on_hand = Σ movements.qty` always holds. `inventory_movements` also has a sign CHECK per type and is append-only.
 > - `stock_reservations` adds `uuid` and uses `reference_type` / `reference_id` instead of `checkout_session_id` / `vendor_order_id` until Phase 7 creates those tables.
 > - `discounts` adds `uuid`, `name`, `currency`, `uses_count`, a `business` scope (whole shop, `scope_id` NULL), CHECKs for percent ≤ 10000 bps and `ends_at > starts_at`. `scope_id` is polymorphic and validated by the app.
-> - `coupons`, `coupon_redemptions` (Phase 7) and `wishlists` (Phase 6) are not created yet.
+> - `coupons`, `coupon_redemptions` (Phase 7) are not created yet. `wishlists` was created in Phase 6.
 > - Search reads the view `search_offers` (Search module), which holds the single customer-visibility rule.
 
 ### store_products
@@ -218,8 +218,8 @@ Platform or vendor codes; Stars rewards issue coupons.
 
 | Table | Key columns / constraints |
 |---|---|
-| carts | `id`, `uuid`, `user_id null` (guest via `token`), `token` U, `currency`, `updated_at` |
-| cart_items | `id`, `cart_id FK CASCADE`, `store_product_id FK`, `qty C>0`. U(`cart_id`,`store_product_id`) |
+| carts | `id`, `uuid`, `user_id null` U FK CASCADE, `token_hash char(64) null` U (SHA-256 of the guest token), `currency`, timestamps. C: exactly one of `user_id` / `token_hash` |
+| cart_items | PK(`cart_id`,`store_product_id`), `cart_id FK CASCADE`, `store_product_id FK CASCADE`, `qty` C 1..999, timestamps |
 | checkout_sessions | `id`, `uuid`, `cart_id`, `user_id`, `address_id`, `fulfillment_choices JSONB` (per store: method, slot), `quote JSONB` (server-computed totals), `quote_expires_at`, `status` (C: `open, placed, expired`), `idempotency_key` U |
 | orders | parent. `id`, `uuid`, `number` U, `user_id FK`, `status` (derived; C: `pending_payment, in_progress, partially_completed, completed, cancelled`), `subtotal_amount`, `delivery_fee_amount`, `discount_amount`, `stars_discount_amount`, `total_amount`, `currency`, `payment_method` (C: `cod, online, wallet, mixed`), `stars_redeemed int`, `placed_at`, `idempotency_key` U. C: `total = subtotal + delivery - discount - stars_discount` |
 | vendor_orders | `id`, `uuid`, `number` U, `order_id FK`, `business_id FK`, `store_id FK`, `fulfillment_method` (C: `platform_delivery, vendor_delivery, pickup`), `status` (C: see state machine), `subtotal_amount`, `delivery_fee_amount`, `discount_amount`, `stars_discount_amount`, `total_amount`, `commission_bps_snapshot`, `commission_rule_id`, `commission_amount`, `pickup_code_hash null`, `accepted_at`, `ready_at`, `completed_at`, `cancelled_at`. IX(`business_id`,`status`,`created_at`), IX(`order_id`) |

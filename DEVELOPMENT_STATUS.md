@@ -1,7 +1,8 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-03
-**Current phase:** Phase 5, Catalog & Inventory: **COMPLETE LOCALLY, AWAITING OWNER REVIEW** (§P5).
+**Current phase:** Phase 6, Customer web & mobile: **IN PROGRESS** (local).
+**Phase 5:** Catalog & Inventory: **APPROVED** 2026-12-03
 **Phase 4:** Vendor & Store Management: **APPROVED** 2026-12-03
 **Phase 3:** Backend & Authentication: **APPROVED** 2026-12-03 (real SMS delivery still blocked on the provider choice, §P3)
 **Phase 2:** Namecheap VPS & Infrastructure: **PAUSED**. Server-independent work is done and tested; the owner has no VPS yet. On-server steps resume once one is purchased.
@@ -28,7 +29,7 @@
 
 ## P5. Phase 5 progress report: Catalog & Inventory
 
-**Status: done locally; waiting for owner review.** Not deployed (no VPS). Images use the VPS disk, as decided on 2026-12-03.
+**Status: approved 2026-12-03.** Not deployed (no VPS). Images use the VPS disk, as decided on 2026-12-03.
 
 ### What was built
 | Area | What exists |
@@ -363,3 +364,5 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 | 4 (start) | Same approval | 2026-12-03 |
 | 4 | Project owner (chat: "Approve, start Phase 5"), accepting the Phase 4 decisions in §P4 | 2026-12-03 |
 | 5 (start) | Same approval. Storage decision: **VPS disk for now**, S3-compatible later by configuration | 2026-12-03 |
+| 5 | Project owner (chat: "Approve, start Phase 6"), accepting the Phase 5 decisions in §P5 | 2026-12-03 |
+| 6 (start) | Same approval | 2026-12-03 |

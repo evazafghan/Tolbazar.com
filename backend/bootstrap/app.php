@@ -37,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('outbox:dispatch')->everyMinute()->withoutOverlapping();
         $schedule->command('inventory:expire-reservations')->everyMinute()->withoutOverlapping();
         $schedule->command('search:refresh-discounts')->everyFiveMinutes()->withoutOverlapping();
+        $schedule->command('cart:prune-guests')->daily();
         // audit:partitions needs DDL rights (tolbazar_owner), so it runs in the deploy
         // migration step, not in the scheduler (which uses the DML-only tolbazar_app role).
     })

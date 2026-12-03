@@ -73,4 +73,8 @@ return [
     'DISCOUNT_VALUE_INVALID' => 'A percentage discount cannot exceed 100%.',
     'DISCOUNT_WINDOW_INVALID' => 'The end time must be after the start time.',
     'DISCOUNT_SCOPE_NOT_FOUND' => 'The discount target was not found in this business.',
+    'CART_NOT_FOUND' => 'Cart not found. Start a new cart.',
+    'CART_FULL' => 'Your cart is full.',
+    'QUANTITY_LIMIT' => 'You can\'t order this many of this item.',
+    'WISHLIST_FULL' => 'Your saved list is full.',
 ];

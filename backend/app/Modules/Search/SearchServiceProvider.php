@@ -4,10 +4,12 @@ namespace App\Modules\Search;
 
 use App\Modules\Search\Console\RefreshDiscountsCommand;
 use App\Modules\Search\Console\ReindexCommand;
+use App\Modules\Search\Contracts\OfferListings;
 use App\Modules\Search\Engines\ArrayEngine;
 use App\Modules\Search\Engines\DatabaseEngine;
 use App\Modules\Search\Engines\MeilisearchEngine;
 use App\Modules\Search\Engines\SearchEngine;
+use App\Modules\Search\Services\ListingPresenter;
 use App\Modules\Search\Services\SearchProjector;
 use App\Modules\Shared\Outbox\OutboxMessage;
 use Illuminate\Support\Facades\Event;
@@ -20,6 +22,7 @@ final class SearchServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(OfferListings::class, ListingPresenter::class);
         $this->app->singleton(SearchEngine::class, function ($app) {
             $driver = (string) config('tolbazar.search.driver');
             if ($driver === 'array' && $app->environment('production')) {

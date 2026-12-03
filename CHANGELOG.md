@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 6 (Customer web & mobile), in progress
+- Cart module: guest carts (hashed `X-Cart-Token`) and account carts, multi-vendor grouping with live prices, per-line stock/limit/availability issues, per-store minimum order, merge on sign-in, daily guest-cart pruning; wishlist (`/me/wishlist`).
+- `Search\Contracts\OfferListings`; `VendorTenancy::storesByIds` and `TenantStore::$minOrderAmount`.
+- 6 new tests (214 total).
+
+### Fixed
+- OpenAPI export warning on `PUT /me/password` (null-safe rule evaluation).
+
 ### Added — Phase 5 (Catalog & inventory), 2026-12-03
 - Catalog module: 13 seeded categories (admin-configurable tree, max depth 3, inherited typed attributes), products with variants, review workflow (submit / approve / reject, re-review on content change, append-only history), product photos re-encoded to WebP renditions with metadata stripped (AVIF when the PHP build supports it) on a configurable `media` disk.
 - Inventory module: offers (variant × store) with integer minor-unit prices and DB-enforced same-business composite FKs; stock with DB-enforced invariants (on_hand only via append-only movements); reservations (`StockLedger` contract: reserve / commit / release / expire); vendor-funded discounts (best single discount, brick/money rounding).
