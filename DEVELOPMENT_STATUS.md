@@ -63,6 +63,8 @@
 
 **Also verified by hand:** the full flow (request code → read it from the dev SMS log → verify → create address → logout) through `php artisan serve` while connected as the least-privilege **`tolbazar_app`** role (DML only). It works without DDL rights.
 
+**Also verified (Redis queue):** an OTP request queues `SendSmsJob` on the Redis `sms` queue without sending inline; `php artisan queue:work redis --queue=sms` then delivered it, to the dev log driver. Deploy note: the worker must listen on `sms` as well as `default`.
+
 **Bugs found while testing:**
 1. Profiles were created without `user_id`: the field isn't mass-assignable.
 2. Laravel turned Sanctum's missing-ability error into a generic 403. The renderer now unwraps it to `TOKEN_ABILITY_MISSING`.
@@ -87,7 +89,6 @@
 ### Not done in Phase 3 (honest list)
 - No real SMS sending (blocked on the provider).
 - Not run on GitHub Actions yet.
-- The queued SMS job was exercised with the `sync` queue only; Redis-backed workers get tested on staging.
 - No load testing; that is Phase 14.
 
 ## P2. Phase 2 progress report: Namecheap VPS & Infrastructure

@@ -200,4 +200,6 @@ DB_USERNAME=tolbazar_owner DB_PASSWORD=… php artisan migrate --force
 DB_USERNAME=tolbazar_owner DB_PASSWORD=… php artisan audit:partitions   # audit_logs partitions, 12 months ahead
 ```
 
+**Queue worker:** run `php artisan queue:work redis --queue=sms,default` (OTP SMS jobs use the `sms` queue; a worker listening only on `default` would never send them). Run the scheduler (`php artisan schedule:work`) for `outbox:dispatch`.
+
 Take a fresh backup first (`systemctl start tolbazar-backup@prod`) and check that it uploaded. Never run `migrate:fresh`, `migrate:reset` or `db:wipe` against production (CLAUDE.md rule 12). The API image and its Compose service arrive with the first deployable build. Until then this section is the contract the deploy script must follow.
