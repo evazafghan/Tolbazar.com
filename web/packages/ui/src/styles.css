@@ -1,0 +1,29 @@
+/* Base styles shared by TolBazar web apps. Import after `@import "tailwindcss"` and the token theme. */
+@layer base {
+  html {
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-latin);
+    line-height: var(--leading-latin);
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Arabic script (ps, fa): Vazirmatn and line-height 1.7 so diacritics are not clipped. */
+  html:lang(ps),
+  html:lang(fa) {
+    font-family: var(--font-arabic);
+    line-height: var(--leading-arabic);
+  }
+  /* Latin text inside RTL pages (brand names, SKUs) keeps the Arabic-script line height. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary-dark);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

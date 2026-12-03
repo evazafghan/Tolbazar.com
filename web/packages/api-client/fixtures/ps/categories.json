@@ -1,0 +1,134 @@
+{
+  "data": [
+    {
+      "uuid": "01a23a45-668b-7028-9408-a4fc8aab9393",
+      "slug": "grocery",
+      "name": "سوپرمارکيټ او خوراکي توکي",
+      "description": null,
+      "icon": "shopping-basket",
+      "vertical": "grocery",
+      "sort": 10,
+      "children": []
+    },
+    {
+      "uuid": "01a23a45-668c-7b68-b561-260d49634f68",
+      "slug": "electronics",
+      "name": "برېښنايي توکي",
+      "description": null,
+      "icon": "tv",
+      "vertical": "general",
+      "sort": 20,
+      "children": []
+    },
+    {
+      "uuid": "01a23a45-668d-7676-b663-0dd9f7f719c1",
+      "slug": "fashion",
+      "name": "فیشن او جامې",
+      "description": null,
+      "icon": "shirt",
+      "vertical": "general",
+      "sort": 30,
+      "children": []
+    },
+    {
+      "uuid": "01a23a45-668d-7ea3-b663-0dd9f8b19a1f",
+      "slug": "home-furniture",
+      "name": "کور او فرنیچر",
+      "description": null,
+      "icon": "sofa",
+      "vertical": "general",
+      "sort": 40,
+      "children": []
+    },
+    {
+      "uuid": "01a23a45-668e-78e5-ac1c-032d74c546ee",
+      "slug": "health-beauty",
+      "name": "روغتیا او ښکلا",
+      "description": null,
+      "icon": "heart-pulse",
+      "vertical": "general",
+      "sort": 50,
+      "children": []
+    },
+    {
+      "uuid": "01a23a45-668f-7272-9c48-ab1d20d43e60",
+      "slug": "restaurants-food",
+      "name": "رستورانتونه او خواړه",
+      "description": null,
+      "icon": "utensils",
+      "vertical": "food",
+      "sort": 60,
+      "children": []
+    },
+    {
+      "uuid": "01a23a45-668f-7bc2-9c48-ab1d20ff68bb",
+      "slug": "mobile-phones",
+      "name": "ګرځنده ټیلیفونونه او لوازم",
+      "description": null,
+      "icon": "smartphone",
+      "vertical": "general",
+      "sort": 70,
+      "children": []
+    },
+    {
+      "uuid": "01a23a45-6690-7431-aa99-f042460e1885",
+      "slug": "vehicles",
+      "name": "نقلیه وسایط",
+      "description": null,
+      "icon": "car",
+      "vertical": "vehicles",
+      "sort": 80,
+      "children": []
+    },
+    {
+      "uuid": "01a23a45-6690-7f78-aa99-f04246980c26",
+      "slug": "real-estate",
+      "name": "املاک",
+      "description": null,
+      "icon": "building",
+      "vertical": "real_estate",
+      "sort": 90,
+      "children": []
+    },
+    {
+      "uuid": "01a23a45-6691-7820-a788-3cf0485ef1d1",
+      "slug": "handicrafts",
+      "name": "لاسي صنایع",
+      "description": null,
+      "icon": "palette",
+      "vertical": "handicrafts",
+      "sort": 100,
+      "children": []
+    },
+    {
+      "uuid": "01a23a45-6692-7102-87bb-069c56cd744f",
+      "slug": "sports-outdoor",
+      "name": "سپورټ او بهر فعالیتونه",
+      "description": null,
+      "icon": "dumbbell",
+      "vertical": "general",
+      "sort": 110,
+      "children": []
+    },
+    {
+      "uuid": "01a23a45-6692-794b-87bb-069c5781e084",
+      "slug": "books-education",
+      "name": "کتابونه او زده کړه",
+      "description": null,
+      "icon": "book-open",
+      "vertical": "general",
+      "sort": 120,
+      "children": []
+    },
+    {
+      "uuid": "01a23a45-6693-7097-97d4-ca2634453454",
+      "slug": "other",
+      "name": "نور",
+      "description": null,
+      "icon": "grid",
+      "vertical": "general",
+      "sort": 130,
+      "children": []
+    }
+  ]
+}

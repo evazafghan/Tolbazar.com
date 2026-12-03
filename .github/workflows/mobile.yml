@@ -1,0 +1,80 @@
+name: mobile
+
+on:
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'design/tokens.json'
+      - 'web/packages/tokens/scripts/**'
+      - 'web/packages/i18n/messages/**'
+      - 'web/packages/i18n/scripts/**'
+      - 'web/packages/api-client/fixtures/**'
+      - '.github/workflows/mobile.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - 'design/tokens.json'
+      - 'web/packages/tokens/scripts/**'
+      - 'web/packages/i18n/messages/**'
+      - 'web/packages/i18n/scripts/**'
+      - 'web/packages/api-client/fixtures/**'
+      - '.github/workflows/mobile.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout (SHA-256 repository; actions/checkout only inits SHA-1 repos)
+        working-directory: .
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='checked out %H'
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Generated tokens and messages are up to date
+        run: |
+          node web/packages/tokens/scripts/build.mjs --check
+          node web/packages/i18n/scripts/build-arb.mjs --check
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.47.9, channel: stable, cache: true }
+      - name: Design system package
+        working-directory: mobile/packages/ui
+        run: flutter pub get && flutter analyze && flutter test
+      - name: Customer app
+        working-directory: mobile/apps/customer
+        run: flutter pub get && flutter analyze && flutter test
+
+  android-build:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout (SHA-256 repository; actions/checkout only inits SHA-1 repos)
+        working-directory: .
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='checked out %H'
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.47.9, channel: stable, cache: true }
+      - name: Debug APK
+        working-directory: mobile/apps/customer
+        run: flutter build apk --debug --dart-define=API_URL=https://api.tolbazar.com/api/v1

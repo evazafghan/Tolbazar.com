@@ -1,0 +1,164 @@
+{
+  "data": {
+    "uuid": "01a23bd4-9c6f-74a3-b345-7b45c8ee7370",
+    "groups": [
+      {
+        "store": {
+          "uuid": "01a23a46-54ce-746a-bf12-c93b1fe1e960",
+          "slug": "e2e-w6n2io",
+          "name": "E2E Store"
+        },
+        "items": [
+          {
+            "offer_uuid": "01a23a46-54e7-7d74-a342-aa9db7055e11",
+            "qty": 1,
+            "listing": {
+              "offer_uuid": "01a23a46-54e7-7d74-a342-aa9db7055e11",
+              "product": {
+                "uuid": "01a23a46-54de-706e-b7ac-f8e511d45844",
+                "slug": "e2e-tea-eiyv",
+                "name": "E2E Green Tea",
+                "brand": null,
+                "condition": "new",
+                "image": null
+              },
+              "variant": {
+                "uuid": "01a23a46-54e3-73ca-b8a5-06a1e33d57bc",
+                "attributes": {}
+              },
+              "store": {
+                "uuid": "01a23a46-54ce-746a-bf12-c93b1fe1e960",
+                "slug": "e2e-w6n2io",
+                "name": "E2E Store",
+                "province_code": "AF-KAB"
+              },
+              "price": {
+                "current": {
+                  "amount": 15000,
+                  "currency": "AFN",
+                  "formatted": "AFN 150"
+                },
+                "compare_at": null,
+                "discount_ends_at": null
+              },
+              "in_stock": true,
+              "low_stock": false,
+              "max_per_order": null
+            },
+            "unit_price": {
+              "amount": 15000,
+              "currency": "AFN",
+              "formatted": "AFN 150"
+            },
+            "line_total": {
+              "amount": 15000,
+              "currency": "AFN",
+              "formatted": "AFN 150"
+            },
+            "issues": []
+          }
+        ],
+        "subtotal": {
+          "amount": 15000,
+          "currency": "AFN",
+          "formatted": "AFN 150"
+        },
+        "min_order": {
+          "amount": 0,
+          "currency": "AFN",
+          "formatted": "AFN 0"
+        },
+        "meets_min_order": true
+      },
+      {
+        "store": {
+          "uuid": "01a23bcb-ebce-70ac-988d-122f2166fc49",
+          "slug": "kabul-electronics",
+          "name": "Kabul Electronics – Shahr-e Naw"
+        },
+        "items": [
+          {
+            "offer_uuid": "01a23bcb-ee66-7b02-8334-ac9fe3540020",
+            "qty": 1,
+            "listing": {
+              "offer_uuid": "01a23bcb-ee66-7b02-8334-ac9fe3540020",
+              "product": {
+                "uuid": "01a23bcb-ee01-7862-9389-3bb9ff30edf0",
+                "slug": "demo-3-5",
+                "name": "Solar power bank",
+                "brand": "Kabul Electronics",
+                "condition": "new",
+                "image": {
+                  "lg": {
+                    "webp": "http://localhost:8000/storage/media/products/01a23bcb-ee01-7862-9389-3bb9ff30edf0/01a23bcb-ee18-774b-a0e3-75f7061fd598/lg.webp"
+                  },
+                  "md": {
+                    "webp": "http://localhost:8000/storage/media/products/01a23bcb-ee01-7862-9389-3bb9ff30edf0/01a23bcb-ee18-774b-a0e3-75f7061fd598/md.webp"
+                  },
+                  "sm": {
+                    "webp": "http://localhost:8000/storage/media/products/01a23bcb-ee01-7862-9389-3bb9ff30edf0/01a23bcb-ee18-774b-a0e3-75f7061fd598/sm.webp"
+                  }
+                }
+              },
+              "variant": {
+                "uuid": "01a23bcb-ee02-7fa1-a4b7-42cb8c439750",
+                "attributes": {}
+              },
+              "store": {
+                "uuid": "01a23bcb-ebce-70ac-988d-122f2166fc49",
+                "slug": "kabul-electronics",
+                "name": "Kabul Electronics – Shahr-e Naw",
+                "province_code": "AF-KAB"
+              },
+              "price": {
+                "current": {
+                  "amount": 279000,
+                  "currency": "AFN",
+                  "formatted": "AFN 2,790"
+                },
+                "compare_at": {
+                  "amount": 310000,
+                  "currency": "AFN",
+                  "formatted": "AFN 3,100"
+                },
+                "discount_ends_at": "2027-01-03T12:05:50Z"
+              },
+              "in_stock": true,
+              "low_stock": false,
+              "max_per_order": null
+            },
+            "unit_price": {
+              "amount": 279000,
+              "currency": "AFN",
+              "formatted": "AFN 2,790"
+            },
+            "line_total": {
+              "amount": 279000,
+              "currency": "AFN",
+              "formatted": "AFN 2,790"
+            },
+            "issues": []
+          }
+        ],
+        "subtotal": {
+          "amount": 279000,
+          "currency": "AFN",
+          "formatted": "AFN 2,790"
+        },
+        "min_order": {
+          "amount": 100000,
+          "currency": "AFN",
+          "formatted": "AFN 1,000"
+        },
+        "meets_min_order": true
+      }
+    ],
+    "item_count": 2,
+    "subtotal": {
+      "amount": 294000,
+      "currency": "AFN",
+      "formatted": "AFN 2,940"
+    },
+    "has_issues": false
+  }
+}

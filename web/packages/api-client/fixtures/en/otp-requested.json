@@ -1,0 +1,6 @@
+{
+  "data": {
+    "expires_in": 300,
+    "resend_after": 60
+  }
+}

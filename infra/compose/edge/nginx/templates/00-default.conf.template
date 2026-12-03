@@ -1,0 +1,29 @@
+# Port 80: ACME challenges for every host, health check, everything else → HTTPS.
+server {
+  listen 80 default_server;
+  server_name _;
+
+  location ^~ /.well-known/acme-challenge/ {
+    root /var/www/acme;
+    default_type text/plain;
+  }
+
+  location = /nginx-health {
+    access_log off;
+    allow 127.0.0.1;
+    deny all;
+    default_type text/plain;
+    return 200 "ok\n";
+  }
+
+  location / {
+    return 301 https://$host$request_uri;
+  }
+}
+
+# Unknown hosts / direct-IP HTTPS: refuse the TLS handshake (no cert leak, no content).
+server {
+  listen 443 ssl default_server;
+  server_name _;
+  ssl_reject_handshake on;
+}

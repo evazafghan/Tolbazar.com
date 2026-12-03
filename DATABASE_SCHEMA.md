@@ -71,14 +71,18 @@ The brief asks to *avoid unnecessary tables and duplicate data*. These changes a
 ### user_addresses
 `id`, `uuid`, `user_id FK`, `label`, `recipient_name`, `recipient_phone`, `province_id FK`, `district_id FK`, `neighborhood_id FK null`, `landmark TEXT` (required), `address_line`, `location geography(Point,4326)`, `is_default bool`. IX(`user_id`), GIST(`location`). Partial U(`user_id`) WHERE `is_default`.
 
-### roles / permissions / role_user / permission_role
-Standard RBAC (`spatie/laravel-permission` compatible), **plus team scope**: `model_has_roles.business_id` nullable. A role is then either global (admin) or scoped to one business (vendor owner/manager/staff).
+### roles / permissions / model_has_roles / role_has_permissions
+`spatie/laravel-permission` tables, used for **global roles only** (Phase 3 decision, replacing the team-scope idea): `customer`, `platform_driver`, `admin_super`, `admin_ops`, `admin_finance`, `admin_support`, `admin_moderator` (seeded by migration).
 
-Seed roles:
-- `customer`
-- `vendor_owner`, `vendor_manager`, `vendor_staff`, `vendor_driver`
-- `platform_driver`
-- `admin_super`, `admin_ops`, `admin_finance`, `admin_support`, `admin_moderator`
+Business-scoped roles (`vendor_owner`, `vendor_manager`, `vendor_staff`, `vendor_driver`) are stored in `business_members.role` (Phase 4). The same person can then hold different roles in different businesses, and every vendor query is scoped by the membership.
+
+> **Implemented in Phase 3** (`backend/app/Modules/Identity/Database/Migrations`). Deviations from this dictionary:
+> - `users`: `phone` is unique among non-deleted users (partial index), with E.164 and status/locale CHECKs; added `two_factor_confirmed_at`.
+> - `otp_codes`: `purpose` ∈ `login, change_phone, delivery_confirm` (`register` is an API alias of `login`); added `user_id` (for `change_phone`) and `invalidated_at` (superseded or locked codes); the code is stored as HMAC-SHA256.
+> - `device_sessions`: no `last_seen_at`; it is read from `personal_access_tokens.last_used_at`. Added `expires_at` and `user_agent`.
+> - `user_addresses`: `location` is required; `district_id` is optional until districts are seeded.
+> - `audit_logs` is monthly-partitioned with a DEFAULT partition; `audit:partitions` creates 12 months ahead during deploys.
+> - `outbox_events` adds `attempts`, `last_error`, `failed_at`.
 
 ### otp_codes
 `id`, `phone`, `purpose` (C: `login, register, change_phone, delivery_confirm`), `code_hash`, `attempts smallint`, `expires_at`, `consumed_at`, `ip`, `created_at`. IX(`phone`,`purpose`,`created_at`). Plaintext code never stored. TTL and attempts are configurable (defaults 5 min / 5 attempts).
@@ -105,6 +109,15 @@ KYC: `id`, `user_id`, `type` (C: `national_id, passport, driver_licence, busines
 ---
 
 ## 4. Vendor
+
+> **Implemented in Phase 4** (`backend/app/Modules/Vendor/Database/Migrations`). Deviations from the dictionary below:
+> - `businesses`: no `slug` (storefronts use store slugs); added `phone`, `email`, `province_id`, `address_text`, `status_reason`, `submitted_at`; `commission_plan_id` arrives with commissions (Phase 9). CHECKs: approved ⇒ `approved_at`; rejected/suspended ⇒ reason.
+> - `business_members`: added `uuid`, status `invited/active/declined/removed`, `joined_at`; one owner per business (partial unique index).
+> - `business_documents`: types `business_licence, tax_certificate, national_id, other`; stores `disk`, `mime_type` (detected from content), `size_bytes`, `sha256`, `uploaded_by`.
+> - `stores`: `category_id` arrives with categories (Phase 5); `logo_path`/`banner_path` with object storage (Phase 5). There is **no `supports_vendor_delivery` column**; `vendor_delivery_settings.is_enabled` is the single source. Added `currency`.
+> - `vendor_delivery_settings`: `fee_mode` is `flat | by_distance` for now (`by_zone` needs delivery zones, Phase 8); added `base_fee_amount`, per-mode CHECKs.
+> - `store_staff`: references members through **composite FKs** `(business_id, store_id) → stores` and `(business_id, member_id) → business_members`, so cross-business staff assignment is impossible at the DB level (tested).
+> - `vendor_drivers` moves to Phase 8 together with delivery assignment.
 
 ### businesses
 `id`, `uuid`, `owner_user_id FK→users`, `legal_name`, `display_name JSONB`, `slug` U, `type` (C: `sole_trader, company, cooperative, ngo`), `tax_number` (nullable, encrypted), `licence_number`, `status` (C: `draft, pending_review, approved, suspended, rejected`), `approved_by`, `approved_at`, `commission_plan_id FK null`, timestamps.
@@ -141,6 +154,13 @@ Rating aggregates:
 
 ## 5. Catalog
 
+> **Implemented in Phase 5** (`backend/app/Modules/Catalog/Database/Migrations`). Deviations from the table below:
+> - `categories.attribute_schema` is replaced by `product_attributes` (adds `uuid`, `unit`, `is_required`, `sort`); definitions are inherited by subcategories. `categories` adds `description`; `id` is `integer`. Depth ≤ 3 and no cycles are checked in the app; rows are deactivated, never deleted. The 13 initial categories are seeded by the migration.
+> - `products` adds `status_reason` (CHECK: required when rejected), `attributes JSONB` (values, object), `submitted_at`, `approved_at` (CHECK: set when approved), `UNIQUE(business_id, id)` for composite FKs. `search_tsv` is a generated column (`simple` config, ps/fa/en names + brand). The slug is unique per business among non-deleted products (partial index).
+> - `product_variants` adds `uuid`, `is_active`, `UNIQUE(product_id, id)`, a partial unique index for one default per product, and a SKU format CHECK.
+> - `product_images` adds `uuid`, `disk`, `width`, `height`, `sha256`; `(product_id, variant_id)` is a composite FK so a variant image belongs to the same product. `path` is the folder of renditions; `variants` maps size → format → path.
+> - `product_approvals` is append-only by trigger.
+
 | Table | Key columns / constraints |
 |---|---|
 | categories | `id`, `uuid`, `parent_id FK self null`, `slug` U, `name JSONB`, `icon`, `vertical` (C: `general, real_estate, vehicles, handicrafts, food, grocery`), `sort`, `is_active`, `commission_bps_default int null`, `attribute_schema JSONB` |
@@ -153,6 +173,14 @@ Rating aggregates:
 ---
 
 ## 6. Inventory & Pricing
+
+> **Implemented in Phase 5** (`backend/app/Modules/Inventory/Database/Migrations`). Deviations from the text below:
+> - `store_products` adds `business_id` and `product_id` with composite FKs `(business_id, store_id) → stores`, `(business_id, product_id) → products`, `(product_id, variant_id) → product_variants`: an offer mixing businesses cannot be stored. CHECK `compare_at_amount > price_amount`.
+> - `inventories.on_hand` changes **only** through `inventory_movements`: a BEFORE INSERT trigger applies each movement and records `on_hand_after`; a guard trigger refuses any other change (and a non-zero starting value). Together with the CHECKs, `on_hand = Σ movements.qty` always holds. `inventory_movements` also has a sign CHECK per type and is append-only.
+> - `stock_reservations` adds `uuid` and uses `reference_type` / `reference_id` instead of `checkout_session_id` / `vendor_order_id` until Phase 7 creates those tables.
+> - `discounts` adds `uuid`, `name`, `currency`, `uses_count`, a `business` scope (whole shop, `scope_id` NULL), CHECKs for percent ≤ 10000 bps and `ends_at > starts_at`. `scope_id` is polymorphic and validated by the app.
+> - `coupons`, `coupon_redemptions` (Phase 7) are not created yet. `wishlists` was created in Phase 6.
+> - Search reads the view `search_offers` (Search module), which holds the single customer-visibility rule.
 
 ### store_products
 Offer = a variant sold at a store.
@@ -190,8 +218,8 @@ Platform or vendor codes; Stars rewards issue coupons.
 
 | Table | Key columns / constraints |
 |---|---|
-| carts | `id`, `uuid`, `user_id null` (guest via `token`), `token` U, `currency`, `updated_at` |
-| cart_items | `id`, `cart_id FK CASCADE`, `store_product_id FK`, `qty C>0`. U(`cart_id`,`store_product_id`) |
+| carts | `id`, `uuid`, `user_id null` U FK CASCADE, `token_hash char(64) null` U (SHA-256 of the guest token), `currency`, timestamps. C: exactly one of `user_id` / `token_hash` |
+| cart_items | PK(`cart_id`,`store_product_id`), `cart_id FK CASCADE`, `store_product_id FK CASCADE`, `qty` C 1..999, timestamps |
 | checkout_sessions | `id`, `uuid`, `cart_id`, `user_id`, `address_id`, `fulfillment_choices JSONB` (per store: method, slot), `quote JSONB` (server-computed totals), `quote_expires_at`, `status` (C: `open, placed, expired`), `idempotency_key` U |
 | orders | parent. `id`, `uuid`, `number` U, `user_id FK`, `status` (derived; C: `pending_payment, in_progress, partially_completed, completed, cancelled`), `subtotal_amount`, `delivery_fee_amount`, `discount_amount`, `stars_discount_amount`, `total_amount`, `currency`, `payment_method` (C: `cod, online, wallet, mixed`), `stars_redeemed int`, `placed_at`, `idempotency_key` U. C: `total = subtotal + delivery - discount - stars_discount` |
 | vendor_orders | `id`, `uuid`, `number` U, `order_id FK`, `business_id FK`, `store_id FK`, `fulfillment_method` (C: `platform_delivery, vendor_delivery, pickup`), `status` (C: see state machine), `subtotal_amount`, `delivery_fee_amount`, `discount_amount`, `stars_discount_amount`, `total_amount`, `commission_bps_snapshot`, `commission_rule_id`, `commission_amount`, `pickup_code_hash null`, `accepted_at`, `ready_at`, `completed_at`, `cancelled_at`. IX(`business_id`,`status`,`created_at`), IX(`order_id`) |

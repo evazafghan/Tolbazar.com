@@ -1,0 +1,81 @@
+name: backend
+
+on:
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend.yml']
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/backend.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: backend
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_PASSWORD: ci, POSTGRES_DB: tolbazar_test }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7.2-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+      meilisearch:
+        image: getmeili/meilisearch:v1.11
+        env: { MEILI_MASTER_KEY: ci-only-meili-master-key, MEILI_NO_ANALYTICS: "true" }
+        ports: ["7700:7700"]
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: ci
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ""
+      # Enables the real-Meilisearch integration test (CI-only throwaway key).
+      MEILISEARCH_TEST_HOST: http://127.0.0.1:7700
+      MEILISEARCH_TEST_KEY: ci-only-meili-master-key
+    steps:
+      - name: Checkout (SHA-256 repository; actions/checkout only inits SHA-1 repos)
+        working-directory: .
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='checked out %H'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, pgsql, redis, intl, sodium, gd, exif
+          coverage: none
+      - name: Extensions in the test database
+        working-directory: .
+        run: |
+          sudo apt-get install -y -q postgresql-client
+          PGPASSWORD=ci psql -h 127.0.0.1 -U postgres -d tolbazar_test \
+            -c 'CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS pgcrypto; CREATE EXTENSION IF NOT EXISTS btree_gist;'
+      - name: Composer install
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Environment
+        run: cp .env.example .env && php artisan key:generate
+      - name: Code style (Pint)
+        run: vendor/bin/pint --test
+      - name: Tests (Pest, PostgreSQL)
+        run: php artisan test
+      - name: OpenAPI spec is up to date
+        # Scramble reads column types from the database; use the migrated test database.
+        env: { DB_DATABASE: tolbazar_test }
+        run: |
+          php artisan scramble:export
+          git diff --exit-code -- openapi/openapi.json || { echo "::error::Run 'php artisan scramble:export' and commit openapi/openapi.json"; exit 1; }

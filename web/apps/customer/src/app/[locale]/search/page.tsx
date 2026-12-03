@@ -1,0 +1,96 @@
+import type { ProductQuery } from '@tolbazar/api-client';
+import { EmptyState, ErrorState, buttonClass } from '@tolbazar/ui';
+import { SearchX } from 'lucide-react';
+import type { Metadata } from 'next';
+import { Pagination } from '@/components/Pagination';
+import { ProductGrid } from '@/components/ProductGrid';
+import { catalogApi } from '@/lib/api';
+import { href, routeT } from '@/lib/locale';
+
+type SP = Promise<Record<string, string | string[] | undefined>>;
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+const SORTS = ['relevance', 'price_asc', 'price_desc', 'newest'] as const;
+const PER_PAGE = 20;
+
+/** Reads the query string or the visitor's session, so it renders per request (API data is still cached). */
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: SP }): Promise<Metadata> {
+  const { t } = await routeT(params);
+  const q = one((await searchParams).q);
+  return { title: q ? t('search.resultsFor', { query: q }) : t('search.title'), robots: { index: false } };
+}
+
+/** Search results are rendered per request (query-dependent) from the API's search engine. */
+export default async function Search({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: SP }) {
+  const { locale, t } = await routeT(params);
+  const sp = await searchParams;
+  const sort = SORTS.find((s) => s === one(sp.sort)) ?? 'relevance';
+  const query: ProductQuery = {
+    q: one(sp.q)?.slice(0, 100) || undefined,
+    category: one(sp.category)?.slice(0, 60) || undefined,
+    in_stock: one(sp.in_stock) === '1' ? true : undefined,
+    sort,
+    page: Math.min(200, Math.max(1, Number.parseInt(one(sp.page) ?? '1', 10) || 1)),
+    per_page: PER_PAGE,
+  };
+  const api = catalogApi(locale);
+  const [result, categories] = await Promise.all([api.products(query).catch(() => null), api.categories().catch(() => [])]);
+  const select = 'min-h-11 rounded-md border border-border bg-surface px-2 text-sm';
+
+  return (
+    <>
+      <h1 className="text-xl font-bold">{query.q ? t('search.resultsFor', { query: query.q }) : t('search.title')}</h1>
+      <form action={`/${locale}/search`} className="flex flex-wrap items-end gap-3 rounded-lg bg-surface p-3 shadow-card">
+        {query.q ? <input type="hidden" name="q" value={query.q} /> : null}
+        <label className="grid gap-1 text-sm">
+          <span>{t('nav.categories')}</span>
+          <select name="category" defaultValue={query.category ?? ''} className={select}>
+            <option value="">{t('search.allCategories')}</option>
+            {categories.map((c) => (
+              <option key={c.slug} value={c.slug}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span>{t('search.sort')}</span>
+          <select name="sort" defaultValue={sort} className={select}>
+            <option value="relevance">{t('search.sortRelevance')}</option>
+            <option value="price_asc">{t('search.sortPriceAsc')}</option>
+            <option value="price_desc">{t('search.sortPriceDesc')}</option>
+            <option value="newest">{t('search.sortNewest')}</option>
+          </select>
+        </label>
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input type="checkbox" name="in_stock" value="1" defaultChecked={query.in_stock} className="size-5 accent-primary-dark" />
+          {t('search.inStockOnly')}
+        </label>
+        <button type="submit" className={buttonClass('secondary', 'sm')}>
+          {t('search.apply')}
+        </button>
+      </form>
+
+      {!result ? (
+        <ErrorState title={t('error.title')} hint={t('error.generic')} />
+      ) : result.data.length === 0 ? (
+        <EmptyState icon={<SearchX aria-hidden="true" className="size-8" />} title={t('search.noResults')} hint={t('search.noResultsHint')} />
+      ) : (
+        <>
+          <p className="text-sm text-text-muted-strong" aria-live="polite">
+            {t('search.results', { count: result.meta.total })}
+          </p>
+          <ProductGrid listings={result.data} locale={locale} t={t} eager={2} />
+          <Pagination
+            page={result.meta.page}
+            total={result.meta.total}
+            perPage={result.meta.per_page}
+            t={t}
+            hrefFor={(page) => href.search(locale, { q: query.q, category: query.category, sort: sort === 'relevance' ? undefined : sort, in_stock: query.in_stock ? 1 : undefined, page })}
+          />
+        </>
+      )}
+    </>
+  );
+}

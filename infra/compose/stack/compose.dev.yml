@@ -1,0 +1,15 @@
+# Local development overrides ONLY. Publishes data services on 127.0.0.1 so tools
+# on the developer's machine can connect. Never use this file on the VPS.
+services:
+  postgres:
+    ports: ["127.0.0.1:${DEV_PG_PORT:-5433}:5432"]
+    networks: [data, devnet]
+  redis:
+    ports: ["127.0.0.1:${DEV_REDIS_PORT:-6380}:6379"]
+    networks: [data, devnet]
+  meilisearch:
+    ports: ["127.0.0.1:${DEV_MEILI_PORT:-7701}:7700"]
+    networks: [data, devnet]
+
+networks:
+  devnet: {}   # non-internal network so published ports work locally

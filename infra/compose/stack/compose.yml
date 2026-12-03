@@ -1,0 +1,118 @@
+# TolBazar — data + application stack (one Compose project per environment).
+#
+#   prod:     docker compose -p tolbazar-prod    --env-file /etc/tolbazar/prod.env    -f compose.yml up -d
+#   staging:  docker compose -p tolbazar-staging --env-file /etc/tolbazar/staging.env -f compose.yml up -d
+#   local:    docker compose -p tolbazar-dev     --env-file stack.env.example -f compose.yml -f compose.dev.yml up -d
+#
+# Security: PostgreSQL, Redis and Meilisearch sit on an INTERNAL network with no
+# published ports. Only the edge Nginx project (../edge) is reachable from outside.
+# Application services (api, queue, scheduler, reverb, web apps) are added in
+# Phase 3+ — they are intentionally absent here rather than stubbed.
+
+name: ${STACK_NAME:?set STACK_NAME (e.g. tolbazar-prod)}
+
+x-defaults: &defaults
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  postgres:
+    <<: *defaults
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: ${PG_DATABASE:-tolbazar}
+      POSTGRES_USER: ${PG_SUPERUSER:-postgres}
+      POSTGRES_PASSWORD: ${PG_SUPERUSER_PASSWORD:?required}
+      PG_OWNER_PASSWORD: ${PG_OWNER_PASSWORD:?required}
+      PG_APP_PASSWORD: ${PG_APP_PASSWORD:?required}
+      PG_READONLY_PASSWORD: ${PG_READONLY_PASSWORD:?required}
+      TZ: UTC
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${PG_SHARED_BUFFERS:-256MB}
+      - -c
+      - effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-768MB}
+      - -c
+      - work_mem=${PG_WORK_MEM:-8MB}
+      - -c
+      - maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM:-64MB}
+      - -c
+      - max_connections=${PG_MAX_CONNECTIONS:-100}
+      - -c
+      - wal_level=replica
+      - -c
+      - log_min_duration_statement=${PG_SLOW_QUERY_MS:-500}
+      - -c
+      - log_lock_waits=on
+      - -c
+      - timezone=UTC
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
+    shm_size: 256mb
+    networks: [data]
+    mem_limit: ${PG_MEM_LIMIT:-1g}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    <<: *defaults
+    image: ${REDIS_IMAGE:-redis:7.2-alpine}
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+    # noeviction: Redis holds queues; evicting keys would silently drop jobs.
+    command: >-
+      sh -c 'exec redis-server
+      --requirepass "$$REDIS_PASSWORD"
+      --appendonly yes --appendfsync everysec
+      --maxmemory ${REDIS_MAXMEMORY:-256mb} --maxmemory-policy noeviction
+      --save "" --protected-mode yes'
+    volumes:
+      - redisdata:/data
+    networks: [data]
+    mem_limit: ${REDIS_MEM_LIMIT:-384m}
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  meilisearch:
+    <<: *defaults
+    image: ${MEILI_IMAGE:-getmeili/meilisearch:v1.11}
+    profiles: ["search"]       # enabled once VPS resources are confirmed (needs ~1 GB RAM)
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?required}
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meilidata:/meili_data
+    networks: [data]
+    mem_limit: ${MEILI_MEM_LIMIT:-1g}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:7700/health | grep -q available"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+networks:
+  data:
+    name: ${STACK_NAME}_data
+    internal: true            # no route to the internet, not reachable from the edge
+  app:
+    # Phase 3 app containers join this + data; the edge Nginx joins this.
+    # Created by infra/scripts/stack.sh so the edge can attach even before apps exist.
+    name: ${STACK_NAME}_app
+    external: true
+
+volumes:
+  pgdata:
+  redisdata:
+  meilidata:

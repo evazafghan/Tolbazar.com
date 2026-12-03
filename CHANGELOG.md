@@ -4,6 +4,61 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 6 (Customer web & mobile), in progress
+- Cart module: guest carts (hashed `X-Cart-Token`) and account carts, multi-vendor grouping with live prices, per-line stock/limit/availability issues, per-store minimum order, merge on sign-in, daily guest-cart pruning; wishlist (`/me/wishlist`).
+- `Search\Contracts\OfferListings`; `VendorTenancy::storesByIds` and `TenantStore::$minOrderAmount`.
+- `web/` pnpm + Turborepo workspace: `@tolbazar/tokens` (generated Tailwind theme, TS and Dart tokens from `design/tokens.json`, drift and WCAG contrast tests), `@tolbazar/i18n` (ps/fa/en catalogues, Kabul time / Solar Hijri, AFN formatting), `@tolbazar/api-client` (OpenAPI types, zod contract tests on recorded API responses), `@tolbazar/ui` (RTL-safe components, logical-properties lint, Afghani-sign font subset).
+- Customer website `web/apps/customer` (Next.js 16): home, categories, search, product, storefront, cart, wishlist, account, SMS sign-in in ps/fa/en; BFF with HttpOnly `__Host-` session/cart cookies and Origin checks; Playwright RTL/visual/shopping tests; Lighthouse 3G check (`pnpm lighthouse`).
+- `DemoCatalogSeeder` (DEMO DATA, refuses production) for local development and end-to-end tests.
+- Flutter `mobile/packages/ui` (`tolbazar_ui`): generated tokens, theme, Kabul Solar Hijri dates and AFN formatting matching the website, shared widgets, RTL/colour convention test; Vazirmatn and Afghani-sign fonts.
+- Flutter customer app `mobile/apps/customer`: home, search, product, storefront, cart, wishlist, SMS sign-in, language switch in ps/fa/en; ARB files generated from the web catalogues (`build-arb.mjs`); 48 Flutter tests; `mobile` CI workflow (analyze, tests, debug APK).
+- `TRUSTED_PROXIES` setting for the API; edge route for product photos on the site's own origin (`/storage/media/`).
+- 10 new backend tests (218 total).
+
+### Changed
+- Design token `danger` #D64545 → #D03F3F (WCAG AA with white text); `family-latin` now lists Inter first.
+
+### Fixed
+- CI: every workflow failed at checkout because `actions/checkout` creates a SHA-1 repository and cannot fetch this SHA-256 repository's commits. Workflows now check out with an explicit `git init --object-format=sha256` + shallow fetch of `github.ref`.
+- OpenAPI export warning on `PUT /me/password` (null-safe rule evaluation).
+- Rate limits: unnamed `throttle` middleware shared one counter per client across all routes; each limiter now has its own key.
+- `search:reindex` failed when run a second time (asynchronous Meilisearch index create/delete).
+- Website: Pashto dates no longer show ICU's Latin era marker ("AP").
+
+### Added — Phase 5 (Catalog & inventory), 2026-12-03
+- Catalog module: 13 seeded categories (admin-configurable tree, max depth 3, inherited typed attributes), products with variants, review workflow (submit / approve / reject, re-review on content change, append-only history), product photos re-encoded to WebP renditions with metadata stripped (AVIF when the PHP build supports it) on a configurable `media` disk.
+- Inventory module: offers (variant × store) with integer minor-unit prices and DB-enforced same-business composite FKs; stock with DB-enforced invariants (on_hand only via append-only movements); reservations (`StockLedger` contract: reserve / commit / release / expire); vendor-funded discounts (best single discount, brick/money rounding).
+- Search module: `search_offers` visibility view, Meilisearch / PostgreSQL / test-only drivers, outbox-driven indexing, zero-downtime `search:reindex`, `search:refresh-discounts`; public `GET /products`, `/products/{uuid}`, `/stores/{slug}/products`.
+- `Vendor\Contracts\VendorTenancy`; store and business status changes publish outbox events.
+- 58 new tests (208 total): scenario 4, stock invariants incl. a randomized sequence, cross-tenant 404s on all 26 new vendor routes, real-Meilisearch integration (Meilisearch service added to CI).
+
+### Added — Phase 4 (Vendor & store management), 2026-12-03
+- Vendor module: businesses with a reviewed status workflow (draft → pending review → approved / rejected; suspend / reinstate), private verification documents (content-detected type, SHA-256), team members with owner/manager/staff roles and SMS invitations that require consent.
+- Stores (branches): translatable names, map pin, slug, pickup / platform-delivery flags, minimum order, prep time; activation rules; weekly hours (Afghan week, past-midnight); vendor-run delivery settings (flat or by-distance fees, free-over threshold); store staff with DB-enforced same-business composite FKs; public storefront `GET /stores/{slug}`.
+- Admin vendor review endpoints with the `businesses.review` permission; outbox events `vendor.business_*`.
+- Vendor apps in Identity: owners/managers must sign in with password + second factor (SMS code or TOTP); `PUT /me/password`; `AppLoginGuard` and `UserDirectory` contracts.
+- Shared: money presenter (brick/money, localized AFN), translatable fields helper and validation rule; phone helpers moved to the kernel.
+- 40 new tests (150 total), incl. scenarios 2 and 3 and cross-tenant 404s on every vendor route.
+
+
+### Added — Phase 3 (Backend & Authentication), 2026-12-03
+- Laravel 13 API in `backend/`: modular monolith (`Shared`, `Geography`, `Identity`) with architecture tests enforcing module boundaries.
+- Shared kernel: RFC 9457 problem responses with stable codes and ps/fa/en titles, request ids, locale negotiation, UUIDv7 public ids, append-only partitioned audit log, transactional outbox with idempotent consumers, SMS abstraction (dev/test drivers refused in production).
+- Identity: phone + SMS-code registration/login, per-app Sanctum tokens and device sessions, logout / logout-all, profile and language, verified phone change, push tokens, delivery addresses (pin + landmark + province), global roles, admin password + TOTP login, `identity:create-admin` command.
+- 34 Afghan provinces as reference data; `GET /geo/provinces` with ETag.
+- OpenAPI 3.1 spec generated to `backend/openapi/openapi.json`; backend CI workflow (Pint, Pest on PostGIS + Redis, spec drift check).
+- 110 automated tests (scenarios 1 and 22 for identity), `TESTING_STRATEGY.md`.
+
+
+### Added — Phase 2 (Infrastructure, server-independent part), 2026-12-01
+- Read-only VPS inspection script and dry-run-by-default Ubuntu hardening script (UFW, SSH, fail2ban, unattended upgrades, swap, Docker).
+- Docker Compose data stack (PostgreSQL 16 + PostGIS, Redis 7.2, Meilisearch) on internal networks with least-privilege DB roles.
+- Edge Nginx for production and staging hosts: TLS, security headers, rate limits, honest 503 pages, staging protection.
+- Let's Encrypt issuance/renewal scripts and systemd timers.
+- Encrypted (age) off-site (rclone) PostgreSQL backups with automated restore drill.
+- Edge smoke tests (30 checks) and GitHub Actions infra CI.
+- `NAMECHEAP_DEPLOYMENT.md`, `BACKUP_RECOVERY.md`, `.gitignore`.
+
 ### Added — Phase 1 (Architecture & Planning), 2026-12-01
 - System architecture, ADRs, and domain designs (multi-vendor orders, three-model delivery, auction lifecycle, Stars lifecycle, double-entry finance).
 - Database ERD, data dictionary (with proposed table consolidations), retention and index policy.

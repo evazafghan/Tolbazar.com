@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.turbo/
+out/
+coverage/
+test-results/
+playwright-report/
+.lighthouse/
+*.tsbuildinfo

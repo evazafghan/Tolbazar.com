@@ -1,0 +1,27 @@
+name: tolbazar_customer
+description: TolBazar customer app (ps / fa / en).
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any # version pinned by flutter_localizations
+  http: 1.6.0
+  flutter_secure_storage: 11.2.0
+  tolbazar_ui:
+    path: ../../packages/ui
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true

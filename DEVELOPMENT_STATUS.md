@@ -1,8 +1,12 @@
 # TolBazar — Development Status
 
-**Last updated:** 2026-12-01
-**Current phase:** Phase 1, Architecture & Planning: **COMPLETE, awaiting project-owner approval**
-**Next phase:** Phase 2, Namecheap VPS & Infrastructure: **NOT STARTED** (blocked on access, see below)
+**Last updated:** 2026-12-03
+**Current phase:** Phase 6, Customer web & mobile: **BUILT AND TESTED LOCALLY, awaiting owner approval** (§P6).
+**Phase 5:** Catalog & Inventory: **APPROVED** 2026-12-03
+**Phase 4:** Vendor & Store Management: **APPROVED** 2026-12-03
+**Phase 3:** Backend & Authentication: **APPROVED** 2026-12-03 (real SMS delivery still blocked on the provider choice, §P3)
+**Phase 2:** Namecheap VPS & Infrastructure: **PAUSED**. Server-independent work is done and tested; the owner has no VPS yet. On-server steps resume once one is purchased.
+**Phase 1:** Architecture & Planning: **APPROVED** 2026-12-01
 
 ---
 
@@ -14,11 +18,315 @@
 | Reference DDL for integrity-critical tables | ✅ written and **executed** on PostgreSQL 16.15 |
 | Schema validation harness | ✅ 54/54 checks pass (see §4) |
 | Brand references stored in repo | ✅ `docs/brand/references/` |
-| Laravel backend | ❌ not started (Phase 3) |
-| Next.js apps | ❌ not started (Phase 6 / 13) |
-| Flutter apps | ❌ not started (Phase 6 / 8) |
-| VPS, Docker, DNS, TLS, backups | ❌ not started (Phase 2) |
+| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search; plus Phase 6 cart and wishlist; **218 tests pass** on PostgreSQL 16 + Meilisearch 1.11 (see §P6, §P5, §P4, §P3). Not deployed |
+| Next.js apps | 🟡 customer website built and tested locally (Phase 6, see §P6); vendor/admin not started (Phase 13) |
+| Flutter apps | 🟡 customer app and design-system package built and tested (Phase 6, see §P6); vendor/driver apps later. No store build yet (no signing keys) |
+| Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
+| Namecheap VPS configured | ❌ **blocked: no access** |
+| DNS records / real TLS certificates | ❌ blocked: needs VPS IP + DNS access |
+| Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
+
+## P6. Phase 6 progress report: Customer web & mobile
+
+**Status: built and tested locally; awaiting owner approval.** The backend (cart, wishlist), the **customer website** and the **Flutter customer app** are done. Not deployed (no VPS, no app-store accounts).
+
+### What was built
+| Area | What exists |
+|---|---|
+| Cart & wishlist API | Guest carts (hashed `X-Cart-Token`) and account carts, grouped by store with live prices, per-line issues (unavailable, insufficient stock, quantity limit), per-store minimum order, merge on sign-in, daily pruning of old guest carts; wishlist under `/me/wishlist` |
+| Design tokens | `design/tokens.json` is the single source. A generator writes the Tailwind v4 theme (Tailwind's default palette removed, so only brand tokens exist), a typed TS module and `mobile/packages/ui/lib/src/tokens.g.dart`; a drift check fails CI if they are out of date. WCAG AA contrast of every text/background pair is a test |
+| i18n | `web/packages/i18n`: ps (default), fa, en catalogues for every user-facing string, plural rules, Pashto/Dari digits, Asia/Kabul times with the Solar Hijri calendar for ps/fa, AFN formatting from integer minor units. A test keeps the three catalogues' keys identical |
+| API client | `web/packages/api-client`: types generated from the backend OpenAPI spec and strict zod schemas, checked against **responses recorded from the real API** (contract tests) |
+| UI package | `web/packages/ui`: buttons, product card and image (AVIF/WebP `srcset`, explicit size), price with discount, status badge (dot + text), empty/error/skeleton states, quantity stepper, category icons. A lint test bans physical-direction classes (`ml-`, `left-` …) and raw colours anywhere in the web apps |
+| Customer website | `web/apps/customer` (Next.js 16): home, categories, search with filters and sort, product page (offers from several stores, gallery, sale end date), storefront, cart, wishlist, account, SMS sign-in, in **ps / fa / en** with RTL. Language from URL → saved choice → `Accept-Language` → ps. Catalogue pages are cached and refreshed every 60 s |
+| Session security (ADR-11) | The browser never sees an API token. A same-origin BFF (`/bff/*`) keeps the Sanctum token and guest cart token in **HttpOnly `__Host-` cookies**, refuses cross-site writes (Origin check) and forwards the client IP |
+| Fonts | Self-hosted Vazirmatn and Inter, subset by `unicode-range`. **Vazirmatn has no Afghani sign ؋**, so an 800-byte subset of Noto Sans Arabic (OFL) supplies only that glyph; a test checks glyph coverage |
+| Flutter design system | `mobile/packages/ui` (`tolbazar_ui`): generated tokens, Material theme (Vazirmatn + ؋ fallback, line-height 1.7 for ps/fa), Pashto/Dari digits, **Kabul-time Solar Hijri dates and AFN formatting that match the website byte for byte** (tested against ICU output), product card, price, status badge, quantity stepper, empty state. A test bans `left`/`right` layout and raw colours in all mobile code |
+| Flutter customer app | `mobile/apps/customer`: home, search (sort, in-stock, category), product (offers from several stores, sale end, add to cart, save), storefront, cart (per store, issues, minimum-order shortfall, checkout disabled until Phase 7), wishlist, SMS sign-in with guest-cart merge, account with language switch; ps / fa / en. **Its ps/fa/en text is generated from the web catalogues** (one source of truth). Tokens are kept in the platform keystore; release builds are HTTPS-only |
+
+### Exit criteria (measured 2026-12-03)
+| Criterion | Result |
+|---|---|
+| Lighthouse mobile performance ≥ 85, throttled 3G | ✅ **home 95, product page 93** (median of 3; 300 ms RTT, 700 kbps, 4× CPU; LCP 1.5 s / 2.4 s, CLS 0). `pnpm lighthouse` |
+| RTL visual tests | ✅ Playwright, Pixel 7: `dir`/`lang`, no horizontal overflow on every page, Arabic-script line-height 1.7, fonts loaded, wordmark side, screenshot baselines for home and product in ps / fa / en |
+| Flutter widget tests | ✅ **48 passing**: design system 29 (theme, RTL mirroring, dates vs ICU, money vs the website), customer app 19 (every tab in ps/fa/en at 412 and 320 px without overflow, search, product → guest cart, cart minimum order, sign-in with wrong/right code and cart merge, sign-out offline, language switch, offline errors), against responses recorded from the real API |
+
+### Test results (2026-12-03)
+- Backend: **218 passed, 0 failed** (with real Meilisearch). Pint passes. OpenAPI unchanged since the cart export.
+- Web: tokens 10, i18n 13, api-client 21, ui 13, customer app 12 unit tests (**69 passed**); typecheck clean; **16/16 Playwright end-to-end tests** (RTL and visual per locale; guest cart; SMS sign-in with a wrong then right code, cart merge, wishlist, sign-out; cross-site BFF write refused; tokens not readable by JavaScript).
+- Edge Nginx smoke test with a stand-in upstream: **28/28**, incl. the new site-origin `/storage/media/` route.
+- Flutter: `tolbazar_ui` **29 passed**, customer app **19 passed**, `flutter analyze` clean on both. **Not verified here:** an Android/iOS build (no Android SDK or Xcode in this environment). The new `mobile` CI workflow builds a debug APK.
+
+**Bugs found while testing (all fixed, each with a regression test):**
+1. **Rate limits leaked across routes.** Every unnamed `throttle:N,M` shared one counter per client, so browsing could lock a user out of the cart or OTP. Each limiter now has its own key.
+2. `search:reindex` failed on a second run (Meilisearch index create/delete are asynchronous).
+3. Behind a proxy, the API saw the proxy's IP. `TRUSTED_PROXIES` added.
+4. The production session cookie was not cleared at sign-out (`__Host-` cookies must be cleared with `Secure`).
+5. The locale redirect caught `/storage/media/` image URLs.
+6. Lighthouse 81 → 95 on home: deal images were lazy-loaded above the fold. Product page 81 → 93: the main photo now preloads from `<head>`, and the 6 KB stylesheet is inlined (one 3G round trip saved).
+7. Pashto dates on the website showed a stray Latin era marker ("AP ۱۴۰۵ …", from ICU); removed.
+8. Flutter: Pashto had no Cupertino (iOS menu) strings, so the app failed to localize; product cards overflowed with long Pashto names (fixed-height grid); the filter bar overflowed on narrow phones; parallel loads hid the "offline" message behind a generic error.
+
+### Decisions and deviations (please review)
+1. **danger colour darkened to #D03F3F** (was #D64545) so white text on it passes WCAG AA; chips on `primary-soft` use the `text` colour; status badges are a dot plus a text label (DESIGN_SYSTEM.md §3).
+2. **Product photos load from the site's own origin** (`MEDIA_URL=https://tolbazar.com/storage/media`, edge route added) instead of `api.tolbazar.com`.
+3. **Lighthouse uses DevTools throttling.** The default "simulate" mode reported 80 for the product page against the local server (simulated LCP 5.0 s vs 2.4 s measured), a known limitation when every request finishes before first paint. Both modes are in the script.
+4. **Checkout is not in Phase 6.** The cart shows a disabled "checkout soon" button (Phase 7).
+5. Demo catalogue for development and tests: `DemoCatalogSeeder`, **labelled DEMO DATA, refuses production**, with flat-colour placeholder images (not product photos).
+6. Product images are served as the API's own WebP/AVIF renditions (Next image optimisation off), so no second resizing pipeline runs on the VPS.
+7. **Mobile app id `com.tolbazar.customer`**; launcher name "ټول بازار" (ps/fa) / "TolBazar" (en).
+8. iOS copy/paste menus in Pashto use the **Dari** strings (Flutter has none for Pashto).
+9. English in the app uses the platform font (Roboto / San Francisco) until an Inter TTF is added; Pashto and Dari use Vazirmatn as on the web.
+10. The app shows money as the API formats it; only the "add X more" amount is formatted on the device, with the same rules as the website.
+
+### Needs the project owner
+1. **Native-speaker review** of the Pashto and Dari UI text (`web/packages/i18n/messages/{ps,fa}.json`).
+2. Approve the **danger colour change** (#D64545 → #D03F3F) and the other proposed colours (pending orange, accessible grey).
+3. **Logo files** (the header uses the text wordmark "ټول بازار" until then) and an **app icon** (the Flutter default icon is still in place).
+4. For store releases later: Google Play and Apple developer accounts, and signing keys (never in git).
+5. Review the results above and **approve Phase 6** (or request changes) before Phase 7 (checkout, orders, payments).
+
+## P5. Phase 5 progress report: Catalog & Inventory
+
+**Status: approved 2026-12-03.** Not deployed (no VPS). Images use the VPS disk, as decided on 2026-12-03.
+
+### What was built
+| Area | What exists |
+|---|---|
+| Categories | The **13 categories from the brief** are seeded (ps/fa/en names, icon, vertical). Admins with `categories.manage` (admin_super, admin_ops) create subcategories (max 3 levels, no cycles), rename, reorder, set a default commission (basis points, stored as data for Phase 9) and deactivate. Categories are never deleted. Public tree `GET /categories` (ETag) and `GET /categories/{slug}` with breadcrumb and attributes |
+| Category attributes | Typed attributes per category (text, number, select, multiselect, yes/no; unit; required; filterable), **inherited by subcategories**. Product values are validated against them |
+| Products | Vendor CRUD under `/vendor/businesses/{b}/products`: translatable name/description, brand, condition, attributes, unique slug per business, soft delete. Variants (SKU, attributes such as colour/size, barcode, weight; one default). **Workflow:** draft → submit → admin approves / rejects with reason (`products.review`: admin_super, admin_ops, admin_moderator). Submitting lists what is missing (business approved, active category, variant, photo, required attributes). Changing reviewed content or photos of an approved product sends it back to review and takes it off sale meanwhile. Review history is append-only |
+| Photos | JPEG/PNG/WebP ≤ 8 MB, 300 px to 40 MP (checked **before** decoding). Re-encoded to WebP in 320 / 800 / 1600 px, so **EXIF/GPS never reaches the public disk**; EXIF rotation applied first. Max 10 per product. Stored on the configurable `media` disk |
+| Offers & prices | An offer is one variant sold at one store: price and optional compare-at price in **integer minor units** (no floats), active flag, max per order. **Composite foreign keys make an offer with another business's store, product or variant impossible in the database** |
+| Stock | Per offer: on hand, reserved, low-stock threshold, "don't track" for made-to-order items. Vendor endpoints: receive, return, damage, signed adjust, stock-take (`set_on_hand`), optimistic `expected_version`, low-stock filter, movement history |
+| Stock invariants (DB-enforced) | `on_hand ≥ 0`, `reserved ≥ 0`, `reserved ≤ on_hand` (CHECKs); **`on_hand` can only change by inserting an `inventory_movements` row** (trigger applies it and records `on_hand_after`; direct updates are refused); movements are append-only and their sign must match their type |
+| Reservations | `StockLedger` contract for Phase 7 checkout: reserve many lines all-or-nothing (locks in id order), commit (becomes a sale), release, expire (`inventory:expire-reservations`, every minute). Idempotent commit/release |
+| Discounts | Vendor-funded: whole business, store, category (incl. subcategories), product or variant; percent (basis points) or fixed; start/end; max uses; active flag. **One best discount per offer, never stacked**; percent rounds down to the minor unit; price never below 0. Computed with brick/money |
+| Search | Meilisearch driver (production), PostgreSQL full-text fallback driver, in-memory driver for tests only (refused in production). One result per store + product. Filters: text, category (incl. subcategories), province, store, price range (discounted price), in stock, condition; sorts: relevance, price, newest. Typo-tolerant. Kept fresh from **outbox events** (product, offer, stock availability, discount, store and business status changes) and `search:refresh-discounts` (discounts that start/end on their own). `search:reindex` rebuilds into a temporary index and swaps it in, with no empty window |
+| Public catalog | `GET /products`, `GET /products/{uuid}` (content + all offers, cheapest in-stock first), `GET /stores/{slug}/products`. **Visibility is one rule in one place** (the `search_offers` view): offer, variant and product live, store active, business approved. Results are always re-read from live data, so anything hidden since the last index update never shows. Exact stock is not exposed, only a "few left" hint |
+| Module boundaries | New modules `Catalog`, `Inventory`, `Search`. Cross-module access goes only through contracts: `Vendor\Contracts\VendorTenancy`, `Catalog\Contracts\ProductCatalog`, `Inventory\Contracts\{StockLedger, OfferPricing}`. The arch test passes |
+
+### Test results (2026-12-03, PostgreSQL 16.4 + PostGIS, Meilisearch 1.11)
+**208 passed, 0 failed (3,551 assertions)** with Meilisearch configured. Without `MEILISEARCH_TEST_HOST` the real-Meilisearch test is skipped (207 passed, 1 skipped). CI now starts a Meilisearch service, so it runs there. Pint passes. OpenAPI regenerated (69 paths).
+
+| Suite | Covers |
+|---|---|
+| `Catalog/ProductTest` | **Scenario 4** end to end: create product with two variants → submit refused without photo → upload photo (WebP renditions verified byte-level, 320 px) → submit → admin queue → approve → offer with stock → outbox → found by search in en and fa, by category, product page with offer. Plus: re-review and de-listing on content change, edit lock during review, rejection needs reason, required/unknown/invalid attributes, bad images (PDF named .jpg, too small) store nothing, role matrix, archive/restore/delete rules, append-only approvals |
+| `Inventory/StockInvariantTest` | **Stock invariants**: direct `on_hand` writes, negative stock, reserved > on hand, wrong-sign movements all refused by PostgreSQL; ledger append-only; reserve/commit/release incl. idempotency; all-or-nothing multi-line reservations; expiry; and a **300-step randomized sequence** checking after every step that `on_hand = Σ movements`, `reserved = Σ active reservations` and `0 ≤ reserved ≤ on_hand` |
+| `Inventory/OfferAndDiscountTest` | Offer creation and duplicate guard, stock endpoint incl. version conflict and movement history, integer-only prices, compare-at rule, another business's variant refused (API and DB), closed store, best-discount selection and rounding, scheduling and deactivation, discount validation, staff read-only |
+| `Catalog/CatalogTenantIsolationTest` | **Rule 8**: all **26** new vendor routes return 404 for another business's products, variants, images, offers, stock and discounts, including mixed IDs; nothing of the other business changes |
+| `Catalog/CategoryTest` | 13 seeds and order, ps default, ETag; subcategories, depth and cycle limits, inherited attributes, deactivation hides the subtree, audit; permission checks |
+| `Search/BrowseTest` | Filters, sorts, pagination; paused store / suspended business / stale index never shown; re-index on stock-out and discount; PostgreSQL fallback engine (incl. Pashto and an injection-looking query); exact Meilisearch requests (faked HTTP); and a **real Meilisearch** round trip (rebuild + swap, typo tolerance, filters, sort) |
+
+**Also verified by hand** as the least-privilege `tolbazar_app` role, with the real Meilisearch container: product and offer created through the services, a direct `on_hand` update refused (42501), outbox dispatched to the index, then via `php artisan serve`: `GET /products?q=green tea`, a Pashto query returning `د ازموینې چای` at `؋ ۱۵۰`, and the product page. `tolbazar_app` has DML on all new tables and `SELECT` on the view; no DDL.
+
+**Bugs found while testing:** the inventory insert guard compared against a missing old row; empty attribute objects were stored as JSON arrays (fixed with a `JsonObject` cast); the PDF-as-image and stale-index cases behaved correctly only after the fixes listed in the tests.
+
+### Decisions and deviations (please review)
+1. **AVIF is generated only when the PHP build supports it.** This development PHP's GD has WebP but no AVIF. The code adds AVIF automatically when available; the production PHP image should be built with libavif. WebP alone covers all current browsers and Android.
+2. The **original upload is not kept**, only the re-encoded renditions (largest 1600 px). This is what removes location metadata from vendors' phone photos.
+3. Discounts gained a **`business`** scope (whole shop). Percent values are basis points. `max_uses` is counted once orders exist (Phase 7).
+4. **Coupons and wishlists move to Phases 7 and 6** (checkout and the customer app), where they are used. Their tables are designed in `DATABASE_SCHEMA.md`.
+5. `categories.attribute_schema` is replaced by the `product_attributes` table (inherited down the tree).
+6. Reservations reference their owner generically (`reference_type` / `reference_id`) until the checkout and order tables exist (Phase 7).
+7. Stock changes are for owners and managers; staff can view. Allowing store-assigned staff to receive stock can be added later.
+8. Search shows the **discounted** price and filters on it (Meilisearch). The PostgreSQL fallback filters and sorts on the base price. The index may lag up to one minute (outbox schedule), but listings are always rebuilt from live data.
+9. A public product page returns 404 unless at least one active store of an approved business sells it.
+10. Limits (adjustable): 10 photos and 100 variants per product, 8 MB per photo, search page size ≤ 60, first 200 pages.
+
+### Needs the project owner
+1. Review the decisions above and **approve Phase 5** (or request changes) before Phase 6 (customer web & mobile).
+2. **Native-speaker review** of the 13 category names and the new problem titles (`backend/lang/{ps,fa}/problems.php`, category seeds in the Catalog migration).
+3. Before real vendors upload: add the `media` (product photos) and `documents` volumes to the backup job (`BACKUP_RECOVERY.md`).
+4. Still open: SMS provider, VPS/DNS, off-site backup storage.
+
+## P4. Phase 4 progress report: Vendor & Store Management
+
+**Status: approved 2026-12-03.** Not deployed (no VPS).
+
+### What was built
+| Area | What exists |
+|---|---|
+| Vendor onboarding | A person signs in to the vendor app, sets a password and applies. The business starts as `draft`. They upload verification documents and submit (`pending_review`). Admin approves, or rejects with a reason (they can fix and resubmit). Admin can also suspend and reinstate. Legal details lock during review and after approval. Max 3 open applications per owner |
+| Documents | PDF/JPEG/PNG/WebP ≤ 10 MB. The **type is detected from the file content**, not the name. Stored privately with a SHA-256. Admins review each document and their views are audited |
+| Team | Roles owner / manager / staff. Owners invite by phone; managers can invite staff only. The invitee gets an SMS and must **accept**. Managers must have a password to accept. Removing a member removes their store assignments |
+| Vendor-app login | Staff and applicants: SMS code. **Owners and managers: password + second factor** (SMS code, or TOTP if enrolled). This follows SECURITY_POLICY. Identity stays independent via an `AppLoginGuard` contract |
+| Stores (branches) | Name in ps/fa/en, slug, phone, province, address, map pin, pickup / platform-delivery flags, minimum order, prep time. Status draft / active / paused / closed. **To go active:** business approved + hours for all 7 days + at least one fulfilment method; the error lists what is missing |
+| Hours | Afghan week (0 = Saturday … 6 = Friday); closed days; open past midnight |
+| Vendor delivery settings | Flat fee, or base + per-km; optional free-over threshold; radius; time window. Validated by the API and by DB CHECKs. These are the vendor's own fee rules, stored as data (rule 5) |
+| Store staff | Members assigned per store (manager / cashier / packer). **Composite foreign keys make assigning another business's member impossible in the database** |
+| Storefront | `GET /stores/{slug}` shows only an active store of an approved business, with no private business data |
+| Admin | Review queue, details, approve / reject / suspend / reinstate, document review and download. Needs the `businesses.review` permission (admin_super, admin_ops). Every action is audited and published as an outbox event |
+| Shared | Localized money display via brick/money (e.g. `؋ ۱٬۱۰۰` in ps/fa), translatable-field helper and rule; phone helpers moved to the kernel so modules don't reach into Identity |
+
+### Test results (2026-12-03, PostgreSQL 16.4 + PostGIS)
+**150 passed, 0 failed (687 assertions)**. This is the 110 Phase 3 tests plus 40 new ones. Pint passes. The OpenAPI spec is regenerated (41 paths).
+
+| Suite | Covers |
+|---|---|
+| `VendorOnboardingTest` | **Scenario 2** end-to-end: SMS sign-in → password → apply → document → submit → admin queue → document view → approve → event + audit. Plus: reject with reason → fix → resubmit; status machine (no approving drafts or suspended businesses, etc.); admin permission (admin_support refused, customer token refused); a PHP file named `.pdf` rejected; owners refused SMS-only login, then password + SMS works; per-owner limit; tax number encrypted at rest |
+| `StoreTest` | **Scenario 3**: create store → hidden publicly → activation blocked with the exact missing items → hours → active → public storefront without private data → hidden again when the business is suspended. Plus: fulfilment requirement, delivery-fee validation (API and DB CHECK), slug/location/translation/hours validation, closed stores stay closed |
+| `TenantIsolationTest` | **Rule 8 / scenario 22**: all 21 business-scoped routes return **404** to another vendor; mixed IDs (my business + their store/document/member) → 404; DB rejects cross-business store staff under both forged variants; guests 401, customer tokens 403, pending invitees 404; role matrix (staff, manager limits); invitation consent flow; store staff assignment |
+
+**Also verified by hand:** through `php artisan serve` as the least-privilege **`tolbazar_app`** DB role: vendor-app sign-in → set password → apply → upload a PDF → submit → create a store. The DB check confirmed `tolbazar_app` has DML on all new tables and no DDL rights.
+
+**Bugs found while testing:** delivery settings failed to save (mass-assignment), and a new document's status came back empty until reloaded. Laravel's `UploadedFile::fake()` takes the MIME type from the file name, which would have hidden a content-check bug; tests now use real temporary files.
+
+### Decisions and deviations (please review)
+1. Vendor endpoints are **nested under `/vendor/businesses/{b}/…`**, including stores, instead of `/vendor/stores/{s}`. The business in the path makes tenant scoping explicit.
+2. **Vendor-owned drivers move to Phase 8** with delivery assignment. The roadmap lists them under Delivery; the Phase 1 API table had put them in 3.2.
+3. Applying needs a **password** on the account, because owners must sign in with password + code. Applying is done from the vendor app.
+4. Businesses have **no slug**; public pages use store slugs. Store category, logo and banner arrive with the catalog and object storage (Phase 5).
+5. Vendor delivery fees: `flat` and `by_distance` now; `by_zone` waits for delivery zones (Phase 8).
+6. Documents are kept on the VPS's private disk until an object-storage provider is chosen (question 7). They **must be added to the backup job** before real vendors upload (`BACKUP_RECOVERY.md`).
+7. Limits: 3 open businesses per owner, 50 stores and 50 members per business, 20 documents per business. These are adjustable.
+
+### Needs the project owner
+1. Review the decisions above and **approve Phase 4** (or request changes) before Phase 5 (catalog & inventory).
+2. **Object storage** choice (question 7): needed for product images in Phase 5.
+3. Still open: SMS provider, native-speaker review of ps/fa strings (new: `backend/lang/{ps,fa}/vendor.php` and problem titles).
+
+## P3. Phase 3 progress report: Backend & Authentication
+
+**Status: done locally; waiting for owner review.** Nothing is deployed (no VPS yet). OTP codes are not sent as real SMS yet: no provider is chosen (question 6).
+
+### What was built (`backend/`, Laravel 13 on PHP 8.3)
+
+| Area | What exists |
+|---|---|
+| Module layout | `app/Modules/{Shared,Geography,Identity}`, each with its own routes, migrations, contracts and service provider. An architecture test fails the build if a module reaches into another module's internals |
+| Shared kernel | RFC 9457 `problem+json` errors with stable codes and titles in ps/fa/en; validation errors returned as codes (`{"phone":["PHONE_INVALID"]}`); request id (UUIDv7) in `X-Request-Id` and `trace_id`; `Accept-Language` → `ps-AF` (default) / `fa-AF` / `en` with `Content-Language`; UUIDv7 public ids (internal ids never serialized); append-only, monthly-partitioned `audit_logs` with secret redaction; transactional **outbox** + idempotent consumers (`processed_events`); SMS abstraction |
+| Identity | Phone + SMS-code login/registration; per-device Sanctum tokens whose single ability is fixed by app (`customer:*`, `driver:*`, `admin:*`) with per-app lifetime (60 d mobile, 30 d web, 12 h admin); device sessions (list / revoke one / log out all); suspended or deleted users lose access immediately; profile + preferred language; phone change verified on the new number; FCM push-token registration; delivery addresses (map pin inside Afghanistan + required landmark + province); global roles (spatie); admin login = password + TOTP with replay protection; `identity:create-admin` CLI bootstrap |
+| Geography | 34 provinces (ISO 3166-2:AF codes; ps/fa/en names) with a cached, ETag-enabled `GET /geo/provinces` |
+| API spec | OpenAPI 3.1 generated from code: `backend/openapi/openapi.json` (15 paths). CI fails if it is stale |
+| CI | `.github/workflows/backend.yml`: Pint style, Pest on PostGIS 16 + Redis, OpenAPI drift check. ⚠️ Not yet run on GitHub (see the PR/Actions sync issue in §P2) |
+
+### OTP / login security controls (each one has a test)
+- Codes are 6 digits, valid 5 minutes, and stored only as an HMAC; the plaintext is never in the database.
+- At most 5 wrong attempts per code. The counter is committed even on failure. Then the code is dead, even the right one.
+- A code works once, and a new code cancels the previous one.
+- Limits: 60 s resend cooldown, 5 codes/phone/hour, 20 codes/IP/hour, 60 verifications/IP/hour; `429` + `Retry-After`.
+- The request response is identical for registered and unknown numbers, so accounts can't be enumerated.
+- The admin app can't be reached through SMS login; driver-app login needs the `platform_driver` role.
+- Admin password guessing is limited to 10/hour per login+IP. The error is the same for a wrong password, an unknown user and a non-admin.
+- The `log` and `array` SMS drivers (dev/test only) **refuse to start when `APP_ENV=production`**.
+
+### Test results (run 2026-12-03, PostgreSQL 16.4 + PostGIS, `php artisan test`)
+**110 passed, 0 failed (451 assertions)**. Pint style check passes.
+
+| Suite | Covers |
+|---|---|
+| `OtpRegistrationTest` | **Scenario 1**: register + verify phone, outbox event and audit row written, UUIDv7, 8 number formats incl. Persian/Arabic digits, invalid numbers, hashed storage, no enumeration, wrong/expired/reused/superseded codes, cooldown, phone and IP caps, suspended user, driver role, admin app blocked, localized titles and SMS |
+| `AuthorizationTest` | **Scenario 22 (identity endpoints)**: 12 protected endpoints → 401; another user's address (read/update/delete) and session → **404**; malformed ids → 404 not 500; wrong-app token → 403 `TOKEN_ABILITY_MISSING`; suspended, deleted, expired, logged-out tokens refused; no ids or secrets in `/me` |
+| `ProfileAndAddressTest` | profile, addresses (default handling, Afghanistan bounds, province, landmark, 20-address cap), phone change (login code can't be reused for it), push tokens, provinces + ETag |
+| `AdminLoginTest` | password + TOTP, admin-only 12 h token, identical errors, rate limit, missing 2FA enrolment, wrong-code limit, TOTP replay and challenge reuse rejected, CLI bootstrap (secret encrypted at rest) |
+| `KernelTest` | outbox exactly-once with re-delivery, retry then failed state, audit UPDATE/DELETE blocked by the DB, monthly partition routing, 404/405/500 problem bodies with no internal details, request id = trace_id |
+| Unit / Arch | locale negotiation, phone normalisation, SMS driver refusal in production, outbox outside a transaction refused, module boundaries, no debug calls, no `env()` outside config |
+
+**Also verified by hand:** the full flow (request code → read it from the dev SMS log → verify → create address → logout) through `php artisan serve` while connected as the least-privilege **`tolbazar_app`** role (DML only). It works without DDL rights.
+
+**Also verified (Redis queue):** an OTP request queues `SendSmsJob` on the Redis `sms` queue without sending inline; `php artisan queue:work redis --queue=sms` then delivered it, to the dev log driver. Deploy note: the worker must listen on `sms` as well as `default`.
+
+**Bugs found while testing:**
+1. Profiles were created without `user_id`: the field isn't mass-assignable.
+2. Laravel turned Sanctum's missing-ability error into a generic 403. The renderer now unwraps it to `TOKEN_ABILITY_MISSING`.
+3. The test client reused the authenticated user across requests, which hid cross-user checks. The base `TestCase` now resets guards per request, and those tests now really prove 404s.
+4. The audit-partition job was scheduled under the DML-only role and would fail on the server. It now runs in the deploy step, 12 months ahead.
+
+### Decisions and deviations from the Phase 1 docs (please review)
+1. **Vendor roles are not in spatie.** `vendor_owner/manager/staff/driver` will live in `business_members` (Phase 4), so a person can hold different roles in different businesses. spatie holds only global roles.
+2. `register` is an alias of `login`: one code flow, and the account is created on first verification. This avoids leaking which numbers are registered.
+3. Added `POST /auth/two-factor/verify`, `POST /auth/logout-all`, `POST /me/phone/otp`, `POST /me/phone`. Phone numbers are limited to **Afghan mobiles (+93 7…)**.
+4. Staff password login is **admin-only for now**. Vendor owner/manager password + OTP arrives with business memberships in Phase 4.
+5. Addresses store **province only**. District/neighbourhood tables exist but are empty until a trustworthy district list is supplied or sourced.
+6. Device "last seen" comes from the token's `last_used_at` instead of a separate column.
+7. KYC upload (`/me/verifications`) moves to Phase 5, together with object storage.
+8. The spec file is `openapi.json` (OpenAPI 3.1), not YAML.
+
+### Needs the project owner
+1. **SMS provider** (question 6). Without it, OTP works only with the dev log driver. Production refuses to start without a real one.
+2. **Native-speaker review** of Pashto/Dari strings: `backend/lang/{ps,fa}/*.php` and province names. Machine-quality drafts need checking before launch.
+3. Review the decisions above, then **approve Phase 3** or request changes.
+
+### Not done in Phase 3 (honest list)
+- No real SMS sending (blocked on the provider).
+- Not run on GitHub Actions yet.
+- No load testing; that is Phase 14.
+
+## P2. Phase 2 progress report: Namecheap VPS & Infrastructure
+
+**Status: IN PROGRESS. Every server-independent deliverable is built and tested. The on-server steps are blocked on access.**
+
+### Done and verified locally (2026-12-01)
+
+| Deliverable | Files | Verification |
+|---|---|---|
+| Read-only VPS inspection | `infra/scripts/vps-inspect.sh` | ran on Ubuntu 24.04; all 13 sections produced; no changes |
+| Server hardening (dry-run by default) | `infra/scripts/vps-harden.sh` | shellcheck clean. Dry run produced a 35-action plan and **modified 0 files**. ⚠️ `--apply` can only be verified on the real VPS (this container has no systemd) |
+| Data stack (PostgreSQL 16 + PostGIS, Redis 7.2, Meilisearch 1.11) | `infra/compose/stack/`, `infra/scripts/stack.sh` | all services healthy; 17 security checks passed (below) |
+| Edge Nginx (5 prod + 4 staging hosts) | `infra/compose/edge/`, `infra/scripts/edge.sh` | `nginx -t` ok; **30/30 smoke checks** (`infra/tests/edge-smoke.sh`) |
+| Let's Encrypt issue/renew | `infra/scripts/tls-issue.sh`, `infra/systemd/tolbazar-certbot-renew.*` | ⚠️ not run: needs public DNS pointing at the VPS |
+| Encrypted off-site backups + restore drill | `infra/backup/`, `infra/systemd/tolbazar-backup@.*` | backup → restore round trip passed; restored data md5-identical; tamper / wrong-key / private-key-on-server cases all rejected |
+| CI | `.github/workflows/infra.yml` | YAML and Compose configs validate locally. ⚠️ first GitHub run is pending push |
+| Runbooks | `NAMECHEAP_DEPLOYMENT.md`, `BACKUP_RECOVERY.md` | none |
+
+**Stack security checks (all PASS):**
+- Required extensions are installed.
+- The app role can read and write data but **cannot create or drop tables**.
+- The read-only role cannot write.
+- Wrong passwords are rejected over the network **and** on in-container loopback.
+- Redis rejects unauthenticated commands, uses `noeviction` and AOF.
+- The data network is `internal` with no internet route.
+- Meilisearch requires its master key.
+
+**Edge checks (30/30 PASS):**
+- HTTP→HTTPS redirects preserve the path; ACME challenges are reachable.
+- Honest 503 "coming soon" for undeployed apps; RFC 9457 JSON on the API.
+- HSTS, nosniff, frame-deny and request-id headers present; Nginx version hidden.
+- `noindex` on vendor, admin and staging; the public site stays indexable.
+- `www`→apex redirect; unknown hosts get their TLS handshake refused.
+- Staging web needs basic auth; the staging API needs `X-Staging-Key`.
+- OTP endpoint returns 429 after its burst.
+- Routing reaches a live upstream with request-id forwarding, and falls back to 503 when the upstream disappears.
+
+**Bugs found and fixed while testing:**
+1. The official PostgreSQL image trusts all loopback connections. `pg_hba` now requires passwords for every role except `postgres` on the local socket.
+2. A duplicate `proxy_read_timeout` stopped Nginx from starting.
+3. Error pages dropped the `noindex` header (Nginx `add_header` inheritance). Moved it to a host map.
+4. The restore drill compared against a database pre-populated by the image's init. It now restores into a clean `template0` database.
+
+### Decisions made in Phase 2
+- **One edge Nginx + one Compose project per environment** (`tolbazar-prod`, `tolbazar-staging`). Only Nginx publishes ports.
+- **Staging is protected:**
+  - web apps by basic auth
+  - the API by an `X-Staging-Key` header, because basic auth would clash with Bearer tokens
+- **Least-privilege DB roles:** `tolbazar_owner` (migrations), `tolbazar_app` (DML only, 30 s statement timeout), `tolbazar_readonly`.
+- **Redis uses `noeviction`:** evicting keys would silently drop queued jobs.
+- **Backups:**
+  - every 6 h, `age`-encrypted with a public key only; the private key stays off the server
+  - off-site via `rclone`; 35-day retention
+  - **WAL/PITR (RPO ≤ 5 min) is a Phase 9 entry criterion** before live payments
+- **DNS cut-over is staged.** API, dashboard and staging subdomains first. The apex and `www` keep the Netlify page until the customer site exists.
+- **Edge certificates:** a self-signed placeholder, generated on the host, lets Nginx start before Let's Encrypt issuance; the stock `nginx` image is kept.
+
+### Blocked: needs project owner
+1. **VPS access:**
+   - Run `infra/scripts/vps-inspect.sh` (read-only) and send the output, **or**
+   - add the dev team's SSH public key to the server.
+2. **DNS access:** where are tolbazar.com's nameservers managed (Namecheap, Netlify, other)?
+3. **Off-site backup storage:** choose an S3-compatible provider in a different company and region from the VPS, with object lock/versioning.
+4. **Backup encryption key:** generate it on your laptop (`age-keygen`) and keep 2 offline copies (see `BACKUP_RECOVERY.md` §4).
+5. **Let's Encrypt contact e-mail** for expiry notices.
+
+### Remaining Phase 2 steps once unblocked
+- Inspect, then harden (`--apply`) and confirm deploy-user SSH login.
+- Bring up the prod and staging stacks, then the edge.
+- Add DNS records for the subdomains and issue staging/prod certificates (prod once DNS allows).
+- Enable the backup and renewal timers.
+- Run the first off-site backup and the first restore drill against real storage.
+- Run `edge-smoke.sh` against the VPS IP with `INSECURE=0`.
+- Then the Phase 2 completion report → owner approval → Phase 3.
 
 ## 2. Environment inspection (Phase 1, step 1)
 
@@ -90,7 +398,7 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 1. **Approve Phase 1** design, including the table consolidations in `DATABASE_SCHEMA.md` §1?
 2. **Namecheap VPS access:** please provide SSH access (key-based) or the VPS plan details. Also: is the domain registered at Namecheap, and can DNS be managed there?
 3. **Logo:** is the infinity-style mark in the dashboard reference TolBazar's logo? Please supply the official logo files (SVG preferred). Until then the text wordmark ټول بازار is used.
-4. **Proposed colours** for pending (orange #E8912D), danger (red #D64545) and the accessible grey #6E6E6E: approve or supply alternatives.
+4. **Proposed colours** for pending (orange #E8912D), danger (red #D03F3F, darkened from #D64545 for AA contrast) and the accessible grey #6E6E6E: approve or supply alternatives.
 5. **Payment providers:** which mobile-money or bank gateways does TolBazar have (or plan) contracts with?
 6. **SMS provider** for OTP: an existing account, or should we evaluate options?
 7. **Object storage / CDN:** which S3-compatible provider, or start with VPS disk for the pilot?
@@ -109,4 +417,12 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 ## Approval log
 | Phase | Approved by | Date |
 |---|---|---|
-| 1 | *pending* | none |
+| 1 | Project owner (chat approval; PR #1 open, not yet merged) | 2026-12-01 |
+| 2 | *paused: no VPS yet (owner, 2026-12-03)* | none |
+| 3 (start) | Project owner approved starting Phase 3 locally while Phase 2 is paused | 2026-12-03 |
+| 3 | Project owner (chat: "Approve, start Phase 4"), accepting the Phase 3 decisions/deviations listed in §P3 | 2026-12-03 |
+| 4 (start) | Same approval | 2026-12-03 |
+| 4 | Project owner (chat: "Approve, start Phase 5"), accepting the Phase 4 decisions in §P4 | 2026-12-03 |
+| 5 (start) | Same approval. Storage decision: **VPS disk for now**, S3-compatible later by configuration | 2026-12-03 |
+| 5 | Project owner (chat: "Approve, start Phase 6"), accepting the Phase 5 decisions in §P5 | 2026-12-03 |
+| 6 (start) | Same approval | 2026-12-03 |

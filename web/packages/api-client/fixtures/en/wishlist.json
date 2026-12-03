@@ -1,0 +1,42 @@
+{
+  "data": [
+    {
+      "offer_uuid": "01a23a46-54e7-7d74-a342-aa9db7055e11",
+      "available": true,
+      "listing": {
+        "offer_uuid": "01a23a46-54e7-7d74-a342-aa9db7055e11",
+        "product": {
+          "uuid": "01a23a46-54de-706e-b7ac-f8e511d45844",
+          "slug": "e2e-tea-eiyv",
+          "name": "E2E Green Tea",
+          "brand": null,
+          "condition": "new",
+          "image": null
+        },
+        "variant": {
+          "uuid": "01a23a46-54e3-73ca-b8a5-06a1e33d57bc",
+          "attributes": {}
+        },
+        "store": {
+          "uuid": "01a23a46-54ce-746a-bf12-c93b1fe1e960",
+          "slug": "e2e-w6n2io",
+          "name": "E2E Store",
+          "province_code": "AF-KAB"
+        },
+        "price": {
+          "current": {
+            "amount": 15000,
+            "currency": "AFN",
+            "formatted": "AFN 150"
+          },
+          "compare_at": null,
+          "discount_ends_at": null
+        },
+        "in_stock": true,
+        "low_stock": false,
+        "max_per_order": null
+      },
+      "saved_at": "2026-12-03T12:15:19Z"
+    }
+  ]
+}

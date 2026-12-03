@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+// Generates the Flutter customer app's ARB files from the web message catalogues, so
+// ps / fa / en wording has one source of truth (messages/*.json):
+//   mobile/apps/customer/lib/l10n/app_{en,ps,fa}.arb
+// - keys: dots become underscores (cart.issue.UNAVAILABLE → cart_issue_UNAVAILABLE)
+// - `x.one` / `x.other` pairs become one ICU plural `x`; inside it `{count}` is shown as
+//   `{countText}` so the app can pass the number with Pashto/Dari digits
+// - every other placeholder is a String (the app formats numbers and dates first)
+// `--check` exits 1 when a generated file is out of date (tests and CI).
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, '../../../..');
+const outDir = resolve(root, 'mobile/apps/customer/lib/l10n');
+const locales = ['en', 'ps', 'fa'];
+
+function flatten(obj, prefix = '', out = {}) {
+  for (const [k, v] of Object.entries(obj)) {
+    if (v && typeof v === 'object') flatten(v, `${prefix}${k}.`, out);
+    else out[`${prefix}${k}`] = v;
+  }
+  return out;
+}
+
+function arb(locale) {
+  const flat = flatten(JSON.parse(readFileSync(resolve(here, `../messages/${locale}.json`), 'utf8')));
+  const out = { '@@locale': locale };
+  const plurals = new Map();
+  for (const [key, text] of Object.entries(flat)) {
+    const m = key.match(/^(.*)\.(zero|one|two|few|many|other)$/);
+    if (m) {
+      if (!plurals.has(m[1])) plurals.set(m[1], {});
+      plurals.get(m[1])[m[2]] = text;
+      continue;
+    }
+    const name = key.replaceAll('.', '_');
+    out[name] = text;
+    const params = [...text.matchAll(/\{(\w+)\}/g)].map((p) => p[1]);
+    if (locale === 'en' && params.length) {
+      out[`@${name}`] = { placeholders: Object.fromEntries(params.map((p) => [p, { type: 'String' }])) };
+    }
+  }
+  for (const [key, forms] of plurals) {
+    const name = key.replaceAll('.', '_');
+    const branches = Object.entries(forms)
+      .map(([form, text]) => `${form === 'zero' ? '=0' : form}{${text.replaceAll('{count}', '{countText}')}}`)
+      .join(' ');
+    out[name] = `{count, plural, ${branches}}`;
+    if (locale === 'en') {
+      out[`@${name}`] = { placeholders: { count: { type: 'int' }, countText: { type: 'String' } } };
+    }
+  }
+  return `${JSON.stringify(out, null, 2)}\n`;
+}
+
+const check = process.argv.includes('--check');
+let stale = 0;
+for (const locale of locales) {
+  const file = resolve(outDir, `app_${locale}.arb`);
+  const content = arb(locale);
+  if (existsSync(file) && readFileSync(file, 'utf8') === content) continue;
+  if (check) {
+    console.error(`stale: ${file}`);
+    stale++;
+  } else {
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(file, content);
+    console.log(`wrote ${file}`);
+  }
+}
+if (stale) {
+  console.error('Run `pnpm --filter @tolbazar/i18n generate`.');
+  process.exit(1);
+}

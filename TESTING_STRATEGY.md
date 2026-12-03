@@ -1,0 +1,82 @@
+# TolBazar — Testing Strategy
+
+> Written in Phase 3. Each later phase extends it. Rule: **never claim a test passed without running it, and report the real output** (CLAUDE.md rule 13).
+
+## 1. Layers
+
+| Layer | Tool | Where | What it proves |
+|---|---|---|---|
+| Schema invariants | psql harness | `docs/schema/validate_core.sh` | The database itself enforces money, stock, auction, Stars and isolation rules (54 checks) |
+| Backend unit | Pest | `backend/tests/Unit` | Pure logic: phone normalization, locale negotiation, driver guards |
+| Search engine | Pest against a **real Meilisearch** when `MEILISEARCH_TEST_HOST` is set (CI starts one); otherwise skipped. Other search tests use the test-only array driver, faked HTTP or the PostgreSQL fallback | `backend/tests/Feature/Search` | Index settings, rebuild + swap, typo tolerance, filters and sorting work on the real engine |
+| Backend feature / API | Pest + Laravel HTTP testing on **real PostgreSQL 16 + PostGIS** (never SQLite) | `backend/tests/Feature` | Endpoints end-to-end through middleware, policies, DB constraints and triggers |
+| Architecture | Pest `arch()` + boundary scanner | `backend/tests/Arch` | Modules only touch each other via `Contracts/`/`Events/`; no debug calls; no `env()` outside config |
+| Infrastructure | bash smoke tests | `infra/tests/edge-smoke.sh` | Edge Nginx routing, TLS, headers, staging protection, rate limits |
+| Web apps | Vitest + Playwright | `web/` (from Phase 6) | Components, BFF auth, critical journeys in all 3 locales incl. RTL |
+| Mobile | `flutter test` + integration tests | `mobile/` (from Phase 6) | Widgets, offline queue, driver flows |
+| Load | k6 | Phase 14 | Checkout, search, bidding under expected peak |
+
+## 2. Rules for every new backend endpoint
+1. **401** without a token, and **403 `TOKEN_ABILITY_MISSING`** with a token from the wrong app.
+2. **404** (not 403) when the resource belongs to another user or, from Phase 4, another business (CLAUDE.md rule 8). The test creates two tenants and tries every verb across them.
+3. Validation failures assert the **stable error code**, not the message text.
+4. Money, bid and redemption endpoints test **Idempotency-Key replay** and **concurrency** (parallel requests → one effect).
+5. State changes that other modules react to assert the **outbox row**; consumers are tested for **re-delivery** (exactly-once effect).
+6. Security-relevant actions assert the **audit row**.
+7. No internal ids or secrets in responses.
+
+## 3. Acceptance scenarios
+The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Status:
+
+| Scenario | Phase | Test |
+|---|---|---|
+| 1. Register + verify phone | 3 | `tests/Feature/Identity/OtpRegistrationTest.php` ✅ |
+| 22. Unauthorized access blocked (identity endpoints) | 3 | `tests/Feature/Identity/AuthorizationTest.php` ✅. Extended in every later phase for its own endpoints |
+| 2. Vendor registers and is approved | 4 | `tests/Feature/Vendor/VendorOnboardingTest.php` ✅ |
+| 3. Vendor creates store | 4 | `tests/Feature/Vendor/StoreTest.php` ✅ |
+| 22. Unauthorized access blocked (vendor endpoints) | 4 | `tests/Feature/Vendor/TenantIsolationTest.php` ✅: all 21 business-scoped routes return 404 to another vendor; DB-level composite-FK check |
+| 4. Vendor adds product | 5 | `tests/Feature/Catalog/ProductTest.php` ✅ (create → photo → submit → approve → offer + stock → found in search) |
+| Stock invariants (Phase 5 exit) | 5 | `tests/Feature/Inventory/StockInvariantTest.php` ✅: DB-level refusals + 300-step randomized sequence |
+| 22. Unauthorized access blocked (catalog, stock, discounts) | 5 | `tests/Feature/Catalog/CatalogTenantIsolationTest.php` ✅: all 26 new vendor routes return 404 across businesses |
+| 5–21 | 6–14 | not yet implemented |
+
+## 4. Running tests
+
+```bash
+infra/scripts/stack.sh dev up -d --wait          # PostgreSQL :5433, Redis :6380
+# one-time: create the test database with extensions (as postgres superuser)
+docker exec tolbazar-dev-postgres-1 psql -U postgres -c "CREATE DATABASE tolbazar_test OWNER tolbazar_owner"
+docker exec tolbazar-dev-postgres-1 psql -U postgres -d tolbazar_test -c "CREATE EXTENSION postgis; CREATE EXTENSION citext; CREATE EXTENSION pgcrypto; CREATE EXTENSION btree_gist"
+cd backend && php artisan test                    # or vendor/bin/pest --filter=Otp
+vendor/bin/pint --test                            # code style
+php artisan scramble:export                       # regenerate openapi/openapi.json after API changes
+```
+
+CI (`.github/workflows/backend.yml`) runs the same on every PR that touches `backend/`.
+
+### Web (Phase 6, `web/`)
+```bash
+cd web && pnpm install
+pnpm -r test        # tokens (drift + WCAG contrast), i18n, api-client (contract vs recorded fixtures + OpenAPI types), ui (components, logical-properties lint, ؋ glyph coverage), customer app units
+pnpm -r typecheck
+cd apps/customer
+pnpm e2e --trace off   # Playwright, Pixel 7: per-locale dir/lang, no horizontal overflow, Arabic-script line-height 1.7,
+                       # fonts loaded, visual baselines (home, product × ps/fa/en), guest cart, OTP sign-in + cart merge,
+                       # wishlist, sign-out, BFF cross-origin refusal, tokens never visible to JS
+```
+`pnpm e2e` starts its own API through `e2e/backend.sh`, which **refuses any database whose name does not end in `_e2e`**, runs `migrate:fresh` plus the labelled `DemoCatalogSeeder` (DEMO DATA, refuses production) and serves on :8001 with the log SMS driver.
+
+### Mobile (Phase 6, `mobile/`)
+```bash
+(cd mobile/packages/ui && flutter analyze && flutter test)      # theme, RTL mirroring, Solar Hijri vs ICU, AFN vs the website, conventions
+(cd mobile/apps/customer && flutter analyze && flutter test)    # widget tests of the whole app in ps/fa/en
+```
+The customer app's tests run the real app against a fake API serving the responses recorded from the real backend (`web/packages/api-client/fixtures`), at 412 and 320 px wide, failing on any overflow. CI (`.github/workflows/mobile.yml`) also checks the generated tokens and ARB files and builds a debug APK.
+
+**Lighthouse (Phase 6 exit criterion)**: `pnpm lighthouse` against a running production build (`BASE_URL`, `API_URL`), mobile, 3G (300 ms RTT, 700 kbps, 4× CPU), median of 3 runs, fails below 85 on `/ps` and a product page. It uses DevTools (per-request) throttling. Lighthouse's default simulated mode mis-estimates an image LCP against a local server, where every request finishes before first paint (product page: simulated LCP 5.0 s vs 2.4 s measured). `LH_THROTTLING=simulate` shows that number for comparison.
+
+## 5. Test-only code
+Fakes are allowed only behind a dev/test driver and must be labelled (CLAUDE.md rule 10). Current ones:
+- the `array` SMS driver (tests) and the `log` SMS driver (local dev). Both **throw on boot when `APP_ENV=production`**, which is covered by a test.
+- `UserFactory` and the `makeBusiness()` / `addMember()` helpers in `tests/Pest.php` (tests only).
+- File uploads in tests use real temporary files (`realUpload()`), because `UploadedFile::fake()` reports a MIME type based on the file name and would hide content-sniffing bugs.

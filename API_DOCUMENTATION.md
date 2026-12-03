@@ -1,6 +1,6 @@
 # TolBazar — API Contract (v1)
 
-> Phase 1 contract design. **No endpoint is implemented yet.** From Phase 3 the machine-readable spec is generated into `backend/openapi/openapi.yaml` (OpenAPI 3.1). CI fails if the generated spec and this contract diverge on route or verb.
+> Phase 1 contract design, updated in Phase 3. **Implemented so far: §3.1 Identity (except KYC uploads), `GET /geo/provinces`, §3.2 Vendor & stores (except vendor drivers) and admin vendor review.** The machine-readable spec is generated from code into `backend/openapi/openapi.json` (OpenAPI 3.1). CI fails when the committed spec is stale.
 
 ## 1. Conventions
 
@@ -84,48 +84,103 @@ sequenceDiagram
 `[C]` customer · `[V]` vendor (business-scoped) · `[D]` platform driver · `[VD]` vendor driver · `[A]` admin · `[P]` public. Endpoints marked ⚡ require `Idempotency-Key`.
 
 ### 3.1 Identity
-| Method | Path | Who | Purpose |
-|---|---|---|---|
-| POST | `/auth/otp/request` | P | Send OTP (`login`, `register`, `change_phone`) |
-| POST | `/auth/otp/verify` | P | Verify OTP → token |
-| POST | `/auth/password/login` | P | Staff/admin password step (then OTP/TOTP) |
-| POST | `/auth/logout` | any | Revoke current token |
-| GET/PATCH | `/me` | any | Profile, locale |
-| GET/POST/PATCH/DELETE | `/me/addresses[/{uuid}]` | C | Addresses (pin + landmark) |
-| GET/DELETE | `/me/sessions[/{uuid}]` | any | Device sessions |
-| POST | `/me/push-tokens` | any | Register FCM token |
-| POST | `/me/verifications` | C/V/D | Upload KYC document (multipart, private) |
-| GET | `/geo/provinces`, `/geo/provinces/{id}/districts` | P | Geography (cached, ETag) |
+| Method | Path | Who | Purpose | Status |
+|---|---|---|---|---|
+| POST | `/auth/otp/request` | P | Send login code (`purpose`: `login`, or `register` as an alias). Same 202 response for known and unknown numbers | ✅ Phase 3 |
+| POST | `/auth/otp/verify` | P | Verify code → token (`device.app`: `customer`, `web_customer`, `driver`). 201 when the account was just created | ✅ |
+| POST | `/auth/password/login` | P | Staff password step → TOTP challenge (`web_admin` now; vendor staff in Phase 4) | ✅ |
+| POST | `/auth/two-factor/verify` | P | Redeem challenge with TOTP → token | ✅ |
+| POST | `/auth/logout`, `/auth/logout-all` | any | Revoke this token / every token | ✅ |
+| GET/PATCH | `/me` | any | Account, profile, locale | ✅ |
+| POST | `/me/phone/otp`, `/me/phone` | any | Change phone: code sent to the **new** number, then confirm | ✅ |
+| GET/POST/PATCH/DELETE | `/me/addresses[/{uuid}]` | C | Addresses (pin + landmark + `province_code`) | ✅ |
+| GET/DELETE | `/me/sessions[/{uuid}]` | any | Device sessions | ✅ |
+| POST | `/me/push-tokens` | any | Register FCM token for this device session | ✅ |
+| POST | `/me/verifications` | C/V/D | Upload KYC document (multipart, private) | Phase 5 (needs object storage) |
+| GET | `/geo/provinces` | P | Provinces by ISO code (cached, ETag) | ✅ |
+| GET | `/geo/provinces/{code}/districts` | P | Districts | when district data is sourced |
 
-### 3.2 Vendor & stores
-| Method | Path | Who | Purpose |
-|---|---|---|---|
-| POST | `/vendor/businesses` | C | Apply to become vendor |
-| GET/PATCH | `/vendor/businesses/{uuid}` | V | Business profile |
-| POST | `/vendor/businesses/{uuid}/documents` | V | Licence etc. |
-| GET/POST/PATCH | `/vendor/businesses/{uuid}/members` | V owner | Staff invite/roles |
-| GET/POST/PATCH | `/vendor/stores[/{uuid}]` | V | Branches |
-| PUT | `/vendor/stores/{uuid}/hours` | V | Opening hours |
-| PUT | `/vendor/stores/{uuid}/delivery-settings` | V | Vendor delivery config |
-| GET/POST/PATCH | `/vendor/drivers[/{uuid}]` | V | Vendor-owned drivers |
-| GET | `/stores/{slug}` | P | Public storefront |
+Identity error codes: `PHONE_INVALID` (validation), `OTP_INVALID` (+`attempts_remaining`), `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`, `OTP_RESEND_TOO_SOON`, `OTP_LIMIT_REACHED`, `INVALID_CREDENTIALS`, `ACCOUNT_SUSPENDED`, `ROLE_REQUIRED`, `TWO_FACTOR_NOT_ENROLLED`, `TWO_FACTOR_INVALID`, `TWO_FACTOR_ATTEMPTS_EXCEEDED`, `CHALLENGE_EXPIRED`, `PHONE_IN_USE`, `ADDRESS_LIMIT_REACHED`, `TOKEN_ABILITY_MISSING`, `UNAUTHENTICATED`, `NOT_FOUND`, `RATE_LIMITED`.
 
-### 3.3 Catalog & inventory
+### 3.2 Vendor & stores (implemented in Phase 4)
+All `/vendor/*` routes need a **vendor-app token** (`vendor:*`). Business-scoped routes are nested under `/vendor/businesses/{b}` and resolve the business **only through the caller's active membership**: not a member → `404`, member without the role → `403 VENDOR_ROLE_FORBIDDEN`. Roles: owner > manager > staff (matrix in `backend/app/Modules/Vendor/Services/VendorAccess.php`).
+
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET | `/categories` | P | Tree |
-| GET | `/products`, `/products/{uuid}` | P | Browse / detail |
-| GET | `/search?q=` | P | Meilisearch-backed search |
-| GET/POST/PATCH/DELETE | `/vendor/products[/{uuid}]` | V | Product CRUD (submit for approval) |
-| POST | `/vendor/products/{uuid}/images` | V | Image upload (resumable, server resizes) |
-| PUT | `/vendor/store-products/{uuid}` | V | Price/active per store |
-| POST | `/vendor/store-products/{uuid}/stock-movements` | V | Receive/adjust stock |
-| GET/POST/DELETE | `/me/wishlist[/{uuid}]` | C | Wishlist |
+| GET/POST | `/vendor/businesses` | V | My businesses / apply (needs a password on the account → else `PASSWORD_REQUIRED`) |
+| GET/PATCH | `/vendor/businesses/{b}` | V all / owner+manager | Profile. Legal fields (owner only) locked while `pending_review`/`approved`/`suspended` |
+| POST | `/vendor/businesses/{b}/submit` | V owner | `draft`/`rejected` → `pending_review` (≥ 1 document) |
+| GET/POST | `/vendor/businesses/{b}/documents` | V owner (+manager read) | Verification documents, multipart, PDF/JPEG/PNG/WebP ≤ 10 MB, type detected from content; private storage |
+| GET | `/vendor/businesses/{b}/documents/{d}/file` | V owner+manager | Download |
+| GET/POST/PATCH/DELETE | `/vendor/businesses/{b}/members[/{m}]` | V owner (managers: staff only) | Invite by phone (SMS), change role, remove |
+| GET, POST `…/accept`, POST `…/decline` | `/vendor/invitations[/{m}]` | V | My invitations. Managers need a password to accept |
+| GET/POST/PATCH | `/vendor/businesses/{b}/stores[/{s}]` | V | Branches; `status` draft/active/paused/closed. `active` needs approved business + 7-day hours + ≥ 1 fulfilment method (`409 STORE_NOT_READY` lists what's `missing`) |
+| GET/PUT | `/vendor/businesses/{b}/stores/{s}/hours` | V | Weekly hours, weekday 0 = Saturday; past-midnight allowed |
+| GET/PUT | `/vendor/businesses/{b}/stores/{s}/delivery-settings` | V | Vendor-run delivery: `flat` or `by_distance` fees, free-over threshold, radius, time window |
+| GET/PUT/DELETE | `/vendor/businesses/{b}/stores/{s}/staff[/{m}]` | V | Assign members to a store (manager/cashier/packer) |
+| GET | `/stores/{slug}` | P | Public storefront (active store of an approved business, else 404; ETag) |
+| — | `/vendor/drivers` | V | **Phase 8** (Delivery), with the vendor-driver app mode |
+
+Vendor-app sign-in: SMS code for staff and applicants; **owners and managers must use `/auth/password/login` + second factor** (TOTP if enrolled, else an SMS code; `403 PASSWORD_LOGIN_REQUIRED` otherwise). `PUT /me/password` sets/changes the password (changing signs out other devices).
+
+#### Admin: vendor review (Phase 4)
+Admin token + `businesses.review` permission (`admin_super`, `admin_ops`). All writes audited and published as outbox events (`vendor.business_*`).
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/admin/businesses?status=pending_review&cursor=` | Review queue (oldest first) |
+| GET | `/admin/businesses/{b}` | Details + documents |
+| POST | `/admin/businesses/{b}/approve` \| `reject` \| `suspend` \| `reinstate` | Status changes (`reason` required for reject/suspend) |
+| POST | `/admin/businesses/{b}/documents/{d}/review` | Mark document approved/rejected |
+| GET | `/admin/businesses/{b}/documents/{d}/file` | View document (access audited) |
+
+### 3.3 Catalog & inventory (implemented in Phase 5)
+Same vendor rules as 3.2: business-scoped, another business's resources are `404`. Abilities: `catalog.*`, `inventory.*`, `discounts.*` (view: owner/manager/staff; manage: owner/manager). Money is **integer minor units** (`price_amount: 2500000` = AFN 25,000); responses add `{amount, currency, formatted}`.
+
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| GET | `/categories` | P | Active category tree (ETag) |
+| GET | `/categories/{slug}` | P | Category + breadcrumb + children + attribute definitions (inherited) |
+| GET | `/products?q=&category=&province=&min_price=&max_price=&in_stock=&condition=&sort=&page=&per_page=` | P | Search listings (one per store + product). `sort`: relevance, price_asc, price_desc, newest. Meilisearch in production |
+| GET | `/products/{uuid}` | P | Product content + every visible offer (cheapest in stock first); 404 if no active store of an approved business sells it |
+| GET | `/stores/{slug}/products` | P | Listings of one public store (same filters) |
+| GET/POST | `/vendor/businesses/{b}/products` | V | List (status, q, cursor) / create draft (optional `variants[]`, else one default variant) |
+| GET/PATCH/DELETE | `/vendor/businesses/{b}/products/{p}` | V | Edit (approved + reviewed fields → back to `pending_review`; `409 PRODUCT_UNDER_REVIEW` while in review). Delete only draft/rejected/archived (soft) |
+| POST | `…/products/{p}/submit` \| `archive` \| `restore` | V | Workflow. `409 PRODUCT_NOT_READY` lists `missing`: business_approved, active_category, variant, image, required_attributes |
+| POST/PATCH/DELETE | `…/products/{p}/variants[/{v}]` | V | SKU, attributes, barcode, weight, default, active. Delete refused if sold (`VARIANT_HAS_OFFERS`) |
+| POST/PATCH/DELETE | `…/products/{p}/images[/{i}]` | V | Multipart `image` (JPEG/PNG/WebP ≤ 8 MB, ≥ 300 px) → WebP 320/800/1600 (+AVIF if supported); alt text, order |
+| GET/POST | `/vendor/businesses/{b}/stores/{s}/offers` | V | Offers of a store (`low_stock`, `is_active`, `product_uuid`) / sell a variant: `price_amount`, `compare_at_amount`, `max_per_order`, `track_stock`, `low_stock_threshold`, `initial_stock` |
+| GET/PATCH | `…/offers/{o}` | V | Price and settings (stock counts only via `/stock`) |
+| POST | `…/offers/{o}/stock` | V owner+manager | `{type: receive\|return\|damage\|adjust, qty}` or `{set_on_hand}`; optional `expected_version` (`409 STOCK_VERSION_CONFLICT`) |
+| GET | `…/offers/{o}/movements` | V | Stock ledger (cursor) |
+| GET/POST/PATCH/DELETE | `/vendor/businesses/{b}/discounts[/{d}]` | V | `scope`: business, store, category, product, variant (+`scope_uuid`); `type`: percent (basis points) or fixed (minor units); window, `max_uses`. Best single discount applies |
+| GET/POST/DELETE | `/me/wishlist[/{uuid}]` | C | **Phase 6** (customer app) |
+
+#### Admin: catalog (Phase 5)
+| Method | Path | Permission | Purpose |
+|---|---|---|---|
+| GET/POST | `/admin/categories` | `categories.manage` | All categories (incl. inactive, all translations) / create (`parent_uuid`, max depth 3) |
+| GET/PATCH | `/admin/categories/{c}` | `categories.manage` | Edit, move, deactivate, `commission_bps_default` |
+| POST/PATCH/DELETE | `/admin/categories/{c}/attributes[/{a}]` | `categories.manage` | Attribute definitions |
+| GET | `/admin/products?status=pending_review&cursor=` | `products.review` | Review queue (oldest submission first) |
+| GET | `/admin/products/{p}` | `products.review` | Details + business + review history |
+| POST | `/admin/products/{p}/approve` \| `reject` | `products.review` | Decision (`reason` required to reject); audited, outbox `catalog.product_status_changed` |
 
 ### 3.4 Cart, checkout, orders
+Cart and wishlist were implemented in Phase 6. Checkout and orders come in Phase 7.
+
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET/POST/PATCH/DELETE | `/cart`, `/cart/items[/{uuid}]` | C/guest | Cart |
+| POST | `/cart` | C/guest | Guest: create a cart and get `cart_token` once (201); signed-in customer: their account cart |
+| GET | `/cart` | C/guest | Cart grouped by store, live prices, per-line `issues` (`UNAVAILABLE`, `INSUFFICIENT_STOCK`, `QUANTITY_LIMIT`), per-store `min_order` / `meets_min_order` |
+| PUT | `/cart/items/{offer}` | C/guest | Set quantity (`qty` 0–999; 0 removes). `409 OFFER_UNAVAILABLE` / `INSUFFICIENT_STOCK` / `QUANTITY_LIMIT` / `CART_FULL` |
+| DELETE | `/cart/items/{offer}`, `/cart/items` | C/guest | Remove one line / clear |
+| POST | `/cart/merge` | C | Merge a guest cart (`cart_token`) into the account cart after sign-in; quantities are summed and capped; the guest cart is deleted |
+| GET | `/me/wishlist` | C | Saved offers with live listing (`listing: null`, `available: false` when hidden) |
+| PUT / DELETE | `/me/wishlist/{offer}` | C | Save (idempotent, 204, max 500) / remove |
+
+Guests send `X-Cart-Token`; only its SHA-256 is stored. A bearer token on cart routes must carry a `customer:*` ability (vendor/admin tokens → `403 TOKEN_ABILITY_MISSING`). Guest carts idle for 30 days are pruned daily (`cart:prune-guests`).
+
 | POST | `/checkout/quote` | C | Server-computed totals per vendor, available fulfillment methods, fees, Stars usable |
 | POST ⚡ | `/orders` | C | Place order from a quote (per-vendor fulfillment choices) |
 | GET | `/orders`, `/orders/{uuid}` | C | Unified parent + sub-orders |

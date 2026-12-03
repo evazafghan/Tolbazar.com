@@ -1,0 +1,10 @@
+[Unit]
+Description=TolBazar Let's Encrypt renewal schedule
+
+[Timer]
+OnCalendar=*-*-* 03,15:41:00
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

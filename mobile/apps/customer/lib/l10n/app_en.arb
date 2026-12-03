@@ -1,0 +1,250 @@
+{
+  "@@locale": "en",
+  "app_name": "TolBazar",
+  "app_tagline": "Everything Afghanistan sells, in one bazaar",
+  "app_skipToContent": "Skip to content",
+  "lang_ps": "پښتو",
+  "lang_fa": "دری",
+  "lang_en": "English",
+  "lang_label": "Language",
+  "nav_home": "Home",
+  "nav_categories": "Categories",
+  "nav_cart": "Cart",
+  "nav_wishlist": "Wishlist",
+  "nav_account": "Account",
+  "nav_search": "Search",
+  "common_seeAll": "See all",
+  "common_retry": "Try again",
+  "common_loading": "Loading…",
+  "common_back": "Back",
+  "common_close": "Close",
+  "common_previous": "Previous",
+  "common_next": "Next",
+  "common_pageOf": "Page {page} of {pages}",
+  "@common_pageOf": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "common_demoImage": "Placeholder image",
+  "home_heroTitle": "Shop from stores across Afghanistan",
+  "home_heroSubtitle": "Compare prices, pick up nearby or get it delivered.",
+  "home_categories": "Shop by category",
+  "home_latest": "New arrivals",
+  "home_deals": "On sale now",
+  "search_placeholder": "Search products and stores",
+  "search_title": "Search",
+  "search_resultsFor": "Results for “{query}”",
+  "@search_resultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "search_noResults": "No products match your search.",
+  "search_noResultsHint": "Check the spelling or try a broader word.",
+  "search_sort": "Sort",
+  "search_sortRelevance": "Best match",
+  "search_sortPriceAsc": "Price: low to high",
+  "search_sortPriceDesc": "Price: high to low",
+  "search_sortNewest": "Newest",
+  "search_inStockOnly": "In stock only",
+  "search_allCategories": "All categories",
+  "search_apply": "Apply",
+  "product_addToCart": "Add to cart",
+  "product_added": "Added to cart",
+  "product_inStock": "In stock",
+  "product_outOfStock": "Out of stock",
+  "product_lowStock": "Only a few left",
+  "product_soldBy": "Sold by {store}",
+  "@product_soldBy": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "product_condition_new": "New",
+  "product_condition_used": "Used",
+  "product_condition_refurbished": "Refurbished",
+  "product_maxPerOrder": "Limit {max} per order",
+  "@product_maxPerOrder": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "product_saleEnds": "Sale ends {date}",
+  "@product_saleEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "product_description": "Description",
+  "product_quantity": "Quantity",
+  "product_save": "Save to wishlist",
+  "product_saved": "Saved",
+  "product_discount": "-{percent}%",
+  "@product_discount": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "store_products": "Products",
+  "store_minOrder": "Minimum order {amount}",
+  "@store_minOrder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "store_pickup": "Pickup",
+  "store_platformDelivery": "TolBazar delivery",
+  "store_vendorDelivery": "Store delivery",
+  "store_prepTime": "Ready in about {minutes} min",
+  "@store_prepTime": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "store_noProducts": "This store has no products yet.",
+  "cart_title": "Cart",
+  "cart_empty": "Your cart is empty.",
+  "cart_emptyHint": "Browse the bazaar and add something you like.",
+  "cart_startShopping": "Start shopping",
+  "cart_subtotal": "Subtotal",
+  "cart_total": "Total",
+  "cart_remove": "Remove",
+  "cart_increase": "Increase quantity",
+  "cart_decrease": "Decrease quantity",
+  "cart_clear": "Empty cart",
+  "cart_checkout": "Checkout",
+  "cart_checkoutSoon": "Checkout opens soon. Your cart is saved.",
+  "cart_minOrderNotMet": "Add {amount} more to reach this store's minimum order.",
+  "@cart_minOrderNotMet": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cart_fixIssues": "Some items need your attention before checkout.",
+  "cart_issue_UNAVAILABLE": "No longer available",
+  "cart_issue_INSUFFICIENT_STOCK": "Only {available} left",
+  "@cart_issue_INSUFFICIENT_STOCK": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "cart_issue_QUANTITY_LIMIT": "Limit {max} per order",
+  "@cart_issue_QUANTITY_LIMIT": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "wishlist_title": "Wishlist",
+  "wishlist_empty": "You haven't saved anything yet.",
+  "wishlist_unavailable": "Currently unavailable",
+  "wishlist_remove": "Remove from wishlist",
+  "wishlist_signInPrompt": "Sign in to save products and see them on all your devices.",
+  "auth_signIn": "Sign in",
+  "auth_signOut": "Sign out",
+  "auth_phone": "Mobile number",
+  "auth_phoneHint": "Afghan mobile number, e.g. 0790 123 456",
+  "auth_sendCode": "Send code",
+  "auth_code": "Verification code",
+  "auth_codeSent": "We sent a code by SMS to {phone}.",
+  "@auth_codeSent": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "auth_verify": "Verify and sign in",
+  "auth_changePhone": "Change number",
+  "auth_resendIn": "Resend code in {seconds} s",
+  "@auth_resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "auth_resend": "Resend code",
+  "auth_signedInAs": "Signed in as {phone}",
+  "@auth_signedInAs": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "error_title": "Something went wrong",
+  "error_generic": "Please try again in a moment.",
+  "error_notFound": "We couldn't find that page.",
+  "error_offline": "You're offline. Showing what we have.",
+  "error_OFFER_UNAVAILABLE": "This product is no longer available.",
+  "error_INSUFFICIENT_STOCK": "Not enough stock for that quantity.",
+  "error_QUANTITY_LIMIT": "That quantity is over the per-order limit.",
+  "error_CART_FULL": "Your cart is full.",
+  "error_WISHLIST_FULL": "Your wishlist is full.",
+  "error_OTP_INVALID": "That code is not correct.",
+  "error_OTP_EXPIRED": "That code has expired. Request a new one.",
+  "error_VALIDATION_FAILED": "Please check what you entered.",
+  "error_OTP_ATTEMPTS_EXCEEDED": "Too many wrong codes. Request a new code.",
+  "error_OTP_LIMIT_REACHED": "Too many codes requested. Please try again later.",
+  "error_OTP_RESEND_TOO_SOON": "Please wait before requesting another code.",
+  "error_RATE_LIMITED": "Too many attempts. Please wait and try again.",
+  "search_results": "{count, plural, one{{countText} product} other{{countText} products}}",
+  "@search_results": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "product_offers": "{count, plural, one{{countText} store sells this} other{{countText} stores sell this}}",
+  "@product_offers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "cart_items": "{count, plural, one{{countText} item} other{{countText} items}}",
+  "@cart_items": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  }
+}

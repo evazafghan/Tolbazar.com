@@ -1,0 +1,84 @@
+{
+  "data": {
+    "uuid": "01a23bcb-f129-7f7c-aae8-b548cd1cb68c",
+    "name": "وچې مېوې",
+    "description": "د پراختیا لپاره ازمويښتي توکی.",
+    "brand": "Pamir Grocery",
+    "condition": "new",
+    "category": {
+      "uuid": "01a23a45-668b-7028-9408-a4fc8aab9393",
+      "slug": "grocery",
+      "name": "سوپرمارکيټ او خوراکي توکي"
+    },
+    "breadcrumb": [
+      {
+        "slug": "grocery",
+        "name": "سوپرمارکيټ او خوراکي توکي"
+      }
+    ],
+    "attributes": [],
+    "variants": [
+      {
+        "uuid": "01a23bcb-f12a-7e1c-a819-f6dc58c08348",
+        "sku": "DEMO-5-2",
+        "attributes": {},
+        "barcode": null,
+        "weight_grams": null,
+        "is_default": true,
+        "is_active": true
+      }
+    ],
+    "images": [
+      {
+        "uuid": "01a23bcb-f180-7f22-803c-04a2208e08a0",
+        "variant_uuid": null,
+        "width": 800,
+        "height": 800,
+        "alt": "وچې مېوې",
+        "sort": 0,
+        "urls": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f129-7f7c-aae8-b548cd1cb68c/01a23bcb-f13d-7f64-a6be-5b53760eb9e0/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f129-7f7c-aae8-b548cd1cb68c/01a23bcb-f13d-7f64-a6be-5b53760eb9e0/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f129-7f7c-aae8-b548cd1cb68c/01a23bcb-f13d-7f64-a6be-5b53760eb9e0/sm.webp"
+          }
+        }
+      }
+    ],
+    "offers": [
+      {
+        "offer_uuid": "01a23bcb-f182-7522-9106-3424f5d365e6",
+        "variant": {
+          "uuid": "01a23bcb-f12a-7e1c-a819-f6dc58c08348",
+          "attributes": {}
+        },
+        "store": {
+          "uuid": "01a23bcb-f064-7f74-bf69-8fb8146736cc",
+          "slug": "pamir-grocery",
+          "name": "پامیر سوپرمارکيټ",
+          "province_code": "AF-KAB"
+        },
+        "price": {
+          "current": {
+            "amount": 66500,
+            "currency": "AFN",
+            "formatted": "؋ ۶۶۵"
+          },
+          "compare_at": {
+            "amount": 70000,
+            "currency": "AFN",
+            "formatted": "؋ ۷۰۰"
+          },
+          "discount_ends_at": "2027-01-03T12:05:51Z"
+        },
+        "in_stock": true,
+        "low_stock": false,
+        "max_per_order": null
+      }
+    ]
+  }
+}

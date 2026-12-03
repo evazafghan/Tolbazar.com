@@ -1,0 +1,5 @@
+packages:
+  - apps/*
+  - packages/*
+# Supply-chain hygiene: only install releases that have been public for at least 14 days.
+minimumReleaseAge: 20160

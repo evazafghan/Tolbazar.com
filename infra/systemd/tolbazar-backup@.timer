@@ -1,0 +1,11 @@
+# Every 6 hours (RPO ≤ 6h for logical dumps; see BACKUP_RECOVERY.md for the PITR upgrade).
+[Unit]
+Description=TolBazar backup schedule (%i)
+
+[Timer]
+OnCalendar=*-*-* 00/6:17:00
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -25,6 +25,10 @@ flowchart BT
   Admin --> Identity & Vendor & Catalog & Orders & Delivery & Finance & Auctions & Stars & Ratings & Listings & Support
 ```
 
+> **As built (Phase 5):** Catalog uses `Vendor\Contracts\VendorTenancy`; Inventory uses `VendorTenancy` and `Catalog\Contracts\ProductCatalog` and exposes `StockLedger` and `OfferPricing`; Search owns the read-only view `search_offers` (its projection), listens to `catalog.*`, `inventory.*` and `vendor.store_updated` / `vendor.business_*` outbox events, and reads through the Catalog, Inventory and Vendor contracts.
+
+> **As built (Phase 6):** Search exposes `Search\Contracts\OfferListings` (visibility, live price, availability and the presented listing for offers). Cart depends only on `OfferListings` and `Vendor\Contracts\VendorTenancy` (store names and minimum orders); it never reads Inventory tables. Wishlists live in the Cart module.
+
 ## Dependency table
 
 | Module | Depends on (hard) | Listens to events from (soft) | Publishes events consumed by |
@@ -37,7 +41,7 @@ flowchart BT
 | Catalog | Vendor | none | Search, Inventory (`ProductApproved`) |
 | Inventory | Catalog | Orders (reserve/commit/release) | Search (`StockChanged`) |
 | Search | none (read projections) | Catalog, Inventory, Auctions | none |
-| Cart | Identity, Inventory | none | none |
+| Cart | Search (`OfferListings`), Vendor (`VendorTenancy`) | none | none |
 | Orders | Identity, Catalog, Inventory, Cart | Payments, Delivery | Delivery, Finance, Stars, Ratings, Notifications |
 | Delivery | Orders, Geography, Vendor | Orders (`VendorOrderReady`) | Orders, Finance, Ratings |
 | Payments | Orders (via contract `Payable`) | none | Orders, Auctions, Finance |

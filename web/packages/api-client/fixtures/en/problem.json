@@ -1,0 +1,7 @@
+{
+  "type": "https://api.tolbazar.com/problems/otp-invalid",
+  "title": "The code is incorrect.",
+  "status": 422,
+  "code": "OTP_INVALID",
+  "trace_id": "01a23bd4-9e15-707e-b49f-d5559637264c"
+}

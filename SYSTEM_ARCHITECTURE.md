@@ -460,7 +460,7 @@ The colors below were **sampled from the owner-supplied references** (`docs/bran
 | `color.background` | `#F5F5F5` | app background |
 | `color.success` | `#439D53` | "success" badge |
 | `color.pending` | orange `#E8912D` (proposed) | none supplied; needs owner approval |
-| `color.danger` | red `#D64545` (proposed) | none supplied; needs owner approval |
+| `color.danger` | red `#D03F3F` (proposed; was #D64545, darkened for AA contrast in Phase 6) | none supplied; needs owner approval |
 
 ---
 

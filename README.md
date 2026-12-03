@@ -4,8 +4,8 @@
 
 🌐 https://tolbazar.com
 
-> **Current status: Phase 1 (architecture & planning) complete, awaiting owner approval.**
-> No application code, servers or deployments exist yet. See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md).
+> **Current status: Phases 3–4 approved; Phase 5 (catalog, inventory & search) built and tested locally, awaiting owner review. Phase 2 server steps are paused until a VPS exists.**
+> Nothing is deployed yet. See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md).
 
 ## Platform at a glance
 
@@ -31,6 +31,9 @@
 | [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) | 16 phases, exit criteria, acceptance-scenario mapping |
 | [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) | Honest current status, blockers, open questions |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) · [design/tokens.json](design/tokens.json) | UI/UX system and tokens |
+| [NAMECHEAP_DEPLOYMENT.md](NAMECHEAP_DEPLOYMENT.md) | VPS inspection, hardening, stack, DNS/TLS runbook |
+| [BACKUP_RECOVERY.md](BACKUP_RECOVERY.md) | Encrypted off-site backups, restore drills, disaster recovery |
+| [TESTING_STRATEGY.md](TESTING_STRATEGY.md) | Test layers, what each phase must prove, how to run tests |
 | [CLAUDE.md](CLAUDE.md) | Rules for AI-assisted development in this repo |
 | [CHANGELOG.md](CHANGELOG.md) | Change history |
 
@@ -42,6 +45,10 @@ The integrity-critical schema (ledger, inventory, delivery isolation, auctions, 
 # requires a local PostgreSQL 16 superuser session
 su postgres -c "bash docs/schema/validate_core.sh"
 ```
+
+## Running the backend locally
+
+See [`backend/CLAUDE.md`](backend/CLAUDE.md): start the dev data stack, then `php artisan migrate` and `php artisan test`.
 
 ## Repository layout (planned)
 

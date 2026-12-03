@@ -29,6 +29,11 @@
 
 Contrast: white on `primary` #23978E is about 3.5:1, which passes AA only for large or bold text. **Body-size text on teal must use `primary-dark` #147D76** (about 5:1). This is checked by automated contrast tests in Phase 6.
 
+Phase 6 contrast tests (`web/packages/tokens/test/contrast.test.ts`) added these rules:
+- **Chips and selected states** on `primary-soft` use `text` for labels. `primary-dark` on `primary-soft` is about 4.47:1, just under AA.
+- **Status badges** show a coloured dot with a `text` label. White on `success`, `pending` or `info` is below 4.5:1.
+- **`danger`** (a proposed token) was darkened from #D64545 to #D03F3F, so white text on it reaches about 4.7:1.
+
 The reference grey `#919191` is only about 3.15:1 on white, so it's used for large or decorative text only. Small metadata text uses `text-muted-strong` `#6E6E6E` (about 5.1:1).
 
 ## 4. Layout pattern (from reference 2, adapted to commerce)
