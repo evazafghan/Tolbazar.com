@@ -30,6 +30,12 @@ final class VendorAccess
         'members.manage' => ['owner', 'manager'], // managers: staff only (checked in controller)
         'stores.view' => ['owner', 'manager', 'staff'],
         'stores.manage' => ['owner', 'manager'],
+        'catalog.view' => ['owner', 'manager', 'staff'],
+        'catalog.manage' => ['owner', 'manager'],
+        'inventory.view' => ['owner', 'manager', 'staff'],
+        'inventory.manage' => ['owner', 'manager'],
+        'discounts.view' => ['owner', 'manager', 'staff'],
+        'discounts.manage' => ['owner', 'manager'],
     ];
 
     /** @return array{0: Business, 1: BusinessMember} */

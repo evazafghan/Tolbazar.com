@@ -8,6 +8,7 @@
 |---|---|---|---|
 | Schema invariants | psql harness | `docs/schema/validate_core.sh` | The database itself enforces money, stock, auction, Stars and isolation rules (54 checks) |
 | Backend unit | Pest | `backend/tests/Unit` | Pure logic: phone normalization, locale negotiation, driver guards |
+| Search engine | Pest against a **real Meilisearch** when `MEILISEARCH_TEST_HOST` is set (CI starts one); otherwise skipped. Other search tests use the test-only array driver, faked HTTP or the PostgreSQL fallback | `backend/tests/Feature/Search` | Index settings, rebuild + swap, typo tolerance, filters and sorting work on the real engine |
 | Backend feature / API | Pest + Laravel HTTP testing on **real PostgreSQL 16 + PostGIS** (never SQLite) | `backend/tests/Feature` | Endpoints end-to-end through middleware, policies, DB constraints and triggers |
 | Architecture | Pest `arch()` + boundary scanner | `backend/tests/Arch` | Modules only touch each other via `Contracts/`/`Events/`; no debug calls; no `env()` outside config |
 | Infrastructure | bash smoke tests | `infra/tests/edge-smoke.sh` | Edge Nginx routing, TLS, headers, staging protection, rate limits |
@@ -34,7 +35,10 @@ The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Sta
 | 2. Vendor registers and is approved | 4 | `tests/Feature/Vendor/VendorOnboardingTest.php` ✅ |
 | 3. Vendor creates store | 4 | `tests/Feature/Vendor/StoreTest.php` ✅ |
 | 22. Unauthorized access blocked (vendor endpoints) | 4 | `tests/Feature/Vendor/TenantIsolationTest.php` ✅: all 21 business-scoped routes return 404 to another vendor; DB-level composite-FK check |
-| 4–21 | 5–14 | not yet implemented |
+| 4. Vendor adds product | 5 | `tests/Feature/Catalog/ProductTest.php` ✅ (create → photo → submit → approve → offer + stock → found in search) |
+| Stock invariants (Phase 5 exit) | 5 | `tests/Feature/Inventory/StockInvariantTest.php` ✅: DB-level refusals + 300-step randomized sequence |
+| 22. Unauthorized access blocked (catalog, stock, discounts) | 5 | `tests/Feature/Catalog/CatalogTenantIsolationTest.php` ✅: all 26 new vendor routes return 404 across businesses |
+| 5–21 | 6–14 | not yet implemented |
 
 ## 4. Running tests
 

@@ -5,6 +5,7 @@ namespace App\Modules\Vendor\Http\Controllers;
 use App\Modules\Geography\Contracts\GeoDirectory;
 use App\Modules\Shared\Audit\Audit;
 use App\Modules\Shared\Errors\ProblemException;
+use App\Modules\Shared\Outbox\Outbox;
 use App\Modules\Shared\Support\PhoneNumber;
 use App\Modules\Shared\Support\Translations;
 use App\Modules\Shared\Validation\AfghanMobile;
@@ -90,8 +91,11 @@ final class StoreController
                 $this->assertStatusChange($b, $s, $data['status']);
                 $s->status = $data['status'];
             }
+            $statusChanged = $s->isDirty('status');
             $s->save();
             Audit::record('vendor.store_updated', $b, ['store' => $s->uuid] + $before, $s->only(array_keys($before)));
+            // Search projections re-index the store's offers on any visible change.
+            Outbox::record('vendor.store_updated', 'store', $s->uuid, ['store_uuid' => $s->uuid, 'store_id' => $s->id, 'status_changed' => $statusChanged]);
         });
 
         return new StoreResource($this->reload($b, $s->uuid));

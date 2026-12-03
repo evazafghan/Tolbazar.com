@@ -1,7 +1,8 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-03
-**Current phase:** Phase 4, Vendor & Store Management: **COMPLETE LOCALLY, AWAITING OWNER REVIEW** (§P4).
+**Current phase:** Phase 5, Catalog & Inventory: **COMPLETE LOCALLY, AWAITING OWNER REVIEW** (§P5).
+**Phase 4:** Vendor & Store Management: **APPROVED** 2026-12-03
 **Phase 3:** Backend & Authentication: **APPROVED** 2026-12-03 (real SMS delivery still blocked on the provider choice, §P3)
 **Phase 2:** Namecheap VPS & Infrastructure: **PAUSED**. Server-independent work is done and tested; the owner has no VPS yet. On-server steps resume once one is purchased.
 **Phase 1:** Architecture & Planning: **APPROVED** 2026-12-01
@@ -16,7 +17,7 @@
 | Reference DDL for integrity-critical tables | ✅ written and **executed** on PostgreSQL 16.15 |
 | Schema validation harness | ✅ 54/54 checks pass (see §4) |
 | Brand references stored in repo | ✅ `docs/brand/references/` |
-| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores; **150 tests pass** on PostgreSQL 16 (see §P4, §P3). Not deployed |
+| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search; **208 tests pass** on PostgreSQL 16 + Meilisearch 1.11 (see §P5, §P4, §P3). Not deployed |
 | Next.js apps | ❌ not started (Phase 6 / 13) |
 | Flutter apps | ❌ not started (Phase 6 / 8) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
@@ -25,9 +26,63 @@
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
 
+## P5. Phase 5 progress report: Catalog & Inventory
+
+**Status: done locally; waiting for owner review.** Not deployed (no VPS). Images use the VPS disk, as decided on 2026-12-03.
+
+### What was built
+| Area | What exists |
+|---|---|
+| Categories | The **13 categories from the brief** are seeded (ps/fa/en names, icon, vertical). Admins with `categories.manage` (admin_super, admin_ops) create subcategories (max 3 levels, no cycles), rename, reorder, set a default commission (basis points, stored as data for Phase 9) and deactivate. Categories are never deleted. Public tree `GET /categories` (ETag) and `GET /categories/{slug}` with breadcrumb and attributes |
+| Category attributes | Typed attributes per category (text, number, select, multiselect, yes/no; unit; required; filterable), **inherited by subcategories**. Product values are validated against them |
+| Products | Vendor CRUD under `/vendor/businesses/{b}/products`: translatable name/description, brand, condition, attributes, unique slug per business, soft delete. Variants (SKU, attributes such as colour/size, barcode, weight; one default). **Workflow:** draft → submit → admin approves / rejects with reason (`products.review`: admin_super, admin_ops, admin_moderator). Submitting lists what is missing (business approved, active category, variant, photo, required attributes). Changing reviewed content or photos of an approved product sends it back to review and takes it off sale meanwhile. Review history is append-only |
+| Photos | JPEG/PNG/WebP ≤ 8 MB, 300 px to 40 MP (checked **before** decoding). Re-encoded to WebP in 320 / 800 / 1600 px, so **EXIF/GPS never reaches the public disk**; EXIF rotation applied first. Max 10 per product. Stored on the configurable `media` disk |
+| Offers & prices | An offer is one variant sold at one store: price and optional compare-at price in **integer minor units** (no floats), active flag, max per order. **Composite foreign keys make an offer with another business's store, product or variant impossible in the database** |
+| Stock | Per offer: on hand, reserved, low-stock threshold, "don't track" for made-to-order items. Vendor endpoints: receive, return, damage, signed adjust, stock-take (`set_on_hand`), optimistic `expected_version`, low-stock filter, movement history |
+| Stock invariants (DB-enforced) | `on_hand ≥ 0`, `reserved ≥ 0`, `reserved ≤ on_hand` (CHECKs); **`on_hand` can only change by inserting an `inventory_movements` row** (trigger applies it and records `on_hand_after`; direct updates are refused); movements are append-only and their sign must match their type |
+| Reservations | `StockLedger` contract for Phase 7 checkout: reserve many lines all-or-nothing (locks in id order), commit (becomes a sale), release, expire (`inventory:expire-reservations`, every minute). Idempotent commit/release |
+| Discounts | Vendor-funded: whole business, store, category (incl. subcategories), product or variant; percent (basis points) or fixed; start/end; max uses; active flag. **One best discount per offer, never stacked**; percent rounds down to the minor unit; price never below 0. Computed with brick/money |
+| Search | Meilisearch driver (production), PostgreSQL full-text fallback driver, in-memory driver for tests only (refused in production). One result per store + product. Filters: text, category (incl. subcategories), province, store, price range (discounted price), in stock, condition; sorts: relevance, price, newest. Typo-tolerant. Kept fresh from **outbox events** (product, offer, stock availability, discount, store and business status changes) and `search:refresh-discounts` (discounts that start/end on their own). `search:reindex` rebuilds into a temporary index and swaps it in, with no empty window |
+| Public catalog | `GET /products`, `GET /products/{uuid}` (content + all offers, cheapest in-stock first), `GET /stores/{slug}/products`. **Visibility is one rule in one place** (the `search_offers` view): offer, variant and product live, store active, business approved. Results are always re-read from live data, so anything hidden since the last index update never shows. Exact stock is not exposed, only a "few left" hint |
+| Module boundaries | New modules `Catalog`, `Inventory`, `Search`. Cross-module access goes only through contracts: `Vendor\Contracts\VendorTenancy`, `Catalog\Contracts\ProductCatalog`, `Inventory\Contracts\{StockLedger, OfferPricing}`. The arch test passes |
+
+### Test results (2026-12-03, PostgreSQL 16.4 + PostGIS, Meilisearch 1.11)
+**208 passed, 0 failed (3,551 assertions)** with Meilisearch configured. Without `MEILISEARCH_TEST_HOST` the real-Meilisearch test is skipped (207 passed, 1 skipped). CI now starts a Meilisearch service, so it runs there. Pint passes. OpenAPI regenerated (69 paths).
+
+| Suite | Covers |
+|---|---|
+| `Catalog/ProductTest` | **Scenario 4** end to end: create product with two variants → submit refused without photo → upload photo (WebP renditions verified byte-level, 320 px) → submit → admin queue → approve → offer with stock → outbox → found by search in en and fa, by category, product page with offer. Plus: re-review and de-listing on content change, edit lock during review, rejection needs reason, required/unknown/invalid attributes, bad images (PDF named .jpg, too small) store nothing, role matrix, archive/restore/delete rules, append-only approvals |
+| `Inventory/StockInvariantTest` | **Stock invariants**: direct `on_hand` writes, negative stock, reserved > on hand, wrong-sign movements all refused by PostgreSQL; ledger append-only; reserve/commit/release incl. idempotency; all-or-nothing multi-line reservations; expiry; and a **300-step randomized sequence** checking after every step that `on_hand = Σ movements`, `reserved = Σ active reservations` and `0 ≤ reserved ≤ on_hand` |
+| `Inventory/OfferAndDiscountTest` | Offer creation and duplicate guard, stock endpoint incl. version conflict and movement history, integer-only prices, compare-at rule, another business's variant refused (API and DB), closed store, best-discount selection and rounding, scheduling and deactivation, discount validation, staff read-only |
+| `Catalog/CatalogTenantIsolationTest` | **Rule 8**: all **26** new vendor routes return 404 for another business's products, variants, images, offers, stock and discounts, including mixed IDs; nothing of the other business changes |
+| `Catalog/CategoryTest` | 13 seeds and order, ps default, ETag; subcategories, depth and cycle limits, inherited attributes, deactivation hides the subtree, audit; permission checks |
+| `Search/BrowseTest` | Filters, sorts, pagination; paused store / suspended business / stale index never shown; re-index on stock-out and discount; PostgreSQL fallback engine (incl. Pashto and an injection-looking query); exact Meilisearch requests (faked HTTP); and a **real Meilisearch** round trip (rebuild + swap, typo tolerance, filters, sort) |
+
+**Also verified by hand** as the least-privilege `tolbazar_app` role, with the real Meilisearch container: product and offer created through the services, a direct `on_hand` update refused (42501), outbox dispatched to the index, then via `php artisan serve`: `GET /products?q=green tea`, a Pashto query returning `د ازموینې چای` at `؋ ۱۵۰`, and the product page. `tolbazar_app` has DML on all new tables and `SELECT` on the view; no DDL.
+
+**Bugs found while testing:** the inventory insert guard compared against a missing old row; empty attribute objects were stored as JSON arrays (fixed with a `JsonObject` cast); the PDF-as-image and stale-index cases behaved correctly only after the fixes listed in the tests.
+
+### Decisions and deviations (please review)
+1. **AVIF is generated only when the PHP build supports it.** This development PHP's GD has WebP but no AVIF. The code adds AVIF automatically when available; the production PHP image should be built with libavif. WebP alone covers all current browsers and Android.
+2. The **original upload is not kept**, only the re-encoded renditions (largest 1600 px). This is what removes location metadata from vendors' phone photos.
+3. Discounts gained a **`business`** scope (whole shop). Percent values are basis points. `max_uses` is counted once orders exist (Phase 7).
+4. **Coupons and wishlists move to Phases 7 and 6** (checkout and the customer app), where they are used. Their tables are designed in `DATABASE_SCHEMA.md`.
+5. `categories.attribute_schema` is replaced by the `product_attributes` table (inherited down the tree).
+6. Reservations reference their owner generically (`reference_type` / `reference_id`) until the checkout and order tables exist (Phase 7).
+7. Stock changes are for owners and managers; staff can view. Allowing store-assigned staff to receive stock can be added later.
+8. Search shows the **discounted** price and filters on it (Meilisearch). The PostgreSQL fallback filters and sorts on the base price. The index may lag up to one minute (outbox schedule), but listings are always rebuilt from live data.
+9. A public product page returns 404 unless at least one active store of an approved business sells it.
+10. Limits (adjustable): 10 photos and 100 variants per product, 8 MB per photo, search page size ≤ 60, first 200 pages.
+
+### Needs the project owner
+1. Review the decisions above and **approve Phase 5** (or request changes) before Phase 6 (customer web & mobile).
+2. **Native-speaker review** of the 13 category names and the new problem titles (`backend/lang/{ps,fa}/problems.php`, category seeds in the Catalog migration).
+3. Before real vendors upload: add the `media` (product photos) and `documents` volumes to the backup job (`BACKUP_RECOVERY.md`).
+4. Still open: SMS provider, VPS/DNS, off-site backup storage.
+
 ## P4. Phase 4 progress report: Vendor & Store Management
 
-**Status: done locally; waiting for owner review.** Not deployed (no VPS).
+**Status: approved 2026-12-03.** Not deployed (no VPS).
 
 ### What was built
 | Area | What exists |
@@ -306,3 +361,5 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 | 3 (start) | Project owner approved starting Phase 3 locally while Phase 2 is paused | 2026-12-03 |
 | 3 | Project owner (chat: "Approve, start Phase 4"), accepting the Phase 3 decisions/deviations listed in §P3 | 2026-12-03 |
 | 4 (start) | Same approval | 2026-12-03 |
+| 4 | Project owner (chat: "Approve, start Phase 5"), accepting the Phase 4 decisions in §P4 | 2026-12-03 |
+| 5 (start) | Same approval. Storage decision: **VPS disk for now**, S3-compatible later by configuration | 2026-12-03 |

@@ -68,4 +68,37 @@ return [
         'batch_size' => 100,
         'max_attempts' => 10,
     ],
+
+    // Public images (Shared\Media\ImageProcessor). Sizes are the longest side in pixels.
+    'media' => [
+        'max_kb' => (int) env('MEDIA_MAX_KB', 8192),
+        'max_pixels' => 40_000_000,
+        'min_side' => 300,
+        'sizes' => ['sm' => 320, 'md' => 800, 'lg' => 1600],
+        'quality' => ['webp' => 80, 'avif' => 55],
+    ],
+
+    'catalog' => [
+        'max_images_per_product' => 10,
+        'max_variants_per_product' => 100,
+    ],
+
+    'inventory' => [
+        // Default hold for a stock reservation; checkout (Phase 7) may pass its own TTL.
+        'reservation_ttl_minutes' => (int) env('STOCK_RESERVATION_TTL', 15),
+    ],
+
+    // Product search. Drivers: meilisearch (production), database (PostgreSQL full-text
+    // fallback), array (TESTS ONLY, in-memory; refused in production).
+    'search' => [
+        'driver' => env('SEARCH_DRIVER', 'meilisearch'),
+        'index_prefix' => env('SEARCH_INDEX_PREFIX', 'tolbazar_'),
+        // Listings show a "few left" hint at or below this many available units.
+        'low_stock_hint' => 5,
+        'meilisearch' => [
+            'host' => env('MEILISEARCH_HOST', 'http://127.0.0.1:7700'),
+            'key' => env('MEILISEARCH_KEY'),
+            'timeout' => 5,
+        ],
+    ],
 ];

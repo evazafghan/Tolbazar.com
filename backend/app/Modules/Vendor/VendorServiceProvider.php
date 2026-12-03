@@ -2,6 +2,8 @@
 
 namespace App\Modules\Vendor;
 
+use App\Modules\Vendor\Contracts\VendorTenancy;
+use App\Modules\Vendor\Services\EloquentVendorTenancy;
 use App\Modules\Vendor\Services\VendorLoginGuard;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -10,6 +12,7 @@ final class VendorServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->singleton(VendorTenancy::class, EloquentVendorTenancy::class);
         $this->app->tag([VendorLoginGuard::class], 'identity.login_guards');
     }
 

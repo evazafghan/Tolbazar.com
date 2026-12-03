@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 5 (Catalog & inventory), 2026-12-03
+- Catalog module: 13 seeded categories (admin-configurable tree, max depth 3, inherited typed attributes), products with variants, review workflow (submit / approve / reject, re-review on content change, append-only history), product photos re-encoded to WebP renditions with metadata stripped (AVIF when the PHP build supports it) on a configurable `media` disk.
+- Inventory module: offers (variant × store) with integer minor-unit prices and DB-enforced same-business composite FKs; stock with DB-enforced invariants (on_hand only via append-only movements); reservations (`StockLedger` contract: reserve / commit / release / expire); vendor-funded discounts (best single discount, brick/money rounding).
+- Search module: `search_offers` visibility view, Meilisearch / PostgreSQL / test-only drivers, outbox-driven indexing, zero-downtime `search:reindex`, `search:refresh-discounts`; public `GET /products`, `/products/{uuid}`, `/stores/{slug}/products`.
+- `Vendor\Contracts\VendorTenancy`; store and business status changes publish outbox events.
+- 58 new tests (208 total): scenario 4, stock invariants incl. a randomized sequence, cross-tenant 404s on all 26 new vendor routes, real-Meilisearch integration (Meilisearch service added to CI).
+
 ### Added — Phase 4 (Vendor & store management), 2026-12-03
 - Vendor module: businesses with a reviewed status workflow (draft → pending review → approved / rejected; suspend / reinstate), private verification documents (content-detected type, SHA-256), team members with owner/manager/staff roles and SMS invitations that require consent.
 - Stores (branches): translatable names, map pin, slug, pickup / platform-delivery flags, minimum order, prep time; activation rules; weekly hours (Afghan week, past-midnight); vendor-run delivery settings (flat or by-distance fees, free-over threshold); store staff with DB-enforced same-business composite FKs; public storefront `GET /stores/{slug}`.

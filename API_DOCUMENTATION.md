@@ -134,17 +134,37 @@ Admin token + `businesses.review` permission (`admin_super`, `admin_ops`). All w
 | POST | `/admin/businesses/{b}/documents/{d}/review` | Mark document approved/rejected |
 | GET | `/admin/businesses/{b}/documents/{d}/file` | View document (access audited) |
 
-### 3.3 Catalog & inventory
+### 3.3 Catalog & inventory (implemented in Phase 5)
+Same vendor rules as 3.2: business-scoped, another business's resources are `404`. Abilities: `catalog.*`, `inventory.*`, `discounts.*` (view: owner/manager/staff; manage: owner/manager). Money is **integer minor units** (`price_amount: 2500000` = AFN 25,000); responses add `{amount, currency, formatted}`.
+
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET | `/categories` | P | Tree |
-| GET | `/products`, `/products/{uuid}` | P | Browse / detail |
-| GET | `/search?q=` | P | Meilisearch-backed search |
-| GET/POST/PATCH/DELETE | `/vendor/products[/{uuid}]` | V | Product CRUD (submit for approval) |
-| POST | `/vendor/products/{uuid}/images` | V | Image upload (resumable, server resizes) |
-| PUT | `/vendor/store-products/{uuid}` | V | Price/active per store |
-| POST | `/vendor/store-products/{uuid}/stock-movements` | V | Receive/adjust stock |
-| GET/POST/DELETE | `/me/wishlist[/{uuid}]` | C | Wishlist |
+| GET | `/categories` | P | Active category tree (ETag) |
+| GET | `/categories/{slug}` | P | Category + breadcrumb + children + attribute definitions (inherited) |
+| GET | `/products?q=&category=&province=&min_price=&max_price=&in_stock=&condition=&sort=&page=&per_page=` | P | Search listings (one per store + product). `sort`: relevance, price_asc, price_desc, newest. Meilisearch in production |
+| GET | `/products/{uuid}` | P | Product content + every visible offer (cheapest in stock first); 404 if no active store of an approved business sells it |
+| GET | `/stores/{slug}/products` | P | Listings of one public store (same filters) |
+| GET/POST | `/vendor/businesses/{b}/products` | V | List (status, q, cursor) / create draft (optional `variants[]`, else one default variant) |
+| GET/PATCH/DELETE | `/vendor/businesses/{b}/products/{p}` | V | Edit (approved + reviewed fields → back to `pending_review`; `409 PRODUCT_UNDER_REVIEW` while in review). Delete only draft/rejected/archived (soft) |
+| POST | `…/products/{p}/submit` \| `archive` \| `restore` | V | Workflow. `409 PRODUCT_NOT_READY` lists `missing`: business_approved, active_category, variant, image, required_attributes |
+| POST/PATCH/DELETE | `…/products/{p}/variants[/{v}]` | V | SKU, attributes, barcode, weight, default, active. Delete refused if sold (`VARIANT_HAS_OFFERS`) |
+| POST/PATCH/DELETE | `…/products/{p}/images[/{i}]` | V | Multipart `image` (JPEG/PNG/WebP ≤ 8 MB, ≥ 300 px) → WebP 320/800/1600 (+AVIF if supported); alt text, order |
+| GET/POST | `/vendor/businesses/{b}/stores/{s}/offers` | V | Offers of a store (`low_stock`, `is_active`, `product_uuid`) / sell a variant: `price_amount`, `compare_at_amount`, `max_per_order`, `track_stock`, `low_stock_threshold`, `initial_stock` |
+| GET/PATCH | `…/offers/{o}` | V | Price and settings (stock counts only via `/stock`) |
+| POST | `…/offers/{o}/stock` | V owner+manager | `{type: receive\|return\|damage\|adjust, qty}` or `{set_on_hand}`; optional `expected_version` (`409 STOCK_VERSION_CONFLICT`) |
+| GET | `…/offers/{o}/movements` | V | Stock ledger (cursor) |
+| GET/POST/PATCH/DELETE | `/vendor/businesses/{b}/discounts[/{d}]` | V | `scope`: business, store, category, product, variant (+`scope_uuid`); `type`: percent (basis points) or fixed (minor units); window, `max_uses`. Best single discount applies |
+| GET/POST/DELETE | `/me/wishlist[/{uuid}]` | C | **Phase 6** (customer app) |
+
+#### Admin: catalog (Phase 5)
+| Method | Path | Permission | Purpose |
+|---|---|---|---|
+| GET/POST | `/admin/categories` | `categories.manage` | All categories (incl. inactive, all translations) / create (`parent_uuid`, max depth 3) |
+| GET/PATCH | `/admin/categories/{c}` | `categories.manage` | Edit, move, deactivate, `commission_bps_default` |
+| POST/PATCH/DELETE | `/admin/categories/{c}/attributes[/{a}]` | `categories.manage` | Attribute definitions |
+| GET | `/admin/products?status=pending_review&cursor=` | `products.review` | Review queue (oldest submission first) |
+| GET | `/admin/products/{p}` | `products.review` | Details + business + review history |
+| POST | `/admin/products/{p}/approve` \| `reject` | `products.review` | Decision (`reason` required to reject); audited, outbox `catalog.product_status_changed` |
 
 ### 3.4 Cart, checkout, orders
 | Method | Path | Who | Purpose |

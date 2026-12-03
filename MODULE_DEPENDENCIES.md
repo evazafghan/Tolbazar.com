@@ -25,6 +25,8 @@ flowchart BT
   Admin --> Identity & Vendor & Catalog & Orders & Delivery & Finance & Auctions & Stars & Ratings & Listings & Support
 ```
 
+> **As built (Phase 5):** Catalog uses `Vendor\Contracts\VendorTenancy`; Inventory uses `VendorTenancy` and `Catalog\Contracts\ProductCatalog` and exposes `StockLedger` and `OfferPricing`; Search owns the read-only view `search_offers` (its projection), listens to `catalog.*`, `inventory.*` and `vendor.store_updated` / `vendor.business_*` outbox events, and reads through the Catalog, Inventory and Vendor contracts.
+
 ## Dependency table
 
 | Module | Depends on (hard) | Listens to events from (soft) | Publishes events consumed by |

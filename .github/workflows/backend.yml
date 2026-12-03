@@ -27,6 +27,10 @@ jobs:
         image: redis:7.2-alpine
         ports: ["6379:6379"]
         options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+      meilisearch:
+        image: getmeili/meilisearch:v1.11
+        env: { MEILI_MASTER_KEY: ci-only-meili-master-key, MEILI_NO_ANALYTICS: "true" }
+        ports: ["7700:7700"]
     env:
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
@@ -34,12 +38,15 @@ jobs:
       DB_PASSWORD: ci
       REDIS_PORT: 6379
       REDIS_PASSWORD: ""
+      # Enables the real-Meilisearch integration test (CI-only throwaway key).
+      MEILISEARCH_TEST_HOST: http://127.0.0.1:7700
+      MEILISEARCH_TEST_KEY: ci-only-meili-master-key
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: pdo_pgsql, pgsql, redis, intl, sodium
+          extensions: pdo_pgsql, pgsql, redis, intl, sodium, gd, exif
           coverage: none
       - name: Extensions in the test database
         working-directory: .
@@ -56,6 +63,8 @@ jobs:
       - name: Tests (Pest, PostgreSQL)
         run: php artisan test
       - name: OpenAPI spec is up to date
+        # Scramble reads column types from the database; use the migrated test database.
+        env: { DB_DATABASE: tolbazar_test }
         run: |
           php artisan scramble:export
           git diff --exit-code -- openapi/openapi.json || { echo "::error::Run 'php artisan scramble:export' and commit openapi/openapi.json"; exit 1; }

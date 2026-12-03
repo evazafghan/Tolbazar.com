@@ -121,7 +121,7 @@ final class BusinessReviewController
             $b->forceFill($attrs)->save();
 
             Audit::record('admin.'.$event, $b, ['status' => $from], ['status' => $to, 'reason' => $attrs['status_reason']], actorRole: 'admin');
-            Outbox::record($event, 'business', $b->uuid, ['business_uuid' => $b->uuid, 'from' => $from, 'to' => $to]);
+            Outbox::record($event, 'business', $b->uuid, ['business_uuid' => $b->uuid, 'business_id' => $b->id, 'from' => $from, 'to' => $to]);
         });
 
         return new BusinessResource($b->refresh());

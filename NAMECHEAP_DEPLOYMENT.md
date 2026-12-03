@@ -200,9 +200,13 @@ DB_USERNAME=tolbazar_owner DB_PASSWORD=… php artisan migrate --force
 DB_USERNAME=tolbazar_owner DB_PASSWORD=… php artisan audit:partitions   # audit_logs partitions, 12 months ahead
 ```
 
-**Queue worker:** run `php artisan queue:work redis --queue=sms,default` (OTP SMS jobs use the `sms` queue; a worker listening only on `default` would never send them). Run the scheduler (`php artisan schedule:work`) for `outbox:dispatch`.
+**Queue worker:** run `php artisan queue:work redis --queue=sms,default` (OTP SMS jobs use the `sms` queue; a worker listening only on `default` would never send them). Run the scheduler (`php artisan schedule:work`) for `outbox:dispatch` (also feeds the search index), `inventory:expire-reservations` and `search:refresh-discounts`.
 
 **After migrations:** `php artisan permission:cache-reset` (roles/permissions are seeded by migrations).
+
+**Search** (Phase 5): create a Meilisearch API key limited to the `tolbazar_offers` index (actions `search`, `documents.*`, `indexes.*`, `settings.*`, `tasks.get`) from `MEILI_MASTER_KEY`, and put it in `MEILISEARCH_KEY`; the master key never goes into the API container. After the first deploy, and after any change to the search settings, run `php artisan search:reindex` (it fills a temporary index and swaps it in, so search stays up). If Meilisearch is unavailable for a long time, `SEARCH_DRIVER=database` switches to the PostgreSQL fallback without a deploy.
+
+**Product photos** (Phase 5) go to the `media` disk (`storage/app/public/media`, owner decision: VPS disk for now). Mount it on a persistent volume, serve it **read-only** from the edge Nginx at `/storage/media/` with `Cache-Control: public, max-age=31536000, immutable` (file names are unique UUIDs) and without PHP execution, and add it to the backups. Moving to S3-compatible storage later is a configuration change (`MEDIA_DISK`, `MEDIA_URL`) plus a one-time copy. The PHP image needs GD with WebP and JPEG (and libavif for AVIF renditions) and the `exif` extension.
 
 **Verification documents** (Phase 4) are stored on the private `documents` disk (`storage/app/private/documents`). Mount it on a persistent volume and include it in backups until object storage is chosen (Phase 5), then set `DOCUMENTS_DISK` to the private S3 bucket.
 

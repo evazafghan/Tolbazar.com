@@ -15,6 +15,7 @@
 | PostgreSQL (all business data) | `pg_dump -Fc` + `pg_dumpall --globals-only`, age-encrypted | every 6 h (systemd timer) | 35 days off-site; newest 2 on VPS |
 | Uploaded files (product images, KYC docs) | stored in S3-compatible object storage from Phase 5 → provider versioning + cross-region replication | continuous | 90 days of versions |
 | Vendor verification documents (Phase 4, until object storage) | private `documents` disk on the VPS: **must be added to the backup job before the first real vendor uploads** (encrypted tar → same off-site remote) | every 6 h | 35 days |
+| Product photos (Phase 5, VPS disk by owner decision) | public `media` disk on the VPS: add to the same encrypted tar job **before the first real vendor uploads**. The search index is not backed up: `php artisan search:reindex` rebuilds it from PostgreSQL | every 6 h | 35 days |
 | Redis | **not backed up**: cache and queues only; jobs are re-creatable from PostgreSQL via the outbox | none | none |
 | Meilisearch | **not backed up**: rebuilt from PostgreSQL | none | none |
 | Configuration (`/etc/tolbazar/*.env`, htpasswd) | owner keeps an encrypted copy in a password manager | on change | none |

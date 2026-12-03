@@ -154,6 +154,13 @@ Rating aggregates:
 
 ## 5. Catalog
 
+> **Implemented in Phase 5** (`backend/app/Modules/Catalog/Database/Migrations`). Deviations from the table below:
+> - `categories.attribute_schema` is replaced by `product_attributes` (adds `uuid`, `unit`, `is_required`, `sort`); definitions are inherited by subcategories. `categories` adds `description`; `id` is `integer`. Depth ≤ 3 and no cycles are checked in the app; rows are deactivated, never deleted. The 13 initial categories are seeded by the migration.
+> - `products` adds `status_reason` (CHECK: required when rejected), `attributes JSONB` (values, object), `submitted_at`, `approved_at` (CHECK: set when approved), `UNIQUE(business_id, id)` for composite FKs. `search_tsv` is a generated column (`simple` config, ps/fa/en names + brand). The slug is unique per business among non-deleted products (partial index).
+> - `product_variants` adds `uuid`, `is_active`, `UNIQUE(product_id, id)`, a partial unique index for one default per product, and a SKU format CHECK.
+> - `product_images` adds `uuid`, `disk`, `width`, `height`, `sha256`; `(product_id, variant_id)` is a composite FK so a variant image belongs to the same product. `path` is the folder of renditions; `variants` maps size → format → path.
+> - `product_approvals` is append-only by trigger.
+
 | Table | Key columns / constraints |
 |---|---|
 | categories | `id`, `uuid`, `parent_id FK self null`, `slug` U, `name JSONB`, `icon`, `vertical` (C: `general, real_estate, vehicles, handicrafts, food, grocery`), `sort`, `is_active`, `commission_bps_default int null`, `attribute_schema JSONB` |
@@ -166,6 +173,14 @@ Rating aggregates:
 ---
 
 ## 6. Inventory & Pricing
+
+> **Implemented in Phase 5** (`backend/app/Modules/Inventory/Database/Migrations`). Deviations from the text below:
+> - `store_products` adds `business_id` and `product_id` with composite FKs `(business_id, store_id) → stores`, `(business_id, product_id) → products`, `(product_id, variant_id) → product_variants`: an offer mixing businesses cannot be stored. CHECK `compare_at_amount > price_amount`.
+> - `inventories.on_hand` changes **only** through `inventory_movements`: a BEFORE INSERT trigger applies each movement and records `on_hand_after`; a guard trigger refuses any other change (and a non-zero starting value). Together with the CHECKs, `on_hand = Σ movements.qty` always holds. `inventory_movements` also has a sign CHECK per type and is append-only.
+> - `stock_reservations` adds `uuid` and uses `reference_type` / `reference_id` instead of `checkout_session_id` / `vendor_order_id` until Phase 7 creates those tables.
+> - `discounts` adds `uuid`, `name`, `currency`, `uses_count`, a `business` scope (whole shop, `scope_id` NULL), CHECKs for percent ≤ 10000 bps and `ends_at > starts_at`. `scope_id` is polymorphic and validated by the app.
+> - `coupons`, `coupon_redemptions` (Phase 7) and `wishlists` (Phase 6) are not created yet.
+> - Search reads the view `search_offers` (Search module), which holds the single customer-visibility rule.
 
 ### store_products
 Offer = a variant sold at a store.

@@ -4,7 +4,7 @@
 
 🌐 https://tolbazar.com
 
-> **Current status: Phase 3 (backend & authentication) built and tested locally, awaiting owner review. Phase 2 server steps are paused until a VPS exists.**
+> **Current status: Phases 3–4 approved; Phase 5 (catalog, inventory & search) built and tested locally, awaiting owner review. Phase 2 server steps are paused until a VPS exists.**
 > Nothing is deployed yet. See [`DEVELOPMENT_STATUS.md`](DEVELOPMENT_STATUS.md).
 
 ## Platform at a glance

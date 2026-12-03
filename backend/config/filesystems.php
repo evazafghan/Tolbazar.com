@@ -31,7 +31,19 @@ return [
     // Private disk for verification documents (KYC, business licences). Never public.
     'documents_disk' => env('DOCUMENTS_DISK', 'documents'),
 
+    // Public product/auction images. Local VPS disk now (owner decision 2026-12-03);
+    // point MEDIA_DISK at an S3-compatible disk later without code changes.
+    'media_disk' => env('MEDIA_DISK', 'media'),
+
     'disks' => [
+
+        'media' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/media'),
+            'url' => rtrim(env('MEDIA_URL', rtrim(env('APP_URL', 'http://localhost'), '/').'/storage/media'), '/'),
+            'visibility' => 'public',
+            'throw' => true,
+        ],
 
         'documents' => [
             'driver' => 'local',

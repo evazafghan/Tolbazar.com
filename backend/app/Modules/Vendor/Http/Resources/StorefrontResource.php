@@ -9,7 +9,11 @@ use App\Modules\Vendor\Models\Store;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** Public storefront view: no internal or private business data. @mixin Store */
+/**
+ * Public storefront view: no internal or private business data.
+ *
+ * @mixin Store
+ */
 final class StorefrontResource extends JsonResource
 {
     public function toArray(Request $request): array
