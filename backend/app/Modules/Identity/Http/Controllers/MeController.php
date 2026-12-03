@@ -4,16 +4,19 @@ namespace App\Modules\Identity\Http\Controllers;
 
 use App\Modules\Identity\Http\Resources\UserResource;
 use App\Modules\Identity\Models\User;
-use App\Modules\Identity\Rules\AfghanMobile;
 use App\Modules\Identity\Services\OtpService;
-use App\Modules\Identity\Services\PhoneNumber;
+use App\Modules\Identity\Services\TokenIssuer;
 use App\Modules\Shared\Audit\Audit;
 use App\Modules\Shared\Errors\ProblemException;
 use App\Modules\Shared\Outbox\Outbox;
+use App\Modules\Shared\Support\PhoneNumber;
+use App\Modules\Shared\Validation\AfghanMobile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 final class MeController
 {
@@ -81,6 +84,37 @@ final class MeController
         });
 
         return new UserResource($user->refresh()->load('profile', 'roles'));
+    }
+
+    /**
+     * Set or change my password (needed for vendor owner/manager and staff logins).
+     * Changing an existing password requires the current one and signs out my other devices.
+     */
+    public function updatePassword(Request $request, TokenIssuer $tokens): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $data = $request->validate([
+            'current_password' => [$user->password ? 'required' : 'prohibited', 'string', 'max:200'],
+            'password' => ['required', 'string', 'max:200', 'confirmed', Password::min(10)->letters()->numbers()],
+        ]);
+
+        if ($user->password && ! Hash::check($data['current_password'], $user->password)) {
+            throw ProblemException::make(422, 'VALIDATION_FAILED', ['errors' => ['current_password' => ['PASSWORD_INCORRECT']]]);
+        }
+
+        DB::transaction(function () use ($user, $data, $request, $tokens) {
+            $hadPassword = $user->password !== null;
+            $user->forceFill(['password' => $data['password']])->save();
+            if ($hadPassword) {
+                $currentTokenId = $request->user()->currentAccessToken()->id;
+                $user->deviceSessions()->whereNull('revoked_at')->where(fn ($q) => $q->whereNull('token_id')->orWhere('token_id', '!=', $currentTokenId))
+                    ->get()->each(fn ($s) => $tokens->revoke($s, 'password_changed'));
+            }
+            Audit::record($hadPassword ? 'user.password_changed' : 'user.password_set', $user);
+        });
+
+        return response()->json(null, 204);
     }
 
     private function assertPhoneAvailable(string $phone, User $user): void

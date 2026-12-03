@@ -24,6 +24,7 @@ Route::middleware('authenticated')->group(function () {
     Route::patch('me', [MeController::class, 'update'])->name('me.update');
     Route::post('me/phone/otp', [MeController::class, 'requestPhoneChange'])->middleware('throttle:10,60')->name('me.phone.otp');
     Route::post('me/phone', [MeController::class, 'confirmPhoneChange'])->name('me.phone.update');
+    Route::put('me/password', [MeController::class, 'updatePassword'])->middleware('throttle:10,60')->name('me.password.update');
 
     Route::get('me/sessions', [SessionController::class, 'index'])->name('me.sessions.index');
     Route::delete('me/sessions/{session}', [SessionController::class, 'destroy'])->name('me.sessions.destroy');

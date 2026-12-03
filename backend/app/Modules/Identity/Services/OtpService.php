@@ -23,6 +23,8 @@ final class OtpService
 
     public const PURPOSE_CHANGE_PHONE = 'change_phone';
 
+    public const PURPOSE_TWO_FACTOR = 'two_factor';
+
     /** @return array{expires_in:int, resend_after:int} */
     public function issue(string $phone, string $purpose, ?string $ip, ?int $userId = null): array
     {

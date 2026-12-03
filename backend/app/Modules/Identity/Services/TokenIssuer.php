@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity\Services;
 
+use App\Modules\Identity\Contracts\AppLoginGuard;
 use App\Modules\Identity\Models\DeviceSession;
 use App\Modules\Identity\Models\User;
 use App\Modules\Shared\Audit\Audit;
@@ -16,10 +17,10 @@ use Illuminate\Support\Facades\DB;
 final class TokenIssuer
 {
     /** @return array{token:string, session:DeviceSession} */
-    public function issue(User $user, string $app, array $device, Request $request): array
+    public function issue(User $user, string $app, array $device, Request $request, string $method = 'otp'): array
     {
         $cfg = self::appConfig($app);
-        $this->assertCanUseApp($user, $app);
+        $this->assertCanUseApp($user, $app, $method);
 
         return DB::transaction(function () use ($user, $app, $cfg, $device, $request) {
             $expiresAt = now()->addMinutes($cfg['ttl_minutes']);
@@ -43,9 +44,12 @@ final class TokenIssuer
         });
     }
 
-    public function assertCanUseApp(User $user, string $app): void
+    public function assertCanUseApp(User $user, string $app, string $method): void
     {
         $cfg = self::appConfig($app);
+        if (! in_array($method, $cfg['login'], true)) {
+            throw ProblemException::make(422, 'VALIDATION_FAILED', ['errors' => ['device.app' => ['APP_LOGIN_METHOD_MISMATCH']]]);
+        }
 
         if (! $user->isActive()) {
             throw ProblemException::make(403, 'ACCOUNT_SUSPENDED');
@@ -55,6 +59,10 @@ final class TokenIssuer
         }
         if (isset($cfg['requires_role_prefix']) && ! $user->isAdmin()) {
             throw ProblemException::make(403, 'ROLE_REQUIRED');
+        }
+        foreach (app()->tagged('identity.login_guards') as $guard) {
+            /** @var AppLoginGuard $guard */
+            $guard->check($user->id, $app, $method);
         }
     }
 
@@ -85,6 +93,6 @@ final class TokenIssuer
     /** @return list<string> */
     public static function appsUsing(string $login): array
     {
-        return array_keys(array_filter(config('tolbazar.apps'), fn ($c) => $c['login'] === $login));
+        return array_keys(array_filter(config('tolbazar.apps'), fn ($c) => in_array($login, $c['login'], true)));
     }
 }

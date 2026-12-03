@@ -202,4 +202,8 @@ DB_USERNAME=tolbazar_owner DB_PASSWORD=… php artisan audit:partitions   # audi
 
 **Queue worker:** run `php artisan queue:work redis --queue=sms,default` (OTP SMS jobs use the `sms` queue; a worker listening only on `default` would never send them). Run the scheduler (`php artisan schedule:work`) for `outbox:dispatch`.
 
+**After migrations:** `php artisan permission:cache-reset` (roles/permissions are seeded by migrations).
+
+**Verification documents** (Phase 4) are stored on the private `documents` disk (`storage/app/private/documents`). Mount it on a persistent volume and include it in backups until object storage is chosen (Phase 5), then set `DOCUMENTS_DISK` to the private S3 bucket.
+
 Take a fresh backup first (`systemctl start tolbazar-backup@prod`) and check that it uploaded. Never run `migrate:fresh`, `migrate:reset` or `db:wipe` against production (CLAUDE.md rule 12). The API image and its Compose service arrive with the first deployable build. Until then this section is the contract the deploy script must follow.

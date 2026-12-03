@@ -3,6 +3,7 @@
 use App\Modules\Geography\GeographyServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
 use App\Modules\Shared\SharedServiceProvider;
+use App\Modules\Vendor\VendorServiceProvider;
 use App\Providers\AppServiceProvider;
 
 return [
@@ -11,4 +12,5 @@ return [
     SharedServiceProvider::class,
     GeographyServiceProvider::class,
     IdentityServiceProvider::class,
+    VendorServiceProvider::class,
 ];

@@ -28,7 +28,18 @@ return [
     |
     */
 
+    // Private disk for verification documents (KYC, business licences). Never public.
+    'documents_disk' => env('DOCUMENTS_DISK', 'documents'),
+
     'disks' => [
+
+        'documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/documents'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+        ],
 
         'local' => [
             'driver' => 'local',

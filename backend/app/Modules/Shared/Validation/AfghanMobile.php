@@ -1,9 +1,8 @@
 <?php
 
-namespace App\Modules\Identity\Rules;
+namespace App\Modules\Shared\Validation;
 
-use App\Modules\Identity\Services\PhoneNumber;
-use App\Modules\Shared\Validation\HasErrorCode;
+use App\Modules\Shared\Support\PhoneNumber;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 

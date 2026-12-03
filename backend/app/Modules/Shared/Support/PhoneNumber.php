@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Identity\Services;
+namespace App\Modules\Shared\Support;
 
 /**
  * Normalizes Afghan mobile numbers to E.164 (+937XXXXXXXX).

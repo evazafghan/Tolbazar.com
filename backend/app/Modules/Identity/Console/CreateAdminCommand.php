@@ -3,9 +3,9 @@
 namespace App\Modules\Identity\Console;
 
 use App\Modules\Identity\Models\User;
-use App\Modules\Identity\Services\PhoneNumber;
 use App\Modules\Identity\Services\TwoFactorService;
 use App\Modules\Shared\Audit\Audit;
+use App\Modules\Shared\Support\PhoneNumber;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

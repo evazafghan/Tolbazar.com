@@ -1,6 +1,6 @@
 # TolBazar — API Contract (v1)
 
-> Phase 1 contract design, updated in Phase 3. **Implemented so far: §3.1 Identity (except KYC uploads) and `GET /geo/provinces`.** The machine-readable spec is generated from code into `backend/openapi/openapi.json` (OpenAPI 3.1). CI fails when the committed spec is stale.
+> Phase 1 contract design, updated in Phase 3. **Implemented so far: §3.1 Identity (except KYC uploads), `GET /geo/provinces`, §3.2 Vendor & stores (except vendor drivers) and admin vendor review.** The machine-readable spec is generated from code into `backend/openapi/openapi.json` (OpenAPI 3.1). CI fails when the committed spec is stale.
 
 ## 1. Conventions
 
@@ -102,18 +102,37 @@ sequenceDiagram
 
 Identity error codes: `PHONE_INVALID` (validation), `OTP_INVALID` (+`attempts_remaining`), `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`, `OTP_RESEND_TOO_SOON`, `OTP_LIMIT_REACHED`, `INVALID_CREDENTIALS`, `ACCOUNT_SUSPENDED`, `ROLE_REQUIRED`, `TWO_FACTOR_NOT_ENROLLED`, `TWO_FACTOR_INVALID`, `TWO_FACTOR_ATTEMPTS_EXCEEDED`, `CHALLENGE_EXPIRED`, `PHONE_IN_USE`, `ADDRESS_LIMIT_REACHED`, `TOKEN_ABILITY_MISSING`, `UNAUTHENTICATED`, `NOT_FOUND`, `RATE_LIMITED`.
 
-### 3.2 Vendor & stores
+### 3.2 Vendor & stores (implemented in Phase 4)
+All `/vendor/*` routes need a **vendor-app token** (`vendor:*`). Business-scoped routes are nested under `/vendor/businesses/{b}` and resolve the business **only through the caller's active membership**: not a member → `404`, member without the role → `403 VENDOR_ROLE_FORBIDDEN`. Roles: owner > manager > staff (matrix in `backend/app/Modules/Vendor/Services/VendorAccess.php`).
+
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| POST | `/vendor/businesses` | C | Apply to become vendor |
-| GET/PATCH | `/vendor/businesses/{uuid}` | V | Business profile |
-| POST | `/vendor/businesses/{uuid}/documents` | V | Licence etc. |
-| GET/POST/PATCH | `/vendor/businesses/{uuid}/members` | V owner | Staff invite/roles |
-| GET/POST/PATCH | `/vendor/stores[/{uuid}]` | V | Branches |
-| PUT | `/vendor/stores/{uuid}/hours` | V | Opening hours |
-| PUT | `/vendor/stores/{uuid}/delivery-settings` | V | Vendor delivery config |
-| GET/POST/PATCH | `/vendor/drivers[/{uuid}]` | V | Vendor-owned drivers |
-| GET | `/stores/{slug}` | P | Public storefront |
+| GET/POST | `/vendor/businesses` | V | My businesses / apply (needs a password on the account → else `PASSWORD_REQUIRED`) |
+| GET/PATCH | `/vendor/businesses/{b}` | V all / owner+manager | Profile. Legal fields (owner only) locked while `pending_review`/`approved`/`suspended` |
+| POST | `/vendor/businesses/{b}/submit` | V owner | `draft`/`rejected` → `pending_review` (≥ 1 document) |
+| GET/POST | `/vendor/businesses/{b}/documents` | V owner (+manager read) | Verification documents, multipart, PDF/JPEG/PNG/WebP ≤ 10 MB, type detected from content; private storage |
+| GET | `/vendor/businesses/{b}/documents/{d}/file` | V owner+manager | Download |
+| GET/POST/PATCH/DELETE | `/vendor/businesses/{b}/members[/{m}]` | V owner (managers: staff only) | Invite by phone (SMS), change role, remove |
+| GET, POST `…/accept`, POST `…/decline` | `/vendor/invitations[/{m}]` | V | My invitations. Managers need a password to accept |
+| GET/POST/PATCH | `/vendor/businesses/{b}/stores[/{s}]` | V | Branches; `status` draft/active/paused/closed. `active` needs approved business + 7-day hours + ≥ 1 fulfilment method (`409 STORE_NOT_READY` lists what's `missing`) |
+| GET/PUT | `/vendor/businesses/{b}/stores/{s}/hours` | V | Weekly hours, weekday 0 = Saturday; past-midnight allowed |
+| GET/PUT | `/vendor/businesses/{b}/stores/{s}/delivery-settings` | V | Vendor-run delivery: `flat` or `by_distance` fees, free-over threshold, radius, time window |
+| GET/PUT/DELETE | `/vendor/businesses/{b}/stores/{s}/staff[/{m}]` | V | Assign members to a store (manager/cashier/packer) |
+| GET | `/stores/{slug}` | P | Public storefront (active store of an approved business, else 404; ETag) |
+| — | `/vendor/drivers` | V | **Phase 8** (Delivery), with the vendor-driver app mode |
+
+Vendor-app sign-in: SMS code for staff and applicants; **owners and managers must use `/auth/password/login` + second factor** (TOTP if enrolled, else an SMS code; `403 PASSWORD_LOGIN_REQUIRED` otherwise). `PUT /me/password` sets/changes the password (changing signs out other devices).
+
+#### Admin: vendor review (Phase 4)
+Admin token + `businesses.review` permission (`admin_super`, `admin_ops`). All writes audited and published as outbox events (`vendor.business_*`).
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/admin/businesses?status=pending_review&cursor=` | Review queue (oldest first) |
+| GET | `/admin/businesses/{b}` | Details + documents |
+| POST | `/admin/businesses/{b}/approve` \| `reject` \| `suspend` \| `reinstate` | Status changes (`reason` required for reject/suspend) |
+| POST | `/admin/businesses/{b}/documents/{d}/review` | Mark document approved/rejected |
+| GET | `/admin/businesses/{b}/documents/{d}/file` | View document (access audited) |
 
 ### 3.3 Catalog & inventory
 | Method | Path | Who | Purpose |

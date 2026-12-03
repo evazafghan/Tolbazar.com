@@ -5,14 +5,14 @@ namespace App\Modules\Identity\Http\Controllers;
 use App\Modules\Identity\Http\Resources\UserResource;
 use App\Modules\Identity\Models\DeviceSession;
 use App\Modules\Identity\Models\User;
-use App\Modules\Identity\Rules\AfghanMobile;
 use App\Modules\Identity\Services\OtpService;
-use App\Modules\Identity\Services\PhoneNumber;
 use App\Modules\Identity\Services\TokenIssuer;
 use App\Modules\Identity\Services\TwoFactorService;
 use App\Modules\Shared\Audit\Audit;
 use App\Modules\Shared\Errors\ProblemException;
 use App\Modules\Shared\Outbox\Outbox;
+use App\Modules\Shared\Support\PhoneNumber;
+use App\Modules\Shared\Validation\AfghanMobile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -86,7 +86,7 @@ final class AuthController
             return [$user, true];
         });
 
-        $issued = $this->tokens->issue($user, $data['device']['app'], $data['device'], $request);
+        $issued = $this->tokens->issue($user, $data['device']['app'], $data['device'], $request, 'otp');
 
         return response()->json(['data' => [
             'token' => $issued['token'],
@@ -98,7 +98,8 @@ final class AuthController
     }
 
     /**
-     * Staff login, step 1: password. Returns a TOTP challenge (admin app only for now).
+     * Password login, step 1 (admin and vendor apps). Returns a second-factor challenge:
+     * `method` is `totp` (authenticator app) or `sms` (a code is sent to the account's phone).
      *
      * @unauthenticated
      */
@@ -137,16 +138,13 @@ final class AuthController
         }
         RateLimiter::clear($limiterKey);
 
-        $this->tokens->assertCanUseApp($user, $app);
-        if (! $user->hasTwoFactor()) {
-            throw ProblemException::make(403, 'TWO_FACTOR_NOT_ENROLLED');
-        }
+        $this->tokens->assertCanUseApp($user, $app, 'password');
 
-        return response()->json(['data' => $this->twoFactor->createChallenge($user, $app, $data['device'])]);
+        return response()->json(['data' => $this->twoFactor->createChallenge($user, $app, $data['device'], $request->ip())]);
     }
 
     /**
-     * Staff login, step 2: redeem the challenge with a TOTP code.
+     * Password login, step 2: redeem the challenge with the TOTP or SMS code.
      *
      * @unauthenticated
      */
@@ -157,8 +155,8 @@ final class AuthController
             'code' => ['required', 'string', 'regex:/^\d{6}$/'],
         ]);
 
-        $c = $this->twoFactor->redeem($data['challenge_id'], $data['code']);
-        $issued = $this->tokens->issue($c['user'], $c['app'], $c['device'], $request);
+        $c = $this->twoFactor->redeem($data['challenge_id'], $data['code'], $request->ip());
+        $issued = $this->tokens->issue($c['user'], $c['app'], $c['device'], $request, 'password');
 
         return response()->json(['data' => [
             'token' => $issued['token'],

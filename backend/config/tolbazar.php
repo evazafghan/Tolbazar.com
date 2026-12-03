@@ -46,16 +46,20 @@ return [
 
     /*
      * Client apps. Each app gets a fixed token ability and lifetime.
-     * "login" = how a user signs in to that app:
+     * "login" = the ways a user may sign in to that app:
      *   otp      → phone + SMS code
-     *   password → password, then TOTP (admin)
+     *   password → password, then a second factor:
+     *              "totp" (authenticator app, mandatory) or "totp_or_sms" (TOTP if enrolled, else SMS code)
+     * Modules can add further rules per app through Identity\Contracts\AppLoginGuard
+     * (e.g. Vendor: business owners/managers must use password + second factor).
      */
     'apps' => [
-        'customer' => ['ability' => 'customer:*', 'login' => 'otp', 'ttl_minutes' => 60 * 24 * 60],
-        'web_customer' => ['ability' => 'customer:*', 'login' => 'otp', 'ttl_minutes' => 60 * 24 * 30],
-        'driver' => ['ability' => 'driver:*', 'login' => 'otp', 'ttl_minutes' => 60 * 24 * 60, 'requires_role' => 'platform_driver'],
-        'web_admin' => ['ability' => 'admin:*', 'login' => 'password', 'ttl_minutes' => 60 * 12, 'requires_role_prefix' => 'admin_'],
-        // vendor / web_vendor arrive in Phase 4 together with business memberships.
+        'customer' => ['ability' => 'customer:*', 'login' => ['otp'], 'ttl_minutes' => 60 * 24 * 60],
+        'web_customer' => ['ability' => 'customer:*', 'login' => ['otp'], 'ttl_minutes' => 60 * 24 * 30],
+        'driver' => ['ability' => 'driver:*', 'login' => ['otp'], 'ttl_minutes' => 60 * 24 * 60, 'requires_role' => 'platform_driver'],
+        'vendor' => ['ability' => 'vendor:*', 'login' => ['otp', 'password'], 'second_factor' => 'totp_or_sms', 'ttl_minutes' => 60 * 24 * 30],
+        'web_vendor' => ['ability' => 'vendor:*', 'login' => ['otp', 'password'], 'second_factor' => 'totp_or_sms', 'ttl_minutes' => 60 * 24 * 7],
+        'web_admin' => ['ability' => 'admin:*', 'login' => ['password'], 'second_factor' => 'totp', 'ttl_minutes' => 60 * 12, 'requires_role_prefix' => 'admin_'],
     ],
 
     'device_session_touch_seconds' => 300,

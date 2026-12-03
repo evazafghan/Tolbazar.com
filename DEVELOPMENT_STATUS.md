@@ -1,7 +1,8 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-03
-**Current phase:** Phase 3, Backend & Authentication: **COMPLETE LOCALLY, AWAITING OWNER REVIEW**. Built and tested on the Phase 2 Docker stack. Real SMS delivery is still blocked on the owner's provider choice (§P3).
+**Current phase:** Phase 4, Vendor & Store Management: **COMPLETE LOCALLY, AWAITING OWNER REVIEW** (§P4).
+**Phase 3:** Backend & Authentication: **APPROVED** 2026-12-03 (real SMS delivery still blocked on the provider choice, §P3)
 **Phase 2:** Namecheap VPS & Infrastructure: **PAUSED**. Server-independent work is done and tested; the owner has no VPS yet. On-server steps resume once one is purchased.
 **Phase 1:** Architecture & Planning: **APPROVED** 2026-12-01
 
@@ -15,7 +16,7 @@
 | Reference DDL for integrity-critical tables | ✅ written and **executed** on PostgreSQL 16.15 |
 | Schema validation harness | ✅ 54/54 checks pass (see §4) |
 | Brand references stored in repo | ✅ `docs/brand/references/` |
-| Laravel backend | ✅ Phase 3 kernel + identity built; **110 tests pass** on PostgreSQL 16 (see §P3). Not deployed |
+| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores; **150 tests pass** on PostgreSQL 16 (see §P4, §P3). Not deployed |
 | Next.js apps | ❌ not started (Phase 6 / 13) |
 | Flutter apps | ❌ not started (Phase 6 / 8) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
@@ -23,6 +24,52 @@
 | DNS records / real TLS certificates | ❌ blocked: needs VPS IP + DNS access |
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
+
+## P4. Phase 4 progress report: Vendor & Store Management
+
+**Status: done locally; waiting for owner review.** Not deployed (no VPS).
+
+### What was built
+| Area | What exists |
+|---|---|
+| Vendor onboarding | A person signs in to the vendor app, sets a password and applies. The business starts as `draft`. They upload verification documents and submit (`pending_review`). Admin approves, or rejects with a reason (they can fix and resubmit). Admin can also suspend and reinstate. Legal details lock during review and after approval. Max 3 open applications per owner |
+| Documents | PDF/JPEG/PNG/WebP ≤ 10 MB. The **type is detected from the file content**, not the name. Stored privately with a SHA-256. Admins review each document and their views are audited |
+| Team | Roles owner / manager / staff. Owners invite by phone; managers can invite staff only. The invitee gets an SMS and must **accept**. Managers must have a password to accept. Removing a member removes their store assignments |
+| Vendor-app login | Staff and applicants: SMS code. **Owners and managers: password + second factor** (SMS code, or TOTP if enrolled). This follows SECURITY_POLICY. Identity stays independent via an `AppLoginGuard` contract |
+| Stores (branches) | Name in ps/fa/en, slug, phone, province, address, map pin, pickup / platform-delivery flags, minimum order, prep time. Status draft / active / paused / closed. **To go active:** business approved + hours for all 7 days + at least one fulfilment method; the error lists what is missing |
+| Hours | Afghan week (0 = Saturday … 6 = Friday); closed days; open past midnight |
+| Vendor delivery settings | Flat fee, or base + per-km; optional free-over threshold; radius; time window. Validated by the API and by DB CHECKs. These are the vendor's own fee rules, stored as data (rule 5) |
+| Store staff | Members assigned per store (manager / cashier / packer). **Composite foreign keys make assigning another business's member impossible in the database** |
+| Storefront | `GET /stores/{slug}` shows only an active store of an approved business, with no private business data |
+| Admin | Review queue, details, approve / reject / suspend / reinstate, document review and download. Needs the `businesses.review` permission (admin_super, admin_ops). Every action is audited and published as an outbox event |
+| Shared | Localized money display via brick/money (e.g. `؋ ۱٬۱۰۰` in ps/fa), translatable-field helper and rule; phone helpers moved to the kernel so modules don't reach into Identity |
+
+### Test results (2026-12-03, PostgreSQL 16.4 + PostGIS)
+**150 passed, 0 failed (687 assertions)**. This is the 110 Phase 3 tests plus 40 new ones. Pint passes. The OpenAPI spec is regenerated (41 paths).
+
+| Suite | Covers |
+|---|---|
+| `VendorOnboardingTest` | **Scenario 2** end-to-end: SMS sign-in → password → apply → document → submit → admin queue → document view → approve → event + audit. Plus: reject with reason → fix → resubmit; status machine (no approving drafts or suspended businesses, etc.); admin permission (admin_support refused, customer token refused); a PHP file named `.pdf` rejected; owners refused SMS-only login, then password + SMS works; per-owner limit; tax number encrypted at rest |
+| `StoreTest` | **Scenario 3**: create store → hidden publicly → activation blocked with the exact missing items → hours → active → public storefront without private data → hidden again when the business is suspended. Plus: fulfilment requirement, delivery-fee validation (API and DB CHECK), slug/location/translation/hours validation, closed stores stay closed |
+| `TenantIsolationTest` | **Rule 8 / scenario 22**: all 21 business-scoped routes return **404** to another vendor; mixed IDs (my business + their store/document/member) → 404; DB rejects cross-business store staff under both forged variants; guests 401, customer tokens 403, pending invitees 404; role matrix (staff, manager limits); invitation consent flow; store staff assignment |
+
+**Also verified by hand:** through `php artisan serve` as the least-privilege **`tolbazar_app`** DB role: vendor-app sign-in → set password → apply → upload a PDF → submit → create a store. The DB check confirmed `tolbazar_app` has DML on all new tables and no DDL rights.
+
+**Bugs found while testing:** delivery settings failed to save (mass-assignment), and a new document's status came back empty until reloaded. Laravel's `UploadedFile::fake()` takes the MIME type from the file name, which would have hidden a content-check bug; tests now use real temporary files.
+
+### Decisions and deviations (please review)
+1. Vendor endpoints are **nested under `/vendor/businesses/{b}/…`**, including stores, instead of `/vendor/stores/{s}`. The business in the path makes tenant scoping explicit.
+2. **Vendor-owned drivers move to Phase 8** with delivery assignment. The roadmap lists them under Delivery; the Phase 1 API table had put them in 3.2.
+3. Applying needs a **password** on the account, because owners must sign in with password + code. Applying is done from the vendor app.
+4. Businesses have **no slug**; public pages use store slugs. Store category, logo and banner arrive with the catalog and object storage (Phase 5).
+5. Vendor delivery fees: `flat` and `by_distance` now; `by_zone` waits for delivery zones (Phase 8).
+6. Documents are kept on the VPS's private disk until an object-storage provider is chosen (question 7). They **must be added to the backup job** before real vendors upload (`BACKUP_RECOVERY.md`).
+7. Limits: 3 open businesses per owner, 50 stores and 50 members per business, 20 documents per business. These are adjustable.
+
+### Needs the project owner
+1. Review the decisions above and **approve Phase 4** (or request changes) before Phase 5 (catalog & inventory).
+2. **Object storage** choice (question 7): needed for product images in Phase 5.
+3. Still open: SMS provider, native-speaker review of ps/fa strings (new: `backend/lang/{ps,fa}/vendor.php` and problem titles).
 
 ## P3. Phase 3 progress report: Backend & Authentication
 
@@ -257,3 +304,5 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 | 1 | Project owner (chat approval; PR #1 open, not yet merged) | 2026-12-01 |
 | 2 | *paused: no VPS yet (owner, 2026-12-03)* | none |
 | 3 (start) | Project owner approved starting Phase 3 locally while Phase 2 is paused | 2026-12-03 |
+| 3 | Project owner (chat: "Approve, start Phase 4"), accepting the Phase 3 decisions/deviations listed in §P3 | 2026-12-03 |
+| 4 (start) | Same approval | 2026-12-03 |

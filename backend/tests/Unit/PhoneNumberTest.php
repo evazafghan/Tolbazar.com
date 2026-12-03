@@ -1,6 +1,6 @@
 <?php
 
-use App\Modules\Identity\Services\PhoneNumber;
+use App\Modules\Shared\Support\PhoneNumber;
 
 it('normalizes valid Afghan mobiles', function (string $in) {
     expect(PhoneNumber::normalize($in))->toBe('+93791234567');

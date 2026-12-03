@@ -110,6 +110,15 @@ KYC: `id`, `user_id`, `type` (C: `national_id, passport, driver_licence, busines
 
 ## 4. Vendor
 
+> **Implemented in Phase 4** (`backend/app/Modules/Vendor/Database/Migrations`). Deviations from the dictionary below:
+> - `businesses`: no `slug` (storefronts use store slugs); added `phone`, `email`, `province_id`, `address_text`, `status_reason`, `submitted_at`; `commission_plan_id` arrives with commissions (Phase 9). CHECKs: approved ⇒ `approved_at`; rejected/suspended ⇒ reason.
+> - `business_members`: added `uuid`, status `invited/active/declined/removed`, `joined_at`; one owner per business (partial unique index).
+> - `business_documents`: types `business_licence, tax_certificate, national_id, other`; stores `disk`, `mime_type` (detected from content), `size_bytes`, `sha256`, `uploaded_by`.
+> - `stores`: `category_id` arrives with categories (Phase 5); `logo_path`/`banner_path` with object storage (Phase 5). There is **no `supports_vendor_delivery` column**; `vendor_delivery_settings.is_enabled` is the single source. Added `currency`.
+> - `vendor_delivery_settings`: `fee_mode` is `flat | by_distance` for now (`by_zone` needs delivery zones, Phase 8); added `base_fee_amount`, per-mode CHECKs.
+> - `store_staff`: references members through **composite FKs** `(business_id, store_id) → stores` and `(business_id, member_id) → business_members`, so cross-business staff assignment is impossible at the DB level (tested).
+> - `vendor_drivers` moves to Phase 8 together with delivery assignment.
+
 ### businesses
 `id`, `uuid`, `owner_user_id FK→users`, `legal_name`, `display_name JSONB`, `slug` U, `type` (C: `sole_trader, company, cooperative, ngo`), `tax_number` (nullable, encrypted), `licence_number`, `status` (C: `draft, pending_review, approved, suspended, rejected`), `approved_by`, `approved_at`, `commission_plan_id FK null`, timestamps.
 

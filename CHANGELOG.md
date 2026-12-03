@@ -4,6 +4,15 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 4 (Vendor & store management), 2026-12-03
+- Vendor module: businesses with a reviewed status workflow (draft → pending review → approved / rejected; suspend / reinstate), private verification documents (content-detected type, SHA-256), team members with owner/manager/staff roles and SMS invitations that require consent.
+- Stores (branches): translatable names, map pin, slug, pickup / platform-delivery flags, minimum order, prep time; activation rules; weekly hours (Afghan week, past-midnight); vendor-run delivery settings (flat or by-distance fees, free-over threshold); store staff with DB-enforced same-business composite FKs; public storefront `GET /stores/{slug}`.
+- Admin vendor review endpoints with the `businesses.review` permission; outbox events `vendor.business_*`.
+- Vendor apps in Identity: owners/managers must sign in with password + second factor (SMS code or TOTP); `PUT /me/password`; `AppLoginGuard` and `UserDirectory` contracts.
+- Shared: money presenter (brick/money, localized AFN), translatable fields helper and validation rule; phone helpers moved to the kernel.
+- 40 new tests (150 total), incl. scenarios 2 and 3 and cross-tenant 404s on every vendor route.
+
+
 ### Added — Phase 3 (Backend & Authentication), 2026-12-03
 - Laravel 13 API in `backend/`: modular monolith (`Shared`, `Geography`, `Identity`) with architecture tests enforcing module boundaries.
 - Shared kernel: RFC 9457 problem responses with stable codes and ps/fa/en titles, request ids, locale negotiation, UUIDv7 public ids, append-only partitioned audit log, transactional outbox with idempotent consumers, SMS abstraction (dev/test drivers refused in production).

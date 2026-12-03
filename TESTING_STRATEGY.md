@@ -31,7 +31,10 @@ The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Sta
 |---|---|---|
 | 1. Register + verify phone | 3 | `tests/Feature/Identity/OtpRegistrationTest.php` ✅ |
 | 22. Unauthorized access blocked (identity endpoints) | 3 | `tests/Feature/Identity/AuthorizationTest.php` ✅. Extended in every later phase for its own endpoints |
-| 2–21 | 4–14 | not yet implemented |
+| 2. Vendor registers and is approved | 4 | `tests/Feature/Vendor/VendorOnboardingTest.php` ✅ |
+| 3. Vendor creates store | 4 | `tests/Feature/Vendor/StoreTest.php` ✅ |
+| 22. Unauthorized access blocked (vendor endpoints) | 4 | `tests/Feature/Vendor/TenantIsolationTest.php` ✅: all 21 business-scoped routes return 404 to another vendor; DB-level composite-FK check |
+| 4–21 | 5–14 | not yet implemented |
 
 ## 4. Running tests
 
@@ -50,4 +53,5 @@ CI (`.github/workflows/backend.yml`) runs the same on every PR that touches `bac
 ## 5. Test-only code
 Fakes are allowed only behind a dev/test driver and must be labelled (CLAUDE.md rule 10). Current ones:
 - the `array` SMS driver (tests) and the `log` SMS driver (local dev). Both **throw on boot when `APP_ENV=production`**, which is covered by a test.
-- `UserFactory` (tests and dev seeding only).
+- `UserFactory` and the `makeBusiness()` / `addMember()` helpers in `tests/Pest.php` (tests only).
+- File uploads in tests use real temporary files (`realUpload()`), because `UploadedFile::fake()` reports a MIME type based on the file name and would hide content-sniffing bugs.
