@@ -19,6 +19,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Design token `danger` #D64545 → #D03F3F (WCAG AA with white text); `family-latin` now lists Inter first.
 
 ### Fixed
+- CI: every workflow failed at checkout because `actions/checkout` creates a SHA-1 repository and cannot fetch this SHA-256 repository's commits. Workflows now check out with an explicit `git init --object-format=sha256` + shallow fetch of `github.ref`.
 - OpenAPI export warning on `PUT /me/password` (null-safe rule evaluation).
 - Rate limits: unnamed `throttle` middleware shared one counter per client across all routes; each limiter now has its own key.
 - `search:reindex` failed when run a second time (asynchronous Meilisearch index create/delete).

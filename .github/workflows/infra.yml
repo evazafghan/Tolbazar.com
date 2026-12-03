@@ -12,7 +12,18 @@ jobs:
   lint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository; actions/checkout only inits SHA-1 repos)
+        working-directory: .
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='checked out %H'
       - name: ShellCheck
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q shellcheck
@@ -35,14 +46,36 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-retries 20
     env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: ci }
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository; actions/checkout only inits SHA-1 repos)
+        working-directory: .
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='checked out %H'
       - name: Phase 1 schema invariants (54 checks)
         run: bash docs/schema/validate_core.sh
 
   stack-edge-backup:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository; actions/checkout only inits SHA-1 repos)
+        working-directory: .
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='checked out %H'
       - name: Install tools
         run: sudo apt-get update -q && sudo apt-get install -y -q age rclone jq
       - name: Generate throwaway secrets and config
