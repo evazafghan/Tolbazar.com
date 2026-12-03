@@ -1,0 +1,553 @@
+{
+  "data": [
+    {
+      "offer_uuid": "01a23bcb-f182-7522-9106-3424f5d365e6",
+      "product": {
+        "uuid": "01a23bcb-f129-7f7c-aae8-b548cd1cb68c",
+        "slug": "demo-5-2",
+        "name": "Mixed dried fruit 1kg",
+        "brand": "Pamir Grocery",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f129-7f7c-aae8-b548cd1cb68c/01a23bcb-f13d-7f64-a6be-5b53760eb9e0/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f129-7f7c-aae8-b548cd1cb68c/01a23bcb-f13d-7f64-a6be-5b53760eb9e0/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f129-7f7c-aae8-b548cd1cb68c/01a23bcb-f13d-7f64-a6be-5b53760eb9e0/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-f12a-7e1c-a819-f6dc58c08348",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-f064-7f74-bf69-8fb8146736cc",
+        "slug": "pamir-grocery",
+        "name": "Pamir Grocery",
+        "province_code": "AF-KAB"
+      },
+      "price": {
+        "current": {
+          "amount": 66500,
+          "currency": "AFN",
+          "formatted": "AFN 665"
+        },
+        "compare_at": {
+          "amount": 70000,
+          "currency": "AFN",
+          "formatted": "AFN 700"
+        },
+        "discount_ends_at": "2027-01-03T12:05:51Z"
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-f1e3-75ca-a195-0a38f2e1dc48",
+      "product": {
+        "uuid": "01a23bcb-f187-7337-b713-561ecd8608eb",
+        "slug": "demo-5-3",
+        "name": "Herat saffron 5g",
+        "brand": "Pamir Grocery",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f187-7337-b713-561ecd8608eb/01a23bcb-f19b-79ef-bc1d-e1ca6d8837d2/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f187-7337-b713-561ecd8608eb/01a23bcb-f19b-79ef-bc1d-e1ca6d8837d2/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f187-7337-b713-561ecd8608eb/01a23bcb-f19b-79ef-bc1d-e1ca6d8837d2/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-f188-76cc-a236-0726cef5c541",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-f064-7f74-bf69-8fb8146736cc",
+        "slug": "pamir-grocery",
+        "name": "Pamir Grocery",
+        "province_code": "AF-KAB"
+      },
+      "price": {
+        "current": {
+          "amount": 114000,
+          "currency": "AFN",
+          "formatted": "AFN 1,140"
+        },
+        "compare_at": {
+          "amount": 120000,
+          "currency": "AFN",
+          "formatted": "AFN 1,200"
+        },
+        "discount_ends_at": "2027-01-03T12:05:51Z"
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-f29c-7570-841b-b19f6f38cfde",
+      "product": {
+        "uuid": "01a23bcb-f246-7214-bbc0-7a5a940771ce",
+        "slug": "demo-5-5",
+        "name": "Olive oil soap",
+        "brand": "Pamir Grocery",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f246-7214-bbc0-7a5a940771ce/01a23bcb-f259-75e7-865e-6ef4a64ce63c/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f246-7214-bbc0-7a5a940771ce/01a23bcb-f259-75e7-865e-6ef4a64ce63c/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f246-7214-bbc0-7a5a940771ce/01a23bcb-f259-75e7-865e-6ef4a64ce63c/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-f246-7f53-bbc0-7a5a94557b24",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-f064-7f74-bf69-8fb8146736cc",
+        "slug": "pamir-grocery",
+        "name": "Pamir Grocery",
+        "province_code": "AF-KAB"
+      },
+      "price": {
+        "current": {
+          "amount": 7600,
+          "currency": "AFN",
+          "formatted": "AFN 76"
+        },
+        "compare_at": {
+          "amount": 8000,
+          "currency": "AFN",
+          "formatted": "AFN 80"
+        },
+        "discount_ends_at": "2027-01-03T12:05:51Z"
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-f243-79d7-9a8b-31224f1dc117",
+      "product": {
+        "uuid": "01a23bcb-f1e9-7c83-9f0a-2a47c77b4043",
+        "slug": "demo-5-4",
+        "name": "Almonds 1kg",
+        "brand": "Pamir Grocery",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f1e9-7c83-9f0a-2a47c77b4043/01a23bcb-f200-7672-8f2c-ca43243e61e9/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f1e9-7c83-9f0a-2a47c77b4043/01a23bcb-f200-7672-8f2c-ca43243e61e9/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f1e9-7c83-9f0a-2a47c77b4043/01a23bcb-f200-7672-8f2c-ca43243e61e9/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-f1ea-7cd0-84cd-217db97d442c",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-f064-7f74-bf69-8fb8146736cc",
+        "slug": "pamir-grocery",
+        "name": "Pamir Grocery",
+        "province_code": "AF-KAB"
+      },
+      "price": {
+        "current": {
+          "amount": 57000,
+          "currency": "AFN",
+          "formatted": "AFN 570"
+        },
+        "compare_at": {
+          "amount": 60000,
+          "currency": "AFN",
+          "formatted": "AFN 600"
+        },
+        "discount_ends_at": "2027-01-03T12:05:51Z"
+      },
+      "in_stock": false,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-ee66-7b02-8334-ac9fe3540020",
+      "product": {
+        "uuid": "01a23bcb-ee01-7862-9389-3bb9ff30edf0",
+        "slug": "demo-3-5",
+        "name": "Solar power bank",
+        "brand": "Kabul Electronics",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-ee01-7862-9389-3bb9ff30edf0/01a23bcb-ee18-774b-a0e3-75f7061fd598/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-ee01-7862-9389-3bb9ff30edf0/01a23bcb-ee18-774b-a0e3-75f7061fd598/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-ee01-7862-9389-3bb9ff30edf0/01a23bcb-ee18-774b-a0e3-75f7061fd598/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-ee02-7fa1-a4b7-42cb8c439750",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-ebce-70ac-988d-122f2166fc49",
+        "slug": "kabul-electronics",
+        "name": "Kabul Electronics – Shahr-e Naw",
+        "province_code": "AF-KAB"
+      },
+      "price": {
+        "current": {
+          "amount": 279000,
+          "currency": "AFN",
+          "formatted": "AFN 2,790"
+        },
+        "compare_at": {
+          "amount": 310000,
+          "currency": "AFN",
+          "formatted": "AFN 3,100"
+        },
+        "discount_ends_at": "2027-01-03T12:05:50Z"
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-ee6c-72cc-b620-b426e2560cf8",
+      "product": {
+        "uuid": "01a23bcb-ee01-7862-9389-3bb9ff30edf0",
+        "slug": "demo-3-5",
+        "name": "Solar power bank",
+        "brand": "Kabul Electronics",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-ee01-7862-9389-3bb9ff30edf0/01a23bcb-ee18-774b-a0e3-75f7061fd598/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-ee01-7862-9389-3bb9ff30edf0/01a23bcb-ee18-774b-a0e3-75f7061fd598/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-ee01-7862-9389-3bb9ff30edf0/01a23bcb-ee18-774b-a0e3-75f7061fd598/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-ee02-7fa1-a4b7-42cb8c439750",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-ebd8-7beb-8baa-88ac09c4aa89",
+        "slug": "kabul-electronics-karte-se",
+        "name": "Kabul Electronics – Karte Se",
+        "province_code": "AF-KAB"
+      },
+      "price": {
+        "current": {
+          "amount": 279450,
+          "currency": "AFN",
+          "formatted": "AFN 2,794.50"
+        },
+        "compare_at": {
+          "amount": 310500,
+          "currency": "AFN",
+          "formatted": "AFN 3,105"
+        },
+        "discount_ends_at": "2027-01-03T12:05:50Z"
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-eedf-75ca-87d0-24214ea3705f",
+      "product": {
+        "uuid": "01a23bcb-ee7e-7f06-8277-3ce826fdcbe0",
+        "slug": "demo-4-0",
+        "name": "Hand-woven rug",
+        "brand": "Herat Bazaar",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-ee7e-7f06-8277-3ce826fdcbe0/01a23bcb-ee93-7f1e-8408-2ee7df7a74eb/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-ee7e-7f06-8277-3ce826fdcbe0/01a23bcb-ee93-7f1e-8408-2ee7df7a74eb/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-ee7e-7f06-8277-3ce826fdcbe0/01a23bcb-ee93-7f1e-8408-2ee7df7a74eb/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-ee80-70b0-b770-b1427d312216",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-ee7c-7efd-a37c-3ce61e70ffe7",
+        "slug": "herat-bazaar",
+        "name": "Herat Bazaar",
+        "province_code": "AF-HER"
+      },
+      "price": {
+        "current": {
+          "amount": 4500000,
+          "currency": "AFN",
+          "formatted": "AFN 45,000"
+        },
+        "compare_at": null,
+        "discount_ends_at": null
+      },
+      "in_stock": true,
+      "low_stock": true,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-ef3d-7ab4-b124-f439c2bafb89",
+      "product": {
+        "uuid": "01a23bcb-eee5-7bf3-b88c-5844c20a951d",
+        "slug": "demo-4-1",
+        "name": "Herat blue glass vase",
+        "brand": "Herat Bazaar",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-eee5-7bf3-b88c-5844c20a951d/01a23bcb-eefa-7316-885c-212a77aa1a4b/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-eee5-7bf3-b88c-5844c20a951d/01a23bcb-eefa-7316-885c-212a77aa1a4b/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-eee5-7bf3-b88c-5844c20a951d/01a23bcb-eefa-7316-885c-212a77aa1a4b/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-eee6-7c00-b77b-3df9beb54ef0",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-ee7c-7efd-a37c-3ce61e70ffe7",
+        "slug": "herat-bazaar",
+        "name": "Herat Bazaar",
+        "province_code": "AF-HER"
+      },
+      "price": {
+        "current": {
+          "amount": 380000,
+          "currency": "AFN",
+          "formatted": "AFN 3,800"
+        },
+        "compare_at": null,
+        "discount_ends_at": null
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-ef9e-76b4-ab6a-d02c14882228",
+      "product": {
+        "uuid": "01a23bcb-ef43-7760-af91-e73c4f209939",
+        "slug": "demo-4-2",
+        "name": "Embroidered cap",
+        "brand": "Herat Bazaar",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-ef43-7760-af91-e73c4f209939/01a23bcb-ef57-7e31-91cc-e4d377cc6e49/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-ef43-7760-af91-e73c4f209939/01a23bcb-ef57-7e31-91cc-e4d377cc6e49/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-ef43-7760-af91-e73c4f209939/01a23bcb-ef57-7e31-91cc-e4d377cc6e49/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-ef44-757c-9cd9-0f187b6ef941",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-ee7c-7efd-a37c-3ce61e70ffe7",
+        "slug": "herat-bazaar",
+        "name": "Herat Bazaar",
+        "province_code": "AF-HER"
+      },
+      "price": {
+        "current": {
+          "amount": 65000,
+          "currency": "AFN",
+          "formatted": "AFN 650"
+        },
+        "compare_at": null,
+        "discount_ends_at": null
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-effe-779d-af28-0f1cc6b2f0c8",
+      "product": {
+        "uuid": "01a23bcb-efa6-7de3-9b85-7de27f201f4d",
+        "slug": "demo-4-3",
+        "name": "Afghan chapan coat",
+        "brand": "Herat Bazaar",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-efa6-7de3-9b85-7de27f201f4d/01a23bcb-efbb-7297-a2dd-dbb510c40529/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-efa6-7de3-9b85-7de27f201f4d/01a23bcb-efbb-7297-a2dd-dbb510c40529/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-efa6-7de3-9b85-7de27f201f4d/01a23bcb-efbb-7297-a2dd-dbb510c40529/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-efa8-731a-8bb3-e074f1e5b326",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-ee7c-7efd-a37c-3ce61e70ffe7",
+        "slug": "herat-bazaar",
+        "name": "Herat Bazaar",
+        "province_code": "AF-HER"
+      },
+      "price": {
+        "current": {
+          "amount": 520000,
+          "currency": "AFN",
+          "formatted": "AFN 5,200"
+        },
+        "compare_at": null,
+        "discount_ends_at": null
+      },
+      "in_stock": true,
+      "low_stock": true,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-f05a-735c-b6aa-6b9600537570",
+      "product": {
+        "uuid": "01a23bcb-f003-7b3b-a316-b6df1385cbd9",
+        "slug": "demo-4-4",
+        "name": "Carved wooden box",
+        "brand": "Herat Bazaar",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f003-7b3b-a316-b6df1385cbd9/01a23bcb-f017-72bc-ae7d-96593c4b6500/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f003-7b3b-a316-b6df1385cbd9/01a23bcb-f017-72bc-ae7d-96593c4b6500/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f003-7b3b-a316-b6df1385cbd9/01a23bcb-f017-72bc-ae7d-96593c4b6500/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-f004-7ad9-9453-52a27801091e",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-ee7c-7efd-a37c-3ce61e70ffe7",
+        "slug": "herat-bazaar",
+        "name": "Herat Bazaar",
+        "province_code": "AF-HER"
+      },
+      "price": {
+        "current": {
+          "amount": 175000,
+          "currency": "AFN",
+          "formatted": "AFN 1,750"
+        },
+        "compare_at": null,
+        "discount_ends_at": null
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-f0c0-752f-bc44-da0c20e26ab1",
+      "product": {
+        "uuid": "01a23bcb-f066-7818-be9d-8973bb9a99bc",
+        "slug": "demo-5-0",
+        "name": "Green tea 500g",
+        "brand": "Pamir Grocery",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f066-7818-be9d-8973bb9a99bc/01a23bcb-f07b-768f-99a0-025c8cb4a0b7/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f066-7818-be9d-8973bb9a99bc/01a23bcb-f07b-768f-99a0-025c8cb4a0b7/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f066-7818-be9d-8973bb9a99bc/01a23bcb-f07b-768f-99a0-025c8cb4a0b7/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-f067-75ca-8a3d-c536cd352cdd",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-f064-7f74-bf69-8fb8146736cc",
+        "slug": "pamir-grocery",
+        "name": "Pamir Grocery",
+        "province_code": "AF-KAB"
+      },
+      "price": {
+        "current": {
+          "amount": 14250,
+          "currency": "AFN",
+          "formatted": "AFN 142.50"
+        },
+        "compare_at": {
+          "amount": 15000,
+          "currency": "AFN",
+          "formatted": "AFN 150"
+        },
+        "discount_ends_at": "2027-01-03T12:05:51Z"
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 12,
+    "total": 24
+  }
+}

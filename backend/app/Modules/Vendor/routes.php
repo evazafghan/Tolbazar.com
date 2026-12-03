@@ -21,18 +21,18 @@ Route::middleware(['authenticated', 'abilities:vendor:*'])->prefix('vendor')->na
     Route::post('invitations/{invitation}/decline', [InvitationController::class, 'decline'])->name('invitations.decline');
 
     Route::get('businesses', [BusinessController::class, 'index'])->name('businesses.index');
-    Route::post('businesses', [BusinessController::class, 'store'])->middleware('throttle:10,60')->name('businesses.store');
+    Route::post('businesses', [BusinessController::class, 'store'])->middleware('throttle:10,60,business-create')->name('businesses.store');
     Route::prefix('businesses/{business}')->group(function () {
         Route::get('/', [BusinessController::class, 'show'])->name('businesses.show');
         Route::patch('/', [BusinessController::class, 'update'])->name('businesses.update');
         Route::post('submit', [BusinessController::class, 'submit'])->name('businesses.submit');
 
         Route::get('documents', [DocumentController::class, 'index'])->name('documents.index');
-        Route::post('documents', [DocumentController::class, 'store'])->middleware('throttle:30,60')->name('documents.store');
+        Route::post('documents', [DocumentController::class, 'store'])->middleware('throttle:30,60,business-document')->name('documents.store');
         Route::get('documents/{document}/file', [DocumentController::class, 'download'])->name('documents.download');
 
         Route::get('members', [MemberController::class, 'index'])->name('members.index');
-        Route::post('members', [MemberController::class, 'store'])->middleware('throttle:30,60')->name('members.store');
+        Route::post('members', [MemberController::class, 'store'])->middleware('throttle:30,60,member-invite')->name('members.store');
         Route::patch('members/{member}', [MemberController::class, 'update'])->name('members.update');
         Route::delete('members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
 

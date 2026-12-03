@@ -5,8 +5,8 @@ use App\Modules\Cart\Http\Controllers\WishlistController;
 use App\Modules\Cart\Http\Middleware\OptionalCustomer;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware([OptionalCustomer::class, 'throttle:240,1'])->prefix('cart')->name('cart.')->group(function () {
-    Route::post('/', [CartController::class, 'create'])->middleware('throttle:30,60')->name('create');
+Route::middleware([OptionalCustomer::class, 'throttle:240,1,cart'])->prefix('cart')->name('cart.')->group(function () {
+    Route::post('/', [CartController::class, 'create'])->middleware('throttle:30,60,cart-create')->name('create');
     Route::get('/', [CartController::class, 'show'])->name('show');
     Route::put('items/{offer}', [CartController::class, 'setItem'])->name('items.set');
     Route::delete('items/{offer}', [CartController::class, 'removeItem'])->name('items.remove');

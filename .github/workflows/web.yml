@@ -1,0 +1,114 @@
+name: web
+
+on:
+  pull_request:
+    paths: ['web/**', 'design/tokens.json', 'backend/openapi/openapi.json', 'mobile/packages/ui/lib/src/tokens.g.dart', '.github/workflows/web.yml']
+  push:
+    branches: [main]
+    paths: ['web/**', 'design/tokens.json', 'backend/openapi/openapi.json', 'mobile/packages/ui/lib/src/tokens.g.dart', '.github/workflows/web.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: web
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { package_json_file: web/package.json }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - name: Generated tokens and API types are up to date
+        run: |
+          node packages/tokens/scripts/build.mjs --check
+          pnpm --filter @tolbazar/api-client run check-generated
+      - name: Unit, contract and convention tests
+        run: pnpm -r test
+      - name: Typecheck
+        run: pnpm -r typecheck
+      - name: Build
+        run: pnpm --filter @tolbazar/customer-web build
+
+  # End-to-end (RTL, visual, shopping) and the Lighthouse 3G check against a real API seeded
+  # with the labelled demo catalogue in a throwaway *_e2e database.
+  e2e:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_PASSWORD: ci, POSTGRES_DB: tolbazar_e2e }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7.2-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+      meilisearch:
+        image: getmeili/meilisearch:v1.11
+        env: { MEILI_MASTER_KEY: ci-only-meili-master-key, MEILI_NO_ANALYTICS: "true" }
+        ports: ["7700:7700"]
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: ci
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ""
+      SEARCH_DRIVER: meilisearch
+      MEILISEARCH_HOST: http://127.0.0.1:7700
+      MEILISEARCH_KEY: ci-only-meili-master-key
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, pgsql, redis, intl, sodium, gd, exif
+          coverage: none
+      - name: Extensions in the e2e database
+        working-directory: .
+        run: |
+          sudo apt-get install -y -q postgresql-client
+          PGPASSWORD=ci psql -h 127.0.0.1 -U postgres -d tolbazar_e2e \
+            -c 'CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS pgcrypto; CREATE EXTENSION IF NOT EXISTS btree_gist;'
+      - name: Backend
+        working-directory: backend
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          cp .env.example .env && php artisan key:generate
+      - uses: pnpm/action-setup@v4
+        with: { package_json_file: web/package.json }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright browser
+        working-directory: web/apps/customer
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Start test API (demo catalogue, port 8001)
+        run: |
+          nohup apps/customer/e2e/backend.sh > "$RUNNER_TEMP/e2e-api.log" 2>&1 &
+          for i in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:8001/api/v1/categories && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/e2e-api.log"; exit 1
+      - name: End-to-end tests
+        working-directory: web/apps/customer
+        run: pnpm e2e --trace off
+      - name: Lighthouse (mobile, 3G, >= 85)
+        working-directory: web/apps/customer
+        run: |
+          API_URL=http://127.0.0.1:8001/api/v1 nohup pnpm exec next start --port 3100 > "$RUNNER_TEMP/next.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3100/ps && break; sleep 1; done
+          BASE_URL=http://localhost:3100 API_URL=http://127.0.0.1:8001 pnpm lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-e2e-reports
+          path: |
+            web/apps/customer/test-results
+            web/apps/customer/lighthouse-reports
+          if-no-files-found: ignore
+          retention-days: 14

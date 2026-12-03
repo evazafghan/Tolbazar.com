@@ -1,0 +1,155 @@
+{
+  "app": {
+    "name": "TolBazar",
+    "tagline": "Everything Afghanistan sells, in one bazaar",
+    "skipToContent": "Skip to content"
+  },
+  "lang": {
+    "ps": "پښتو",
+    "fa": "دری",
+    "en": "English",
+    "label": "Language"
+  },
+  "nav": {
+    "home": "Home",
+    "categories": "Categories",
+    "cart": "Cart",
+    "wishlist": "Wishlist",
+    "account": "Account",
+    "search": "Search"
+  },
+  "common": {
+    "seeAll": "See all",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "back": "Back",
+    "close": "Close",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "demoImage": "Placeholder image"
+  },
+  "home": {
+    "heroTitle": "Shop from stores across Afghanistan",
+    "heroSubtitle": "Compare prices, pick up nearby or get it delivered.",
+    "categories": "Shop by category",
+    "latest": "New arrivals",
+    "deals": "On sale now"
+  },
+  "search": {
+    "placeholder": "Search products and stores",
+    "title": "Search",
+    "resultsFor": "Results for “{query}”",
+    "results": {
+      "one": "{count} product",
+      "other": "{count} products"
+    },
+    "noResults": "No products match your search.",
+    "noResultsHint": "Check the spelling or try a broader word.",
+    "sort": "Sort",
+    "sortRelevance": "Best match",
+    "sortPriceAsc": "Price: low to high",
+    "sortPriceDesc": "Price: high to low",
+    "sortNewest": "Newest",
+    "inStockOnly": "In stock only",
+    "allCategories": "All categories",
+    "apply": "Apply"
+  },
+  "product": {
+    "addToCart": "Add to cart",
+    "added": "Added to cart",
+    "inStock": "In stock",
+    "outOfStock": "Out of stock",
+    "lowStock": "Only a few left",
+    "soldBy": "Sold by {store}",
+    "offers": {
+      "one": "{count} store sells this",
+      "other": "{count} stores sell this"
+    },
+    "condition": {
+      "new": "New",
+      "used": "Used",
+      "refurbished": "Refurbished"
+    },
+    "maxPerOrder": "Limit {max} per order",
+    "saleEnds": "Sale ends {date}",
+    "description": "Description",
+    "quantity": "Quantity",
+    "save": "Save to wishlist",
+    "saved": "Saved",
+    "discount": "-{percent}%"
+  },
+  "store": {
+    "products": "Products",
+    "minOrder": "Minimum order {amount}",
+    "pickup": "Pickup",
+    "platformDelivery": "TolBazar delivery",
+    "vendorDelivery": "Store delivery",
+    "prepTime": "Ready in about {minutes} min",
+    "noProducts": "This store has no products yet."
+  },
+  "cart": {
+    "title": "Cart",
+    "empty": "Your cart is empty.",
+    "emptyHint": "Browse the bazaar and add something you like.",
+    "startShopping": "Start shopping",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "items": {
+      "one": "{count} item",
+      "other": "{count} items"
+    },
+    "remove": "Remove",
+    "increase": "Increase quantity",
+    "decrease": "Decrease quantity",
+    "clear": "Empty cart",
+    "checkout": "Checkout",
+    "checkoutSoon": "Checkout opens soon. Your cart is saved.",
+    "minOrderNotMet": "Add {amount} more to reach this store's minimum order.",
+    "fixIssues": "Some items need your attention before checkout.",
+    "issue": {
+      "UNAVAILABLE": "No longer available",
+      "INSUFFICIENT_STOCK": "Only {available} left",
+      "QUANTITY_LIMIT": "Limit {max} per order"
+    }
+  },
+  "wishlist": {
+    "title": "Wishlist",
+    "empty": "You haven't saved anything yet.",
+    "unavailable": "Currently unavailable",
+    "remove": "Remove from wishlist",
+    "signInPrompt": "Sign in to save products and see them on all your devices."
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "phone": "Mobile number",
+    "phoneHint": "Afghan mobile number, e.g. 0790 123 456",
+    "sendCode": "Send code",
+    "code": "Verification code",
+    "codeSent": "We sent a code by SMS to {phone}.",
+    "verify": "Verify and sign in",
+    "changePhone": "Change number",
+    "resendIn": "Resend code in {seconds} s",
+    "resend": "Resend code",
+    "signedInAs": "Signed in as {phone}"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "generic": "Please try again in a moment.",
+    "notFound": "We couldn't find that page.",
+    "offline": "You're offline. Showing what we have.",
+    "OFFER_UNAVAILABLE": "This product is no longer available.",
+    "INSUFFICIENT_STOCK": "Not enough stock for that quantity.",
+    "QUANTITY_LIMIT": "That quantity is over the per-order limit.",
+    "CART_FULL": "Your cart is full.",
+    "WISHLIST_FULL": "Your wishlist is full.",
+    "OTP_INVALID": "That code is not correct.",
+    "OTP_EXPIRED": "That code has expired. Request a new one.",
+    "VALIDATION_FAILED": "Please check what you entered.",
+    "OTP_ATTEMPTS_EXCEEDED": "Too many wrong codes. Request a new code.",
+    "OTP_LIMIT_REACHED": "Too many codes requested. Please try again later.",
+    "OTP_RESEND_TOO_SOON": "Please wait before requesting another code.",
+    "RATE_LIMITED": "Too many attempts. Please wait and try again."
+  }
+}

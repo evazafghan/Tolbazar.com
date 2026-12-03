@@ -11,7 +11,7 @@ Route::middleware(['authenticated', 'abilities:vendor:*'])->prefix('vendor/busin
         Route::post('/', [OfferController::class, 'store'])->name('store');
         Route::get('{offer}', [OfferController::class, 'show'])->name('show');
         Route::patch('{offer}', [OfferController::class, 'update'])->name('update');
-        Route::post('{offer}/stock', [OfferController::class, 'stock'])->middleware('throttle:600,60')->name('stock');
+        Route::post('{offer}/stock', [OfferController::class, 'stock'])->middleware('throttle:600,60,stock-move')->name('stock');
         Route::get('{offer}/movements', [OfferController::class, 'movements'])->name('movements');
     });
 

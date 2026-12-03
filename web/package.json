@@ -1,0 +1,16 @@
+{
+  "name": "tolbazar-web",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "generate": "pnpm --filter @tolbazar/tokens generate && pnpm --filter @tolbazar/api-client generate"
+  },
+  "devDependencies": {
+    "turbo": "2.11.13",
+    "typescript": "5.9.3"
+  }
+}

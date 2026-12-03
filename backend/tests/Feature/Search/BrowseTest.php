@@ -118,7 +118,11 @@ it('indexes into a real Meilisearch when one is configured', function () {
             ->and(hits('?q=smarr'))->toBe([$this->phone->uuid]) // one typo in a 5-letter word
             ->and(hits('?in_stock=1'))->toBe([$this->phone->uuid])
             ->and(hits('?sort=price_asc'))->toBe([$this->shirt->uuid, $this->phone->uuid]);
+        // A second rebuild over an existing live index must succeed (index creation is async).
+        expect(app(OfferIndexer::class)->rebuild())->toBe(2)
+            ->and(hits('?q=smart'))->toBe([$this->phone->uuid]);
     } finally {
+        Http::withToken((string) env('MEILISEARCH_TEST_KEY'))->delete(rtrim($host, '/').'/indexes/tolbazar_test_offers_'.getmypid().'_rebuild');
         Http::withToken((string) env('MEILISEARCH_TEST_KEY'))->delete(rtrim($host, '/').'/indexes/tolbazar_test_offers_'.getmypid());
     }
 });

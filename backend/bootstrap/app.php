@@ -23,6 +23,15 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(AssignRequestId::class);
+        // Behind the edge nginx and the web apps' BFF, the client IP (used by rate limits and
+        // audit) is taken from X-Forwarded-For only when the direct peer is listed in
+        // TRUSTED_PROXIES (comma-separated IPs/CIDRs of the edge proxy and web containers).
+        // Empty = trust no one, so a client cannot spoof its IP by sending the header.
+        $trusted = array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', '')))));
+        $middleware->trustProxies(
+            at: $trusted,
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT,
+        );
         $middleware->api(prepend: [SetLocale::class]);
         $middleware->alias([
             'abilities' => CheckAbilities::class,

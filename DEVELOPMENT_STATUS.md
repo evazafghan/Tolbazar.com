@@ -18,14 +18,63 @@
 | Reference DDL for integrity-critical tables | ✅ written and **executed** on PostgreSQL 16.15 |
 | Schema validation harness | ✅ 54/54 checks pass (see §4) |
 | Brand references stored in repo | ✅ `docs/brand/references/` |
-| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search; **208 tests pass** on PostgreSQL 16 + Meilisearch 1.11 (see §P5, §P4, §P3). Not deployed |
-| Next.js apps | ❌ not started (Phase 6 / 13) |
-| Flutter apps | ❌ not started (Phase 6 / 8) |
+| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search; plus Phase 6 cart and wishlist; **218 tests pass** on PostgreSQL 16 + Meilisearch 1.11 (see §P6, §P5, §P4, §P3). Not deployed |
+| Next.js apps | 🟡 customer website built and tested locally (Phase 6, see §P6); vendor/admin not started (Phase 13) |
+| Flutter apps | 🟡 Phase 6 customer app in progress (design tokens generated) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
 | Namecheap VPS configured | ❌ **blocked: no access** |
 | DNS records / real TLS certificates | ❌ blocked: needs VPS IP + DNS access |
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
+
+## P6. Phase 6 progress report: Customer web & mobile
+
+**Status: in progress.** The backend (cart, wishlist) and the **customer website are built and tested locally**. The Flutter customer app is next. Not deployed (no VPS).
+
+### What was built
+| Area | What exists |
+|---|---|
+| Cart & wishlist API | Guest carts (hashed `X-Cart-Token`) and account carts, grouped by store with live prices, per-line issues (unavailable, insufficient stock, quantity limit), per-store minimum order, merge on sign-in, daily pruning of old guest carts; wishlist under `/me/wishlist` |
+| Design tokens | `design/tokens.json` is the single source. A generator writes the Tailwind v4 theme (Tailwind's default palette removed, so only brand tokens exist), a typed TS module and `mobile/packages/ui/lib/src/tokens.g.dart`; a drift check fails CI if they are out of date. WCAG AA contrast of every text/background pair is a test |
+| i18n | `web/packages/i18n`: ps (default), fa, en catalogues for every user-facing string, plural rules, Pashto/Dari digits, Asia/Kabul times with the Solar Hijri calendar for ps/fa, AFN formatting from integer minor units. A test keeps the three catalogues' keys identical |
+| API client | `web/packages/api-client`: types generated from the backend OpenAPI spec and strict zod schemas, checked against **responses recorded from the real API** (contract tests) |
+| UI package | `web/packages/ui`: buttons, product card and image (AVIF/WebP `srcset`, explicit size), price with discount, status badge (dot + text), empty/error/skeleton states, quantity stepper, category icons. A lint test bans physical-direction classes (`ml-`, `left-` …) and raw colours anywhere in the web apps |
+| Customer website | `web/apps/customer` (Next.js 16): home, categories, search with filters and sort, product page (offers from several stores, gallery, sale end date), storefront, cart, wishlist, account, SMS sign-in, in **ps / fa / en** with RTL. Language from URL → saved choice → `Accept-Language` → ps. Catalogue pages are cached and refreshed every 60 s |
+| Session security (ADR-11) | The browser never sees an API token. A same-origin BFF (`/bff/*`) keeps the Sanctum token and guest cart token in **HttpOnly `__Host-` cookies**, refuses cross-site writes (Origin check) and forwards the client IP |
+| Fonts | Self-hosted Vazirmatn and Inter, subset by `unicode-range`. **Vazirmatn has no Afghani sign ؋**, so an 800-byte subset of Noto Sans Arabic (OFL) supplies only that glyph; a test checks glyph coverage |
+
+### Exit criteria (measured 2026-12-03)
+| Criterion | Result |
+|---|---|
+| Lighthouse mobile performance ≥ 85, throttled 3G | ✅ **home 95, product page 93** (median of 3; 300 ms RTT, 700 kbps, 4× CPU; LCP 1.5 s / 2.4 s, CLS 0). `pnpm lighthouse` |
+| RTL visual tests | ✅ Playwright, Pixel 7: `dir`/`lang`, no horizontal overflow on every page, Arabic-script line-height 1.7, fonts loaded, wordmark side, screenshot baselines for home and product in ps / fa / en |
+| Flutter widget tests | ⏳ next |
+
+### Test results (2026-12-03)
+- Backend: **218 passed, 0 failed** (with real Meilisearch). Pint passes. OpenAPI unchanged since the cart export.
+- Web: tokens 10, i18n 13, api-client 21, ui 13, customer app 12 unit tests (**69 passed**); typecheck clean; **16/16 Playwright end-to-end tests** (RTL and visual per locale; guest cart; SMS sign-in with a wrong then right code, cart merge, wishlist, sign-out; cross-site BFF write refused; tokens not readable by JavaScript).
+- Edge Nginx smoke test with a stand-in upstream: **28/28**, incl. the new site-origin `/storage/media/` route.
+
+**Bugs found while testing (all fixed, each with a regression test):**
+1. **Rate limits leaked across routes.** Every unnamed `throttle:N,M` shared one counter per client, so browsing could lock a user out of the cart or OTP. Each limiter now has its own key.
+2. `search:reindex` failed on a second run (Meilisearch index create/delete are asynchronous).
+3. Behind a proxy, the API saw the proxy's IP. `TRUSTED_PROXIES` added.
+4. The production session cookie was not cleared at sign-out (`__Host-` cookies must be cleared with `Secure`).
+5. The locale redirect caught `/storage/media/` image URLs.
+6. Lighthouse 81 → 95 on home: deal images were lazy-loaded above the fold. Product page 81 → 93: the main photo now preloads from `<head>`, and the 6 KB stylesheet is inlined (one 3G round trip saved).
+
+### Decisions and deviations (please review)
+1. **danger colour darkened to #D03F3F** (was #D64545) so white text on it passes WCAG AA; chips on `primary-soft` use the `text` colour; status badges are a dot plus a text label (DESIGN_SYSTEM.md §3).
+2. **Product photos load from the site's own origin** (`MEDIA_URL=https://tolbazar.com/storage/media`, edge route added) instead of `api.tolbazar.com`.
+3. **Lighthouse uses DevTools throttling.** The default "simulate" mode reported 80 for the product page against the local server (simulated LCP 5.0 s vs 2.4 s measured), a known limitation when every request finishes before first paint. Both modes are in the script.
+4. **Checkout is not in Phase 6.** The cart shows a disabled "checkout soon" button (Phase 7).
+5. Demo catalogue for development and tests: `DemoCatalogSeeder`, **labelled DEMO DATA, refuses production**, with flat-colour placeholder images (not product photos).
+6. Product images are served as the API's own WebP/AVIF renditions (Next image optimisation off), so no second resizing pipeline runs on the VPS.
+
+### Needs the project owner
+1. **Native-speaker review** of the Pashto and Dari UI text (`web/packages/i18n/messages/{ps,fa}.json`).
+2. Approve the **danger colour change** (#D64545 → #D03F3F) and the other proposed colours (pending orange, accessible grey).
+3. **Logo files** (the header uses the text wordmark "ټول بازار" until then).
 
 ## P5. Phase 5 progress report: Catalog & Inventory
 
@@ -338,7 +387,7 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 1. **Approve Phase 1** design, including the table consolidations in `DATABASE_SCHEMA.md` §1?
 2. **Namecheap VPS access:** please provide SSH access (key-based) or the VPS plan details. Also: is the domain registered at Namecheap, and can DNS be managed there?
 3. **Logo:** is the infinity-style mark in the dashboard reference TolBazar's logo? Please supply the official logo files (SVG preferred). Until then the text wordmark ټول بازار is used.
-4. **Proposed colours** for pending (orange #E8912D), danger (red #D64545) and the accessible grey #6E6E6E: approve or supply alternatives.
+4. **Proposed colours** for pending (orange #E8912D), danger (red #D03F3F, darkened from #D64545 for AA contrast) and the accessible grey #6E6E6E: approve or supply alternatives.
 5. **Payment providers:** which mobile-money or bank gateways does TolBazar have (or plan) contracts with?
 6. **SMS provider** for OTP: an existing account, or should we evaluate options?
 7. **Object storage / CDN:** which S3-compatible provider, or start with VPS disk for the pilot?

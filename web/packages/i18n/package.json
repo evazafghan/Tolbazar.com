@@ -1,0 +1,14 @@
+{
+  "name": "@tolbazar/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./core": "./src/core.ts", "./boundary": "./src/boundary.ts" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "vitest": "5.1.1"
+  }
+}

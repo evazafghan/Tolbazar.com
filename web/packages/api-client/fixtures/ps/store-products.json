@@ -1,0 +1,291 @@
+{
+  "data": [
+    {
+      "offer_uuid": "01a23bcb-f0c0-752f-bc44-da0c20e26ab1",
+      "product": {
+        "uuid": "01a23bcb-f066-7818-be9d-8973bb9a99bc",
+        "slug": "demo-5-0",
+        "name": "شنه چای",
+        "brand": "Pamir Grocery",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f066-7818-be9d-8973bb9a99bc/01a23bcb-f07b-768f-99a0-025c8cb4a0b7/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f066-7818-be9d-8973bb9a99bc/01a23bcb-f07b-768f-99a0-025c8cb4a0b7/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f066-7818-be9d-8973bb9a99bc/01a23bcb-f07b-768f-99a0-025c8cb4a0b7/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-f067-75ca-8a3d-c536cd352cdd",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-f064-7f74-bf69-8fb8146736cc",
+        "slug": "pamir-grocery",
+        "name": "پامیر سوپرمارکيټ",
+        "province_code": "AF-KAB"
+      },
+      "price": {
+        "current": {
+          "amount": 14250,
+          "currency": "AFN",
+          "formatted": "؋ ۱۴۲٫۵۰"
+        },
+        "compare_at": {
+          "amount": 15000,
+          "currency": "AFN",
+          "formatted": "؋ ۱۵۰"
+        },
+        "discount_ends_at": "2027-01-03T12:05:51Z"
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-f124-7a18-ad2d-05c62c2fcb60",
+      "product": {
+        "uuid": "01a23bcb-f0c5-7ba5-a5a1-c0b761218fd2",
+        "slug": "demo-5-1",
+        "name": "کابلي وریجې",
+        "brand": "Pamir Grocery",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f0c5-7ba5-a5a1-c0b761218fd2/01a23bcb-f0d9-72c8-aca0-17cbcea55d36/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f0c5-7ba5-a5a1-c0b761218fd2/01a23bcb-f0d9-72c8-aca0-17cbcea55d36/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f0c5-7ba5-a5a1-c0b761218fd2/01a23bcb-f0d9-72c8-aca0-17cbcea55d36/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-f0c6-79e3-b22f-5c2d4c743bb8",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-f064-7f74-bf69-8fb8146736cc",
+        "slug": "pamir-grocery",
+        "name": "پامیر سوپرمارکيټ",
+        "province_code": "AF-KAB"
+      },
+      "price": {
+        "current": {
+          "amount": 90250,
+          "currency": "AFN",
+          "formatted": "؋ ۹۰۲٫۵۰"
+        },
+        "compare_at": {
+          "amount": 95000,
+          "currency": "AFN",
+          "formatted": "؋ ۹۵۰"
+        },
+        "discount_ends_at": "2027-01-03T12:05:51Z"
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-f182-7522-9106-3424f5d365e6",
+      "product": {
+        "uuid": "01a23bcb-f129-7f7c-aae8-b548cd1cb68c",
+        "slug": "demo-5-2",
+        "name": "وچې مېوې",
+        "brand": "Pamir Grocery",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f129-7f7c-aae8-b548cd1cb68c/01a23bcb-f13d-7f64-a6be-5b53760eb9e0/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f129-7f7c-aae8-b548cd1cb68c/01a23bcb-f13d-7f64-a6be-5b53760eb9e0/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f129-7f7c-aae8-b548cd1cb68c/01a23bcb-f13d-7f64-a6be-5b53760eb9e0/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-f12a-7e1c-a819-f6dc58c08348",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-f064-7f74-bf69-8fb8146736cc",
+        "slug": "pamir-grocery",
+        "name": "پامیر سوپرمارکيټ",
+        "province_code": "AF-KAB"
+      },
+      "price": {
+        "current": {
+          "amount": 66500,
+          "currency": "AFN",
+          "formatted": "؋ ۶۶۵"
+        },
+        "compare_at": {
+          "amount": 70000,
+          "currency": "AFN",
+          "formatted": "؋ ۷۰۰"
+        },
+        "discount_ends_at": "2027-01-03T12:05:51Z"
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-f1e3-75ca-a195-0a38f2e1dc48",
+      "product": {
+        "uuid": "01a23bcb-f187-7337-b713-561ecd8608eb",
+        "slug": "demo-5-3",
+        "name": "زعفران",
+        "brand": "Pamir Grocery",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f187-7337-b713-561ecd8608eb/01a23bcb-f19b-79ef-bc1d-e1ca6d8837d2/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f187-7337-b713-561ecd8608eb/01a23bcb-f19b-79ef-bc1d-e1ca6d8837d2/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f187-7337-b713-561ecd8608eb/01a23bcb-f19b-79ef-bc1d-e1ca6d8837d2/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-f188-76cc-a236-0726cef5c541",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-f064-7f74-bf69-8fb8146736cc",
+        "slug": "pamir-grocery",
+        "name": "پامیر سوپرمارکيټ",
+        "province_code": "AF-KAB"
+      },
+      "price": {
+        "current": {
+          "amount": 114000,
+          "currency": "AFN",
+          "formatted": "؋ ۱٬۱۴۰"
+        },
+        "compare_at": {
+          "amount": 120000,
+          "currency": "AFN",
+          "formatted": "؋ ۱٬۲۰۰"
+        },
+        "discount_ends_at": "2027-01-03T12:05:51Z"
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-f29c-7570-841b-b19f6f38cfde",
+      "product": {
+        "uuid": "01a23bcb-f246-7214-bbc0-7a5a940771ce",
+        "slug": "demo-5-5",
+        "name": "د زیتون صابون",
+        "brand": "Pamir Grocery",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f246-7214-bbc0-7a5a940771ce/01a23bcb-f259-75e7-865e-6ef4a64ce63c/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f246-7214-bbc0-7a5a940771ce/01a23bcb-f259-75e7-865e-6ef4a64ce63c/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f246-7214-bbc0-7a5a940771ce/01a23bcb-f259-75e7-865e-6ef4a64ce63c/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-f246-7f53-bbc0-7a5a94557b24",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-f064-7f74-bf69-8fb8146736cc",
+        "slug": "pamir-grocery",
+        "name": "پامیر سوپرمارکيټ",
+        "province_code": "AF-KAB"
+      },
+      "price": {
+        "current": {
+          "amount": 7600,
+          "currency": "AFN",
+          "formatted": "؋ ۷۶"
+        },
+        "compare_at": {
+          "amount": 8000,
+          "currency": "AFN",
+          "formatted": "؋ ۸۰"
+        },
+        "discount_ends_at": "2027-01-03T12:05:51Z"
+      },
+      "in_stock": true,
+      "low_stock": false,
+      "max_per_order": null
+    },
+    {
+      "offer_uuid": "01a23bcb-f243-79d7-9a8b-31224f1dc117",
+      "product": {
+        "uuid": "01a23bcb-f1e9-7c83-9f0a-2a47c77b4043",
+        "slug": "demo-5-4",
+        "name": "بادام",
+        "brand": "Pamir Grocery",
+        "condition": "new",
+        "image": {
+          "lg": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f1e9-7c83-9f0a-2a47c77b4043/01a23bcb-f200-7672-8f2c-ca43243e61e9/lg.webp"
+          },
+          "md": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f1e9-7c83-9f0a-2a47c77b4043/01a23bcb-f200-7672-8f2c-ca43243e61e9/md.webp"
+          },
+          "sm": {
+            "webp": "http://localhost:8000/storage/media/products/01a23bcb-f1e9-7c83-9f0a-2a47c77b4043/01a23bcb-f200-7672-8f2c-ca43243e61e9/sm.webp"
+          }
+        }
+      },
+      "variant": {
+        "uuid": "01a23bcb-f1ea-7cd0-84cd-217db97d442c",
+        "attributes": {}
+      },
+      "store": {
+        "uuid": "01a23bcb-f064-7f74-bf69-8fb8146736cc",
+        "slug": "pamir-grocery",
+        "name": "پامیر سوپرمارکيټ",
+        "province_code": "AF-KAB"
+      },
+      "price": {
+        "current": {
+          "amount": 57000,
+          "currency": "AFN",
+          "formatted": "؋ ۵۷۰"
+        },
+        "compare_at": {
+          "amount": 60000,
+          "currency": "AFN",
+          "formatted": "؋ ۶۰۰"
+        },
+        "discount_ends_at": "2027-01-03T12:05:51Z"
+      },
+      "in_stock": false,
+      "low_stock": false,
+      "max_per_order": null
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 24,
+    "total": 6
+  }
+}

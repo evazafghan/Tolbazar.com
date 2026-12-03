@@ -16,6 +16,14 @@ server {
   limit_req zone=web burst=60 nodelay;
   limit_conn perip 50;
 
+  # Product photos on the site's own origin (MEDIA_URL=https://<domain>/storage/media):
+  # a second origin costs a full connection setup before the main image on 3G.
+  location ^~ /storage/media/ {
+    set $upstream http://staging-api:8000;
+    include /etc/nginx/snippets/proxy.conf;
+    proxy_pass $upstream;
+  }
+
   location / {
     set $upstream http://staging-web-customer:3000;
     include /etc/nginx/snippets/proxy.conf;

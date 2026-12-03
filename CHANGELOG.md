@@ -7,10 +7,19 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ### Added — Phase 6 (Customer web & mobile), in progress
 - Cart module: guest carts (hashed `X-Cart-Token`) and account carts, multi-vendor grouping with live prices, per-line stock/limit/availability issues, per-store minimum order, merge on sign-in, daily guest-cart pruning; wishlist (`/me/wishlist`).
 - `Search\Contracts\OfferListings`; `VendorTenancy::storesByIds` and `TenantStore::$minOrderAmount`.
-- 6 new tests (214 total).
+- `web/` pnpm + Turborepo workspace: `@tolbazar/tokens` (generated Tailwind theme, TS and Dart tokens from `design/tokens.json`, drift and WCAG contrast tests), `@tolbazar/i18n` (ps/fa/en catalogues, Kabul time / Solar Hijri, AFN formatting), `@tolbazar/api-client` (OpenAPI types, zod contract tests on recorded API responses), `@tolbazar/ui` (RTL-safe components, logical-properties lint, Afghani-sign font subset).
+- Customer website `web/apps/customer` (Next.js 16): home, categories, search, product, storefront, cart, wishlist, account, SMS sign-in in ps/fa/en; BFF with HttpOnly `__Host-` session/cart cookies and Origin checks; Playwright RTL/visual/shopping tests; Lighthouse 3G check (`pnpm lighthouse`).
+- `DemoCatalogSeeder` (DEMO DATA, refuses production) for local development and end-to-end tests.
+- `TRUSTED_PROXIES` setting for the API; edge route for product photos on the site's own origin (`/storage/media/`).
+- 10 new backend tests (218 total).
+
+### Changed
+- Design token `danger` #D64545 → #D03F3F (WCAG AA with white text); `family-latin` now lists Inter first.
 
 ### Fixed
 - OpenAPI export warning on `PUT /me/password` (null-safe rule evaluation).
+- Rate limits: unnamed `throttle` middleware shared one counter per client across all routes; each limiter now has its own key.
+- `search:reindex` failed when run a second time (asynchronous Meilisearch index create/delete).
 
 ### Added — Phase 5 (Catalog & inventory), 2026-12-03
 - Catalog module: 13 seeded categories (admin-configurable tree, max depth 3, inherited typed attributes), products with variants, review workflow (submit / approve / reject, re-review on content change, append-only history), product photos re-encoded to WebP renditions with metadata stripped (AVIF when the PHP build supports it) on a configurable `media` disk.

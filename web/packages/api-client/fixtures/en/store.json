@@ -1,0 +1,37 @@
+{
+  "data": {
+    "uuid": "01a23bcb-f064-7f74-bf69-8fb8146736cc",
+    "slug": "pamir-grocery",
+    "name": "Pamir Grocery",
+    "description": null,
+    "business": {
+      "display_name": "Pamir Grocery"
+    },
+    "phone": "+93799000003",
+    "province": {
+      "code": "AF-KAB",
+      "name": "Kabul"
+    },
+    "address_text": "Kart-e Char",
+    "location": {
+      "lat": 34.51,
+      "lng": 69.14
+    },
+    "fulfillment_methods": [
+      "pickup"
+    ],
+    "pickup_instructions": null,
+    "vendor_delivery": null,
+    "min_order": {
+      "amount": 50000,
+      "currency": "AFN",
+      "formatted": "AFN 500"
+    },
+    "prep_time_minutes": 30,
+    "hours": [],
+    "rating": {
+      "average": null,
+      "count": 0
+    }
+  }
+}

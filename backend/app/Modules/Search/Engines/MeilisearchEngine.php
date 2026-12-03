@@ -83,7 +83,11 @@ final class MeilisearchEngine implements SearchEngine
     public function rebuild(iterable $chunks): int
     {
         $tmp = $this->index.'_rebuild';
-        $this->http()->delete("/indexes/{$tmp}");
+        // Leftover from an interrupted rebuild. Deleting is asynchronous (and its task fails
+        // if the index is missing), so only delete an existing one and wait for it.
+        if ($this->http()->get("/indexes/{$tmp}")->successful()) {
+            $this->waitFor((int) $this->ok($this->http()->delete("/indexes/{$tmp}"), 'delete index')->json('taskUid'));
+        }
         $this->configureIndex($tmp);
         $n = 0;
         $last = null;
@@ -129,9 +133,10 @@ final class MeilisearchEngine implements SearchEngine
 
     private function configureIndex(string $uid): void
     {
-        $res = $this->http()->post('/indexes', ['uid' => $uid, 'primaryKey' => 'id']);
-        if ($res->successful()) {
-            $this->waitFor((int) $res->json('taskUid'));
+        // Index creation is asynchronous: the task itself fails if the index exists, so only
+        // create a missing one. (Tasks run in order, so a pending delete is processed first.)
+        if ($this->http()->get("/indexes/{$uid}")->status() === 404) {
+            $this->waitFor((int) $this->ok($this->http()->post('/indexes', ['uid' => $uid, 'primaryKey' => 'id']), 'create index')->json('taskUid'));
         }
         $this->waitFor((int) $this->ok($this->http()->patch("/indexes/{$uid}/settings", self::SETTINGS), 'settings')->json('taskUid'));
     }

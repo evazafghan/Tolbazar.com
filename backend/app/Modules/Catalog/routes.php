@@ -15,7 +15,7 @@ Route::get('categories/{slug}', [CategoryController::class, 'show'])->name('cate
 // Vendor: every route resolves the business through the caller's membership (404 otherwise).
 Route::middleware(['authenticated', 'abilities:vendor:*'])->prefix('vendor/businesses/{business}/products')->name('vendor.products.')->group(function () {
     Route::get('/', [ProductController::class, 'index'])->name('index');
-    Route::post('/', [ProductController::class, 'store'])->middleware('throttle:120,60')->name('store');
+    Route::post('/', [ProductController::class, 'store'])->middleware('throttle:120,60,product-create')->name('store');
     Route::prefix('{product}')->group(function () {
         Route::get('/', [ProductController::class, 'show'])->name('show');
         Route::patch('/', [ProductController::class, 'update'])->name('update');
@@ -26,7 +26,7 @@ Route::middleware(['authenticated', 'abilities:vendor:*'])->prefix('vendor/busin
         Route::post('variants', [VariantController::class, 'store'])->name('variants.store');
         Route::patch('variants/{variant}', [VariantController::class, 'update'])->name('variants.update');
         Route::delete('variants/{variant}', [VariantController::class, 'destroy'])->name('variants.destroy');
-        Route::post('images', [ProductImageController::class, 'store'])->middleware('throttle:200,60')->name('images.store');
+        Route::post('images', [ProductImageController::class, 'store'])->middleware('throttle:200,60,product-image')->name('images.store');
         Route::patch('images/{image}', [ProductImageController::class, 'update'])->name('images.update');
         Route::delete('images/{image}', [ProductImageController::class, 'destroy'])->name('images.destroy');
     });

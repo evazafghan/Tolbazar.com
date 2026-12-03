@@ -54,6 +54,20 @@ php artisan scramble:export                       # regenerate openapi/openapi.j
 
 CI (`.github/workflows/backend.yml`) runs the same on every PR that touches `backend/`.
 
+### Web (Phase 6, `web/`)
+```bash
+cd web && pnpm install
+pnpm -r test        # tokens (drift + WCAG contrast), i18n, api-client (contract vs recorded fixtures + OpenAPI types), ui (components, logical-properties lint, ؋ glyph coverage), customer app units
+pnpm -r typecheck
+cd apps/customer
+pnpm e2e --trace off   # Playwright, Pixel 7: per-locale dir/lang, no horizontal overflow, Arabic-script line-height 1.7,
+                       # fonts loaded, visual baselines (home, product × ps/fa/en), guest cart, OTP sign-in + cart merge,
+                       # wishlist, sign-out, BFF cross-origin refusal, tokens never visible to JS
+```
+`pnpm e2e` starts its own API through `e2e/backend.sh`, which **refuses any database whose name does not end in `_e2e`**, runs `migrate:fresh` plus the labelled `DemoCatalogSeeder` (DEMO DATA, refuses production) and serves on :8001 with the log SMS driver.
+
+**Lighthouse (Phase 6 exit criterion)**: `pnpm lighthouse` against a running production build (`BASE_URL`, `API_URL`), mobile, 3G (300 ms RTT, 700 kbps, 4× CPU), median of 3 runs, fails below 85 on `/ps` and a product page. It uses DevTools (per-request) throttling. Lighthouse's default simulated mode mis-estimates an image LCP against a local server, where every request finishes before first paint (product page: simulated LCP 5.0 s vs 2.4 s measured). `LH_THROTTLING=simulate` shows that number for comparison.
+
 ## 5. Test-only code
 Fakes are allowed only behind a dev/test driver and must be labelled (CLAUDE.md rule 10). Current ones:
 - the `array` SMS driver (tests) and the `log` SMS driver (local dev). Both **throw on boot when `APP_ENV=production`**, which is covered by a test.

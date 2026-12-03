@@ -75,6 +75,8 @@ if [[ "${WITH_FAKE_UPSTREAM:-0}" == 1 ]]; then
   body=$(curl -s "${K[@]}" --resolve "api.$D:443:$IP" "https://api.$D/api/v1/ping")
   has "api routes to prod-api upstream" '"proto":"https"' "$body"
   has "  … forwards a request id" '"rid":"[0-9a-f]\{32\}"' "$body"
+  body=$(curl -s "${K[@]}" --resolve "$D:443:$IP" "https://$D/storage/media/products/x/md.webp")
+  has "site-origin /storage/media routes to prod-api" '"proto":"https"' "$body"
   docker rm -f edge-smoke-fake-api >/dev/null
   sleep 1
   h=$(c "api.$D" /api/v1/ping); check "after upstream removed → back to 503" "$(status "$h")" 503

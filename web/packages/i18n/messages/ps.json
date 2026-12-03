@@ -1,0 +1,137 @@
+{
+  "app": {
+    "name": "ټول بازار",
+    "tagline": "د افغانستان ټول بازار، په یوه ځای کې",
+    "skipToContent": "منځپانګې ته لاړ شئ"
+  },
+  "lang": { "ps": "پښتو", "fa": "دری", "en": "English", "label": "ژبه" },
+  "nav": {
+    "home": "کور",
+    "categories": "کټګورۍ",
+    "cart": "کراچۍ",
+    "wishlist": "خوښې",
+    "account": "حساب",
+    "search": "لټون"
+  },
+  "common": {
+    "seeAll": "ټول وګورئ",
+    "retry": "بیا هڅه وکړئ",
+    "loading": "پورته کېږي…",
+    "back": "شاته",
+    "close": "بندول",
+    "previous": "مخکنی",
+    "next": "بل",
+    "pageOf": "{page} پاڼه له {pages} څخه",
+    "demoImage": "د بېلګې انځور"
+  },
+  "home": {
+    "heroTitle": "د افغانستان له ټولو هټیو څخه پېرود وکړئ",
+    "heroSubtitle": "بیې پرتله کړئ، له نږدې هټۍ یې واخلئ یا یې کور ته راوغواړئ.",
+    "categories": "د کټګورۍ له مخې پېرود",
+    "latest": "نوي توکي",
+    "deals": "تخفیفونه"
+  },
+  "search": {
+    "placeholder": "توکي او هټۍ ولټوئ",
+    "title": "لټون",
+    "resultsFor": "د «{query}» پایلې",
+    "results": { "one": "{count} توکی", "other": "{count} توکي" },
+    "noResults": "ستاسو له لټون سره هېڅ توکی سمون نه خوري.",
+    "noResultsHint": "املا وګورئ یا عمومي کلمه وکاروئ.",
+    "sort": "ترتیب",
+    "sortRelevance": "تر ټولو سم",
+    "sortPriceAsc": "بیه: له ټیټې تر لوړې",
+    "sortPriceDesc": "بیه: له لوړې تر ټیټې",
+    "sortNewest": "تر ټولو نوي",
+    "inStockOnly": "یوازې موجود توکي",
+    "allCategories": "ټولې کټګورۍ",
+    "apply": "پلي کړئ"
+  },
+  "product": {
+    "addToCart": "کراچۍ ته یې ور اچوئ",
+    "added": "کراچۍ ته ورګډ شو",
+    "inStock": "موجود دی",
+    "outOfStock": "نشته",
+    "lowStock": "یوازې څو دانې پاتې دي",
+    "soldBy": "پلورونکی: {store}",
+    "offers": { "one": "{count} هټۍ یې پلوري", "other": "{count} هټۍ یې پلوري" },
+    "condition": { "new": "نوی", "used": "کارول شوی", "refurbished": "بیا جوړ شوی" },
+    "maxPerOrder": "په هر فرمایش کې تر {max} پورې",
+    "saleEnds": "تخفیف په {date} پای ته رسېږي",
+    "description": "تشریح",
+    "quantity": "شمېر",
+    "save": "خوښو ته یې زیات کړئ",
+    "saved": "خوندي شو",
+    "discount": "-{percent}٪"
+  },
+  "store": {
+    "products": "توکي",
+    "minOrder": "لږ تر لږه فرمایش {amount}",
+    "pickup": "له هټۍ اخیستل",
+    "platformDelivery": "د ټول بازار رسونه",
+    "vendorDelivery": "د هټۍ رسونه",
+    "prepTime": "شاوخوا په {minutes} دقیقو کې چمتو کېږي",
+    "noProducts": "دا هټۍ لا توکي نه لري."
+  },
+  "cart": {
+    "title": "کراچۍ",
+    "empty": "ستاسو کراچۍ تشه ده.",
+    "emptyHint": "بازار وګورئ او خوښ توکي ور زیات کړئ.",
+    "startShopping": "پېرود پیل کړئ",
+    "subtotal": "فرعي ټولګه",
+    "total": "ټولټال",
+    "items": { "one": "{count} توکی", "other": "{count} توکي" },
+    "remove": "لرې کول",
+    "increase": "شمېر زیات کړئ",
+    "decrease": "شمېر کم کړئ",
+    "clear": "کراچۍ تشه کړئ",
+    "checkout": "حساب ورکول",
+    "checkoutSoon": "حساب ورکول ژر پیلېږي. ستاسو کراچۍ خوندي ده.",
+    "minOrderNotMet": "د دې هټۍ لږ تر لږه فرمایش ته د رسېدو لپاره {amount} نور زیات کړئ.",
+    "fixIssues": "د حساب ورکولو مخکې ځینې توکي ستاسو پاملرنې ته اړتیا لري.",
+    "issue": {
+      "UNAVAILABLE": "نور شتون نه لري",
+      "INSUFFICIENT_STOCK": "یوازې {available} پاتې دي",
+      "QUANTITY_LIMIT": "په هر فرمایش کې تر {max} پورې"
+    }
+  },
+  "wishlist": {
+    "title": "خوښې",
+    "empty": "تاسو لا څه نه دي خوندي کړي.",
+    "unavailable": "اوس شتون نه لري",
+    "remove": "له خوښو یې لرې کړئ",
+    "signInPrompt": "ننوځئ څو توکي خوندي کړئ او په ټولو وسیلو کې یې ووینئ."
+  },
+  "auth": {
+    "signIn": "ننوتل",
+    "signOut": "وتل",
+    "phone": "د ګرځنده تلیفون شمېره",
+    "phoneHint": "افغان ګرځنده شمېره، لکه ۰۷۹۰ ۱۲۳ ۴۵۶",
+    "sendCode": "کوډ ولېږئ",
+    "code": "د تایید کوډ",
+    "codeSent": "موږ {phone} ته د SMS له لارې کوډ ولېږه.",
+    "verify": "تایید او ننوتل",
+    "changePhone": "شمېره بدله کړئ",
+    "resendIn": "په {seconds} ثانیو کې بیا کوډ ولېږئ",
+    "resend": "کوډ بیا ولېږئ",
+    "signedInAs": "د {phone} په توګه ننوتلي یاست"
+  },
+  "error": {
+    "title": "یوه ستونزه رامنځته شوه",
+    "generic": "مهرباني وکړئ لږ وروسته بیا هڅه وکړئ.",
+    "notFound": "دا پاڼه ونه موندل شوه.",
+    "offline": "تاسو آفلاین یاست. هغه څه ښیو چې لرو یې.",
+    "OFFER_UNAVAILABLE": "دا توکی نور شتون نه لري.",
+    "INSUFFICIENT_STOCK": "د دې شمېر لپاره کافي موجودي نشته.",
+    "QUANTITY_LIMIT": "دا شمېر په هر فرمایش کې له حد څخه زیات دی.",
+    "CART_FULL": "ستاسو کراچۍ ډکه ده.",
+    "WISHLIST_FULL": "ستاسو د خوښو لېست ډک دی.",
+    "OTP_INVALID": "دا کوډ سم نه دی.",
+    "OTP_EXPIRED": "د دې کوډ وخت پای ته رسېدلی. نوی کوډ وغواړئ.",
+    "VALIDATION_FAILED": "مهرباني وکړئ داخل شوي معلومات وګورئ.",
+    "OTP_ATTEMPTS_EXCEEDED": "ډېر ناسم کوډونه. نوی کوډ وغواړئ.",
+    "OTP_LIMIT_REACHED": "ډېر کوډونه غوښتل شوي. وروسته بیا هڅه وکړئ.",
+    "OTP_RESEND_TOO_SOON": "مهرباني وکړئ د بل کوډ غوښتلو مخکې لږ انتظار وکړئ.",
+    "RATE_LIMITED": "ډېرې هڅې. لږ انتظار وکړئ او بیا هڅه وکړئ."
+  }
+}
