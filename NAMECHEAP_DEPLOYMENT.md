@@ -189,3 +189,15 @@ See `BACKUP_RECOVERY.md`. Backups must be running and a restore drill must have 
   - stack + edge boot with the 30 edge smoke checks
   - a full backup → restore drill
 - Automated deployment (GitHub Actions → SSH deploy with a restricted key) is added in Phase 3, when there is application code to deploy.
+
+## Application deploy step: database migrations (from Phase 3)
+
+The API container connects as **`tolbazar_app`** (DML only). Schema changes run as a separate one-off step with the owner role, before the new API version starts:
+
+```bash
+# one-off container from the new API image, owner credentials only for this command
+DB_USERNAME=tolbazar_owner DB_PASSWORD=… php artisan migrate --force
+DB_USERNAME=tolbazar_owner DB_PASSWORD=… php artisan audit:partitions   # audit_logs partitions, 12 months ahead
+```
+
+Take a fresh backup first (`systemctl start tolbazar-backup@prod`) and check that it uploaded. Never run `migrate:fresh`, `migrate:reset` or `db:wipe` against production (CLAUDE.md rule 12). The API image and its Compose service arrive with the first deployable build. Until then this section is the contract the deploy script must follow.

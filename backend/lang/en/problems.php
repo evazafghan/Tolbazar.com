@@ -1,0 +1,31 @@
+<?php
+
+// Titles for problem codes (RFC 9457 "title"). Codes are stable; titles may change.
+return [
+    'generic_400' => 'The request could not be completed.',
+    'generic_500' => 'Something went wrong on our side. Please try again.',
+    'VALIDATION_FAILED' => 'Some of the information is invalid.',
+    'BAD_REQUEST' => 'The request is malformed.',
+    'UNAUTHENTICATED' => 'Please sign in.',
+    'FORBIDDEN' => 'You are not allowed to do this.',
+    'TOKEN_ABILITY_MISSING' => 'This app cannot access this feature.',
+    'NOT_FOUND' => 'Not found.',
+    'METHOD_NOT_ALLOWED' => 'This action is not supported here.',
+    'RATE_LIMITED' => 'Too many requests. Please wait and try again.',
+    'SERVER_ERROR' => 'Something went wrong on our side. Please try again.',
+    'SERVICE_UNAVAILABLE' => 'The service is temporarily unavailable.',
+    'OTP_INVALID' => 'The code is incorrect.',
+    'OTP_EXPIRED' => 'The code has expired. Request a new one.',
+    'OTP_ATTEMPTS_EXCEEDED' => 'Too many wrong codes. Request a new code.',
+    'OTP_RESEND_TOO_SOON' => 'Please wait before requesting another code.',
+    'OTP_LIMIT_REACHED' => 'Too many codes requested. Try again later.',
+    'INVALID_CREDENTIALS' => 'The login details are incorrect.',
+    'ACCOUNT_SUSPENDED' => 'This account is suspended. Contact support.',
+    'ROLE_REQUIRED' => 'Your account cannot use this app.',
+    'TWO_FACTOR_NOT_ENROLLED' => 'Two-factor authentication is not set up for this account.',
+    'TWO_FACTOR_INVALID' => 'The authenticator code is incorrect.',
+    'TWO_FACTOR_ATTEMPTS_EXCEEDED' => 'Too many wrong codes. Sign in again.',
+    'CHALLENGE_EXPIRED' => 'The sign-in step has expired. Sign in again.',
+    'PHONE_IN_USE' => 'This phone number belongs to another account.',
+    'ADDRESS_LIMIT_REACHED' => 'You have reached the maximum number of addresses.',
+];

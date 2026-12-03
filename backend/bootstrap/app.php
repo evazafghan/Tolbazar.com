@@ -1,0 +1,49 @@
+<?php
+
+use App\Modules\Identity\Http\Middleware\EnsureActiveUser;
+use App\Modules\Shared\Errors\ProblemException;
+use App\Modules\Shared\Errors\ProblemRenderer;
+use App\Modules\Shared\Http\Middleware\AssignRequestId;
+use App\Modules\Shared\Http\Middleware\SetLocale;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+        apiPrefix: 'api/v1',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(AssignRequestId::class);
+        $middleware->api(prepend: [SetLocale::class]);
+        $middleware->alias([
+            'abilities' => CheckAbilities::class,
+            'ability' => CheckForAnyAbility::class,
+        ]);
+        $middleware->group('authenticated', ['auth:sanctum', EnsureActiveUser::class]);
+        // Stateless API: never redirect unauthenticated requests to a login page.
+        $middleware->redirectGuestsTo(fn () => null);
+    })
+    ->withSchedule(function ($schedule): void {
+        $schedule->command('outbox:dispatch')->everyMinute()->withoutOverlapping();
+        // audit:partitions needs DDL rights (tolbazar_owner), so it runs in the deploy
+        // migration step, not in the scheduler (which uses the DML-only tolbazar_app role).
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
+        $exceptions->render(function (Throwable $e, Request $request) {
+            if ($request->is('api/*')) {
+                return app(ProblemRenderer::class)->render($e, $request);
+            }
+        });
+        $exceptions->dontReport([ProblemException::class]);
+    })->create();

@@ -1,6 +1,6 @@
 # TolBazar — API Contract (v1)
 
-> Phase 1 contract design. **No endpoint is implemented yet.** From Phase 3 the machine-readable spec is generated into `backend/openapi/openapi.yaml` (OpenAPI 3.1). CI fails if the generated spec and this contract diverge on route or verb.
+> Phase 1 contract design, updated in Phase 3. **Implemented so far: §3.1 Identity (except KYC uploads) and `GET /geo/provinces`.** The machine-readable spec is generated from code into `backend/openapi/openapi.json` (OpenAPI 3.1). CI fails when the committed spec is stale.
 
 ## 1. Conventions
 
@@ -84,18 +84,23 @@ sequenceDiagram
 `[C]` customer · `[V]` vendor (business-scoped) · `[D]` platform driver · `[VD]` vendor driver · `[A]` admin · `[P]` public. Endpoints marked ⚡ require `Idempotency-Key`.
 
 ### 3.1 Identity
-| Method | Path | Who | Purpose |
-|---|---|---|---|
-| POST | `/auth/otp/request` | P | Send OTP (`login`, `register`, `change_phone`) |
-| POST | `/auth/otp/verify` | P | Verify OTP → token |
-| POST | `/auth/password/login` | P | Staff/admin password step (then OTP/TOTP) |
-| POST | `/auth/logout` | any | Revoke current token |
-| GET/PATCH | `/me` | any | Profile, locale |
-| GET/POST/PATCH/DELETE | `/me/addresses[/{uuid}]` | C | Addresses (pin + landmark) |
-| GET/DELETE | `/me/sessions[/{uuid}]` | any | Device sessions |
-| POST | `/me/push-tokens` | any | Register FCM token |
-| POST | `/me/verifications` | C/V/D | Upload KYC document (multipart, private) |
-| GET | `/geo/provinces`, `/geo/provinces/{id}/districts` | P | Geography (cached, ETag) |
+| Method | Path | Who | Purpose | Status |
+|---|---|---|---|---|
+| POST | `/auth/otp/request` | P | Send login code (`purpose`: `login`, or `register` as an alias). Same 202 response for known and unknown numbers | ✅ Phase 3 |
+| POST | `/auth/otp/verify` | P | Verify code → token (`device.app`: `customer`, `web_customer`, `driver`). 201 when the account was just created | ✅ |
+| POST | `/auth/password/login` | P | Staff password step → TOTP challenge (`web_admin` now; vendor staff in Phase 4) | ✅ |
+| POST | `/auth/two-factor/verify` | P | Redeem challenge with TOTP → token | ✅ |
+| POST | `/auth/logout`, `/auth/logout-all` | any | Revoke this token / every token | ✅ |
+| GET/PATCH | `/me` | any | Account, profile, locale | ✅ |
+| POST | `/me/phone/otp`, `/me/phone` | any | Change phone: code sent to the **new** number, then confirm | ✅ |
+| GET/POST/PATCH/DELETE | `/me/addresses[/{uuid}]` | C | Addresses (pin + landmark + `province_code`) | ✅ |
+| GET/DELETE | `/me/sessions[/{uuid}]` | any | Device sessions | ✅ |
+| POST | `/me/push-tokens` | any | Register FCM token for this device session | ✅ |
+| POST | `/me/verifications` | C/V/D | Upload KYC document (multipart, private) | Phase 5 (needs object storage) |
+| GET | `/geo/provinces` | P | Provinces by ISO code (cached, ETag) | ✅ |
+| GET | `/geo/provinces/{code}/districts` | P | Districts | when district data is sourced |
+
+Identity error codes: `PHONE_INVALID` (validation), `OTP_INVALID` (+`attempts_remaining`), `OTP_EXPIRED`, `OTP_ATTEMPTS_EXCEEDED`, `OTP_RESEND_TOO_SOON`, `OTP_LIMIT_REACHED`, `INVALID_CREDENTIALS`, `ACCOUNT_SUSPENDED`, `ROLE_REQUIRED`, `TWO_FACTOR_NOT_ENROLLED`, `TWO_FACTOR_INVALID`, `TWO_FACTOR_ATTEMPTS_EXCEEDED`, `CHALLENGE_EXPIRED`, `PHONE_IN_USE`, `ADDRESS_LIMIT_REACHED`, `TOKEN_ABILITY_MISSING`, `UNAUTHENTICATED`, `NOT_FOUND`, `RATE_LIMITED`.
 
 ### 3.2 Vendor & stores
 | Method | Path | Who | Purpose |

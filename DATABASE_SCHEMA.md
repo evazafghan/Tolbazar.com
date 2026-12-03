@@ -71,14 +71,18 @@ The brief asks to *avoid unnecessary tables and duplicate data*. These changes a
 ### user_addresses
 `id`, `uuid`, `user_id FK`, `label`, `recipient_name`, `recipient_phone`, `province_id FK`, `district_id FK`, `neighborhood_id FK null`, `landmark TEXT` (required), `address_line`, `location geography(Point,4326)`, `is_default bool`. IX(`user_id`), GIST(`location`). Partial U(`user_id`) WHERE `is_default`.
 
-### roles / permissions / role_user / permission_role
-Standard RBAC (`spatie/laravel-permission` compatible), **plus team scope**: `model_has_roles.business_id` nullable. A role is then either global (admin) or scoped to one business (vendor owner/manager/staff).
+### roles / permissions / model_has_roles / role_has_permissions
+`spatie/laravel-permission` tables, used for **global roles only** (Phase 3 decision, replacing the team-scope idea): `customer`, `platform_driver`, `admin_super`, `admin_ops`, `admin_finance`, `admin_support`, `admin_moderator` (seeded by migration).
 
-Seed roles:
-- `customer`
-- `vendor_owner`, `vendor_manager`, `vendor_staff`, `vendor_driver`
-- `platform_driver`
-- `admin_super`, `admin_ops`, `admin_finance`, `admin_support`, `admin_moderator`
+Business-scoped roles (`vendor_owner`, `vendor_manager`, `vendor_staff`, `vendor_driver`) are stored in `business_members.role` (Phase 4). The same person can then hold different roles in different businesses, and every vendor query is scoped by the membership.
+
+> **Implemented in Phase 3** (`backend/app/Modules/Identity/Database/Migrations`). Deviations from this dictionary:
+> - `users`: `phone` is unique among non-deleted users (partial index), with E.164 and status/locale CHECKs; added `two_factor_confirmed_at`.
+> - `otp_codes`: `purpose` ∈ `login, change_phone, delivery_confirm` (`register` is an API alias of `login`); added `user_id` (for `change_phone`) and `invalidated_at` (superseded or locked codes); the code is stored as HMAC-SHA256.
+> - `device_sessions`: no `last_seen_at`; it is read from `personal_access_tokens.last_used_at`. Added `expires_at` and `user_agent`.
+> - `user_addresses`: `location` is required; `district_id` is optional until districts are seeded.
+> - `audit_logs` is monthly-partitioned with a DEFAULT partition; `audit:partitions` creates 12 months ahead during deploys.
+> - `outbox_events` adds `attempts`, `last_error`, `failed_at`.
 
 ### otp_codes
 `id`, `phone`, `purpose` (C: `login, register, change_phone, delivery_confirm`), `code_hash`, `attempts smallint`, `expires_at`, `consumed_at`, `ip`, `created_at`. IX(`phone`,`purpose`,`created_at`). Plaintext code never stored. TTL and attempts are configurable (defaults 5 min / 5 attempts).

@@ -1,0 +1,53 @@
+# TolBazar — Testing Strategy
+
+> Written in Phase 3. Each later phase extends it. Rule: **never claim a test passed without running it, and report the real output** (CLAUDE.md rule 13).
+
+## 1. Layers
+
+| Layer | Tool | Where | What it proves |
+|---|---|---|---|
+| Schema invariants | psql harness | `docs/schema/validate_core.sh` | The database itself enforces money, stock, auction, Stars and isolation rules (54 checks) |
+| Backend unit | Pest | `backend/tests/Unit` | Pure logic: phone normalization, locale negotiation, driver guards |
+| Backend feature / API | Pest + Laravel HTTP testing on **real PostgreSQL 16 + PostGIS** (never SQLite) | `backend/tests/Feature` | Endpoints end-to-end through middleware, policies, DB constraints and triggers |
+| Architecture | Pest `arch()` + boundary scanner | `backend/tests/Arch` | Modules only touch each other via `Contracts/`/`Events/`; no debug calls; no `env()` outside config |
+| Infrastructure | bash smoke tests | `infra/tests/edge-smoke.sh` | Edge Nginx routing, TLS, headers, staging protection, rate limits |
+| Web apps | Vitest + Playwright | `web/` (from Phase 6) | Components, BFF auth, critical journeys in all 3 locales incl. RTL |
+| Mobile | `flutter test` + integration tests | `mobile/` (from Phase 6) | Widgets, offline queue, driver flows |
+| Load | k6 | Phase 14 | Checkout, search, bidding under expected peak |
+
+## 2. Rules for every new backend endpoint
+1. **401** without a token, and **403 `TOKEN_ABILITY_MISSING`** with a token from the wrong app.
+2. **404** (not 403) when the resource belongs to another user or, from Phase 4, another business (CLAUDE.md rule 8). The test creates two tenants and tries every verb across them.
+3. Validation failures assert the **stable error code**, not the message text.
+4. Money, bid and redemption endpoints test **Idempotency-Key replay** and **concurrency** (parallel requests → one effect).
+5. State changes that other modules react to assert the **outbox row**; consumers are tested for **re-delivery** (exactly-once effect).
+6. Security-relevant actions assert the **audit row**.
+7. No internal ids or secrets in responses.
+
+## 3. Acceptance scenarios
+The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Status:
+
+| Scenario | Phase | Test |
+|---|---|---|
+| 1. Register + verify phone | 3 | `tests/Feature/Identity/OtpRegistrationTest.php` ✅ |
+| 22. Unauthorized access blocked (identity endpoints) | 3 | `tests/Feature/Identity/AuthorizationTest.php` ✅. Extended in every later phase for its own endpoints |
+| 2–21 | 4–14 | not yet implemented |
+
+## 4. Running tests
+
+```bash
+infra/scripts/stack.sh dev up -d --wait          # PostgreSQL :5433, Redis :6380
+# one-time: create the test database with extensions (as postgres superuser)
+docker exec tolbazar-dev-postgres-1 psql -U postgres -c "CREATE DATABASE tolbazar_test OWNER tolbazar_owner"
+docker exec tolbazar-dev-postgres-1 psql -U postgres -d tolbazar_test -c "CREATE EXTENSION postgis; CREATE EXTENSION citext; CREATE EXTENSION pgcrypto; CREATE EXTENSION btree_gist"
+cd backend && php artisan test                    # or vendor/bin/pest --filter=Otp
+vendor/bin/pint --test                            # code style
+php artisan scramble:export                       # regenerate openapi/openapi.json after API changes
+```
+
+CI (`.github/workflows/backend.yml`) runs the same on every PR that touches `backend/`.
+
+## 5. Test-only code
+Fakes are allowed only behind a dev/test driver and must be labelled (CLAUDE.md rule 10). Current ones:
+- the `array` SMS driver (tests) and the `log` SMS driver (local dev). Both **throw on boot when `APP_ENV=production`**, which is covered by a test.
+- `UserFactory` (tests and dev seeding only).

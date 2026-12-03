@@ -1,8 +1,9 @@
 # TolBazar — Development Status
 
-**Last updated:** 2026-12-01
-**Current phase:** Phase 2, Namecheap VPS & Infrastructure: **IN PROGRESS** (server-independent work only; VPS access not yet provided)
-**Previous phase:** Phase 1, Architecture & Planning: **APPROVED** by project owner on 2026-12-01
+**Last updated:** 2026-12-03
+**Current phase:** Phase 3, Backend & Authentication: **COMPLETE LOCALLY, AWAITING OWNER REVIEW**. Built and tested on the Phase 2 Docker stack. Real SMS delivery is still blocked on the owner's provider choice (§P3).
+**Phase 2:** Namecheap VPS & Infrastructure: **PAUSED**. Server-independent work is done and tested; the owner has no VPS yet. On-server steps resume once one is purchased.
+**Phase 1:** Architecture & Planning: **APPROVED** 2026-12-01
 
 ---
 
@@ -14,7 +15,7 @@
 | Reference DDL for integrity-critical tables | ✅ written and **executed** on PostgreSQL 16.15 |
 | Schema validation harness | ✅ 54/54 checks pass (see §4) |
 | Brand references stored in repo | ✅ `docs/brand/references/` |
-| Laravel backend | ❌ not started (Phase 3) |
+| Laravel backend | ✅ Phase 3 kernel + identity built; **110 tests pass** on PostgreSQL 16 (see §P3). Not deployed |
 | Next.js apps | ❌ not started (Phase 6 / 13) |
 | Flutter apps | ❌ not started (Phase 6 / 8) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
@@ -22,6 +23,72 @@
 | DNS records / real TLS certificates | ❌ blocked: needs VPS IP + DNS access |
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
+
+## P3. Phase 3 progress report: Backend & Authentication
+
+**Status: done locally; waiting for owner review.** Nothing is deployed (no VPS yet). OTP codes are not sent as real SMS yet: no provider is chosen (question 6).
+
+### What was built (`backend/`, Laravel 13 on PHP 8.3)
+
+| Area | What exists |
+|---|---|
+| Module layout | `app/Modules/{Shared,Geography,Identity}`, each with its own routes, migrations, contracts and service provider. An architecture test fails the build if a module reaches into another module's internals |
+| Shared kernel | RFC 9457 `problem+json` errors with stable codes and titles in ps/fa/en; validation errors returned as codes (`{"phone":["PHONE_INVALID"]}`); request id (UUIDv7) in `X-Request-Id` and `trace_id`; `Accept-Language` → `ps-AF` (default) / `fa-AF` / `en` with `Content-Language`; UUIDv7 public ids (internal ids never serialized); append-only, monthly-partitioned `audit_logs` with secret redaction; transactional **outbox** + idempotent consumers (`processed_events`); SMS abstraction |
+| Identity | Phone + SMS-code login/registration; per-device Sanctum tokens whose single ability is fixed by app (`customer:*`, `driver:*`, `admin:*`) with per-app lifetime (60 d mobile, 30 d web, 12 h admin); device sessions (list / revoke one / log out all); suspended or deleted users lose access immediately; profile + preferred language; phone change verified on the new number; FCM push-token registration; delivery addresses (map pin inside Afghanistan + required landmark + province); global roles (spatie); admin login = password + TOTP with replay protection; `identity:create-admin` CLI bootstrap |
+| Geography | 34 provinces (ISO 3166-2:AF codes; ps/fa/en names) with a cached, ETag-enabled `GET /geo/provinces` |
+| API spec | OpenAPI 3.1 generated from code: `backend/openapi/openapi.json` (15 paths). CI fails if it is stale |
+| CI | `.github/workflows/backend.yml`: Pint style, Pest on PostGIS 16 + Redis, OpenAPI drift check. ⚠️ Not yet run on GitHub (see the PR/Actions sync issue in §P2) |
+
+### OTP / login security controls (each one has a test)
+- Codes are 6 digits, valid 5 minutes, and stored only as an HMAC; the plaintext is never in the database.
+- At most 5 wrong attempts per code. The counter is committed even on failure. Then the code is dead, even the right one.
+- A code works once, and a new code cancels the previous one.
+- Limits: 60 s resend cooldown, 5 codes/phone/hour, 20 codes/IP/hour, 60 verifications/IP/hour; `429` + `Retry-After`.
+- The request response is identical for registered and unknown numbers, so accounts can't be enumerated.
+- The admin app can't be reached through SMS login; driver-app login needs the `platform_driver` role.
+- Admin password guessing is limited to 10/hour per login+IP. The error is the same for a wrong password, an unknown user and a non-admin.
+- The `log` and `array` SMS drivers (dev/test only) **refuse to start when `APP_ENV=production`**.
+
+### Test results (run 2026-12-03, PostgreSQL 16.4 + PostGIS, `php artisan test`)
+**110 passed, 0 failed (451 assertions)**. Pint style check passes.
+
+| Suite | Covers |
+|---|---|
+| `OtpRegistrationTest` | **Scenario 1**: register + verify phone, outbox event and audit row written, UUIDv7, 8 number formats incl. Persian/Arabic digits, invalid numbers, hashed storage, no enumeration, wrong/expired/reused/superseded codes, cooldown, phone and IP caps, suspended user, driver role, admin app blocked, localized titles and SMS |
+| `AuthorizationTest` | **Scenario 22 (identity endpoints)**: 12 protected endpoints → 401; another user's address (read/update/delete) and session → **404**; malformed ids → 404 not 500; wrong-app token → 403 `TOKEN_ABILITY_MISSING`; suspended, deleted, expired, logged-out tokens refused; no ids or secrets in `/me` |
+| `ProfileAndAddressTest` | profile, addresses (default handling, Afghanistan bounds, province, landmark, 20-address cap), phone change (login code can't be reused for it), push tokens, provinces + ETag |
+| `AdminLoginTest` | password + TOTP, admin-only 12 h token, identical errors, rate limit, missing 2FA enrolment, wrong-code limit, TOTP replay and challenge reuse rejected, CLI bootstrap (secret encrypted at rest) |
+| `KernelTest` | outbox exactly-once with re-delivery, retry then failed state, audit UPDATE/DELETE blocked by the DB, monthly partition routing, 404/405/500 problem bodies with no internal details, request id = trace_id |
+| Unit / Arch | locale negotiation, phone normalisation, SMS driver refusal in production, outbox outside a transaction refused, module boundaries, no debug calls, no `env()` outside config |
+
+**Also verified by hand:** the full flow (request code → read it from the dev SMS log → verify → create address → logout) through `php artisan serve` while connected as the least-privilege **`tolbazar_app`** role (DML only). It works without DDL rights.
+
+**Bugs found while testing:**
+1. Profiles were created without `user_id`: the field isn't mass-assignable.
+2. Laravel turned Sanctum's missing-ability error into a generic 403. The renderer now unwraps it to `TOKEN_ABILITY_MISSING`.
+3. The test client reused the authenticated user across requests, which hid cross-user checks. The base `TestCase` now resets guards per request, and those tests now really prove 404s.
+4. The audit-partition job was scheduled under the DML-only role and would fail on the server. It now runs in the deploy step, 12 months ahead.
+
+### Decisions and deviations from the Phase 1 docs (please review)
+1. **Vendor roles are not in spatie.** `vendor_owner/manager/staff/driver` will live in `business_members` (Phase 4), so a person can hold different roles in different businesses. spatie holds only global roles.
+2. `register` is an alias of `login`: one code flow, and the account is created on first verification. This avoids leaking which numbers are registered.
+3. Added `POST /auth/two-factor/verify`, `POST /auth/logout-all`, `POST /me/phone/otp`, `POST /me/phone`. Phone numbers are limited to **Afghan mobiles (+93 7…)**.
+4. Staff password login is **admin-only for now**. Vendor owner/manager password + OTP arrives with business memberships in Phase 4.
+5. Addresses store **province only**. District/neighbourhood tables exist but are empty until a trustworthy district list is supplied or sourced.
+6. Device "last seen" comes from the token's `last_used_at` instead of a separate column.
+7. KYC upload (`/me/verifications`) moves to Phase 5, together with object storage.
+8. The spec file is `openapi.json` (OpenAPI 3.1), not YAML.
+
+### Needs the project owner
+1. **SMS provider** (question 6). Without it, OTP works only with the dev log driver. Production refuses to start without a real one.
+2. **Native-speaker review** of Pashto/Dari strings: `backend/lang/{ps,fa}/*.php` and province names. Machine-quality drafts need checking before launch.
+3. Review the decisions above, then **approve Phase 3** or request changes.
+
+### Not done in Phase 3 (honest list)
+- No real SMS sending (blocked on the provider).
+- Not run on GitHub Actions yet.
+- The queued SMS job was exercised with the `sync` queue only; Redis-backed workers get tested on staging.
+- No load testing; that is Phase 14.
 
 ## P2. Phase 2 progress report: Namecheap VPS & Infrastructure
 
@@ -187,4 +254,5 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 | Phase | Approved by | Date |
 |---|---|---|
 | 1 | Project owner (chat approval; PR #1 open, not yet merged) | 2026-12-01 |
-| 2 | *pending* | none |
+| 2 | *paused: no VPS yet (owner, 2026-12-03)* | none |
+| 3 (start) | Project owner approved starting Phase 3 locally while Phase 2 is paused | 2026-12-03 |
