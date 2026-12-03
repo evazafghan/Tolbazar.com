@@ -19,6 +19,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Design token `danger` #D64545 → #D03F3F (WCAG AA with white text); `family-latin` now lists Inter first.
 
 ### Fixed
+- Web e2e: the visual snapshots mask product photos (their boxes still count). CI's PHP stores AVIF renditions, which decode slightly differently from the WebP used where AVIF is unavailable, and `home-en` drifted past the 1% limit.
 - Backend tests that passed locally but failed in CI: `TrustedProxyTest` now overrides `TRUSTED_PROXIES` even when `.env` defines it (Laravel reads `$_SERVER` first and caches what it loaded from `.env`); the product-image test expects AVIF renditions next to WebP when the PHP build supports AVIF.
 - CI: the gitleaks job fetches full history so it can scan the pull request's commit range.
 - CI: every workflow failed at checkout because `actions/checkout` creates a SHA-1 repository and cannot fetch this SHA-256 repository's commits. Workflows now check out with an explicit `git init --object-format=sha256` + shallow fetch of `github.ref`.
