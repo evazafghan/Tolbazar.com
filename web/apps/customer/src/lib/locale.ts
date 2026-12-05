@@ -30,6 +30,9 @@ export const href = {
   cart: (l: Locale) => `/${l}/cart`,
   wishlist: (l: Locale) => `/${l}/wishlist`,
   account: (l: Locale) => `/${l}/account`,
+  checkout: (l: Locale) => `/${l}/checkout`,
+  orders: (l: Locale) => `/${l}/orders`,
+  order: (l: Locale, uuid: string, placed = false) => `/${l}/orders/${uuid}${placed ? '?placed=1' : ''}`,
   signIn: (l: Locale, next?: string) => `/${l}/signin${next ? `?next=${encodeURIComponent(next)}` : ''}`,
 };
 

@@ -49,6 +49,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get nav_search => 'جستجو';
 
   @override
+  String get nav_orders => 'سفارش‌ها';
+
+  @override
   String get common_seeAll => 'دیدن همه';
 
   @override
@@ -387,6 +390,416 @@ class AppLocalizationsFa extends AppLocalizations {
       'تلاش‌های زیاد. لطفاً کمی صبر کنید و دوباره تلاش کنید.';
 
   @override
+  String get error_QUOTE_EXPIRED =>
+      'وقت تکمیل خرید تمام شد. لطفاً دوباره ببینید.';
+
+  @override
+  String get error_PRICE_CHANGED =>
+      'یک قیمت تغییر کرده است. لطفاً سفارش خود را دوباره ببینید.';
+
+  @override
+  String get error_STOCK_CHANGED =>
+      'موجودی تغییر کرده است. لطفاً سفارش خود را دوباره ببینید.';
+
+  @override
+  String get error_QUOTE_NOT_PLACEABLE =>
+      'لطفاً پیش از ثبت سفارش، مشکلات نشان‌داده‌شده را حل کنید.';
+
+  @override
+  String get error_QUOTE_ALREADY_PLACED => 'این سفارش قبلاً ثبت شده است.';
+
+  @override
+  String get error_QUOTE_NOT_FOUND =>
+      'خرید شما پیدا نشد. لطفاً دوباره شروع کنید.';
+
+  @override
+  String get error_ADDRESS_NOT_FOUND => 'این آدرس پیدا نشد.';
+
+  @override
+  String get error_CART_EMPTY => 'سبد شما خالی است.';
+
+  @override
+  String get error_PAYMENT_METHOD_UNAVAILABLE => 'این روش پرداخت موجود نیست.';
+
+  @override
+  String get error_CANCEL_NOT_ALLOWED => 'این سفارش دیگر قابل لغو نیست.';
+
+  @override
+  String get error_RETURN_NOT_ALLOWED => 'این سفارش قابل بازگشت نیست.';
+
+  @override
+  String get error_RETURN_WINDOW_CLOSED => 'مهلت بازگشت تمام شده است.';
+
+  @override
+  String get error_TRANSITION_NOT_ALLOWED =>
+      'این سفارش قبلاً تغییر کرده است. لطفاً صفحه را تازه کنید.';
+
+  @override
+  String get error_IDEMPOTENCY_IN_PROGRESS =>
+      'سفارش شما هنوز در حال ثبت است. لطفاً صبر کنید.';
+
+  @override
+  String get checkout_title => 'تکمیل خرید';
+
+  @override
+  String get checkout_deliverTo => 'آدرس تحویل';
+
+  @override
+  String get checkout_noAddress => 'بدون آدرس: خودم تحویل می‌گیرم';
+
+  @override
+  String get checkout_addAddress => 'افزودن آدرس جدید';
+
+  @override
+  String get checkout_howToReceive => 'چگونه می‌خواهید تحویل بگیرید؟';
+
+  @override
+  String get checkout_free => 'رایگان';
+
+  @override
+  String checkout_eta(String min, String max) {
+    return '$min–$max دقیقه';
+  }
+
+  @override
+  String checkout_etaHours(String min, String max) {
+    return '$min–$max ساعت';
+  }
+
+  @override
+  String checkout_etaExact(String min) {
+    return '$min دقیقه';
+  }
+
+  @override
+  String checkout_etaHoursExact(String min) {
+    return '$min ساعت';
+  }
+
+  @override
+  String checkout_distance(String km) {
+    return '$km کیلومتر فاصله';
+  }
+
+  @override
+  String get checkout_method_vendor_delivery => 'تحویل توسط فروشگاه';
+
+  @override
+  String get checkout_method_platform_delivery => 'تحویل ټول بازار';
+
+  @override
+  String get checkout_method_pickup => 'دریافت از فروشگاه';
+
+  @override
+  String get checkout_reason_NOT_OFFERED => 'این فروشگاه این خدمت را ندارد';
+
+  @override
+  String get checkout_reason_NOT_YET_AVAILABLE => 'به‌زودی';
+
+  @override
+  String get checkout_reason_ADDRESS_REQUIRED =>
+      'اول آدرس تحویل را انتخاب کنید';
+
+  @override
+  String get checkout_reason_OUT_OF_RANGE =>
+      'آدرس شما بیرون از ساحهٔ تحویل این فروشگاه است';
+
+  @override
+  String checkout_pickupAt(String address) {
+    return 'محل دریافت: $address';
+  }
+
+  @override
+  String get checkout_issue_ITEM_UNAVAILABLE => 'یک کالا دیگر موجود نیست.';
+
+  @override
+  String get checkout_issue_ITEM_QUANTITY_LIMIT =>
+      'تعداد یک کالا بیشتر از حد مجاز است.';
+
+  @override
+  String get checkout_issue_ITEM_INSUFFICIENT_STOCK =>
+      'موجودی یک کالا کافی نیست.';
+
+  @override
+  String get checkout_issue_STORE_UNAVAILABLE =>
+      'این فروشگاه فعلاً سفارش نمی‌پذیرد.';
+
+  @override
+  String get checkout_issue_NO_FULFILLMENT_METHOD =>
+      'این فروشگاه هنوز نمی‌تواند سفارش را به شما برساند.';
+
+  @override
+  String get checkout_issue_METHOD_UNAVAILABLE =>
+      'روش دیگری برای دریافت انتخاب کنید.';
+
+  @override
+  String checkout_issue_BELOW_MIN_ORDER(String amount) {
+    return 'کمتر از حداقل سفارش این فروشگاه ($amount) است.';
+  }
+
+  @override
+  String get checkout_issue_CURRENCY_MISMATCH =>
+      'قیمت این سفارش فعلاً قابل محاسبه نیست.';
+
+  @override
+  String get checkout_issue_CART_EMPTY => 'سبد شما خالی است.';
+
+  @override
+  String get checkout_fixInCart => 'تغییر سبد';
+
+  @override
+  String get checkout_subtotal => 'کالاها';
+
+  @override
+  String get checkout_deliveryFee => 'تحویل';
+
+  @override
+  String get checkout_total => 'مجموع';
+
+  @override
+  String checkout_savings(String amount) {
+    return '$amount صرفه‌جویی می‌کنید';
+  }
+
+  @override
+  String get checkout_payment => 'پرداخت';
+
+  @override
+  String get checkout_cod => 'پول نقد هنگام دریافت';
+
+  @override
+  String get checkout_codHint =>
+      'هنگام دریافت سفارش، پول را نقد به فروشگاه یا رساننده بپردازید. پرداخت آنلاین بعداً می‌آید.';
+
+  @override
+  String get checkout_note => 'یادداشت برای فروشگاه‌ها (اختیاری)';
+
+  @override
+  String get checkout_place => 'ثبت سفارش';
+
+  @override
+  String get checkout_placing => 'سفارش شما ثبت می‌شود…';
+
+  @override
+  String get checkout_changed =>
+      'قیمت یا موجودی تغییر کرده است. لطفاً سفارش خود را دوباره ببینید.';
+
+  @override
+  String get checkout_expired => 'وقت تکمیل خرید تمام شد، پس آن را تازه کردیم.';
+
+  @override
+  String get address_label => 'نام (مثلاً خانه)';
+
+  @override
+  String get address_recipientName => 'نام گیرنده';
+
+  @override
+  String get address_recipientPhone => 'شمارهٔ موبایل گیرنده';
+
+  @override
+  String get address_province => 'ولایت';
+
+  @override
+  String get address_chooseProvince => 'ولایت را انتخاب کنید';
+
+  @override
+  String get address_landmark => 'نشانی و راهنمایی';
+
+  @override
+  String get address_landmarkHint => 'مثلاً پشت مسجد آبی، دروازهٔ دوم';
+
+  @override
+  String get address_addressLine => 'سرک و خانه (اختیاری)';
+
+  @override
+  String get address_location => 'موقعیت';
+
+  @override
+  String get address_useLocation => 'از موقعیت فعلی من استفاده شود';
+
+  @override
+  String get address_locating => 'در حال یافتن موقعیت شما…';
+
+  @override
+  String get address_locationSet => 'موقعیت تعیین شد';
+
+  @override
+  String get address_locationDenied =>
+      'موقعیت شما پیدا نشد. اجازهٔ موقعیت را بدهید و دوباره امتحان کنید.';
+
+  @override
+  String get address_locationRequired =>
+      'موقعیت شما لازم است تا فروشگاه‌ها بتوانند کالا را برسانند.';
+
+  @override
+  String get address_save => 'ذخیرهٔ آدرس';
+
+  @override
+  String get address_cancel => 'لغو';
+
+  @override
+  String get orders_title => 'سفارش‌های من';
+
+  @override
+  String get orders_empty => 'هنوز سفارشی ندارید.';
+
+  @override
+  String orders_number(String number) {
+    return 'سفارش $number';
+  }
+
+  @override
+  String orders_placedOn(String date) {
+    return 'ثبت شده: $date';
+  }
+
+  @override
+  String get orders_placedBanner => 'تشکر! سفارش شما ثبت شد.';
+
+  @override
+  String get orders_placedHint =>
+      'هر فروشگاه بخش خود از سفارش را تأیید می‌کند. هنگام دریافت پول نقد بپردازید.';
+
+  @override
+  String get orders_status_pending_payment => 'در انتظار پرداخت';
+
+  @override
+  String get orders_status_in_progress => 'در جریان';
+
+  @override
+  String get orders_status_partially_completed => 'بخشی تکمیل شده';
+
+  @override
+  String get orders_status_completed => 'تکمیل شد';
+
+  @override
+  String get orders_status_cancelled => 'لغو شد';
+
+  @override
+  String get orders_voStatus_pending_payment => 'در انتظار پرداخت';
+
+  @override
+  String get orders_voStatus_placed => 'در انتظار فروشگاه';
+
+  @override
+  String get orders_voStatus_accepted => 'پذیرفته شد';
+
+  @override
+  String get orders_voStatus_rejected => 'فروشگاه رد کرد';
+
+  @override
+  String get orders_voStatus_preparing => 'در حال آماده‌سازی';
+
+  @override
+  String get orders_voStatus_ready => 'آمادهٔ تحویل';
+
+  @override
+  String get orders_voStatus_ready_for_pickup => 'آمادهٔ دریافت';
+
+  @override
+  String get orders_voStatus_out_for_delivery => 'در راه';
+
+  @override
+  String get orders_voStatus_delivered => 'تحویل شد';
+
+  @override
+  String get orders_voStatus_picked_up => 'دریافت شد';
+
+  @override
+  String get orders_voStatus_completed => 'تکمیل شد';
+
+  @override
+  String get orders_voStatus_cancelled => 'لغو شد';
+
+  @override
+  String get orders_voStatus_return_requested => 'درخواست بازگشت';
+
+  @override
+  String get orders_voStatus_returned => 'بازگردانده شد';
+
+  @override
+  String get orders_voStatus_refunded => 'پول بازپرداخت شد';
+
+  @override
+  String get orders_pickupCode => 'کد دریافت';
+
+  @override
+  String get orders_pickupCodeHint => 'این کد را به فروشگاه نشان دهید.';
+
+  @override
+  String get orders_storePhone => 'تلفن فروشگاه';
+
+  @override
+  String get orders_note => 'یادداشت شما';
+
+  @override
+  String get orders_cancel => 'لغو این بخش';
+
+  @override
+  String get orders_cancelReason => 'چرا لغو می‌کنید؟';
+
+  @override
+  String get orders_confirmCancel => 'لغو سفارش';
+
+  @override
+  String get orders_keep => 'نگه دارید';
+
+  @override
+  String get orders_reason_changed_mind => 'نظرم عوض شد';
+
+  @override
+  String get orders_reason_ordered_by_mistake => 'اشتباهی سفارش دادم';
+
+  @override
+  String get orders_reason_found_cheaper => 'ارزان‌تر پیدا کردم';
+
+  @override
+  String get orders_reason_delivery_too_slow => 'تحویل خیلی کند است';
+
+  @override
+  String get orders_requestReturn => 'درخواست بازگشت';
+
+  @override
+  String get orders_returnReason => 'سفارش چه مشکلی دارد؟';
+
+  @override
+  String orders_returnBy(String date) {
+    return 'تا $date می‌توانید درخواست بازگشت کنید';
+  }
+
+  @override
+  String get orders_sendReturn => 'ارسال درخواست';
+
+  @override
+  String orders_refund(String amount) {
+    return 'بازپرداخت $amount';
+  }
+
+  @override
+  String get orders_refundStatus_requested => 'درخواست شده';
+
+  @override
+  String get orders_refundStatus_approved => 'تأیید شده';
+
+  @override
+  String get orders_refundStatus_processing => 'در جریان';
+
+  @override
+  String get orders_refundStatus_completed => 'پرداخت شد';
+
+  @override
+  String get orders_refundStatus_rejected => 'رد شد';
+
+  @override
+  String get orders_history => 'روند';
+
+  @override
+  String get orders_more => 'سفارش‌های بیشتر';
+
+  @override
+  String get orders_view => 'دیدن سفارش';
+
+  @override
   String search_results(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -415,6 +828,16 @@ class AppLocalizationsFa extends AppLocalizations {
       locale: localeName,
       other: '$countText قلم',
       one: '$countText قلم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orders_reason(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'دلیل دیگر',
     );
     return '$_temp0';
   }

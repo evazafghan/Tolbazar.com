@@ -178,6 +178,12 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get nav_search;
 
+  /// No description provided for @nav_orders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get nav_orders;
+
   /// No description provided for @common_seeAll.
   ///
   /// In en, this message translates to:
@@ -778,6 +784,738 @@ abstract class AppLocalizations {
   /// **'Too many attempts. Please wait and try again.'**
   String get error_RATE_LIMITED;
 
+  /// No description provided for @error_QUOTE_EXPIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Your checkout timed out. Please check it again.'**
+  String get error_QUOTE_EXPIRED;
+
+  /// No description provided for @error_PRICE_CHANGED.
+  ///
+  /// In en, this message translates to:
+  /// **'A price changed. Please check your order again.'**
+  String get error_PRICE_CHANGED;
+
+  /// No description provided for @error_STOCK_CHANGED.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock changed. Please check your order again.'**
+  String get error_STOCK_CHANGED;
+
+  /// No description provided for @error_QUOTE_NOT_PLACEABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fix the problems shown before placing the order.'**
+  String get error_QUOTE_NOT_PLACEABLE;
+
+  /// No description provided for @error_QUOTE_ALREADY_PLACED.
+  ///
+  /// In en, this message translates to:
+  /// **'This order was already placed.'**
+  String get error_QUOTE_ALREADY_PLACED;
+
+  /// No description provided for @error_QUOTE_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Your checkout was not found. Please start again.'**
+  String get error_QUOTE_NOT_FOUND;
+
+  /// No description provided for @error_ADDRESS_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'That address was not found.'**
+  String get error_ADDRESS_NOT_FOUND;
+
+  /// No description provided for @error_CART_EMPTY.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is empty.'**
+  String get error_CART_EMPTY;
+
+  /// No description provided for @error_PAYMENT_METHOD_UNAVAILABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'That payment method is not available.'**
+  String get error_PAYMENT_METHOD_UNAVAILABLE;
+
+  /// No description provided for @error_CANCEL_NOT_ALLOWED.
+  ///
+  /// In en, this message translates to:
+  /// **'This order can no longer be cancelled.'**
+  String get error_CANCEL_NOT_ALLOWED;
+
+  /// No description provided for @error_RETURN_NOT_ALLOWED.
+  ///
+  /// In en, this message translates to:
+  /// **'This order cannot be returned.'**
+  String get error_RETURN_NOT_ALLOWED;
+
+  /// No description provided for @error_RETURN_WINDOW_CLOSED.
+  ///
+  /// In en, this message translates to:
+  /// **'The return period has ended.'**
+  String get error_RETURN_WINDOW_CLOSED;
+
+  /// No description provided for @error_TRANSITION_NOT_ALLOWED.
+  ///
+  /// In en, this message translates to:
+  /// **'This order has already changed. Please refresh.'**
+  String get error_TRANSITION_NOT_ALLOWED;
+
+  /// No description provided for @error_IDEMPOTENCY_IN_PROGRESS.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is still being placed. Please wait.'**
+  String get error_IDEMPOTENCY_IN_PROGRESS;
+
+  /// No description provided for @checkout_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get checkout_title;
+
+  /// No description provided for @checkout_deliverTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery address'**
+  String get checkout_deliverTo;
+
+  /// No description provided for @checkout_noAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'No address: I\'ll pick up'**
+  String get checkout_noAddress;
+
+  /// No description provided for @checkout_addAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new address'**
+  String get checkout_addAddress;
+
+  /// No description provided for @checkout_howToReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to receive it?'**
+  String get checkout_howToReceive;
+
+  /// No description provided for @checkout_free.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get checkout_free;
+
+  /// No description provided for @checkout_eta.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} min'**
+  String checkout_eta(String min, String max);
+
+  /// No description provided for @checkout_etaHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max} hours'**
+  String checkout_etaHours(String min, String max);
+
+  /// No description provided for @checkout_etaExact.
+  ///
+  /// In en, this message translates to:
+  /// **'{min} min'**
+  String checkout_etaExact(String min);
+
+  /// No description provided for @checkout_etaHoursExact.
+  ///
+  /// In en, this message translates to:
+  /// **'{min} hours'**
+  String checkout_etaHoursExact(String min);
+
+  /// No description provided for @checkout_distance.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km away'**
+  String checkout_distance(String km);
+
+  /// No description provided for @checkout_method_vendor_delivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Store delivery'**
+  String get checkout_method_vendor_delivery;
+
+  /// No description provided for @checkout_method_platform_delivery.
+  ///
+  /// In en, this message translates to:
+  /// **'TolBazar delivery'**
+  String get checkout_method_platform_delivery;
+
+  /// No description provided for @checkout_method_pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up at the store'**
+  String get checkout_method_pickup;
+
+  /// No description provided for @checkout_reason_NOT_OFFERED.
+  ///
+  /// In en, this message translates to:
+  /// **'Not offered by this store'**
+  String get checkout_reason_NOT_OFFERED;
+
+  /// No description provided for @checkout_reason_NOT_YET_AVAILABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get checkout_reason_NOT_YET_AVAILABLE;
+
+  /// No description provided for @checkout_reason_ADDRESS_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a delivery address first'**
+  String get checkout_reason_ADDRESS_REQUIRED;
+
+  /// No description provided for @checkout_reason_OUT_OF_RANGE.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside this store\'s delivery area'**
+  String get checkout_reason_OUT_OF_RANGE;
+
+  /// No description provided for @checkout_pickupAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up at: {address}'**
+  String checkout_pickupAt(String address);
+
+  /// No description provided for @checkout_issue_ITEM_UNAVAILABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'An item is no longer available.'**
+  String get checkout_issue_ITEM_UNAVAILABLE;
+
+  /// No description provided for @checkout_issue_ITEM_QUANTITY_LIMIT.
+  ///
+  /// In en, this message translates to:
+  /// **'An item is over the per-order limit.'**
+  String get checkout_issue_ITEM_QUANTITY_LIMIT;
+
+  /// No description provided for @checkout_issue_ITEM_INSUFFICIENT_STOCK.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough stock for an item.'**
+  String get checkout_issue_ITEM_INSUFFICIENT_STOCK;
+
+  /// No description provided for @checkout_issue_STORE_UNAVAILABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'This store is not taking orders right now.'**
+  String get checkout_issue_STORE_UNAVAILABLE;
+
+  /// No description provided for @checkout_issue_NO_FULFILLMENT_METHOD.
+  ///
+  /// In en, this message translates to:
+  /// **'This store can\'t get the order to you yet.'**
+  String get checkout_issue_NO_FULFILLMENT_METHOD;
+
+  /// No description provided for @checkout_issue_METHOD_UNAVAILABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another way to receive this order.'**
+  String get checkout_issue_METHOD_UNAVAILABLE;
+
+  /// No description provided for @checkout_issue_BELOW_MIN_ORDER.
+  ///
+  /// In en, this message translates to:
+  /// **'Below this store\'s minimum order of {amount}.'**
+  String checkout_issue_BELOW_MIN_ORDER(String amount);
+
+  /// No description provided for @checkout_issue_CURRENCY_MISMATCH.
+  ///
+  /// In en, this message translates to:
+  /// **'This order can\'t be priced right now.'**
+  String get checkout_issue_CURRENCY_MISMATCH;
+
+  /// No description provided for @checkout_issue_CART_EMPTY.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cart is empty.'**
+  String get checkout_issue_CART_EMPTY;
+
+  /// No description provided for @checkout_fixInCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your cart'**
+  String get checkout_fixInCart;
+
+  /// No description provided for @checkout_subtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get checkout_subtotal;
+
+  /// No description provided for @checkout_deliveryFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get checkout_deliveryFee;
+
+  /// No description provided for @checkout_total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get checkout_total;
+
+  /// No description provided for @checkout_savings.
+  ///
+  /// In en, this message translates to:
+  /// **'You save {amount}'**
+  String checkout_savings(String amount);
+
+  /// No description provided for @checkout_payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get checkout_payment;
+
+  /// No description provided for @checkout_cod.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash when you receive it'**
+  String get checkout_cod;
+
+  /// No description provided for @checkout_codHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the store or courier in cash when you get your order. Online payment comes later.'**
+  String get checkout_codHint;
+
+  /// No description provided for @checkout_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for the stores (optional)'**
+  String get checkout_note;
+
+  /// No description provided for @checkout_place.
+  ///
+  /// In en, this message translates to:
+  /// **'Place order'**
+  String get checkout_place;
+
+  /// No description provided for @checkout_placing.
+  ///
+  /// In en, this message translates to:
+  /// **'Placing your order…'**
+  String get checkout_placing;
+
+  /// No description provided for @checkout_changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices or stock changed. Please check your order again.'**
+  String get checkout_changed;
+
+  /// No description provided for @checkout_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your checkout timed out, so we refreshed it.'**
+  String get checkout_expired;
+
+  /// No description provided for @address_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Label (e.g. Home)'**
+  String get address_label;
+
+  /// No description provided for @address_recipientName.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient name'**
+  String get address_recipientName;
+
+  /// No description provided for @address_recipientPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient mobile number'**
+  String get address_recipientPhone;
+
+  /// No description provided for @address_province.
+  ///
+  /// In en, this message translates to:
+  /// **'Province'**
+  String get address_province;
+
+  /// No description provided for @address_chooseProvince.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a province'**
+  String get address_chooseProvince;
+
+  /// No description provided for @address_landmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Landmark and directions'**
+  String get address_landmark;
+
+  /// No description provided for @address_landmarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. behind the blue mosque, second gate'**
+  String get address_landmarkHint;
+
+  /// No description provided for @address_addressLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Street and house (optional)'**
+  String get address_addressLine;
+
+  /// No description provided for @address_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get address_location;
+
+  /// No description provided for @address_useLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get address_useLocation;
+
+  /// No description provided for @address_locating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your location…'**
+  String get address_locating;
+
+  /// No description provided for @address_locationSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Location set'**
+  String get address_locationSet;
+
+  /// No description provided for @address_locationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t get your location. Allow location access and try again.'**
+  String get address_locationDenied;
+
+  /// No description provided for @address_locationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location is needed so stores can deliver to you.'**
+  String get address_locationRequired;
+
+  /// No description provided for @address_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save address'**
+  String get address_save;
+
+  /// No description provided for @address_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get address_cancel;
+
+  /// No description provided for @orders_title.
+  ///
+  /// In en, this message translates to:
+  /// **'My orders'**
+  String get orders_title;
+
+  /// No description provided for @orders_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no orders yet.'**
+  String get orders_empty;
+
+  /// No description provided for @orders_number.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {number}'**
+  String orders_number(String number);
+
+  /// No description provided for @orders_placedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Placed {date}'**
+  String orders_placedOn(String date);
+
+  /// No description provided for @orders_placedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your order has been placed.'**
+  String get orders_placedBanner;
+
+  /// No description provided for @orders_placedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each store confirms its part of the order. Pay in cash when you receive it.'**
+  String get orders_placedHint;
+
+  /// No description provided for @orders_status_pending_payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting payment'**
+  String get orders_status_pending_payment;
+
+  /// No description provided for @orders_status_in_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get orders_status_in_progress;
+
+  /// No description provided for @orders_status_partially_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly completed'**
+  String get orders_status_partially_completed;
+
+  /// No description provided for @orders_status_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get orders_status_completed;
+
+  /// No description provided for @orders_status_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get orders_status_cancelled;
+
+  /// No description provided for @orders_voStatus_pending_payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting payment'**
+  String get orders_voStatus_pending_payment;
+
+  /// No description provided for @orders_voStatus_placed.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the store'**
+  String get orders_voStatus_placed;
+
+  /// No description provided for @orders_voStatus_accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get orders_voStatus_accepted;
+
+  /// No description provided for @orders_voStatus_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined by the store'**
+  String get orders_voStatus_rejected;
+
+  /// No description provided for @orders_voStatus_preparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Being prepared'**
+  String get orders_voStatus_preparing;
+
+  /// No description provided for @orders_voStatus_ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for delivery'**
+  String get orders_voStatus_ready;
+
+  /// No description provided for @orders_voStatus_ready_for_pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for pickup'**
+  String get orders_voStatus_ready_for_pickup;
+
+  /// No description provided for @orders_voStatus_out_for_delivery.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get orders_voStatus_out_for_delivery;
+
+  /// No description provided for @orders_voStatus_delivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get orders_voStatus_delivered;
+
+  /// No description provided for @orders_voStatus_picked_up.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked up'**
+  String get orders_voStatus_picked_up;
+
+  /// No description provided for @orders_voStatus_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get orders_voStatus_completed;
+
+  /// No description provided for @orders_voStatus_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get orders_voStatus_cancelled;
+
+  /// No description provided for @orders_voStatus_return_requested.
+  ///
+  /// In en, this message translates to:
+  /// **'Return requested'**
+  String get orders_voStatus_return_requested;
+
+  /// No description provided for @orders_voStatus_returned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get orders_voStatus_returned;
+
+  /// No description provided for @orders_voStatus_refunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get orders_voStatus_refunded;
+
+  /// No description provided for @orders_pickupCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup code'**
+  String get orders_pickupCode;
+
+  /// No description provided for @orders_pickupCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this code at the store.'**
+  String get orders_pickupCodeHint;
+
+  /// No description provided for @orders_storePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Store phone'**
+  String get orders_storePhone;
+
+  /// No description provided for @orders_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Your note'**
+  String get orders_note;
+
+  /// No description provided for @orders_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this part'**
+  String get orders_cancel;
+
+  /// No description provided for @orders_cancelReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you cancelling?'**
+  String get orders_cancelReason;
+
+  /// No description provided for @orders_confirmCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get orders_confirmCancel;
+
+  /// No description provided for @orders_keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get orders_keep;
+
+  /// No description provided for @orders_reason_changed_mind.
+  ///
+  /// In en, this message translates to:
+  /// **'I changed my mind'**
+  String get orders_reason_changed_mind;
+
+  /// No description provided for @orders_reason_ordered_by_mistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Ordered by mistake'**
+  String get orders_reason_ordered_by_mistake;
+
+  /// No description provided for @orders_reason_found_cheaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Found it cheaper'**
+  String get orders_reason_found_cheaper;
+
+  /// No description provided for @orders_reason_delivery_too_slow.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery is too slow'**
+  String get orders_reason_delivery_too_slow;
+
+  /// No description provided for @orders_requestReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a return'**
+  String get orders_requestReturn;
+
+  /// No description provided for @orders_returnReason.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong with the order?'**
+  String get orders_returnReason;
+
+  /// No description provided for @orders_returnBy.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask for a return until {date}'**
+  String orders_returnBy(String date);
+
+  /// No description provided for @orders_sendReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send return request'**
+  String get orders_sendReturn;
+
+  /// No description provided for @orders_refund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund {amount}'**
+  String orders_refund(String amount);
+
+  /// No description provided for @orders_refundStatus_requested.
+  ///
+  /// In en, this message translates to:
+  /// **'requested'**
+  String get orders_refundStatus_requested;
+
+  /// No description provided for @orders_refundStatus_approved.
+  ///
+  /// In en, this message translates to:
+  /// **'approved'**
+  String get orders_refundStatus_approved;
+
+  /// No description provided for @orders_refundStatus_processing.
+  ///
+  /// In en, this message translates to:
+  /// **'in progress'**
+  String get orders_refundStatus_processing;
+
+  /// No description provided for @orders_refundStatus_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'paid'**
+  String get orders_refundStatus_completed;
+
+  /// No description provided for @orders_refundStatus_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'declined'**
+  String get orders_refundStatus_rejected;
+
+  /// No description provided for @orders_history.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get orders_history;
+
+  /// No description provided for @orders_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more orders'**
+  String get orders_more;
+
+  /// No description provided for @orders_view.
+  ///
+  /// In en, this message translates to:
+  /// **'View order'**
+  String get orders_view;
+
   /// No description provided for @search_results.
   ///
   /// In en, this message translates to:
@@ -795,6 +1533,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{countText} item} other{{countText} items}}'**
   String cart_items(int count, String countText);
+
+  /// No description provided for @orders_reason.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Other reason}}'**
+  String orders_reason(int count, String countText);
 }
 
 class _AppLocalizationsDelegate

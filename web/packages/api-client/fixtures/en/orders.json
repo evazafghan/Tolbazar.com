@@ -1,0 +1,75 @@
+{
+  "data": [
+    {
+      "uuid": "01a24657-4d7c-744d-837b-6e119caaaabe",
+      "number": "TB-261205-RXSPG3",
+      "status": "in_progress",
+      "payment_method": "cod",
+      "placed_at": "2026-12-05T13:14:16Z",
+      "totals": {
+        "subtotal": {
+          "amount": 190950,
+          "currency": "AFN",
+          "formatted": "AFN 1,909.50"
+        },
+        "delivery_fee": {
+          "amount": 5000,
+          "currency": "AFN",
+          "formatted": "AFN 50"
+        },
+        "discount": {
+          "amount": 0,
+          "currency": "AFN",
+          "formatted": "AFN 0"
+        },
+        "stars_discount": {
+          "amount": 0,
+          "currency": "AFN",
+          "formatted": "AFN 0"
+        },
+        "total": {
+          "amount": 195950,
+          "currency": "AFN",
+          "formatted": "AFN 1,959.50"
+        }
+      },
+      "vendor_orders": [
+        {
+          "uuid": "01a24657-4d8b-7b02-baca-02b2d308d54a",
+          "number": "TB-261205-RXSPG3-1",
+          "status": "placed",
+          "fulfillment_method": "pickup",
+          "store": {
+            "uuid": "01a24656-db9c-7ff7-afd3-30164a5de33b",
+            "slug": "kabul-electronics-karte-se",
+            "name": "Kabul Electronics – Karte Se"
+          },
+          "total": {
+            "amount": 76950,
+            "currency": "AFN",
+            "formatted": "AFN 769.50"
+          }
+        },
+        {
+          "uuid": "01a24657-4d96-754b-a344-1292162f3d09",
+          "number": "TB-261205-RXSPG3-2",
+          "status": "placed",
+          "fulfillment_method": "vendor_delivery",
+          "store": {
+            "uuid": "01a24656-e2b3-75ef-94ab-c78d32576303",
+            "slug": "pamir-grocery",
+            "name": "Pamir Grocery"
+          },
+          "total": {
+            "amount": 119000,
+            "currency": "AFN",
+            "formatted": "AFN 1,190"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "next_cursor": null
+  }
+}

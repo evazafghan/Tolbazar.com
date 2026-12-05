@@ -49,6 +49,9 @@ class AppLocalizationsPs extends AppLocalizations {
   String get nav_search => 'لټون';
 
   @override
+  String get nav_orders => 'فرمایشونه';
+
+  @override
   String get common_seeAll => 'ټول وګورئ';
 
   @override
@@ -383,6 +386,415 @@ class AppLocalizationsPs extends AppLocalizations {
   String get error_RATE_LIMITED => 'ډېرې هڅې. لږ انتظار وکړئ او بیا هڅه وکړئ.';
 
   @override
+  String get error_QUOTE_EXPIRED =>
+      'ستاسو د پیرود وخت پای ته ورسېد. مهرباني وکړئ بیا یې وګورئ.';
+
+  @override
+  String get error_PRICE_CHANGED =>
+      'یوه بیه بدله شوې. مهرباني وکړئ خپل فرمایش بیا وګورئ.';
+
+  @override
+  String get error_STOCK_CHANGED =>
+      'موجودي بدله شوې. مهرباني وکړئ خپل فرمایش بیا وګورئ.';
+
+  @override
+  String get error_QUOTE_NOT_PLACEABLE =>
+      'مهرباني وکړئ د فرمایش تر ورکولو مخکې ښودل شوې ستونزې حل کړئ.';
+
+  @override
+  String get error_QUOTE_ALREADY_PLACED => 'دا فرمایش مخکې ثبت شوی.';
+
+  @override
+  String get error_QUOTE_NOT_FOUND =>
+      'ستاسو پیرود ونه موندل شو. مهرباني وکړئ بیا پیل کړئ.';
+
+  @override
+  String get error_ADDRESS_NOT_FOUND => 'دا پته ونه موندل شوه.';
+
+  @override
+  String get error_CART_EMPTY => 'ستاسو ټوکرۍ تشه ده.';
+
+  @override
+  String get error_PAYMENT_METHOD_UNAVAILABLE => 'د تادیې دا لاره شتون نه لري.';
+
+  @override
+  String get error_CANCEL_NOT_ALLOWED => 'دا فرمایش نور نشي لغوه کېدای.';
+
+  @override
+  String get error_RETURN_NOT_ALLOWED => 'دا فرمایش بېرته نشي ورکول کېدای.';
+
+  @override
+  String get error_RETURN_WINDOW_CLOSED => 'د بېرته ورکولو موده پای ته رسېدلې.';
+
+  @override
+  String get error_TRANSITION_NOT_ALLOWED =>
+      'دا فرمایش مخکې بدل شوی. مهرباني وکړئ پاڼه تازه کړئ.';
+
+  @override
+  String get error_IDEMPOTENCY_IN_PROGRESS =>
+      'ستاسو فرمایش لا ثبتېږي. مهرباني وکړئ انتظار وکړئ.';
+
+  @override
+  String get checkout_title => 'د پیرود بشپړول';
+
+  @override
+  String get checkout_deliverTo => 'د رسولو پته';
+
+  @override
+  String get checkout_noAddress => 'پته نشته: زه به یې پخپله راوړم';
+
+  @override
+  String get checkout_addAddress => 'نوې پته ورزیاته کړئ';
+
+  @override
+  String get checkout_howToReceive => 'څنګه یې ترلاسه کول غواړئ؟';
+
+  @override
+  String get checkout_free => 'وړیا';
+
+  @override
+  String checkout_eta(String min, String max) {
+    return '$min–$max دقیقې';
+  }
+
+  @override
+  String checkout_etaHours(String min, String max) {
+    return '$min–$max ساعته';
+  }
+
+  @override
+  String checkout_etaExact(String min) {
+    return '$min دقیقې';
+  }
+
+  @override
+  String checkout_etaHoursExact(String min) {
+    return '$min ساعته';
+  }
+
+  @override
+  String checkout_distance(String km) {
+    return '$km کیلومتره لرې';
+  }
+
+  @override
+  String get checkout_method_vendor_delivery => 'د هټۍ له خوا رسول';
+
+  @override
+  String get checkout_method_platform_delivery => 'د ټول بازار رسول';
+
+  @override
+  String get checkout_method_pickup => 'له هټۍ څخه یې پخپله راوړل';
+
+  @override
+  String get checkout_reason_NOT_OFFERED => 'دا هټۍ دا خدمت نه ورکوي';
+
+  @override
+  String get checkout_reason_NOT_YET_AVAILABLE => 'ډېر ژر';
+
+  @override
+  String get checkout_reason_ADDRESS_REQUIRED => 'لومړی د رسولو پته وټاکئ';
+
+  @override
+  String get checkout_reason_OUT_OF_RANGE =>
+      'ستاسو پته د دې هټۍ د رسولو له سیمې بهر ده';
+
+  @override
+  String checkout_pickupAt(String address) {
+    return 'له دې ځایه یې واخلئ: $address';
+  }
+
+  @override
+  String get checkout_issue_ITEM_UNAVAILABLE => 'یو توکی نور شتون نه لري.';
+
+  @override
+  String get checkout_issue_ITEM_QUANTITY_LIMIT =>
+      'د یو توکي شمېر له حد څخه ډېر دی.';
+
+  @override
+  String get checkout_issue_ITEM_INSUFFICIENT_STOCK =>
+      'د یو توکي کافي موجودي نشته.';
+
+  @override
+  String get checkout_issue_STORE_UNAVAILABLE => 'دا هټۍ اوس فرمایش نه مني.';
+
+  @override
+  String get checkout_issue_NO_FULFILLMENT_METHOD =>
+      'دا هټۍ لا تر اوسه فرمایش تاسو ته نشي رسولی.';
+
+  @override
+  String get checkout_issue_METHOD_UNAVAILABLE =>
+      'د ترلاسه کولو بله لاره وټاکئ.';
+
+  @override
+  String checkout_issue_BELOW_MIN_ORDER(String amount) {
+    return 'د دې هټۍ له لږ تر لږه فرمایش ($amount) څخه کم دی.';
+  }
+
+  @override
+  String get checkout_issue_CURRENCY_MISMATCH =>
+      'د دې فرمایش بیه اوس نشي ټاکل کېدای.';
+
+  @override
+  String get checkout_issue_CART_EMPTY => 'ستاسو ټوکرۍ تشه ده.';
+
+  @override
+  String get checkout_fixInCart => 'ټوکرۍ بدله کړئ';
+
+  @override
+  String get checkout_subtotal => 'توکي';
+
+  @override
+  String get checkout_deliveryFee => 'رسول';
+
+  @override
+  String get checkout_total => 'ټولټال';
+
+  @override
+  String checkout_savings(String amount) {
+    return 'تاسو $amount سپموئ';
+  }
+
+  @override
+  String get checkout_payment => 'تادیه';
+
+  @override
+  String get checkout_cod => 'د ترلاسه کولو پر وخت نغدې پیسې';
+
+  @override
+  String get checkout_codHint =>
+      'کله چې فرمایش ترلاسه کړئ، هټۍ یا رسوونکي ته نغدې پیسې ورکړئ. آنلاین تادیه وروسته راځي.';
+
+  @override
+  String get checkout_note => 'هټیو ته یادښت (اختیاري)';
+
+  @override
+  String get checkout_place => 'فرمایش ورکړئ';
+
+  @override
+  String get checkout_placing => 'ستاسو فرمایش ثبتېږي…';
+
+  @override
+  String get checkout_changed =>
+      'بیې یا موجودي بدله شوې. مهرباني وکړئ خپل فرمایش بیا وګورئ.';
+
+  @override
+  String get checkout_expired =>
+      'ستاسو د پیرود وخت پای ته ورسېد، نو موږ یې تازه کړ.';
+
+  @override
+  String get address_label => 'نوم (لکه کور)';
+
+  @override
+  String get address_recipientName => 'د ترلاسه کوونکي نوم';
+
+  @override
+  String get address_recipientPhone => 'د ترلاسه کوونکي ګرځنده شمېره';
+
+  @override
+  String get address_province => 'ولایت';
+
+  @override
+  String get address_chooseProvince => 'ولایت وټاکئ';
+
+  @override
+  String get address_landmark => 'نښه او لارښوونه';
+
+  @override
+  String get address_landmarkHint => 'لکه د شین جومات شاته، دویمه دروازه';
+
+  @override
+  String get address_addressLine => 'کوڅه او کور (اختیاري)';
+
+  @override
+  String get address_location => 'موقعیت';
+
+  @override
+  String get address_useLocation => 'زما اوسنی موقعیت وکاروئ';
+
+  @override
+  String get address_locating => 'ستاسو موقعیت لټول کېږي…';
+
+  @override
+  String get address_locationSet => 'موقعیت وټاکل شو';
+
+  @override
+  String get address_locationDenied =>
+      'ستاسو موقعیت مو ونه موند. د موقعیت اجازه ورکړئ او بیا هڅه وکړئ.';
+
+  @override
+  String get address_locationRequired =>
+      'ستاسو موقعیت ته اړتیا ده څو هټۍ تاسو ته توکي ورسوي.';
+
+  @override
+  String get address_save => 'پته خوندي کړئ';
+
+  @override
+  String get address_cancel => 'لغوه';
+
+  @override
+  String get orders_title => 'زما فرمایشونه';
+
+  @override
+  String get orders_empty => 'تاسو لا تر اوسه فرمایش نه دی ورکړی.';
+
+  @override
+  String orders_number(String number) {
+    return 'فرمایش $number';
+  }
+
+  @override
+  String orders_placedOn(String date) {
+    return 'ورکړل شوی: $date';
+  }
+
+  @override
+  String get orders_placedBanner => 'مننه! ستاسو فرمایش ثبت شو.';
+
+  @override
+  String get orders_placedHint =>
+      'هره هټۍ د فرمایش خپله برخه تاییدوي. د ترلاسه کولو پر وخت نغدې پیسې ورکړئ.';
+
+  @override
+  String get orders_status_pending_payment => 'د تادیې په تمه';
+
+  @override
+  String get orders_status_in_progress => 'روان دی';
+
+  @override
+  String get orders_status_partially_completed => 'یوه برخه بشپړه شوې';
+
+  @override
+  String get orders_status_completed => 'بشپړ شو';
+
+  @override
+  String get orders_status_cancelled => 'لغوه شو';
+
+  @override
+  String get orders_voStatus_pending_payment => 'د تادیې په تمه';
+
+  @override
+  String get orders_voStatus_placed => 'د هټۍ په تمه';
+
+  @override
+  String get orders_voStatus_accepted => 'ومنل شو';
+
+  @override
+  String get orders_voStatus_rejected => 'هټۍ رد کړ';
+
+  @override
+  String get orders_voStatus_preparing => 'چمتو کېږي';
+
+  @override
+  String get orders_voStatus_ready => 'د رسولو لپاره چمتو';
+
+  @override
+  String get orders_voStatus_ready_for_pickup => 'د راوړلو لپاره چمتو';
+
+  @override
+  String get orders_voStatus_out_for_delivery => 'په لاره کې';
+
+  @override
+  String get orders_voStatus_delivered => 'ورسېد';
+
+  @override
+  String get orders_voStatus_picked_up => 'راوړل شو';
+
+  @override
+  String get orders_voStatus_completed => 'بشپړ شو';
+
+  @override
+  String get orders_voStatus_cancelled => 'لغوه شو';
+
+  @override
+  String get orders_voStatus_return_requested => 'د بېرته ورکولو غوښتنه';
+
+  @override
+  String get orders_voStatus_returned => 'بېرته ورکړل شو';
+
+  @override
+  String get orders_voStatus_refunded => 'پیسې بېرته ورکړل شوې';
+
+  @override
+  String get orders_pickupCode => 'د راوړلو کوډ';
+
+  @override
+  String get orders_pickupCodeHint => 'دا کوډ هټۍ ته وښایئ.';
+
+  @override
+  String get orders_storePhone => 'د هټۍ تلیفون';
+
+  @override
+  String get orders_note => 'ستاسو یادښت';
+
+  @override
+  String get orders_cancel => 'دا برخه لغوه کړئ';
+
+  @override
+  String get orders_cancelReason => 'ولې یې لغوه کوئ؟';
+
+  @override
+  String get orders_confirmCancel => 'فرمایش لغوه کړئ';
+
+  @override
+  String get orders_keep => 'پرېږدئ یې';
+
+  @override
+  String get orders_reason_changed_mind => 'نظر مې بدل شو';
+
+  @override
+  String get orders_reason_ordered_by_mistake => 'په تېروتنه مې فرمایش ورکړ';
+
+  @override
+  String get orders_reason_found_cheaper => 'ارزانه مې پیدا کړ';
+
+  @override
+  String get orders_reason_delivery_too_slow => 'رسول ډېر ورو دي';
+
+  @override
+  String get orders_requestReturn => 'د بېرته ورکولو غوښتنه';
+
+  @override
+  String get orders_returnReason => 'په فرمایش کې څه ستونزه ده؟';
+
+  @override
+  String orders_returnBy(String date) {
+    return 'تر $date پورې د بېرته ورکولو غوښتنه کولی شئ';
+  }
+
+  @override
+  String get orders_sendReturn => 'غوښتنه ولېږئ';
+
+  @override
+  String orders_refund(String amount) {
+    return 'د $amount بېرته ورکول';
+  }
+
+  @override
+  String get orders_refundStatus_requested => 'غوښتل شوی';
+
+  @override
+  String get orders_refundStatus_approved => 'منل شوی';
+
+  @override
+  String get orders_refundStatus_processing => 'روان دی';
+
+  @override
+  String get orders_refundStatus_completed => 'ورکړل شو';
+
+  @override
+  String get orders_refundStatus_rejected => 'رد شو';
+
+  @override
+  String get orders_history => 'پرمختګ';
+
+  @override
+  String get orders_more => 'نور فرمایشونه';
+
+  @override
+  String get orders_view => 'فرمایش وګورئ';
+
+  @override
   String search_results(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -411,6 +823,16 @@ class AppLocalizationsPs extends AppLocalizations {
       locale: localeName,
       other: '$countText توکي',
       one: '$countText توکی',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orders_reason(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بل لامل',
     );
     return '$_temp0';
   }

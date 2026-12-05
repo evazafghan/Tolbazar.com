@@ -35,4 +35,14 @@ describe('createApi', () => {
     const err = await createApi({ baseUrl: 'https://x', locale: 'en', fetch: f }).categories().catch((e) => e);
     expect(err.code).toBe('HTTP_502');
   });
+
+  it('sends the Idempotency-Key when placing an order', async () => {
+    const f = fakeFetch(201, { data: { uuid: 'o' } });
+    await createApi({ baseUrl: 'https://x', locale: 'en', token: 'T', fetch: f }).placeOrder({ quote_id: 'q', payment_method: 'cod' }, 'key-1234567890abcdef');
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://x/orders');
+    expect(init.method).toBe('POST');
+    expect(init.headers).toMatchObject({ 'Idempotency-Key': 'key-1234567890abcdef', Authorization: 'Bearer T' });
+    expect(JSON.parse(String(init.body))).toEqual({ quote_id: 'q', payment_method: 'cod' });
+  });
 });

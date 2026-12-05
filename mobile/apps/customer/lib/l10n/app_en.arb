@@ -13,6 +13,7 @@
   "nav_wishlist": "Wishlist",
   "nav_account": "Account",
   "nav_search": "Search",
+  "nav_orders": "Orders",
   "common_seeAll": "See all",
   "common_retry": "Try again",
   "common_loading": "Loading…",
@@ -214,6 +215,218 @@
   "error_OTP_LIMIT_REACHED": "Too many codes requested. Please try again later.",
   "error_OTP_RESEND_TOO_SOON": "Please wait before requesting another code.",
   "error_RATE_LIMITED": "Too many attempts. Please wait and try again.",
+  "error_QUOTE_EXPIRED": "Your checkout timed out. Please check it again.",
+  "error_PRICE_CHANGED": "A price changed. Please check your order again.",
+  "error_STOCK_CHANGED": "Stock changed. Please check your order again.",
+  "error_QUOTE_NOT_PLACEABLE": "Please fix the problems shown before placing the order.",
+  "error_QUOTE_ALREADY_PLACED": "This order was already placed.",
+  "error_QUOTE_NOT_FOUND": "Your checkout was not found. Please start again.",
+  "error_ADDRESS_NOT_FOUND": "That address was not found.",
+  "error_CART_EMPTY": "Your cart is empty.",
+  "error_PAYMENT_METHOD_UNAVAILABLE": "That payment method is not available.",
+  "error_CANCEL_NOT_ALLOWED": "This order can no longer be cancelled.",
+  "error_RETURN_NOT_ALLOWED": "This order cannot be returned.",
+  "error_RETURN_WINDOW_CLOSED": "The return period has ended.",
+  "error_TRANSITION_NOT_ALLOWED": "This order has already changed. Please refresh.",
+  "error_IDEMPOTENCY_IN_PROGRESS": "Your order is still being placed. Please wait.",
+  "checkout_title": "Checkout",
+  "checkout_deliverTo": "Delivery address",
+  "checkout_noAddress": "No address: I'll pick up",
+  "checkout_addAddress": "Add a new address",
+  "checkout_howToReceive": "How do you want to receive it?",
+  "checkout_free": "Free",
+  "checkout_eta": "{min}–{max} min",
+  "@checkout_eta": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "checkout_etaHours": "{min}–{max} hours",
+  "@checkout_etaHours": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "checkout_etaExact": "{min} min",
+  "@checkout_etaExact": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "checkout_etaHoursExact": "{min} hours",
+  "@checkout_etaHoursExact": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "checkout_distance": "{km} km away",
+  "@checkout_distance": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "checkout_method_vendor_delivery": "Store delivery",
+  "checkout_method_platform_delivery": "TolBazar delivery",
+  "checkout_method_pickup": "Pick up at the store",
+  "checkout_reason_NOT_OFFERED": "Not offered by this store",
+  "checkout_reason_NOT_YET_AVAILABLE": "Coming soon",
+  "checkout_reason_ADDRESS_REQUIRED": "Choose a delivery address first",
+  "checkout_reason_OUT_OF_RANGE": "Outside this store's delivery area",
+  "checkout_pickupAt": "Pick up at: {address}",
+  "@checkout_pickupAt": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "checkout_issue_ITEM_UNAVAILABLE": "An item is no longer available.",
+  "checkout_issue_ITEM_QUANTITY_LIMIT": "An item is over the per-order limit.",
+  "checkout_issue_ITEM_INSUFFICIENT_STOCK": "Not enough stock for an item.",
+  "checkout_issue_STORE_UNAVAILABLE": "This store is not taking orders right now.",
+  "checkout_issue_NO_FULFILLMENT_METHOD": "This store can't get the order to you yet.",
+  "checkout_issue_METHOD_UNAVAILABLE": "Choose another way to receive this order.",
+  "checkout_issue_BELOW_MIN_ORDER": "Below this store's minimum order of {amount}.",
+  "@checkout_issue_BELOW_MIN_ORDER": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkout_issue_CURRENCY_MISMATCH": "This order can't be priced right now.",
+  "checkout_issue_CART_EMPTY": "Your cart is empty.",
+  "checkout_fixInCart": "Change your cart",
+  "checkout_subtotal": "Items",
+  "checkout_deliveryFee": "Delivery",
+  "checkout_total": "Total",
+  "checkout_savings": "You save {amount}",
+  "@checkout_savings": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkout_payment": "Payment",
+  "checkout_cod": "Cash when you receive it",
+  "checkout_codHint": "Pay the store or courier in cash when you get your order. Online payment comes later.",
+  "checkout_note": "Note for the stores (optional)",
+  "checkout_place": "Place order",
+  "checkout_placing": "Placing your order…",
+  "checkout_changed": "Prices or stock changed. Please check your order again.",
+  "checkout_expired": "Your checkout timed out, so we refreshed it.",
+  "address_label": "Label (e.g. Home)",
+  "address_recipientName": "Recipient name",
+  "address_recipientPhone": "Recipient mobile number",
+  "address_province": "Province",
+  "address_chooseProvince": "Choose a province",
+  "address_landmark": "Landmark and directions",
+  "address_landmarkHint": "e.g. behind the blue mosque, second gate",
+  "address_addressLine": "Street and house (optional)",
+  "address_location": "Location",
+  "address_useLocation": "Use my current location",
+  "address_locating": "Finding your location…",
+  "address_locationSet": "Location set",
+  "address_locationDenied": "We couldn't get your location. Allow location access and try again.",
+  "address_locationRequired": "Your location is needed so stores can deliver to you.",
+  "address_save": "Save address",
+  "address_cancel": "Cancel",
+  "orders_title": "My orders",
+  "orders_empty": "You have no orders yet.",
+  "orders_number": "Order {number}",
+  "@orders_number": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orders_placedOn": "Placed {date}",
+  "@orders_placedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "orders_placedBanner": "Thank you! Your order has been placed.",
+  "orders_placedHint": "Each store confirms its part of the order. Pay in cash when you receive it.",
+  "orders_status_pending_payment": "Awaiting payment",
+  "orders_status_in_progress": "In progress",
+  "orders_status_partially_completed": "Partly completed",
+  "orders_status_completed": "Completed",
+  "orders_status_cancelled": "Cancelled",
+  "orders_voStatus_pending_payment": "Awaiting payment",
+  "orders_voStatus_placed": "Waiting for the store",
+  "orders_voStatus_accepted": "Accepted",
+  "orders_voStatus_rejected": "Declined by the store",
+  "orders_voStatus_preparing": "Being prepared",
+  "orders_voStatus_ready": "Ready for delivery",
+  "orders_voStatus_ready_for_pickup": "Ready for pickup",
+  "orders_voStatus_out_for_delivery": "On the way",
+  "orders_voStatus_delivered": "Delivered",
+  "orders_voStatus_picked_up": "Picked up",
+  "orders_voStatus_completed": "Completed",
+  "orders_voStatus_cancelled": "Cancelled",
+  "orders_voStatus_return_requested": "Return requested",
+  "orders_voStatus_returned": "Returned",
+  "orders_voStatus_refunded": "Refunded",
+  "orders_pickupCode": "Pickup code",
+  "orders_pickupCodeHint": "Show this code at the store.",
+  "orders_storePhone": "Store phone",
+  "orders_note": "Your note",
+  "orders_cancel": "Cancel this part",
+  "orders_cancelReason": "Why are you cancelling?",
+  "orders_confirmCancel": "Cancel order",
+  "orders_keep": "Keep it",
+  "orders_reason_changed_mind": "I changed my mind",
+  "orders_reason_ordered_by_mistake": "Ordered by mistake",
+  "orders_reason_found_cheaper": "Found it cheaper",
+  "orders_reason_delivery_too_slow": "Delivery is too slow",
+  "orders_requestReturn": "Request a return",
+  "orders_returnReason": "What is wrong with the order?",
+  "orders_returnBy": "You can ask for a return until {date}",
+  "@orders_returnBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "orders_sendReturn": "Send return request",
+  "orders_refund": "Refund {amount}",
+  "@orders_refund": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orders_refundStatus_requested": "requested",
+  "orders_refundStatus_approved": "approved",
+  "orders_refundStatus_processing": "in progress",
+  "orders_refundStatus_completed": "paid",
+  "orders_refundStatus_rejected": "declined",
+  "orders_history": "Progress",
+  "orders_more": "Show more orders",
+  "orders_view": "View order",
   "search_results": "{count, plural, one{{countText} product} other{{countText} products}}",
   "@search_results": {
     "placeholders": {
@@ -238,6 +451,17 @@
   },
   "cart_items": "{count, plural, one{{countText} item} other{{countText} items}}",
   "@cart_items": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "orders_reason": "{count, plural, other{Other reason}}",
+  "@orders_reason": {
     "placeholders": {
       "count": {
         "type": "int"

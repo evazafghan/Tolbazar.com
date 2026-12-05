@@ -1,6 +1,12 @@
 import type { paths } from './schema.gen';
 import type {
+  Address,
   Cart,
+  FulfillmentMethod,
+  Order,
+  OrderListPage,
+  Province,
+  Quote,
   Category,
   ListingPage,
   OtpRequested,
@@ -37,6 +43,32 @@ export interface ProductQuery {
   per_page?: number;
 }
 
+export interface NewAddress {
+  label?: string | null;
+  recipient_name: string;
+  recipient_phone: string;
+  province_code: string;
+  landmark: string;
+  address_line?: string | null;
+  location: { lat: number; lng: number };
+  is_default?: boolean;
+}
+
+export interface QuoteInput {
+  address_id?: string | null;
+  fulfillment?: Array<{ store: string; method: FulfillmentMethod }>;
+}
+
+export interface PlaceOrderInput {
+  quote_id: string;
+  payment_method: 'cod';
+  note?: string | null;
+}
+
+/** Mirrors OrderController::CANCEL_REASONS. */
+export const CANCEL_REASONS = ['changed_mind', 'ordered_by_mistake', 'found_cheaper', 'delivery_too_slow', 'other'] as const;
+export type CancelReason = (typeof CANCEL_REASONS)[number];
+
 /** An RFC 9457 error from the API, with its stable `code`. */
 export class ApiError extends Error {
   constructor(
@@ -69,14 +101,13 @@ export function createApi(opts: ApiOptions) {
   const doFetch = opts.fetch ?? fetch;
   const base = opts.baseUrl.replace(/\/$/, '');
 
-  async function call<T>(method: string, url: string, body?: unknown, extra?: Record<string, unknown>): Promise<T> {
-    const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': opts.locale };
+  async function call<T>(method: string, url: string, body?: unknown, extraHeaders: Record<string, string> = {}): Promise<T> {
+    const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': opts.locale, ...extraHeaders };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
     if (opts.cartToken) headers['X-Cart-Token'] = opts.cartToken;
     const res = await doFetch(`${base}${url}`, {
       ...opts.init,
-      ...extra,
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -130,6 +161,26 @@ export function createApi(opts: ApiOptions) {
     wishlist: () => call<{ data: WishlistItem[] }>('GET', path('/me/wishlist')).then((r) => r.data),
     saveToWishlist: (offerUuid: string) => call<void>('PUT', path('/me/wishlist/{offer}', offerUuid)),
     removeFromWishlist: (offerUuid: string) => call<void>('DELETE', path('/me/wishlist/{offer}', offerUuid)),
+
+    // Addresses and provinces
+    provinces: () => call<{ data: Province[] }>('GET', path('/geo/provinces')).then((r) => r.data),
+    addresses: () => call<{ data: Address[] }>('GET', path('/me/addresses')).then((r) => r.data),
+    createAddress: (input: NewAddress) => call<{ data: Address }>('POST', path('/me/addresses'), input).then((r) => r.data),
+
+    // Checkout and orders (customer)
+    quote: (input: QuoteInput) => call<{ data: Quote }>('POST', path('/checkout/quote'), input).then((r) => r.data),
+    /** `idempotencyKey` must stay the same when retrying the same placement (16-64 of [A-Za-z0-9_-]). */
+    placeOrder: (input: PlaceOrderInput, idempotencyKey: string) =>
+      call<{ data: Order }>('POST', path('/orders'), input, { 'Idempotency-Key': idempotencyKey }).then((r) => r.data),
+    orders: (query: { status?: string; cursor?: string; limit?: number } = {}) => call<OrderListPage>('GET', path('/orders') + qs(query)),
+    order: (uuid: string) => call<{ data: Order }>('GET', path('/orders/{order}', uuid)).then((r) => r.data),
+    cancelVendorOrder: (order: string, vendorOrder: string, reasonCode: CancelReason, reason?: string) =>
+      call<{ data: Order }>('POST', path('/orders/{order}/vendor-orders/{vendorOrder}/cancel', order, vendorOrder), {
+        reason_code: reasonCode,
+        ...(reason ? { reason } : {}),
+      }).then((r) => r.data),
+    requestReturn: (order: string, vendorOrder: string, reason: string) =>
+      call<{ data: Order }>('POST', path('/orders/{order}/vendor-orders/{vendorOrder}/return', order, vendorOrder), { reason }).then((r) => r.data),
 
     // Auth
     requestOtp: (phone: string) =>

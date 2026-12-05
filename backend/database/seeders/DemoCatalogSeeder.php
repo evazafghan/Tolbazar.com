@@ -15,6 +15,7 @@ use App\Modules\Shared\Media\ImageProcessor;
 use App\Modules\Vendor\Models\Business;
 use App\Modules\Vendor\Models\BusinessMember;
 use App\Modules\Vendor\Models\Store;
+use App\Modules\Vendor\Models\VendorDeliverySetting;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -60,6 +61,12 @@ class DemoCatalogSeeder extends Seeder
                     $store->status = 'active';
                     $store->setPoint(...$s['point']);
                     $store->save();
+                    if (isset($s['delivery'])) {
+                        // DEMO DATA: the store delivers itself (fees are the demo vendor's own settings).
+                        $d = new VendorDeliverySetting;
+                        $d->store_id = $store->id;
+                        $d->forceFill(['is_enabled' => true, 'max_distance_km' => 15, 'delivery_time_min' => 45, 'delivery_time_max' => 120] + $s['delivery'])->save();
+                    }
                     $stores[] = $store;
                 }
 
@@ -122,7 +129,7 @@ class DemoCatalogSeeder extends Seeder
             [
                 'en' => 'Kabul Electronics', 'name' => $n('کابل برېښنايي', 'الکترونیک کابل', 'Kabul Electronics'), 'discount' => 1000,
                 'stores' => [
-                    ['attrs' => ['name' => $n('کابل برېښنايي – ښار نو', 'الکترونیک کابل – شهر نو', 'Kabul Electronics – Shahr-e Naw'), 'slug' => 'kabul-electronics', 'province_id' => 1, 'min_order_amount' => 100000], 'address' => 'Shahr-e Naw', 'point' => [34.533, 69.165]],
+                    ['attrs' => ['name' => $n('کابل برېښنايي – ښار نو', 'الکترونیک کابل – شهر نو', 'Kabul Electronics – Shahr-e Naw'), 'slug' => 'kabul-electronics', 'province_id' => 1, 'min_order_amount' => 100000], 'address' => 'Shahr-e Naw', 'point' => [34.533, 69.165], 'delivery' => ['fee_mode' => 'by_distance', 'base_fee_amount' => 5000, 'per_km_amount' => 1000]],
                     ['attrs' => ['name' => $n('کابل برېښنايي – کارته سه', 'الکترونیک کابل – کارته سه', 'Kabul Electronics – Karte Se'), 'slug' => 'kabul-electronics-karte-se', 'province_id' => 1], 'address' => 'Karte Se', 'point' => [34.49, 69.13]],
                 ],
                 'products' => [
@@ -150,7 +157,7 @@ class DemoCatalogSeeder extends Seeder
             [
                 'en' => 'Pamir Grocery', 'name' => $n('پامیر سوپرمارکيټ', 'سوپرمارکت پامیر', 'Pamir Grocery'), 'discount' => 500,
                 'stores' => [
-                    ['attrs' => ['name' => $n('پامیر سوپرمارکيټ', 'سوپرمارکت پامیر', 'Pamir Grocery'), 'slug' => 'pamir-grocery', 'province_id' => 1, 'min_order_amount' => 50000], 'address' => 'Kart-e Char', 'point' => [34.51, 69.14]],
+                    ['attrs' => ['name' => $n('پامیر سوپرمارکيټ', 'سوپرمارکت پامیر', 'Pamir Grocery'), 'slug' => 'pamir-grocery', 'province_id' => 1, 'min_order_amount' => 50000], 'address' => 'Kart-e Char', 'point' => [34.51, 69.14], 'delivery' => ['fee_mode' => 'flat', 'flat_fee_amount' => 5000, 'free_over_amount' => 300000]],
                 ],
                 'products' => [
                     ['grocery', $n('شنه چای', 'چای سبز', 'Green tea 500g'), 15000, 120, '#439D53'],
