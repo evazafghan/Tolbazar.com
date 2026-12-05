@@ -1,0 +1,23 @@
+{
+  "data": [
+    {
+      "uuid": "01a24657-4aac-7439-8e21-e9fcd329beb7",
+      "label": "Home",
+      "recipient_name": "Fixture Customer",
+      "recipient_phone": "+93700000000",
+      "province": {
+        "code": "AF-KAB",
+        "name": "Kabul"
+      },
+      "landmark": "Near the blue mosque",
+      "address_line": null,
+      "location": {
+        "lat": 34.52,
+        "lng": 69.15
+      },
+      "is_default": true,
+      "created_at": "2026-12-05T13:14:15Z",
+      "updated_at": "2026-12-05T13:14:15Z"
+    }
+  ]
+}

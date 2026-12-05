@@ -1,6 +1,8 @@
 import { ApiError } from '@tolbazar/api-client';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { buttonClass } from '@tolbazar/ui';
 import { SignOutButton } from '@/components/SignOutButton';
 import { sessionApi } from '@/lib/api';
 import { href, routeT } from '@/lib/locale';
@@ -30,6 +32,9 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
           {me.phone}
         </bdi>
       </p>
+      <Link href={href.orders(locale)} className={buttonClass('secondary', 'md', 'justify-self-start')}>
+        {t('orders.title')}
+      </Link>
       <SignOutButton locale={locale} label={t('auth.signOut')} />
     </section>
   );

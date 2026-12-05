@@ -21,7 +21,8 @@ jobs:
           git init -q --object-format=sha256 .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
-          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"
+          # Full history: gitleaks scans every commit in the pull request.
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --no-tags origin "$REF"
           git checkout -q FETCH_HEAD
           git log -1 --format='checked out %H'
       - name: ShellCheck

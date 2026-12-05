@@ -8,63 +8,7 @@ import 'package:tolbazar_customer/app.dart';
 import 'package:tolbazar_customer/state/app_session.dart';
 
 import 'support/fake_backend.dart';
-
-class Harness {
-  Harness(this.backend, this.storage, this.session);
-  final FakeBackend backend;
-  final MemorySessionStorage storage;
-  final AppSession session;
-}
-
-/// Starts the real app against the fake backend on a phone-sized screen.
-Future<Harness> pumpApp(
-  WidgetTester tester, {
-  String locale = 'ps',
-  Size size = const Size(412, 915),
-  Map<String, String>? saved,
-  void Function(FakeBackend backend)? configure,
-}) async {
-  tester.view.devicePixelRatio = 2.625;
-  tester.view.physicalSize = size * 2.625;
-  addTearDown(tester.view.reset);
-  final backend = FakeBackend();
-  configure?.call(backend);
-  final storage = MemorySessionStorage()
-    ..values.addAll({'locale': locale, ...?saved});
-  final session = AppSession(
-    api: ApiClient(
-      baseUrl: 'https://api.test/api/v1',
-      locale: 'ps',
-      client: backend.client,
-    ),
-    storage: storage,
-    platform: 'android',
-  );
-  await tester.pumpWidget(TolbazarApp(session: session));
-  await tester.runAsync(() => session.load(null));
-  await tester.pumpAndSettle();
-  return Harness(backend, storage, session);
-}
-
-/// Scrolls the visible page until [f] is built, then brings its first match into view.
-Future<void> scrollTo(WidgetTester tester, Finder f) async {
-  for (var i = 0; i < 30 && f.evaluate().isEmpty; i++) {
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
-    await tester.pumpAndSettle();
-  }
-  await tester.ensureVisible(f.first);
-  await tester.pumpAndSettle();
-}
-
-Future<void> tapTab(WidgetTester tester, IconData icon) async {
-  await tester.tap(
-    find.descendant(
-      of: find.byType(NavigationBar),
-      matching: find.byIcon(icon),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
+import 'support/harness.dart';
 
 void main() {
   for (final (code, dir) in [
@@ -187,7 +131,7 @@ void main() {
   );
 
   testWidgets(
-    'cart: groups by store, shows the minimum-order shortfall, checkout stays disabled',
+    'cart: groups by store, shows the minimum-order shortfall, checkout is disabled until the minimum is met',
     (tester) async {
       await pumpApp(
         tester,
@@ -224,11 +168,7 @@ void main() {
         tester
             .widget<FilledButton>(find.widgetWithText(FilledButton, 'Checkout'))
             .onPressed,
-        isNull,
-      );
-      expect(
-        find.text('Checkout opens soon. Your cart is saved.'),
-        findsOneWidget,
+        isNull, // a store is below its minimum order
       );
     },
   );

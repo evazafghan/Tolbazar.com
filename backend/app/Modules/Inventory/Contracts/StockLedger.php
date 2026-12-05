@@ -27,6 +27,13 @@ interface StockLedger
     /** Gives an active reservation back. Idempotent for already released/expired ones. */
     public function release(string $reservationUuid): void;
 
+    /**
+     * Puts sold stock back (movement type `return`), e.g. an accepted order cancelled later or
+     * a returned item the vendor can sell again. The caller guarantees it runs once per event.
+     * No-op for offers whose stock is not tracked.
+     */
+    public function restock(int $offerId, int $qty, string $referenceType, string $referenceId, ?int $actorId = null): void;
+
     /** Expires overdue active reservations; returns how many. */
     public function expireDue(?DateTimeInterface $now = null): int;
 }

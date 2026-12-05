@@ -5,6 +5,7 @@ use App\Modules\Shared\Errors\ProblemException;
 use App\Modules\Shared\Errors\ProblemRenderer;
 use App\Modules\Shared\Http\Middleware\AssignRequestId;
 use App\Modules\Shared\Http\Middleware\SetLocale;
+use App\Modules\Shared\Idempotency\Idempotent;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -37,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
             'permission' => PermissionMiddleware::class,
+            'idempotent' => Idempotent::class,
         ]);
         $middleware->group('authenticated', ['auth:sanctum', EnsureActiveUser::class]);
         // Stateless API: never redirect unauthenticated requests to a login page.
@@ -47,6 +49,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('inventory:expire-reservations')->everyMinute()->withoutOverlapping();
         $schedule->command('search:refresh-discounts')->everyFiveMinutes()->withoutOverlapping();
         $schedule->command('cart:prune-guests')->daily();
+        $schedule->command('idempotency:prune')->hourly();
+        $schedule->command('orders:expire-unaccepted')->everyMinute()->withoutOverlapping();
+        $schedule->command('orders:complete-due')->everyFifteenMinutes()->withoutOverlapping();
         // audit:partitions needs DDL rights (tolbazar_owner), so it runs in the deploy
         // migration step, not in the scheduler (which uses the DML-only tolbazar_app role).
     })

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
+import 'device_location.dart';
 import 'session_storage.dart';
 
 /// App-wide state: language, sign-in, guest cart and the cart badge.
@@ -10,6 +11,7 @@ class AppSession extends ChangeNotifier {
     required this._api,
     required this._storage,
     required this.platform,
+    this.location = const GeolocatorLocation(),
   });
 
   static const supportedLocales = [Locale('ps'), Locale('fa'), Locale('en')];
@@ -22,6 +24,9 @@ class AppSession extends ChangeNotifier {
 
   /// `android` or `ios`, sent with the sign-in so the account's device list is meaningful.
   final String platform;
+
+  /// Where the device is, for new delivery addresses (replaced in tests).
+  final DeviceLocation location;
   ApiClient _api;
   Locale _locale = const Locale('ps');
   String? _phone;

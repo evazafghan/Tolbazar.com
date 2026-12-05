@@ -14,6 +14,9 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
+  // Baselines are rendered in CI (web workflow, "snapshots" job); text anti-aliasing differs
+  // between machines, so other machines skip the pixel comparison unless E2E_VISUAL=1.
+  ignoreSnapshots: !process.env.CI && !process.env.E2E_VISUAL,
   snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,

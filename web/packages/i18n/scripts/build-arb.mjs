@@ -3,7 +3,9 @@
 // ps / fa / en wording has one source of truth (messages/*.json):
 //   mobile/apps/customer/lib/l10n/app_{en,ps,fa}.arb
 // - keys: dots become underscores (cart.issue.UNAVAILABLE → cart_issue_UNAVAILABLE)
-// - `x.one` / `x.other` pairs become one ICU plural `x`; inside it `{count}` is shown as
+// - `x.one` / `x.other` pairs (two or more plural forms) become one ICU plural `x`; a lone
+//   key that happens to be named `other` (orders.reason.other) stays a plain string; inside
+//   a plural `{count}` is shown as
 //   `{countText}` so the app can pass the number with Pashto/Dari digits
 // - every other placeholder is a String (the app formats numbers and dates first)
 // `--check` exits 1 when a generated file is out of date (tests and CI).
@@ -28,9 +30,15 @@ function arb(locale) {
   const flat = flatten(JSON.parse(readFileSync(resolve(here, `../messages/${locale}.json`), 'utf8')));
   const out = { '@@locale': locale };
   const plurals = new Map();
+  const pluralForm = (key) => key.match(/^(.*)\.(zero|one|two|few|many|other)$/);
+  const formCount = {};
+  for (const key of Object.keys(flat)) {
+    const m = pluralForm(key);
+    if (m) formCount[m[1]] = (formCount[m[1]] ?? 0) + 1;
+  }
   for (const [key, text] of Object.entries(flat)) {
-    const m = key.match(/^(.*)\.(zero|one|two|few|many|other)$/);
-    if (m) {
+    const m = pluralForm(key);
+    if (m && formCount[m[1]] > 1) {
       if (!plurals.has(m[1])) plurals.set(m[1], {});
       plurals.get(m[1])[m[2]] = text;
       continue;

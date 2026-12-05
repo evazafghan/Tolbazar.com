@@ -40,3 +40,27 @@ export function latestOtp(phone: string): string {
 export function freshPhone(): string {
   return `079${String(Date.now()).slice(-7)}`;
 }
+
+/** Signs a fresh customer in through the sign-in page (development SMS log for the code). */
+export async function signIn(page: Page, next = '/en'): Promise<string> {
+  const phone = freshPhone();
+  await page.goto(`/en/signin?next=${encodeURIComponent(next)}`);
+  await page.getByLabel('Mobile number').fill(phone);
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await expect(page.getByLabel('Verification code')).toBeVisible();
+  await page.getByLabel('Verification code').fill(latestOtp(phone));
+  await page.getByRole('button', { name: 'Verify and sign in' }).click();
+  await expect(page).toHaveURL(new RegExp(`${next.replace(/[?]/g, '\\?')}$`));
+  return phone;
+}
+
+/** In-stock demo offers of a store, most expensive first. */
+export async function storeOffers(slug: string): Promise<Array<{ offer: string; name: string; price: number; max: number | null }>> {
+  const res = await fetch(`${API}/stores/${slug}/products?in_stock=1&per_page=60`, { headers: { 'Accept-Language': 'en' } });
+  const { data } = (await res.json()) as {
+    data: Array<{ offer_uuid: string; product: { name: string }; price: { current: { amount: number } }; max_per_order: number | null }>;
+  };
+  return data
+    .map((l) => ({ offer: l.offer_uuid, name: l.product.name, price: l.price.current.amount, max: l.max_per_order }))
+    .sort((a, b) => b.price - a.price);
+}

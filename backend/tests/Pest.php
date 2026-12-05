@@ -3,6 +3,7 @@
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Identity\Models\User;
+use App\Modules\Identity\Models\UserAddress;
 use App\Modules\Identity\Services\TokenIssuer;
 use App\Modules\Inventory\Models\Inventory;
 use App\Modules\Inventory\Models\StoreProduct;
@@ -13,6 +14,7 @@ use App\Modules\Shared\Sms\SmsSender;
 use App\Modules\Vendor\Models\Business;
 use App\Modules\Vendor\Models\BusinessMember;
 use App\Modules\Vendor\Models\Store;
+use App\Modules\Vendor\Models\VendorDeliverySetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -22,6 +24,8 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
 pest()->extend(TestCase::class)->in('Unit', 'Arch');
+// Real parallel processes need committed data, so these tests manage their own cleanup.
+pest()->extend(TestCase::class)->in('Concurrency');
 
 /** Issues a real Sanctum token + device session for $user in $app. */
 function tokenFor(User $user, string $app = 'customer', ?string $method = null): string
@@ -187,4 +191,53 @@ function makeOffer(Store $store, Product $p, int $price = 50000, int $stock = 10
 function dispatchOutbox(): void
 {
     app(OutboxDispatcher::class)->dispatchPending(1000);
+}
+
+/** TEST ONLY: a customer and a customer-app token. */
+function makeCustomer(): array
+{
+    $u = User::factory()->withRole('customer')->create();
+
+    return [$u, tokenFor($u, 'customer')];
+}
+
+/** TEST ONLY: a saved address of $u (default Kabul, ~1.4 km from makeStore's point). */
+function makeAddress(User $u, float $lat = 34.54, float $lng = 69.18): UserAddress
+{
+    $a = new UserAddress(['recipient_name' => 'Ahmad', 'recipient_phone' => '+93790000001', 'province_id' => 1,
+        'landmark' => 'Behind the blue mosque', 'address_line' => 'Street 3, house 12', 'label' => 'Home']);
+    $a->user_id = $u->id;
+    $a->setPoint($lat, $lng);
+    $a->save();
+
+    return $a->refresh();
+}
+
+/** TEST ONLY: turns on vendor-run delivery for $store (flat fee by default). */
+function enableVendorDelivery(Store $store, array $over = []): void
+{
+    $d = VendorDeliverySetting::query()->find($store->id) ?? new VendorDeliverySetting;
+    $d->store_id = $store->id;
+    $d->forceFill(array_merge(['is_enabled' => true, 'fee_mode' => 'flat', 'flat_fee_amount' => 5000, 'max_distance_km' => 10,
+        'delivery_time_min' => 30, 'delivery_time_max' => 60], $over))->save();
+}
+
+/** TEST ONLY: an approved business with an active store and one in-stock offer. */
+function makeShop(int $price = 50000, int $stock = 10, array $storeOver = []): array
+{
+    [$b, $owner, $token] = makeBusiness('approved');
+    $store = makeStore($b, 'active', $storeOver);
+    $offer = makeOffer($store, makeProduct($b), $price, $stock);
+
+    return ['business' => $b, 'store' => $store, 'offer' => $offer, 'owner' => $owner, 'token' => $token];
+}
+
+function addToCart(string $token, StoreProduct $offer, int $qty): void
+{
+    test()->putJson("/api/v1/cart/items/{$offer->uuid}", ['qty' => $qty], bearer($token))->assertSuccessful();
+}
+
+function idem(): array
+{
+    return ['Idempotency-Key' => (string) Str::uuid()];
 }
