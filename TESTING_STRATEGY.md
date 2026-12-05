@@ -70,6 +70,8 @@ pnpm e2e --trace off   # Playwright, Pixel 7: per-locale dir/lang, no horizontal
 ```
 `pnpm e2e` starts its own API through `e2e/backend.sh`, which **refuses any database whose name does not end in `_e2e`**, runs `migrate:fresh` plus the labelled `DemoCatalogSeeder` (DEMO DATA, refuses production) and serves on :8001 with the log SMS driver.
 
+**Visual baselines are rendered in CI.** Text anti-aliasing differs between machines (CPU-specific rendering paths, even with the same Chromium build), so a baseline made on a laptop fails on GitHub's runners. To refresh them, run the `web` workflow manually on the branch (Actions → web → Run workflow, "update snapshots"): its `snapshots` job re-renders them on a runner and commits them. Locally, `pnpm e2e` skips the pixel comparison; `E2E_VISUAL=1 pnpm e2e` compares against the CI baselines. A failed visual test in CI prints where the pixels changed and the page snapshot in the job log (`e2e/diff-report.mjs`).
+
 ### Mobile (Phase 6, `mobile/`)
 ```bash
 (cd mobile/packages/ui && flutter analyze && flutter test)      # theme, RTL mirroring, Solar Hijri vs ICU, AFN vs the website, conventions

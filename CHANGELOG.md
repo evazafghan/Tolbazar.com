@@ -15,6 +15,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ### Fixed
 - The architecture (module-boundary) tests and the new Concurrency suite are now part of `php artisan test` and CI.
 - CI backend job installs `pcntl` and `posix`.
+- Web visual baselines are rendered on GitHub's runners (manual `snapshots` job); machine-specific text anti-aliasing made locally generated baselines fail in CI. Failed visual tests explain themselves in the job log.
 
 
 ### Added — Phase 6 (Customer web & mobile), in progress
