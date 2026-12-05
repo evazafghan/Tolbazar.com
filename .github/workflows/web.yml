@@ -119,6 +119,10 @@ jobs:
       - name: End-to-end tests
         working-directory: web/apps/customer
         run: pnpm e2e --trace off
+      - name: Explain visual differences (text, for when the report artifact can't be opened)
+        if: failure()
+        working-directory: web/apps/customer
+        run: node e2e/diff-report.mjs test-results
       - name: Lighthouse (mobile, 3G, >= 85)
         working-directory: web/apps/customer
         run: |
