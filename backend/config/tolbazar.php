@@ -88,6 +88,25 @@ return [
         'reservation_ttl_minutes' => (int) env('STOCK_RESERVATION_TTL', 15),
     ],
 
+    // Idempotency-Key replay window (money, bid and redemption endpoints).
+    'idempotency' => [
+        'retention_hours' => 24,
+    ],
+
+    // Checkout and orders (Phase 7). Operational timings only: prices, fees and commission
+    // always come from the database.
+    'orders' => [
+        // A checkout quote can be placed for this long; after that the customer re-quotes.
+        'quote_ttl_minutes' => (int) env('ORDER_QUOTE_TTL', 15),
+        // A cash-on-delivery vendor order not accepted in time is cancelled (system timeout)
+        // and its stock released. The stock reservation lasts a little longer than this.
+        'accept_timeout_minutes' => (int) env('ORDER_ACCEPT_TIMEOUT', 30),
+        // Delivered / picked-up orders become "completed" after the return window.
+        'return_window_hours' => (int) env('ORDER_RETURN_WINDOW_HOURS', 72),
+        // Wrong pickup codes allowed per vendor order per 15 minutes.
+        'pickup_code_attempts' => 5,
+    ],
+
     // Product search. Drivers: meilisearch (production), database (PostgreSQL full-text
     // fallback), array (TESTS ONLY, in-memory; refused in production).
     'search' => [

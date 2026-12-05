@@ -36,6 +36,11 @@ final class VendorAccess
         'inventory.manage' => ['owner', 'manager'],
         'discounts.view' => ['owner', 'manager', 'staff'],
         'discounts.manage' => ['owner', 'manager'],
+        // Orders: all members handle day-to-day fulfilment; cancelling an accepted order or
+        // deciding a return is for owners and managers.
+        'orders.view' => ['owner', 'manager', 'staff'],
+        'orders.fulfil' => ['owner', 'manager', 'staff'],
+        'orders.cancel' => ['owner', 'manager'],
     ];
 
     /** @return array{0: Business, 1: BusinessMember} */

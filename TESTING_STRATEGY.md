@@ -11,6 +11,7 @@
 | Search engine | Pest against a **real Meilisearch** when `MEILISEARCH_TEST_HOST` is set (CI starts one); otherwise skipped. Other search tests use the test-only array driver, faked HTTP or the PostgreSQL fallback | `backend/tests/Feature/Search` | Index settings, rebuild + swap, typo tolerance, filters and sorting work on the real engine |
 | Backend feature / API | Pest + Laravel HTTP testing on **real PostgreSQL 16 + PostGIS** (never SQLite) | `backend/tests/Feature` | Endpoints end-to-end through middleware, policies, DB constraints and triggers |
 | Architecture | Pest `arch()` + boundary scanner | `backend/tests/Arch` | Modules only touch each other via `Contracts/`/`Events/`; no debug calls; no `env()` outside config |
+| Concurrency | Pest with `pcntl_fork`: two real processes and DB connections; truncates its own data (only on a `*_test` database) | `backend/tests/Concurrency` | Row locks prevent oversell under real parallel requests |
 | Infrastructure | bash smoke tests | `infra/tests/edge-smoke.sh` | Edge Nginx routing, TLS, headers, staging protection, rate limits |
 | Web apps | Vitest + Playwright | `web/` (from Phase 6) | Components, BFF auth, critical journeys in all 3 locales incl. RTL |
 | Mobile | `flutter test` + integration tests | `mobile/` (from Phase 6) | Widgets, offline queue, driver flows |
@@ -38,7 +39,10 @@ The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Sta
 | 4. Vendor adds product | 5 | `tests/Feature/Catalog/ProductTest.php` ✅ (create → photo → submit → approve → offer + stock → found in search) |
 | Stock invariants (Phase 5 exit) | 5 | `tests/Feature/Inventory/StockInvariantTest.php` ✅: DB-level refusals + 300-step randomized sequence |
 | 22. Unauthorized access blocked (catalog, stock, discounts) | 5 | `tests/Feature/Catalog/CatalogTenantIsolationTest.php` ✅: all 26 new vendor routes return 404 across businesses |
-| 5–21 | 6–14 | not yet implemented |
+| 5. Customer buys from three vendors | 7 | `tests/Feature/Orders/MultiVendorOrderTest.php` ✅ |
+| Last stock unit under concurrency (Phase 7 exit) | 7 | `tests/Concurrency/LastStockUnitTest.php` ✅ |
+| 22. Unauthorized access blocked (orders) | 7 | `tests/Feature/Orders/OrderLifecycleTest.php` ✅ |
+| 6–21 | 8–14 | not yet implemented |
 
 ## 4. Running tests
 
@@ -47,7 +51,7 @@ infra/scripts/stack.sh dev up -d --wait          # PostgreSQL :5433, Redis :6380
 # one-time: create the test database with extensions (as postgres superuser)
 docker exec tolbazar-dev-postgres-1 psql -U postgres -c "CREATE DATABASE tolbazar_test OWNER tolbazar_owner"
 docker exec tolbazar-dev-postgres-1 psql -U postgres -d tolbazar_test -c "CREATE EXTENSION postgis; CREATE EXTENSION citext; CREATE EXTENSION pgcrypto; CREATE EXTENSION btree_gist"
-cd backend && php artisan test                    # or vendor/bin/pest --filter=Otp
+cd backend && php artisan test                    # Unit, Feature, Arch and Concurrency suites; or --filter=Otp
 vendor/bin/pint --test                            # code style
 php artisan scramble:export                       # regenerate openapi/openapi.json after API changes
 ```

@@ -17,5 +17,24 @@ final readonly class OfferListing
         public string $currency,
         /** Customer-facing listing (same shape as GET /products items); null when not visible */
         public ?array $listing,
+        // For order snapshots (Phase 7)
+        public int $businessId = 0,
+        public int $productId = 0,
+        public int $variantId = 0,
+        /** Price before the vendor discount; $priceAmount is what the customer pays */
+        public int $baseAmount = 0,
+        public ?string $discountUuid = null,
+        /** @var array<string,string> product name in every locale */
+        public array $productName = [],
+        /** @var array<string,string> */
+        public array $variantAttributes = [],
+        public ?string $productUuid = null,
+        public ?string $variantUuid = null,
     ) {}
+
+    /** Vendor discount per unit. */
+    public function unitDiscount(): int
+    {
+        return max(0, $this->baseAmount - $this->priceAmount);
+    }
 }

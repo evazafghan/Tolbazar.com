@@ -135,6 +135,25 @@ final class StockService implements StockLedger
         $this->giveBack($this->lockReservation($reservationUuid), 'released');
     }
 
+    public function restock(int $offerId, int $qty, string $referenceType, string $referenceId, ?int $actorId = null): void
+    {
+        $this->assertTransaction();
+        if ($qty <= 0) {
+            throw ProblemException::make(422, 'QUANTITY_INVALID');
+        }
+        $offer = StoreProduct::query()->findOrFail($offerId);
+        $inv = $this->lock($offerId);
+        if (! $inv->track_stock) {
+            return;
+        }
+        $wasInStock = $inv->inStock();
+        InventoryMovement::query()->create([
+            'store_product_id' => $offerId, 'type' => 'return', 'qty' => $qty, 'actor_id' => $actorId,
+            'reference_type' => $referenceType, 'reference_id' => $referenceId,
+        ]);
+        $this->availabilityChanged($offer, $wasInStock, $inv->refresh()->inStock());
+    }
+
     public function expireDue(?DateTimeInterface $now = null): int
     {
         $now ??= now();

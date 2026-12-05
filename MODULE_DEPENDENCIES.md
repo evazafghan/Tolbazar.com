@@ -29,6 +29,8 @@ flowchart BT
 
 > **As built (Phase 6):** Search exposes `Search\Contracts\OfferListings` (visibility, live price, availability and the presented listing for offers). Cart depends only on `OfferListings` and `Vendor\Contracts\VendorTenancy` (store names and minimum orders); it never reads Inventory tables. Wishlists live in the Cart module.
 
+> **As built (Phase 7):** Orders depends on `Cart\Contracts\CartLines` (read and remove ordered lines), `Search\Contracts\OfferListings` (live price, discount and name snapshots), `Inventory\Contracts\StockLedger` (reserve, commit, release, restock), `Identity\Contracts\AddressBook` (address snapshot), `Vendor\Contracts\FulfillmentQuotes` (per-store methods, fees by distance, pickup info) and `VendorTenancy`/`VendorAccess` (vendor routes). It reads no other module's tables and publishes `orders.order_placed`, `orders.vendor_order_placed`, `orders.vendor_order_status_changed` and `orders.vendor_order_completed` through the outbox. Shared adds the `idempotent` middleware.
+
 ## Dependency table
 
 | Module | Depends on (hard) | Listens to events from (soft) | Publishes events consumed by |

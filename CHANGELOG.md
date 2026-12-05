@@ -4,6 +4,19 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 7 (Multi-vendor orders), backend
+- Orders module: checkout quote (live prices, per-store fulfilment options and fees from `vendor_delivery_settings`, issues, 15-min quote), order placement in one transaction (parent order + one vendor order per store, snapshots, stock reservations, outbox events, cart cleanup), vendor order state machine, customer cancellation, vendor rejection/cancellation, accept timeout, pickup codes, returns with refund requests, completion after the return window.
+- Customer `/orders` and vendor `/vendor/businesses/{b}/orders` APIs; abilities `orders.view`, `orders.fulfil`, `orders.cancel`.
+- Shared `idempotent` middleware and `idempotency_keys` table (`idempotency:prune`); schedules `orders:expire-unaccepted`, `orders:complete-due`.
+- Contracts `Identity\AddressBook`, `Cart\CartLines`, `Vendor\FulfillmentQuotes`, `StockLedger::restock`; order-snapshot fields on `OfferListing`.
+- Database triggers: order sums, refund cap, frozen money columns, append-only items and history.
+- Tests: checkout, lifecycle, scenario 5, two-process last-unit concurrency, problem-title catalogue (244 total).
+
+### Fixed
+- The architecture (module-boundary) tests and the new Concurrency suite are now part of `php artisan test` and CI.
+- CI backend job installs `pcntl` and `posix`.
+
+
 ### Added — Phase 6 (Customer web & mobile), in progress
 - Cart module: guest carts (hashed `X-Cart-Token`) and account carts, multi-vendor grouping with live prices, per-line stock/limit/availability issues, per-store minimum order, merge on sign-in, daily guest-cart pruning; wishlist (`/me/wishlist`).
 - `Search\Contracts\OfferListings`; `VendorTenancy::storesByIds` and `TenantStore::$minOrderAmount`.

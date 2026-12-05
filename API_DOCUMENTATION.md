@@ -167,7 +167,7 @@ Same vendor rules as 3.2: business-scoped, another business's resources are `404
 | POST | `/admin/products/{p}/approve` \| `reject` | `products.review` | Decision (`reason` required to reject); audited, outbox `catalog.product_status_changed` |
 
 ### 3.4 Cart, checkout, orders
-Cart and wishlist were implemented in Phase 6. Checkout and orders come in Phase 7.
+Cart and wishlist were implemented in Phase 6, checkout and orders in Phase 7.
 
 | Method | Path | Who | Purpose |
 |---|---|---|---|
@@ -181,32 +181,42 @@ Cart and wishlist were implemented in Phase 6. Checkout and orders come in Phase
 
 Guests send `X-Cart-Token`; only its SHA-256 is stored. A bearer token on cart routes must carry a `customer:*` ability (vendor/admin tokens → `403 TOKEN_ABILITY_MISSING`). Guest carts idle for 30 days are pruned daily (`cart:prune-guests`).
 
-| POST | `/checkout/quote` | C | Server-computed totals per vendor, available fulfillment methods, fees, Stars usable |
-| POST ⚡ | `/orders` | C | Place order from a quote (per-vendor fulfillment choices) |
-| GET | `/orders`, `/orders/{uuid}` | C | Unified parent + sub-orders |
-| POST | `/orders/{uuid}/vendor-orders/{vo}/cancel` | C | Cancel sub-order (if allowed) |
-| GET | `/vendor/orders?status=` | V | Vendor's sub-orders only |
-| POST | `/vendor/orders/{vo}/{accept\|reject\|preparing\|ready\|ready-for-pickup}` | V | Transitions |
-| POST | `/vendor/orders/{vo}/pickup-confirm` | V | Customer shows pickup code |
-| POST | `/vendor/orders/{vo}/assign-driver` | V | Vendor delivery: assign own driver |
+**Checkout and orders (implemented in Phase 7).**
 
-`POST /orders` request (abridged):
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| POST | `/checkout/quote` | C | Price the account cart live: per-store groups, items, fulfilment `options` (method, available, fee, ETA, reason), chosen method, totals, `placeable`, `issues`; returns `quote_id` (valid 15 min) |
+| POST ⚡ | `/orders` | C | Place the order from a placeable quote. **`Idempotency-Key` required** |
+| GET | `/orders`, `/orders/{uuid}` | C | Parent order with its vendor orders, items, pickup code, history, `can_cancel`, `can_request_return`, `return_deadline`, refunds |
+| POST | `/orders/{uuid}/vendor-orders/{vo}/cancel` | C | Cancel a vendor order before the store accepts it (`reason`) |
+| POST | `/orders/{uuid}/vendor-orders/{vo}/return` | C | Request a return within the return window (`reason`, `note`) |
+| GET | `/vendor/businesses/{b}/orders?status=&store=` | V `orders.view` | The business's vendor orders only |
+| GET | `/vendor/businesses/{b}/orders/{vo}` | V `orders.view` | Detail with `allowed_actions`; delivery address only for `vendor_delivery` |
+| POST | `/vendor/businesses/{b}/orders/{vo}/{accept\|reject\|preparing\|ready\|ready-for-pickup}` | V `orders.fulfil` | Transitions (`reject` needs `reason`) |
+| POST | `/vendor/businesses/{b}/orders/{vo}/pickup-confirm` | V `orders.fulfil` | `code` the customer shows; 5 wrong codes → `429 PICKUP_CODE_LOCKED` |
+| POST | `/vendor/businesses/{b}/orders/{vo}/{cancel\|accept-return\|reject-return}` | V `orders.cancel` | Cancel after acceptance (restocks); decide a return (`restock` flag on accept) |
+
+Assigning a vendor driver and platform delivery come in Phase 8.
+
+`POST /checkout/quote` request:
 
 ```json
 {
-  "quote_id": "0193…",
   "address_id": "0193…",
-  "payment_method": "cod",
-  "stars_to_redeem": 0,
-  "fulfillment": [
-    {"store": "…A", "method": "platform_delivery"},
-    {"store": "…B", "method": "vendor_delivery"},
-    {"store": "…C", "method": "pickup", "pickup_slot": "2026-12-02T10:00:00Z"}
-  ]
+  "fulfillment": [{"store": "…A", "method": "vendor_delivery"}, {"store": "…C", "method": "pickup"}],
+  "stars_to_redeem": 0
 }
 ```
 
-`409 QUOTE_EXPIRED` / `STOCK_CHANGED` / `PRICE_CHANGED` means the client must re-quote.
+`POST /orders` request (the address and methods are fixed by the quote):
+
+```json
+{"quote_id": "0193…", "payment_method": "cod", "note": "Call before arriving"}
+```
+
+Errors: `422 CART_EMPTY`, `404 ADDRESS_NOT_FOUND` / `QUOTE_NOT_FOUND`, `422 PAYMENT_METHOD_UNAVAILABLE` (only `cod` in Phase 7), `422 STARS_NOT_AVAILABLE`, `422 QUOTE_NOT_PLACEABLE`, `409 QUOTE_EXPIRED` / `STOCK_CHANGED` / `PRICE_CHANGED` / `QUOTE_ALREADY_PLACED` (the client must re-quote), `409 TRANSITION_NOT_ALLOWED`, `409 ORDER_EXPIRED`, `409 CANCEL_NOT_ALLOWED`, `409 RETURN_NOT_ALLOWED` / `RETURN_WINDOW_CLOSED`, `422 PICKUP_CODE_INVALID`.
+
+Idempotency (all ⚡ endpoints): the key is 16–64 characters `[A-Za-z0-9_-]`, scoped to the user and route, kept 24 h. The same key and body replays the stored response with `Idempotent-Replayed: true`; a different body is `422 IDEMPOTENCY_KEY_REUSED`; a request still running is `409 IDEMPOTENCY_IN_PROGRESS`; a missing key is `400 IDEMPOTENCY_KEY_REQUIRED`.
 
 ### 3.5 Delivery
 | Method | Path | Who | Purpose |

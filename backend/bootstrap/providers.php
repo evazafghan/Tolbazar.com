@@ -5,6 +5,7 @@ use App\Modules\Catalog\CatalogServiceProvider;
 use App\Modules\Geography\GeographyServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
 use App\Modules\Inventory\InventoryServiceProvider;
+use App\Modules\Orders\OrdersServiceProvider;
 use App\Modules\Search\SearchServiceProvider;
 use App\Modules\Shared\SharedServiceProvider;
 use App\Modules\Vendor\VendorServiceProvider;
@@ -21,4 +22,5 @@ return [
     InventoryServiceProvider::class,
     SearchServiceProvider::class,
     CartServiceProvider::class,
+    OrdersServiceProvider::class,
 ];

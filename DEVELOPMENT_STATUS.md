@@ -1,7 +1,8 @@
 # TolBazar — Development Status
 
-**Last updated:** 2026-12-03
-**Current phase:** Phase 6, Customer web & mobile: **BUILT AND TESTED LOCALLY, awaiting owner approval** (§P6).
+**Last updated:** 2026-12-05
+**Current phase:** Phase 7, Multi-vendor orders: **BACKEND BUILT AND TESTED LOCALLY**; checkout screens (web, app) not built yet (§P7).
+**Phase 6:** Customer web & mobile: **APPROVED** 2026-12-05 (§P6)
 **Phase 5:** Catalog & Inventory: **APPROVED** 2026-12-03
 **Phase 4:** Vendor & Store Management: **APPROVED** 2026-12-03
 **Phase 3:** Backend & Authentication: **APPROVED** 2026-12-03 (real SMS delivery still blocked on the provider choice, §P3)
@@ -18,7 +19,7 @@
 | Reference DDL for integrity-critical tables | ✅ written and **executed** on PostgreSQL 16.15 |
 | Schema validation harness | ✅ 54/54 checks pass (see §4) |
 | Brand references stored in repo | ✅ `docs/brand/references/` |
-| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search; plus Phase 6 cart and wishlist; **218 tests pass** on PostgreSQL 16 + Meilisearch 1.11 (see §P6, §P5, §P4, §P3). Not deployed |
+| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders; **244 tests pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P6, §P5, §P4, §P3). Not deployed |
 | Next.js apps | 🟡 customer website built and tested locally (Phase 6, see §P6); vendor/admin not started (Phase 13) |
 | Flutter apps | 🟡 customer app and design-system package built and tested (Phase 6, see §P6); vendor/driver apps later. No store build yet (no signing keys) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
@@ -27,9 +28,60 @@
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
 
+## P7. Phase 7 progress report: Multi-vendor orders
+
+**Status: backend built and tested locally.** Checkout, order placement, the vendor order state machine, cancellations, returns and refund requests are done in the API. **Not built yet:** the checkout and order screens on the website and in the app (the cart's checkout button is still disabled). Not deployed.
+
+### What was built
+| Area | What exists |
+|---|---|
+| Checkout quote | `POST /checkout/quote` prices the customer's cart live (vendor discounts included), checks stock, quantity limits, store status and minimum order, and lists every store's fulfilment options with fee and ETA. Returns `placeable` + `issues` and a `quote_id` valid for 15 min |
+| Delivery fees | From each store's own `vendor_delivery_settings`: flat, or base + per-km by PostGIS distance (rounded up to the minor unit), "free over" threshold, maximum distance. Pickup is free. Nothing is hardcoded |
+| Place order | `POST /orders` (**`Idempotency-Key` required**) in one transaction: re-price and compare with the quote, reserve stock (rows locked in id order), write the parent order, **one vendor order per store**, items with name/price/discount snapshots, the address snapshot, status history and outbox events (`orders.order_placed`, `orders.vendor_order_placed`), then remove the ordered lines from the cart. A changed quote returns `409 QUOTE_EXPIRED / PRICE_CHANGED / STOCK_CHANGED` |
+| Order numbers | `TB-YYMMDD-XXXXXX` (Kabul date; no I/L/O/U, easy to read out on the phone); vendor orders add `-1`, `-2` … |
+| State machine | `placed → accepted → preparing → ready` (delivery) or `→ ready_for_pickup → picked_up → completed`; `placed → rejected / cancelled`; vendor cancellation after acceptance; `delivered/picked_up → return_requested → returned` (or back). The parent status is derived from its vendor orders. Every change is one transaction with an append-only history row and an outbox event; `orders.vendor_order_completed` is emitted for Stars, ratings and settlement later |
+| Stock | Reserved at placement (held until the accept deadline + 10 min), **sold on accept**, released on reject / customer cancel / timeout, put back (`return` movement) when an accepted order is cancelled or a return is restocked |
+| Timers | `orders:expire-unaccepted` (every minute): not accepted within 30 min → cancelled by the system, stock released. `orders:complete-due` (every 15 min): handed over + 72 h return window → completed |
+| Pickup | Six-digit code per vendor order, derived from the app key (never stored in plain text); the customer sees it until pickup, the store confirms it; 5 wrong codes lock it |
+| Returns & refunds | Customer asks within the window with a reason; the vendor accepts (optionally restocking) or declines. Accepting creates a **refund request** for the vendor order total (method `cash`, status `requested`). Approval and payout need the finance ledger (Phase 9) |
+| Vendor API | `/vendor/businesses/{b}/orders` list (status/store filters) and detail with `allowed_actions`, and the transition endpoints. New abilities: `orders.view` and `orders.fulfil` (owner, manager, staff), `orders.cancel` (owner, manager: cancel after acceptance, decide returns). The delivery address is shown only to a store that delivers itself |
+| Customer API | `/orders` list and detail (vendor orders, items, pickup code, history, cancellation, refunds, `can_cancel`, `can_request_return`, `return_deadline`), cancel before acceptance, request a return |
+| Idempotency (shared) | `idempotent` middleware + `idempotency_keys`: same key + same body replays the stored response (`Idempotent-Replayed: true`), a different body is `422 IDEMPOTENCY_KEY_REUSED`, a request still running is `409 IDEMPOTENCY_IN_PROGRESS`; keys are per user and route, kept 24 h (`idempotency:prune`) |
+| Database guarantees | CHECKs on every total; **commit-time triggers** make line totals add up to each vendor order and vendor orders to the parent order, and keep refunds ≤ the vendor order total; prices and amounts of a placed order cannot be updated (only status fields); items and history are append-only |
+| New contracts | `Identity\AddressBook`, `Cart\CartLines`, `Vendor\FulfillmentQuotes`, `StockLedger::restock`, and order-snapshot fields on `Search\OfferListing`. Orders reads no other module's tables |
+
+### Exit criteria (measured 2026-12-05)
+| Criterion | Result |
+|---|---|
+| Scenario 5: customer buys from three vendors | ✅ One checkout → one order with three vendor orders: vendor delivery with a flat fee, vendor delivery priced by distance, pickup. Totals add up; stock is held; the cart empties; each vendor sees only its own order (the others' are 404, even through their own business path); then accept, reject and a code-confirmed pickup, and completion after the return window |
+| Concurrency on the last stock unit | ✅ Two **real processes** with separate database connections order the last unit at the same moment: exactly one order succeeds, the other gets `409 STOCK_CHANGED` after queuing behind the row lock; on hand 1, reserved 1, no oversell. Ran 4 times, passed every time (`tests/Concurrency`) |
+| Scenario 22 (unauthorized access) | ✅ Other customers, other businesses, guests and customer tokens on vendor routes are refused; staff cannot cancel accepted orders |
+
+### Test results (2026-12-05)
+- Backend: **244 tests; 243 passed, 1 skipped** (the opt-in test against a real Meilisearch). 26 new: 9 checkout, 8 lifecycle, scenario 5, last-unit concurrency, problem catalogue, plus the module-boundary suite now in the default run. Pint passes. OpenAPI re-exported (16 new paths) and the web API types regenerated; api-client tests and web typecheck pass.
+
+**Found while building:**
+1. **The module-boundary (Arch) tests were not part of `php artisan test` or CI** (missing from `phpunit.xml`). Added; they pass with the new module.
+2. No test checked that every error code has a ps/fa/en title. Added; all codes have titles.
+
+### Decisions and deviations (please review)
+1. **Cash on delivery only.** Online payment and wallets come with Phase 9 (`422 PAYMENT_METHOD_UNAVAILABLE`). No coupons and no Stars redemption yet (Phase 11; `stars_to_redeem` > 0 is refused).
+2. **Platform delivery is shown as unavailable** (`NOT_YET_AVAILABLE`) until the delivery engine and its fee rules exist (Phase 8). Vendor delivery orders stop at `ready` in Phase 7; out-for-delivery, delivered and proof of delivery come in Phase 8.
+3. **Commission is not snapshotted yet** (`commission_*` columns stay empty): there is no `commission_rules` table until Phase 9. Orders placed before then are test data.
+4. **`POST /orders` takes `quote_id` + `payment_method` (+ `note`)**. The address and per-store methods are fixed by the quote (sent to `/checkout/quote`), so the totals the customer saw are exactly what is placed. The API doc's abridged example sent them again.
+5. No pickup time slots yet: pickup is "when ready"; the customer sees the store address, phone and pickup instructions.
+6. Vendor endpoints follow the existing business-scoped paths (`/vendor/businesses/{b}/orders/...`) rather than `/vendor/orders`.
+7. **Timings are configuration, not business rules:** quote valid 15 min, accept within 30 min, return window 72 h, 5 pickup-code attempts (`ORDER_*` env).
+8. A returned order's refund is for the whole vendor order; partial returns later. A fully returned order counts as "cancelled" in the parent status.
+
+### Needs the project owner
+1. Confirm the **timings**: 30 minutes for a store to accept, 72-hour return window.
+2. Confirm **cash on delivery only** until a payment provider is contracted (Phase 9).
+3. Decide whether the **checkout and order screens (website and app)** are built now, before Phase 7 is approved (recommended), or later.
+
 ## P6. Phase 6 progress report: Customer web & mobile
 
-**Status: built and tested locally; awaiting owner approval.** The backend (cart, wishlist), the **customer website** and the **Flutter customer app** are done. Not deployed (no VPS, no app-store accounts).
+**Status: approved 2026-12-05.** The backend (cart, wishlist), the **customer website** and the **Flutter customer app** are done. Not deployed (no VPS, no app-store accounts).
 
 ### What was built
 | Area | What exists |
@@ -426,3 +478,5 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 | 5 (start) | Same approval. Storage decision: **VPS disk for now**, S3-compatible later by configuration | 2026-12-03 |
 | 5 | Project owner (chat: "Approve, start Phase 6"), accepting the Phase 5 decisions in §P5 | 2026-12-03 |
 | 6 (start) | Same approval | 2026-12-03 |
+| 6 | Project owner (chat: "Approve, start Phase 7"), accepting the Phase 6 decisions in §P6 | 2026-12-05 |
+| 7 (start) | Same approval | 2026-12-05 |
