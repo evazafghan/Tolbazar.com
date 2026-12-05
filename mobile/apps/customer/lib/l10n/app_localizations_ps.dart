@@ -252,9 +252,6 @@ class AppLocalizationsPs extends AppLocalizations {
   String get cart_checkout => 'حساب ورکول';
 
   @override
-  String get cart_checkoutSoon => 'حساب ورکول ژر پیلېږي. ستاسو کراچۍ خوندي ده.';
-
-  @override
   String cart_minOrderNotMet(String amount) {
     return 'د دې هټۍ لږ تر لږه فرمایش ته د رسېدو لپاره $amount نور زیات کړئ.';
   }
@@ -752,6 +749,9 @@ class AppLocalizationsPs extends AppLocalizations {
   String get orders_reason_delivery_too_slow => 'رسول ډېر ورو دي';
 
   @override
+  String get orders_reason_other => 'بل لامل';
+
+  @override
   String get orders_requestReturn => 'د بېرته ورکولو غوښتنه';
 
   @override
@@ -823,16 +823,6 @@ class AppLocalizationsPs extends AppLocalizations {
       locale: localeName,
       other: '$countText توکي',
       one: '$countText توکی',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String orders_reason(int count, String countText) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'بل لامل',
     );
     return '$_temp0';
   }

@@ -253,9 +253,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cart_checkout => 'Checkout';
 
   @override
-  String get cart_checkoutSoon => 'Checkout opens soon. Your cart is saved.';
-
-  @override
   String cart_minOrderNotMet(String amount) {
     return 'Add $amount more to reach this store\'s minimum order.';
   }
@@ -759,6 +756,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orders_reason_delivery_too_slow => 'Delivery is too slow';
 
   @override
+  String get orders_reason_other => 'Other reason';
+
+  @override
   String get orders_requestReturn => 'Request a return';
 
   @override
@@ -830,16 +830,6 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$countText items',
       one: '$countText item',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String orders_reason(int count, String countText) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Other reason',
     );
     return '$_temp0';
   }

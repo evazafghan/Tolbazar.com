@@ -189,7 +189,7 @@ Guests send `X-Cart-Token`; only its SHA-256 is stored. A bearer token on cart r
 | POST ⚡ | `/orders` | C | Place the order from a placeable quote. **`Idempotency-Key` required** |
 | GET | `/orders`, `/orders/{uuid}` | C | Parent order with its vendor orders, items, pickup code, history, `can_cancel`, `can_request_return`, `return_deadline`, refunds |
 | POST | `/orders/{uuid}/vendor-orders/{vo}/cancel` | C | Cancel a vendor order before the store accepts it (`reason`) |
-| POST | `/orders/{uuid}/vendor-orders/{vo}/return` | C | Request a return within the return window (`reason`, `note`) |
+| POST | `/orders/{uuid}/vendor-orders/{vo}/return` | C | Request a return within the return window (`reason`, 5–500 characters) |
 | GET | `/vendor/businesses/{b}/orders?status=&store=` | V `orders.view` | The business's vendor orders only |
 | GET | `/vendor/businesses/{b}/orders/{vo}` | V `orders.view` | Detail with `allowed_actions`; delivery address only for `vendor_delivery` |
 | POST | `/vendor/businesses/{b}/orders/{vo}/{accept\|reject\|preparing\|ready\|ready-for-pickup}` | V `orders.fulfil` | Transitions (`reject` needs `reason`) |

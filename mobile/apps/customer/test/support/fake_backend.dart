@@ -26,6 +26,41 @@ class FakeBackend {
   /// Replaces the recorded cart (e.g. to test a store's minimum order).
   Map<String, dynamic> Function(Map<String, dynamic> cart)? editCart;
 
+  /// Saved delivery addresses (starts with the recorded one).
+  late final addresses = <Map<String, dynamic>>[
+    for (final a in fixture('en', 'addresses')['data'] as List)
+      a as Map<String, dynamic>,
+  ];
+
+  /// The next POST /orders answers with this problem code (409) instead of the order.
+  String? placeError;
+
+  /// Store orders the customer cancelled or asked to return.
+  final cancelled = <String>{};
+  final returnRequested = <String>{};
+
+  /// Changes the recorded order before it is served (e.g. a delivered store order).
+  Map<String, dynamic> Function(Map<String, dynamic> order)? editOrder;
+
+  Map<String, dynamic> _order() {
+    var o = fixture('en', 'order')['data'] as Map<String, dynamic>;
+    if (editOrder != null) o = editOrder!(o);
+    for (final vo in o['vendor_orders'] as List) {
+      final v = vo as Map<String, dynamic>;
+      if (cancelled.contains(v['uuid'])) {
+        v
+          ..['status'] = 'cancelled'
+          ..['can_cancel'] = false;
+      }
+      if (returnRequested.contains(v['uuid'])) {
+        v
+          ..['status'] = 'return_requested'
+          ..['can_request_return'] = false;
+      }
+    }
+    return o;
+  }
+
   late final client = MockClient((req) async {
     requests.add(req);
     return _handle(req);
@@ -119,6 +154,58 @@ class FakeBackend {
       return _json(cart());
     }
     if (path.startsWith('/me/wishlist/')) return http.Response('', 204);
+    if (route == 'GET /geo/provinces') return _json(fixture('en', 'provinces'));
+    final account =
+        path.startsWith('/me/') ||
+        path.startsWith('/checkout') ||
+        path.startsWith('/orders');
+    if (account && !signedIn) {
+      return _json({'code': 'UNAUTHENTICATED', 'status': 401}, 401);
+    }
+    switch (route) {
+      case 'GET /me/addresses':
+        return _json({'data': addresses});
+      case 'POST /me/addresses':
+        final b = jsonDecode(req.body) as Map<String, dynamic>;
+        final a = {
+          'uuid':
+              '01a24657-0000-7000-8000-${addresses.length.toString().padLeft(12, '0')}',
+          'label': b['label'],
+          'recipient_name': b['recipient_name'],
+          'recipient_phone': '+93700000000',
+          'province': {'code': b['province_code'], 'name': 'Kabul'},
+          'landmark': b['landmark'],
+          'address_line': b['address_line'],
+          'location': b['location'],
+          'is_default': false,
+          'created_at': null,
+          'updated_at': null,
+        };
+        addresses.add(a);
+        return _json({'data': a}, 201);
+      case 'POST /checkout/quote':
+        return _json(fixture('en', 'quote'));
+      case 'POST /orders':
+        if (placeError != null) {
+          final code = placeError;
+          placeError = null;
+          return _json({'code': code, 'status': 409, 'title': code}, 409);
+        }
+        cartHasItems = false;
+        return _json({'data': _order()}, 201);
+      case 'GET /orders':
+        return _json(fixture('en', 'orders'));
+    }
+    if (req.method == 'GET' && path.startsWith('/orders/')) {
+      return _json({'data': _order()});
+    }
+    final action = RegExp(
+      r'^/orders/[^/]+/vendor-orders/([^/]+)/(cancel|return)$',
+    ).firstMatch(path);
+    if (req.method == 'POST' && action != null) {
+      (action[2] == 'cancel' ? cancelled : returnRequested).add(action[1]!);
+      return _json({'data': _order()});
+    }
     return _json({'code': 'NOT_FOUND', 'status': 404}, 404);
   }
 }

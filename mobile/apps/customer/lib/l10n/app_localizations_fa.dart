@@ -254,10 +254,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get cart_checkout => 'تسویه حساب';
 
   @override
-  String get cart_checkoutSoon =>
-      'تسویه حساب به‌زودی فعال می‌شود. سبد شما ذخیره است.';
-
-  @override
   String cart_minOrderNotMet(String amount) {
     return 'برای رسیدن به حداقل سفارش این فروشگاه $amount دیگر اضافه کنید.';
   }
@@ -757,6 +753,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get orders_reason_delivery_too_slow => 'تحویل خیلی کند است';
 
   @override
+  String get orders_reason_other => 'دلیل دیگر';
+
+  @override
   String get orders_requestReturn => 'درخواست بازگشت';
 
   @override
@@ -828,16 +827,6 @@ class AppLocalizationsFa extends AppLocalizations {
       locale: localeName,
       other: '$countText قلم',
       one: '$countText قلم',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String orders_reason(int count, String countText) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'دلیل دیگر',
     );
     return '$_temp0';
   }

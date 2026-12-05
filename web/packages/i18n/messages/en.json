@@ -105,7 +105,6 @@
     "decrease": "Decrease quantity",
     "clear": "Empty cart",
     "checkout": "Checkout",
-    "checkoutSoon": "Checkout opens soon. Your cart is saved.",
     "minOrderNotMet": "Add {amount} more to reach this store's minimum order.",
     "fixIssues": "Some items need your attention before checkout.",
     "issue": {

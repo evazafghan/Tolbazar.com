@@ -66,7 +66,9 @@ pnpm -r typecheck
 cd apps/customer
 pnpm e2e --trace off   # Playwright, Pixel 7: per-locale dir/lang, no horizontal overflow, Arabic-script line-height 1.7,
                        # fonts loaded, visual baselines (home, product × ps/fa/en), guest cart, OTP sign-in + cart merge,
-                       # wishlist, sign-out, BFF cross-origin refusal, tokens never visible to JS
+                       # wishlist, sign-out, BFF cross-origin refusal, tokens never visible to JS,
+                       # checkout (Phase 7): guest redirect; two stores, new address with geolocation, delivery fee,
+                       # method switch, place order, pickup code, cancel one store's part, orders list
 ```
 `pnpm e2e` starts its own API through `e2e/backend.sh`, which **refuses any database whose name does not end in `_e2e`**, runs `migrate:fresh` plus the labelled `DemoCatalogSeeder` (DEMO DATA, refuses production) and serves on :8001 with the log SMS driver.
 
@@ -77,7 +79,7 @@ pnpm e2e --trace off   # Playwright, Pixel 7: per-locale dir/lang, no horizontal
 (cd mobile/packages/ui && flutter analyze && flutter test)      # theme, RTL mirroring, Solar Hijri vs ICU, AFN vs the website, conventions
 (cd mobile/apps/customer && flutter analyze && flutter test)    # widget tests of the whole app in ps/fa/en
 ```
-The customer app's tests run the real app against a fake API serving the responses recorded from the real backend (`web/packages/api-client/fixtures`), at 412 and 320 px wide, failing on any overflow. CI (`.github/workflows/mobile.yml`) also checks the generated tokens and ARB files and builds a debug APK.
+The customer app's tests run the real app against a fake API serving the responses recorded from the real backend (`web/packages/api-client/fixtures`), at 412 and 320 px wide, failing on any overflow. Checkout and order tests (`test/checkout_test.dart`) check the requests the app sends (address, per-store method, `Idempotency-Key: checkout-<quote_id>`, cancel reason, return reason) and use a fake device location (`test/support/harness.dart`), so no platform plugin runs in tests. CI (`.github/workflows/mobile.yml`) also checks the generated tokens and ARB files and builds a debug APK.
 
 **Lighthouse (Phase 6 exit criterion)**: `pnpm lighthouse` against a running production build (`BASE_URL`, `API_URL`), mobile, 3G (300 ms RTT, 700 kbps, 4× CPU), median of 3 runs, fails below 85 on `/ps` and a product page. It uses DevTools (per-request) throttling. Lighthouse's default simulated mode mis-estimates an image LCP against a local server, where every request finishes before first paint (product page: simulated LCP 5.0 s vs 2.4 s measured). `LH_THROTTLING=simulate` shows that number for comparison.
 

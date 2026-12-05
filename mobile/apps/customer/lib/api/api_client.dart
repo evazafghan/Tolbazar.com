@@ -56,6 +56,7 @@ class ApiClient {
     String path, {
     Map<String, Object?>? query,
     Object? body,
+    Map<String, String> headers = const {},
   }) async {
     final q = <String, String>{
       for (final e in (query ?? const <String, Object?>{}).entries)
@@ -71,6 +72,7 @@ class ApiClient {
       ..headers['Accept-Language'] = locale;
     if (token != null) req.headers['Authorization'] = 'Bearer $token';
     if (cartToken != null) req.headers['X-Cart-Token'] = cartToken!;
+    req.headers.addAll(headers);
     if (body != null) {
       req.headers['Content-Type'] = 'application/json';
       req.body = jsonEncode(body);
@@ -103,7 +105,10 @@ class ApiClient {
     String path, {
     Map<String, Object?>? query,
     Object? body,
-  }) async => (await _call(method, path, query: query, body: body))! as Json;
+    Map<String, String> headers = const {},
+  }) async =>
+      (await _call(method, path, query: query, body: body, headers: headers))!
+          as Json;
 
   String _seg(String s) => Uri.encodeComponent(s);
 
@@ -231,4 +236,93 @@ class ApiClient {
   );
 
   Future<void> logout() => _call('POST', '/auth/logout');
+
+  // Addresses (signed in)
+  Future<List<Province>> provinces() async => [
+    for (final p in (await _data('GET', '/geo/provinces'))['data'] as List)
+      Province.fromJson(p as Json),
+  ];
+
+  Future<List<Address>> addresses() async => [
+    for (final a in (await _data('GET', '/me/addresses'))['data'] as List)
+      Address.fromJson(a as Json),
+  ];
+
+  Future<Address> createAddress(NewAddress a) async => Address.fromJson(
+    (await _data('POST', '/me/addresses', body: a.toJson()))['data'] as Json,
+  );
+
+  // Checkout and orders (signed in)
+
+  /// Prices the account cart. [fulfillment] maps store uuid → chosen method.
+  Future<Quote> quote({
+    String? addressUuid,
+    Map<String, FulfillmentMethod> fulfillment = const {},
+  }) async => Quote.fromJson(
+    (await _data(
+          'POST',
+          '/checkout/quote',
+          body: {
+            'address_id': addressUuid,
+            if (fulfillment.isNotEmpty)
+              'fulfillment': [
+                for (final e in fulfillment.entries)
+                  {'store': e.key, 'method': e.value},
+              ],
+          },
+        ))['data']
+        as Json,
+  );
+
+  /// Places the quoted order (cash on delivery). The same [idempotencyKey] for a retry
+  /// returns the order already placed instead of a second one.
+  Future<Order> placeOrder(
+    String quoteId, {
+    required String idempotencyKey,
+    String? note,
+  }) async => Order.fromJson(
+    (await _data(
+          'POST',
+          '/orders',
+          body: {'quote_id': quoteId, 'payment_method': 'cod', 'note': note},
+          headers: {'Idempotency-Key': idempotencyKey},
+        ))['data']
+        as Json,
+  );
+
+  Future<OrderListPage> orders({String? cursor}) async =>
+      OrderListPage.fromJson(
+        await _data('GET', '/orders', query: {'cursor': cursor}),
+      );
+
+  Future<Order> order(String uuid) async => Order.fromJson(
+    (await _data('GET', '/orders/${_seg(uuid)}'))['data'] as Json,
+  );
+
+  /// [reasonCode]: one of [cancelReasons].
+  Future<void> cancelVendorOrder(
+    String order,
+    String vendorOrder,
+    String reasonCode,
+  ) => _call(
+    'POST',
+    '/orders/${_seg(order)}/vendor-orders/${_seg(vendorOrder)}/cancel',
+    body: {'reason_code': reasonCode},
+  );
+
+  Future<void> requestReturn(String order, String vendorOrder, String reason) =>
+      _call(
+        'POST',
+        '/orders/${_seg(order)}/vendor-orders/${_seg(vendorOrder)}/return',
+        body: {'reason': reason},
+      );
 }
+
+/// Reasons a customer may give when cancelling (same list as the API and website).
+const cancelReasons = [
+  'changed_mind',
+  'ordered_by_mistake',
+  'found_cheaper',
+  'delivery_too_slow',
+  'other',
+];

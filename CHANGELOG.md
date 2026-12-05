@@ -12,6 +12,18 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Database triggers: order sums, refund cap, frozen money columns, append-only items and history.
 - Tests: checkout, lifecycle, scenario 5, two-process last-unit concurrency, problem-title catalogue (244 total).
 
+### Added — Phase 7, customer screens
+- Website: `/checkout` (address choice, new address with browser location, per-store way of receiving with fee/ETA, live re-quote, totals, cash on delivery, note), `/orders` and `/orders/{id}` (per-store status, pickup code, history, refunds, cancel and return); BFF routes for addresses, quote, orders, cancel and return; cart checkout button enabled.
+- App: checkout, new-address screen (device location via `geolocator` 14.1.2; Android/iOS location permission), orders list and order screen with cancel and return; account → My orders; cart checkout enabled (sign-in first for guests).
+- api-client: provinces, addresses, quote, place order (Idempotency-Key), orders, cancel, return, with contract fixtures recorded from the real API.
+- ps / fa / en text for checkout, addresses, orders and the new error codes.
+- Demo seeder: labelled demo delivery settings for two stores.
+- Tests: web e2e checkout (2), app widget tests (9).
+
+### Changed
+- `cart.checkoutSoon` text removed (checkout exists now).
+- ARB generator: only keys with two or more plural forms become an ICU plural (a lone `.other` key, such as `orders.reason.other`, stays a plain string).
+
 ### Fixed
 - The architecture (module-boundary) tests and the new Concurrency suite are now part of `php artisan test` and CI.
 - CI backend job installs `pcntl` and `posix`.

@@ -75,7 +75,6 @@
   "cart_decrease": "شمېر کم کړئ",
   "cart_clear": "کراچۍ تشه کړئ",
   "cart_checkout": "حساب ورکول",
-  "cart_checkoutSoon": "حساب ورکول ژر پیلېږي. ستاسو کراچۍ خوندي ده.",
   "cart_minOrderNotMet": "د دې هټۍ لږ تر لږه فرمایش ته د رسېدو لپاره {amount} نور زیات کړئ.",
   "cart_fixIssues": "د حساب ورکولو مخکې ځینې توکي ستاسو پاملرنې ته اړتیا لري.",
   "cart_issue_UNAVAILABLE": "نور شتون نه لري",
@@ -223,6 +222,7 @@
   "orders_reason_ordered_by_mistake": "په تېروتنه مې فرمایش ورکړ",
   "orders_reason_found_cheaper": "ارزانه مې پیدا کړ",
   "orders_reason_delivery_too_slow": "رسول ډېر ورو دي",
+  "orders_reason_other": "بل لامل",
   "orders_requestReturn": "د بېرته ورکولو غوښتنه",
   "orders_returnReason": "په فرمایش کې څه ستونزه ده؟",
   "orders_returnBy": "تر {date} پورې د بېرته ورکولو غوښتنه کولی شئ",
@@ -238,6 +238,5 @@
   "orders_view": "فرمایش وګورئ",
   "search_results": "{count, plural, one{{countText} توکی} other{{countText} توکي}}",
   "product_offers": "{count, plural, one{{countText} هټۍ یې پلوري} other{{countText} هټۍ یې پلوري}}",
-  "cart_items": "{count, plural, one{{countText} توکی} other{{countText} توکي}}",
-  "orders_reason": "{count, plural, other{بل لامل}}"
+  "cart_items": "{count, plural, one{{countText} توکی} other{{countText} توکي}}"
 }

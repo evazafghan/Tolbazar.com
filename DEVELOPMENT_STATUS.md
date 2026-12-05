@@ -1,7 +1,7 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-05
-**Current phase:** Phase 7, Multi-vendor orders: **BACKEND BUILT AND TESTED LOCALLY**; checkout screens (web, app) not built yet (§P7).
+**Current phase:** Phase 7, Multi-vendor orders: **BUILT AND TESTED LOCALLY** (backend, website and app checkout and order screens), awaiting owner review and approval (§P7).
 **Phase 6:** Customer web & mobile: **APPROVED** 2026-12-05 (§P6)
 **Phase 5:** Catalog & Inventory: **APPROVED** 2026-12-03
 **Phase 4:** Vendor & Store Management: **APPROVED** 2026-12-03
@@ -20,8 +20,8 @@
 | Schema validation harness | ✅ 54/54 checks pass (see §4) |
 | Brand references stored in repo | ✅ `docs/brand/references/` |
 | Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders; **244 tests pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P6, §P5, §P4, §P3). Not deployed |
-| Next.js apps | 🟡 customer website built and tested locally (Phase 6, see §P6); vendor/admin not started (Phase 13) |
-| Flutter apps | 🟡 customer app and design-system package built and tested (Phase 6, see §P6); vendor/driver apps later. No store build yet (no signing keys) |
+| Next.js apps | 🟡 customer website built and tested locally (Phase 6 browse and cart, Phase 7 checkout and orders; see §P7, §P6); vendor/admin not started (Phase 13) |
+| Flutter apps | 🟡 customer app (browse, cart, checkout, orders) and design-system package built and tested (see §P7, §P6); vendor/driver apps later. No store build yet (no signing keys) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
 | Namecheap VPS configured | ❌ **blocked: no access** |
 | DNS records / real TLS certificates | ❌ blocked: needs VPS IP + DNS access |
@@ -30,7 +30,7 @@
 
 ## P7. Phase 7 progress report: Multi-vendor orders
 
-**Status: backend built and tested locally.** Checkout, order placement, the vendor order state machine, cancellations, returns and refund requests are done in the API. **Not built yet:** the checkout and order screens on the website and in the app (the cart's checkout button is still disabled). Not deployed.
+**Status: built and tested locally, awaiting owner review.** Checkout, order placement, the vendor order state machine, cancellations, returns and refund requests are done in the API, and customers can check out and follow their orders on the **website and in the app**. Store-side order screens wait for the vendor app (Phase 13); stores use the vendor API until then. Not deployed.
 
 ### What was built
 | Area | What exists |
@@ -50,6 +50,17 @@
 | Database guarantees | CHECKs on every total; **commit-time triggers** make line totals add up to each vendor order and vendor orders to the parent order, and keep refunds ≤ the vendor order total; prices and amounts of a placed order cannot be updated (only status fields); items and history are append-only |
 | New contracts | `Identity\AddressBook`, `Cart\CartLines`, `Vendor\FulfillmentQuotes`, `StockLedger::restock`, and order-snapshot fields on `Search\OfferListing`. Orders reads no other module's tables |
 
+### Customer screens (website and app)
+| Area | What exists |
+|---|---|
+| Checkout (web `/checkout`, app cart → Checkout) | Sign-in required (guests are sent to sign in and come back; the cart is kept). Choose a saved delivery address, add one, or pick up without an address. Each store shows its items and its ways to receive the order (store delivery, TolBazar delivery shown as "coming soon", pickup) with fee, ETA and distance, or why one is unavailable. Changing the address or a method asks the API for a new price; the quote is refreshed shortly before it expires. Totals, savings, **cash on delivery** with an explanation, an optional note. Every amount comes from the quote |
+| Placing | One `Idempotency-Key` per quote (`checkout-<quote_id>`), so a retry after a lost response returns the same order. If prices or stock changed, the customer is told and the order is priced again |
+| New address | Recipient, mobile, province, landmark and directions, optional street; the **location comes from the device** (browser geolocation / Android and iOS location permission, plugin `geolocator` 14.1.2). No maps provider until Phase 8 |
+| Orders | List (newest first, paged) and order detail: one section per store with status, way of receiving and ETA, **pickup code**, store address and phone, items, totals, refunds, return deadline and progress history. Cancel a store's part before it is accepted (with a reason) or ask for a return within the window |
+| Web security | New BFF routes (`/bff/addresses`, `/bff/checkout/quote`, `/bff/orders`, cancel, return) use the session cookie only; the browser never sees the API token. Order placement forces cash on delivery and requires a well-formed idempotency key |
+| Wording | All new text in ps / fa / en (one catalogue for web and app); digits in Pashto/Dari; dates in Kabul time, Solar Hijri for ps/fa. The pickup code keeps Latin digits (it is read out to the store) |
+| Demo data | `DemoCatalogSeeder` now gives two demo stores **labelled demo delivery settings** (Pamir Grocery flat AFN 50, free over AFN 3,000; Kabul Electronics AFN 50 + AFN 10/km), so checkout can be tried locally. Dev/test only |
+
 ### Exit criteria (measured 2026-12-05)
 | Criterion | Result |
 |---|---|
@@ -58,6 +69,8 @@
 | Scenario 22 (unauthorized access) | ✅ Other customers, other businesses, guests and customer tokens on vendor routes are refused; staff cannot cancel accepted orders |
 
 ### Test results (2026-12-05)
+- Website: unit tests **77 passed** (tokens 10, i18n 14, api-client 28 incl. 5 new contracts recorded from the real API, ui 13, customer 12); typecheck clean; **end-to-end 18 passed** against the real API, including the new checkout test (guest is sent to sign in; a two-store order with a new address and device location, a delivery fee of AFN 50, switching methods, placing, the pickup code, cancelling the pickup part, the orders list).
+- App: `flutter analyze` clean; **28 widget tests passed** (9 new: checkout with two stores and the idempotency key, a price change that re-quotes, guest sent to sign in, new address with device location, refused location permission, orders list → cancel with a reason, return request, ps and fa checkout at 320 px without overflow).
 - Backend: **244 tests; 243 passed, 1 skipped** (the opt-in test against a real Meilisearch). 26 new: 9 checkout, 8 lifecycle, scenario 5, last-unit concurrency, problem catalogue, plus the module-boundary suite now in the default run. Pint passes. OpenAPI re-exported (16 new paths) and the web API types regenerated; api-client tests and web typecheck pass.
 
 **Found while building:**
@@ -73,11 +86,15 @@
 6. Vendor endpoints follow the existing business-scoped paths (`/vendor/businesses/{b}/orders/...`) rather than `/vendor/orders`.
 7. **Timings are configuration, not business rules:** quote valid 15 min, accept within 30 min, return window 72 h, 5 pickup-code attempts (`ORDER_*` env).
 8. A returned order's refund is for the whole vendor order; partial returns later. A fully returned order counts as "cancelled" in the parent status.
+9. **Checkout requires an account.** Guests can browse and fill a cart; they sign in (SMS code) at checkout and the cart moves into the account.
+10. The app's location comes from the **`geolocator`** plugin (location only while the app is in use; no background location).
 
 ### Needs the project owner
 1. Confirm the **timings**: 30 minutes for a store to accept, 72-hour return window.
 2. Confirm **cash on delivery only** until a payment provider is contracted (Phase 9).
-3. Decide whether the **checkout and order screens (website and app)** are built now, before Phase 7 is approved (recommended), or later.
+3. **Native-speaker review of the new Pashto and Dari text** (checkout, addresses, orders, new error messages).
+4. The iOS location-permission sentence is English only for now; Pashto/Dari versions need the iOS project's localisation files (added with the first iOS build, when signing is set up).
+5. Review the results above and **approve Phase 7** (or request changes) before Phase 8 (delivery).
 
 ## P6. Phase 6 progress report: Customer web & mobile
 

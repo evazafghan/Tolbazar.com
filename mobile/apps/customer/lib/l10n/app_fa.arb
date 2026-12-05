@@ -75,7 +75,6 @@
   "cart_decrease": "کاهش تعداد",
   "cart_clear": "خالی کردن سبد",
   "cart_checkout": "تسویه حساب",
-  "cart_checkoutSoon": "تسویه حساب به‌زودی فعال می‌شود. سبد شما ذخیره است.",
   "cart_minOrderNotMet": "برای رسیدن به حداقل سفارش این فروشگاه {amount} دیگر اضافه کنید.",
   "cart_fixIssues": "پیش از تسویه، برخی اقلام نیاز به توجه شما دارند.",
   "cart_issue_UNAVAILABLE": "دیگر موجود نیست",
@@ -223,6 +222,7 @@
   "orders_reason_ordered_by_mistake": "اشتباهی سفارش دادم",
   "orders_reason_found_cheaper": "ارزان‌تر پیدا کردم",
   "orders_reason_delivery_too_slow": "تحویل خیلی کند است",
+  "orders_reason_other": "دلیل دیگر",
   "orders_requestReturn": "درخواست بازگشت",
   "orders_returnReason": "سفارش چه مشکلی دارد؟",
   "orders_returnBy": "تا {date} می‌توانید درخواست بازگشت کنید",
@@ -238,6 +238,5 @@
   "orders_view": "دیدن سفارش",
   "search_results": "{count, plural, one{{countText} محصول} other{{countText} محصول}}",
   "product_offers": "{count, plural, one{{countText} فروشگاه این را می‌فروشد} other{{countText} فروشگاه این را می‌فروشند}}",
-  "cart_items": "{count, plural, one{{countText} قلم} other{{countText} قلم}}",
-  "orders_reason": "{count, plural, other{دلیل دیگر}}"
+  "cart_items": "{count, plural, one{{countText} قلم} other{{countText} قلم}}"
 }

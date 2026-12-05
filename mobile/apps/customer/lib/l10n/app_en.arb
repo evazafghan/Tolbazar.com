@@ -134,7 +134,6 @@
   "cart_decrease": "Decrease quantity",
   "cart_clear": "Empty cart",
   "cart_checkout": "Checkout",
-  "cart_checkoutSoon": "Checkout opens soon. Your cart is saved.",
   "cart_minOrderNotMet": "Add {amount} more to reach this store's minimum order.",
   "@cart_minOrderNotMet": {
     "placeholders": {
@@ -400,6 +399,7 @@
   "orders_reason_ordered_by_mistake": "Ordered by mistake",
   "orders_reason_found_cheaper": "Found it cheaper",
   "orders_reason_delivery_too_slow": "Delivery is too slow",
+  "orders_reason_other": "Other reason",
   "orders_requestReturn": "Request a return",
   "orders_returnReason": "What is wrong with the order?",
   "orders_returnBy": "You can ask for a return until {date}",
@@ -451,17 +451,6 @@
   },
   "cart_items": "{count, plural, one{{countText} item} other{{countText} items}}",
   "@cart_items": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "countText": {
-        "type": "String"
-      }
-    }
-  },
-  "orders_reason": "{count, plural, other{Other reason}}",
-  "@orders_reason": {
     "placeholders": {
       "count": {
         "type": "int"

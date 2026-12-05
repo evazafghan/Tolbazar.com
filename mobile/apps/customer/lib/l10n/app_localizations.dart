@@ -550,12 +550,6 @@ abstract class AppLocalizations {
   /// **'Checkout'**
   String get cart_checkout;
 
-  /// No description provided for @cart_checkoutSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Checkout opens soon. Your cart is saved.'**
-  String get cart_checkoutSoon;
-
   /// No description provided for @cart_minOrderNotMet.
   ///
   /// In en, this message translates to:
@@ -1438,6 +1432,12 @@ abstract class AppLocalizations {
   /// **'Delivery is too slow'**
   String get orders_reason_delivery_too_slow;
 
+  /// No description provided for @orders_reason_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other reason'**
+  String get orders_reason_other;
+
   /// No description provided for @orders_requestReturn.
   ///
   /// In en, this message translates to:
@@ -1533,12 +1533,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{countText} item} other{{countText} items}}'**
   String cart_items(int count, String countText);
-
-  /// No description provided for @orders_reason.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, other{Other reason}}'**
-  String orders_reason(int count, String countText);
 }
 
 class _AppLocalizationsDelegate

@@ -3,10 +3,12 @@ import 'package:tolbazar_ui/tolbazar_ui.dart';
 
 import '../api/models.dart';
 import '../widgets/scope.dart';
+import 'checkout_screen.dart';
 import 'product_screen.dart';
+import 'signin_screen.dart';
 
-/// Cart grouped by store, with live prices and per-line issues. Checkout is Phase 7, so the
-/// button is disabled with a note (no fake checkout).
+/// Cart grouped by store, with live prices and per-line issues. Checkout needs an account
+/// (signing in keeps the cart), no line issues and every store's minimum order met.
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key, required this.onStartShopping});
   final VoidCallback onStartShopping;
@@ -42,6 +44,15 @@ class _CartScreenState extends State<CartScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _checkout() async {
+    if (!context.readSession.signedIn) {
+      await SignInScreen.open(context);
+      if (!mounted || !context.readSession.signedIn) return;
+    }
+    await CheckoutScreen.open(context);
+    if (mounted) await _run(() => context.readSession.refreshCart());
   }
 
   String _issueText(CartIssue i) {
@@ -134,14 +145,15 @@ class _CartScreenState extends State<CartScreen> {
                     style: t.bodySmall,
                   ),
                   const SizedBox(height: TbSpace.s3),
-                  FilledButton(onPressed: null, child: Text(l.cart_checkout)),
-                  const SizedBox(height: TbSpace.s2),
-                  Text(
-                    l.cart_checkoutSoon,
-                    textAlign: TextAlign.center,
-                    style: t.bodySmall?.copyWith(
-                      color: TbColors.textMutedStrong,
-                    ),
+                  FilledButton(
+                    key: const Key('checkout'),
+                    onPressed:
+                        _busy ||
+                            cart.hasIssues ||
+                            cart.groups.any((g) => !g.meetsMinOrder)
+                        ? null
+                        : _checkout,
+                    child: Text(l.cart_checkout),
                   ),
                 ],
               ),
