@@ -1,0 +1,4 @@
+# False positives that stay in git history (gitleaks fingerprints). Add only after
+# checking the value is not a credential; never use this for a real secret.
+# Dummy Idempotency-Key value in an api-client unit test (replaced in a later commit).
+c1c59b1bcbe3a2dbdd48b86c3b4581f9ba8947b27a6206623945d9c34860224a:web/packages/api-client/test/client.test.ts:generic-api-key:45
