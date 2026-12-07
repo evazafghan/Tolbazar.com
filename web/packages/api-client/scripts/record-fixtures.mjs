@@ -2,7 +2,8 @@
 // Records real API responses into fixtures/ for contract tests (test/contract.test.ts).
 // Run against a backend seeded with DemoCatalogSeeder:
 //   API_URL=http://127.0.0.1:8000/api/v1 pnpm record-fixtures
-// Optional: TB_CUSTOMER_TOKEN=<customer token> also records the wishlist.
+// Optional: TB_CUSTOMER_TOKEN=<customer token> also records the wishlist, an address, a
+// checkout quote and an order (placed, then cancelled so the demo stock is released).
 // Tokens and phone numbers are never written to the fixtures.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -25,7 +26,8 @@ async function req(method, path, { locale = 'en', body, headers = {} } = {}) {
 function save(name, data) {
   const file = resolve(out, `${name}.json`);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+  // Phone numbers are masked (same shape the API returns).
+  writeFileSync(file, JSON.stringify(data, (k, v) => (k === 'recipient_phone' ? '+93700000000' : v), 2) + '\n');
   console.log('recorded', name);
 }
 
@@ -56,6 +58,32 @@ if (customer) {
   const auth = { headers: { Authorization: `Bearer ${customer}` } };
   await req('PUT', `/me/wishlist/${listings[0].offer_uuid}`, auth);
   save('en/wishlist', await req('GET', '/me/wishlist', { ...auth, locale: 'en' }));
+
+  // Checkout: one store that delivers itself (Pamir Grocery) and one pickup-only store.
+  save('en/provinces', await req('GET', '/geo/provinces', { locale: 'en' }));
+  const address = await req('POST', '/me/addresses', {
+    ...auth,
+    body: { label: 'Home', recipient_name: 'Fixture Customer', recipient_phone: '0790000997', province_code: 'AF-KAB', landmark: 'Near the blue mosque', location: { lat: 34.52, lng: 69.15 } },
+  });
+  save('en/addresses', await req('GET', '/me/addresses', { ...auth, locale: 'en' }));
+  await req('DELETE', '/cart/items', auth);
+  const pamir = listings.filter((l) => l.store.slug === 'pamir-grocery').sort((a, b) => b.price.current.amount - a.price.current.amount)[0];
+  const pickup = listings.find((l) => !['pamir-grocery', 'kabul-electronics'].includes(l.store.slug) && l.price.current.amount < 100000);
+  await req('PUT', `/cart/items/${pamir.offer_uuid}`, { ...auth, body: { qty: Math.ceil(50000 / pamir.price.current.amount) } });
+  await req('PUT', `/cart/items/${pickup.offer_uuid}`, { ...auth, body: { qty: 1 } });
+  const quote = (await req('POST', '/checkout/quote', { ...auth, locale: 'en', body: { address_id: address.data.uuid } })).data;
+  save('en/quote', { data: quote });
+  const order = await req('POST', '/orders', {
+    ...auth,
+    locale: 'en',
+    body: { quote_id: quote.quote_id, payment_method: 'cod', note: 'Fixture order' },
+    headers: { ...auth.headers, 'Idempotency-Key': `fixture-${Date.now()}` },
+  });
+  save('en/order', order);
+  save('en/orders', await req('GET', '/orders', { ...auth, locale: 'en' }));
+  for (const vo of order.data.vendor_orders) {
+    await req('POST', `/orders/${order.data.uuid}/vendor-orders/${vo.uuid}/cancel`, { ...auth, body: { reason_code: 'ordered_by_mistake' } });
+  }
 } else {
   console.log('skipped wishlist (set TB_CUSTOMER_TOKEN)');
 }

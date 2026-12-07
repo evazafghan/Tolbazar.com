@@ -173,13 +173,16 @@ export function CartView({ locale, messages }: { locale: Locale; messages: CartM
           </span>
         </div>
         {cart.has_issues ? <p className="text-sm text-danger">{t('cart.fixIssues')}</p> : null}
-        {/* Checkout is Phase 7; the button is disabled and says so rather than faking it. */}
-        <button type="button" disabled className={buttonClass('primary', 'md', 'w-full')} aria-describedby="checkout-note">
-          {t('cart.checkout')}
-        </button>
-        <p id="checkout-note" className="text-sm text-text-muted-strong">
-          {t('cart.checkoutSoon')}
-        </p>
+        {/* Guests are sent to sign in by the checkout page and brought back (the cart is merged). */}
+        {cart.has_issues || cart.groups.some((g) => !g.meets_min_order) ? (
+          <button type="button" disabled className={buttonClass('primary', 'md', 'w-full')}>
+            {t('cart.checkout')}
+          </button>
+        ) : (
+          <Link href={`/${locale}/checkout`} className={buttonClass('primary', 'md', 'w-full')}>
+            {t('cart.checkout')}
+          </Link>
+        )}
       </aside>
     </div>
   );

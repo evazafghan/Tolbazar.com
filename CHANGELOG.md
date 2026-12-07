@@ -4,6 +4,32 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 7 (Multi-vendor orders), backend
+- Orders module: checkout quote (live prices, per-store fulfilment options and fees from `vendor_delivery_settings`, issues, 15-min quote), order placement in one transaction (parent order + one vendor order per store, snapshots, stock reservations, outbox events, cart cleanup), vendor order state machine, customer cancellation, vendor rejection/cancellation, accept timeout, pickup codes, returns with refund requests, completion after the return window.
+- Customer `/orders` and vendor `/vendor/businesses/{b}/orders` APIs; abilities `orders.view`, `orders.fulfil`, `orders.cancel`.
+- Shared `idempotent` middleware and `idempotency_keys` table (`idempotency:prune`); schedules `orders:expire-unaccepted`, `orders:complete-due`.
+- Contracts `Identity\AddressBook`, `Cart\CartLines`, `Vendor\FulfillmentQuotes`, `StockLedger::restock`; order-snapshot fields on `OfferListing`.
+- Database triggers: order sums, refund cap, frozen money columns, append-only items and history.
+- Tests: checkout, lifecycle, scenario 5, two-process last-unit concurrency, problem-title catalogue (244 total).
+
+### Added — Phase 7, customer screens
+- Website: `/checkout` (address choice, new address with browser location, per-store way of receiving with fee/ETA, live re-quote, totals, cash on delivery, note), `/orders` and `/orders/{id}` (per-store status, pickup code, history, refunds, cancel and return); BFF routes for addresses, quote, orders, cancel and return; cart checkout button enabled.
+- App: checkout, new-address screen (device location via `geolocator` 14.1.2; Android/iOS location permission), orders list and order screen with cancel and return; account → My orders; cart checkout enabled (sign-in first for guests).
+- api-client: provinces, addresses, quote, place order (Idempotency-Key), orders, cancel, return, with contract fixtures recorded from the real API.
+- ps / fa / en text for checkout, addresses, orders and the new error codes.
+- Demo seeder: labelled demo delivery settings for two stores.
+- Tests: web e2e checkout (2), app widget tests (9).
+
+### Changed
+- `cart.checkoutSoon` text removed (checkout exists now).
+- ARB generator: only keys with two or more plural forms become an ICU plural (a lone `.other` key, such as `orders.reason.other`, stays a plain string).
+
+### Fixed
+- The architecture (module-boundary) tests and the new Concurrency suite are now part of `php artisan test` and CI.
+- CI backend job installs `pcntl` and `posix`.
+- Web visual baselines are rendered on GitHub's runners (manual `snapshots` job); machine-specific text anti-aliasing made locally generated baselines fail in CI. Failed visual tests explain themselves in the job log.
+
+
 ### Added — Phase 6 (Customer web & mobile), in progress
 - Cart module: guest carts (hashed `X-Cart-Token`) and account carts, multi-vendor grouping with live prices, per-line stock/limit/availability issues, per-store minimum order, merge on sign-in, daily guest-cart pruning; wishlist (`/me/wishlist`).
 - `Search\Contracts\OfferListings`; `VendorTenancy::storesByIds` and `TenantStore::$minOrderAmount`.
@@ -19,6 +45,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Design token `danger` #D64545 → #D03F3F (WCAG AA with white text); `family-latin` now lists Inter first.
 
 ### Fixed
+- Web e2e: the visual snapshots mask product photos (their boxes still count). CI's PHP stores AVIF renditions, which decode slightly differently from the WebP used where AVIF is unavailable, and `home-en` drifted past the 1% limit.
+- Backend tests that passed locally but failed in CI: `TrustedProxyTest` now overrides `TRUSTED_PROXIES` even when `.env` defines it (Laravel reads `$_SERVER` first and caches what it loaded from `.env`); the product-image test expects AVIF renditions next to WebP when the PHP build supports AVIF.
+- CI: the gitleaks job fetches full history so it can scan the pull request's commit range.
 - CI: every workflow failed at checkout because `actions/checkout` creates a SHA-1 repository and cannot fetch this SHA-256 repository's commits. Workflows now check out with an explicit `git init --object-format=sha256` + shallow fetch of `github.ref`.
 - OpenAPI export warning on `PUT /me/password` (null-safe rule evaluation).
 - Rate limits: unnamed `throttle` middleware shared one counter per client across all routes; each limiter now has its own key.

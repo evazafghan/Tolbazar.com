@@ -229,6 +229,8 @@ Platform or vendor codes; Stars rewards issue coupons.
 | order_cancellations | `vendor_order_id` U, `requested_by`, `reason_code`, `reason_text`, `refund_id null` |
 | refunds | `id`, `uuid`, `refundable_type` (C: `vendor_order, auction_transaction`), `refundable_id`, `amount C>0`, `method` (C: `original, customer_credit, cash`), `status` (C: `requested, approved, processing, completed, rejected`), `reason`, `approved_by`, `journal_entry_id null` |
 
+> **As built (Phase 7)**, migration `Orders/…/2026_12_05_110000_create_order_tables.php`. Deviations from the table above: `checkout_sessions` stores `user_id`, `address_id`/`address_uuid`, `fulfillment`, `lines` and `quote` JSONB, `placeable`, `expires_at`, `status` and `order_id` (no cart id; idempotency is the shared `idempotency_keys` table plus `orders` U(`user_id`,`idempotency_key`)). `vendor_orders` adds a composite FK (`business_id`,`store_id`) → `stores`, `handed_over_at`, `return_requested_at`, `pickup_attempts` (the accept and return deadlines are computed from configured timings), and statuses `return_requested`/`returned`; `pickup_code_hash` is a keyed hash. `order_items.store_product_id` is `ON DELETE RESTRICT` and also stores `product_uuid`, `variant_uuid`, `image_snapshot` and `reservation_uuid`; `unit_price_amount` is the pre-discount price and `discount_amount` the vendor discount for the line. Commit-time (deferred) triggers check that items sum to their vendor order and vendor orders to the parent, and that refunds do not exceed the vendor order total; a BEFORE UPDATE trigger freezes money columns; `order_items` and `order_status_history` are append-only. Commission columns stay NULL until Phase 9.
+
 ---
 
 ## 8. Delivery

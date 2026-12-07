@@ -195,6 +195,183 @@ export const session = z.strictObject({
   user,
 });
 
+export const province = z.strictObject({ code: z.string(), name: z.string() });
+
+const latLng = z.strictObject({ lat: z.number(), lng: z.number() });
+
+export const address = z.strictObject({
+  uuid,
+  label: z.string().nullable(),
+  recipient_name: z.string(),
+  recipient_phone: z.string(),
+  province: province.nullable(),
+  landmark: z.string(),
+  address_line: z.string().nullable(),
+  location: latLng,
+  is_default: z.boolean(),
+  created_at: isoDate.nullable(),
+  updated_at: isoDate.nullable(),
+});
+
+const storeRef = z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() });
+const eta = z.strictObject({ min: z.number().int(), max: z.number().int() }).nullable();
+export const fulfillmentMethod = z.enum(['vendor_delivery', 'platform_delivery', 'pickup']);
+export const quoteGroupIssue = z.enum([
+  'ITEM_UNAVAILABLE',
+  'ITEM_QUANTITY_LIMIT',
+  'ITEM_INSUFFICIENT_STOCK',
+  'STORE_UNAVAILABLE',
+  'NO_FULFILLMENT_METHOD',
+  'METHOD_UNAVAILABLE',
+  'BELOW_MIN_ORDER',
+  'CURRENCY_MISMATCH',
+]);
+const totals = z.strictObject({ subtotal: money, delivery_fee: money, discount: money, stars_discount: money, total: money });
+
+export const quote = z.strictObject({
+  quote_id: uuid,
+  expires_at: isoDate,
+  placeable: z.boolean(),
+  currency: z.string().length(3),
+  issues: z.array(z.union([quoteGroupIssue, z.literal('CART_EMPTY')])),
+  address: z.strictObject({ uuid, label: z.string().nullable(), landmark: z.string() }).nullable(),
+  groups: z.array(
+    z.strictObject({
+      store: storeRef,
+      fulfillment: z.strictObject({
+        method: fulfillmentMethod.nullable(),
+        fee: money,
+        eta_minutes: eta,
+        options: z.array(
+          z.strictObject({
+            method: fulfillmentMethod,
+            available: z.boolean(),
+            reason: z.enum(['NOT_OFFERED', 'NOT_YET_AVAILABLE', 'ADDRESS_REQUIRED', 'OUT_OF_RANGE']).nullable(),
+            /** null when the method is not available. */
+            fee: money.nullable(),
+            eta_minutes: eta,
+            distance_km: z.number().nullable(),
+          }),
+        ),
+        pickup: z.strictObject({ address: z.string().nullable(), instructions: z.string().nullable() }).nullable(),
+      }),
+      items: z.array(
+        z.strictObject({
+          offer_uuid: uuid,
+          product_uuid: uuid,
+          name: z.string().nullable(),
+          variant: attributes,
+          image: imageSet.nullable(),
+          qty: z.number().int(),
+          unit_price: money,
+          unit_discount: money,
+          line_total: money,
+          issue: z.enum(['UNAVAILABLE', 'QUANTITY_LIMIT', 'INSUFFICIENT_STOCK']).nullable(),
+        }),
+      ),
+      min_order: money,
+      subtotal: money,
+      delivery_fee: money,
+      total: money,
+      issues: z.array(quoteGroupIssue),
+    }),
+  ),
+  totals: totals.extend({ vendor_savings: money }),
+  payment_methods: z.array(z.string()),
+  stars: z.strictObject({ available: z.boolean(), usable: z.number().int() }),
+});
+
+export const vendorOrderStatus = z.enum([
+  'pending_payment',
+  'placed',
+  'accepted',
+  'rejected',
+  'preparing',
+  'ready',
+  'ready_for_pickup',
+  'out_for_delivery',
+  'delivered',
+  'picked_up',
+  'completed',
+  'cancelled',
+  'return_requested',
+  'returned',
+  'refunded',
+]);
+export const orderStatus = z.enum(['pending_payment', 'in_progress', 'partially_completed', 'completed', 'cancelled']);
+
+const orderSummary = {
+  uuid,
+  number: z.string(),
+  status: orderStatus,
+  payment_method: z.string(),
+  placed_at: isoDate,
+  totals,
+};
+
+export const orderListItem = z.strictObject({
+  ...orderSummary,
+  vendor_orders: z.array(
+    z.strictObject({ uuid, number: z.string(), status: vendorOrderStatus, fulfillment_method: fulfillmentMethod, store: storeRef.nullable(), total: money }),
+  ),
+});
+
+export const orderListPage = z.strictObject({
+  data: z.array(orderListItem),
+  meta: z.strictObject({ next_cursor: z.string().nullable() }),
+});
+
+export const order = z.strictObject({
+  ...orderSummary,
+  note: z.string().nullable(),
+  address: z
+    .strictObject({
+      label: z.string().nullable(),
+      recipient_name: z.string(),
+      recipient_phone: z.string(),
+      province_code: z.string().nullable(),
+      landmark: z.string(),
+      address_line: z.string().nullable(),
+      lat: z.number(),
+      lng: z.number(),
+    })
+    .nullable(),
+  vendor_orders: z.array(
+    z.strictObject({
+      uuid,
+      number: z.string(),
+      status: vendorOrderStatus,
+      fulfillment_method: fulfillmentMethod,
+      store: storeRef.nullable(),
+      created_at: isoDate,
+      eta_minutes: eta,
+      items: z.array(
+        z.strictObject({
+          product_uuid: uuid.nullable(),
+          variant_uuid: uuid.nullable(),
+          name: z.string().nullable(),
+          variant: attributes,
+          image: imageSet.nullable(),
+          qty: z.number().int(),
+          unit_price: money,
+          discount: money,
+          line_total: money,
+        }),
+      ),
+      totals,
+      cancellation: z.strictObject({ by: z.string(), reason_code: z.string(), reason: z.string().nullable() }).nullable(),
+      refunds: z.array(z.strictObject({ uuid, amount: money, method: z.string(), status: z.string() })),
+      pickup: z
+        .strictObject({ code: z.string().nullable(), address: z.string().nullable(), phone: z.string().nullable(), instructions: z.string().nullable() })
+        .nullable(),
+      can_cancel: z.boolean(),
+      can_request_return: z.boolean(),
+      return_deadline: isoDate.nullable(),
+      history: z.array(z.strictObject({ status: vendorOrderStatus, at: isoDate })),
+    }),
+  ),
+});
+
 /** RFC 9457 problem details with the API's stable `code`. */
 export const problem = z
   .object({ type: z.string(), title: z.string(), status: z.number().int(), code: z.string(), trace_id: z.string().optional() })
@@ -217,3 +394,15 @@ export type OtpRequested = z.infer<typeof otpRequested>;
 export type User = z.infer<typeof user>;
 export type Session = z.infer<typeof session>;
 export type Problem = z.infer<typeof problem>;
+export type Province = z.infer<typeof province>;
+export type Address = z.infer<typeof address>;
+export type FulfillmentMethod = z.infer<typeof fulfillmentMethod>;
+export type Quote = z.infer<typeof quote>;
+export type QuoteGroup = Quote['groups'][number];
+export type QuoteGroupIssue = z.infer<typeof quoteGroupIssue>;
+export type VendorOrderStatus = z.infer<typeof vendorOrderStatus>;
+export type OrderStatus = z.infer<typeof orderStatus>;
+export type OrderListItem = z.infer<typeof orderListItem>;
+export type OrderListPage = z.infer<typeof orderListPage>;
+export type Order = z.infer<typeof order>;
+export type VendorOrder = Order['vendor_orders'][number];

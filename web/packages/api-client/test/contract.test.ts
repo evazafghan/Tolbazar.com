@@ -19,6 +19,11 @@ const contracts: Record<string, z.ZodType> = {
   wishlist: data(z.array(s.wishlistItem)),
   'otp-requested': data(s.otpRequested),
   problem: s.problem,
+  provinces: data(z.array(s.province)),
+  addresses: data(z.array(s.address)),
+  quote: data(s.quote),
+  order: data(s.order),
+  orders: s.orderListPage,
 };
 
 describe('recorded API responses match the client contracts', () => {
@@ -44,5 +49,17 @@ describe('recorded API responses match the client contracts', () => {
     expect(cart.groups.length).toBe(2);
     expect(cart.subtotal.amount).toBe(cart.groups.reduce((a, g) => a + g.subtotal.amount, 0));
     expect(s.problem.parse(load('en/problem')).code).toBe('OTP_INVALID');
+  });
+
+  it('records a two-store checkout: vendor delivery with a fee and free pickup, totals adding up', () => {
+    const q = s.quote.parse((load('en/quote') as { data: unknown }).data);
+    expect(q.placeable).toBe(true);
+    expect(q.groups.map((g) => g.fulfillment.method).sort()).toEqual(['pickup', 'vendor_delivery']);
+    const sum = (k: 'subtotal' | 'delivery_fee' | 'total') => q.groups.reduce((a, g) => a + g[k].amount, 0);
+    expect(q.totals.total.amount).toBe(sum('total'));
+    expect(q.totals.delivery_fee.amount).toBe(sum('delivery_fee'));
+    const o = s.order.parse((load('en/order') as { data: unknown }).data);
+    expect(o.totals.total.amount).toBe(q.totals.total.amount);
+    expect(o.vendor_orders.find((v) => v.fulfillment_method === 'pickup')?.pickup?.code).toMatch(/^\d{6}$/);
   });
 });

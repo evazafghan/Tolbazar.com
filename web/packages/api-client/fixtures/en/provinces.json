@@ -1,0 +1,140 @@
+{
+  "data": [
+    {
+      "code": "AF-KAB",
+      "name": "Kabul"
+    },
+    {
+      "code": "AF-KAP",
+      "name": "Kapisa"
+    },
+    {
+      "code": "AF-PAR",
+      "name": "Parwan"
+    },
+    {
+      "code": "AF-WAR",
+      "name": "Wardak"
+    },
+    {
+      "code": "AF-LOG",
+      "name": "Logar"
+    },
+    {
+      "code": "AF-NAN",
+      "name": "Nangarhar"
+    },
+    {
+      "code": "AF-LAG",
+      "name": "Laghman"
+    },
+    {
+      "code": "AF-PAN",
+      "name": "Panjshir"
+    },
+    {
+      "code": "AF-BAM",
+      "name": "Bamyan"
+    },
+    {
+      "code": "AF-GHA",
+      "name": "Ghazni"
+    },
+    {
+      "code": "AF-PKA",
+      "name": "Paktika"
+    },
+    {
+      "code": "AF-PIA",
+      "name": "Paktia"
+    },
+    {
+      "code": "AF-KHO",
+      "name": "Khost"
+    },
+    {
+      "code": "AF-KNR",
+      "name": "Kunar"
+    },
+    {
+      "code": "AF-NUR",
+      "name": "Nuristan"
+    },
+    {
+      "code": "AF-BDS",
+      "name": "Badakhshan"
+    },
+    {
+      "code": "AF-TAK",
+      "name": "Takhar"
+    },
+    {
+      "code": "AF-BGL",
+      "name": "Baghlan"
+    },
+    {
+      "code": "AF-KDZ",
+      "name": "Kunduz"
+    },
+    {
+      "code": "AF-SAM",
+      "name": "Samangan"
+    },
+    {
+      "code": "AF-BAL",
+      "name": "Balkh"
+    },
+    {
+      "code": "AF-JOW",
+      "name": "Jowzjan"
+    },
+    {
+      "code": "AF-SAR",
+      "name": "Sar-e Pol"
+    },
+    {
+      "code": "AF-FYB",
+      "name": "Faryab"
+    },
+    {
+      "code": "AF-BDG",
+      "name": "Badghis"
+    },
+    {
+      "code": "AF-HER",
+      "name": "Herat"
+    },
+    {
+      "code": "AF-FRA",
+      "name": "Farah"
+    },
+    {
+      "code": "AF-NIM",
+      "name": "Nimroz"
+    },
+    {
+      "code": "AF-HEL",
+      "name": "Helmand"
+    },
+    {
+      "code": "AF-KAN",
+      "name": "Kandahar"
+    },
+    {
+      "code": "AF-ZAB",
+      "name": "Zabul"
+    },
+    {
+      "code": "AF-URU",
+      "name": "Uruzgan"
+    },
+    {
+      "code": "AF-DAY",
+      "name": "Daykundi"
+    },
+    {
+      "code": "AF-GHO",
+      "name": "Ghor"
+    }
+  ]
+}

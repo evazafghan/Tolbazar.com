@@ -4,6 +4,7 @@ namespace App\Modules\Shared;
 
 use App\Modules\Shared\Console\DispatchOutboxCommand;
 use App\Modules\Shared\Console\EnsureAuditPartitionsCommand;
+use App\Modules\Shared\Console\PruneIdempotencyKeysCommand;
 use App\Modules\Shared\Sms\SmsManager;
 use App\Modules\Shared\Sms\SmsSender;
 use Illuminate\Support\ServiceProvider;
@@ -20,7 +21,7 @@ final class SharedServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
 
         if ($this->app->runningInConsole()) {
-            $this->commands([DispatchOutboxCommand::class, EnsureAuditPartitionsCommand::class]);
+            $this->commands([DispatchOutboxCommand::class, EnsureAuditPartitionsCommand::class, PruneIdempotencyKeysCommand::class]);
         }
     }
 }

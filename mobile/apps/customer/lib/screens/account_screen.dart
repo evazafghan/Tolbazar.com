@@ -3,6 +3,7 @@ import 'package:tolbazar_ui/tolbazar_ui.dart';
 
 import '../state/app_session.dart';
 import '../widgets/scope.dart';
+import 'orders_screen.dart';
 import 'signin_screen.dart';
 
 class AccountScreen extends StatelessWidget {
@@ -23,7 +24,16 @@ class AccountScreen extends StatelessWidget {
               l.auth_signedInAs(session.phone ?? ''),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
-            const SizedBox(height: TbSpace.s3),
+            const SizedBox(height: TbSpace.s2),
+            ListTile(
+              key: const Key('my-orders'),
+              contentPadding: EdgeInsetsDirectional.zero,
+              leading: const Icon(Icons.receipt_long_outlined),
+              title: Text(l.nav_orders),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => OrdersScreen.open(context),
+            ),
+            const SizedBox(height: TbSpace.s2),
             OutlinedButton(
               onPressed: () => context.readSession.signOut(),
               child: Text(l.auth_signOut),

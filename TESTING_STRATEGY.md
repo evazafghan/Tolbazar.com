@@ -11,6 +11,7 @@
 | Search engine | Pest against a **real Meilisearch** when `MEILISEARCH_TEST_HOST` is set (CI starts one); otherwise skipped. Other search tests use the test-only array driver, faked HTTP or the PostgreSQL fallback | `backend/tests/Feature/Search` | Index settings, rebuild + swap, typo tolerance, filters and sorting work on the real engine |
 | Backend feature / API | Pest + Laravel HTTP testing on **real PostgreSQL 16 + PostGIS** (never SQLite) | `backend/tests/Feature` | Endpoints end-to-end through middleware, policies, DB constraints and triggers |
 | Architecture | Pest `arch()` + boundary scanner | `backend/tests/Arch` | Modules only touch each other via `Contracts/`/`Events/`; no debug calls; no `env()` outside config |
+| Concurrency | Pest with `pcntl_fork`: two real processes and DB connections; truncates its own data (only on a `*_test` database) | `backend/tests/Concurrency` | Row locks prevent oversell under real parallel requests |
 | Infrastructure | bash smoke tests | `infra/tests/edge-smoke.sh` | Edge Nginx routing, TLS, headers, staging protection, rate limits |
 | Web apps | Vitest + Playwright | `web/` (from Phase 6) | Components, BFF auth, critical journeys in all 3 locales incl. RTL |
 | Mobile | `flutter test` + integration tests | `mobile/` (from Phase 6) | Widgets, offline queue, driver flows |
@@ -38,7 +39,10 @@ The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Sta
 | 4. Vendor adds product | 5 | `tests/Feature/Catalog/ProductTest.php` ✅ (create → photo → submit → approve → offer + stock → found in search) |
 | Stock invariants (Phase 5 exit) | 5 | `tests/Feature/Inventory/StockInvariantTest.php` ✅: DB-level refusals + 300-step randomized sequence |
 | 22. Unauthorized access blocked (catalog, stock, discounts) | 5 | `tests/Feature/Catalog/CatalogTenantIsolationTest.php` ✅: all 26 new vendor routes return 404 across businesses |
-| 5–21 | 6–14 | not yet implemented |
+| 5. Customer buys from three vendors | 7 | `tests/Feature/Orders/MultiVendorOrderTest.php` ✅ |
+| Last stock unit under concurrency (Phase 7 exit) | 7 | `tests/Concurrency/LastStockUnitTest.php` ✅ |
+| 22. Unauthorized access blocked (orders) | 7 | `tests/Feature/Orders/OrderLifecycleTest.php` ✅ |
+| 6–21 | 8–14 | not yet implemented |
 
 ## 4. Running tests
 
@@ -47,7 +51,7 @@ infra/scripts/stack.sh dev up -d --wait          # PostgreSQL :5433, Redis :6380
 # one-time: create the test database with extensions (as postgres superuser)
 docker exec tolbazar-dev-postgres-1 psql -U postgres -c "CREATE DATABASE tolbazar_test OWNER tolbazar_owner"
 docker exec tolbazar-dev-postgres-1 psql -U postgres -d tolbazar_test -c "CREATE EXTENSION postgis; CREATE EXTENSION citext; CREATE EXTENSION pgcrypto; CREATE EXTENSION btree_gist"
-cd backend && php artisan test                    # or vendor/bin/pest --filter=Otp
+cd backend && php artisan test                    # Unit, Feature, Arch and Concurrency suites; or --filter=Otp
 vendor/bin/pint --test                            # code style
 php artisan scramble:export                       # regenerate openapi/openapi.json after API changes
 ```
@@ -62,16 +66,20 @@ pnpm -r typecheck
 cd apps/customer
 pnpm e2e --trace off   # Playwright, Pixel 7: per-locale dir/lang, no horizontal overflow, Arabic-script line-height 1.7,
                        # fonts loaded, visual baselines (home, product × ps/fa/en), guest cart, OTP sign-in + cart merge,
-                       # wishlist, sign-out, BFF cross-origin refusal, tokens never visible to JS
+                       # wishlist, sign-out, BFF cross-origin refusal, tokens never visible to JS,
+                       # checkout (Phase 7): guest redirect; two stores, new address with geolocation, delivery fee,
+                       # method switch, place order, pickup code, cancel one store's part, orders list
 ```
 `pnpm e2e` starts its own API through `e2e/backend.sh`, which **refuses any database whose name does not end in `_e2e`**, runs `migrate:fresh` plus the labelled `DemoCatalogSeeder` (DEMO DATA, refuses production) and serves on :8001 with the log SMS driver.
+
+**Visual baselines are rendered in CI.** Text anti-aliasing differs between machines (CPU-specific rendering paths, even with the same Chromium build), so a baseline made on a laptop fails on GitHub's runners. To refresh them, run the `web` workflow manually on the branch (Actions → web → Run workflow, "update snapshots"): its `snapshots` job re-renders them on a runner and commits them. Locally, `pnpm e2e` skips the pixel comparison; `E2E_VISUAL=1 pnpm e2e` compares against the CI baselines. A failed visual test in CI prints where the pixels changed and the page snapshot in the job log (`e2e/diff-report.mjs`).
 
 ### Mobile (Phase 6, `mobile/`)
 ```bash
 (cd mobile/packages/ui && flutter analyze && flutter test)      # theme, RTL mirroring, Solar Hijri vs ICU, AFN vs the website, conventions
 (cd mobile/apps/customer && flutter analyze && flutter test)    # widget tests of the whole app in ps/fa/en
 ```
-The customer app's tests run the real app against a fake API serving the responses recorded from the real backend (`web/packages/api-client/fixtures`), at 412 and 320 px wide, failing on any overflow. CI (`.github/workflows/mobile.yml`) also checks the generated tokens and ARB files and builds a debug APK.
+The customer app's tests run the real app against a fake API serving the responses recorded from the real backend (`web/packages/api-client/fixtures`), at 412 and 320 px wide, failing on any overflow. Checkout and order tests (`test/checkout_test.dart`) check the requests the app sends (address, per-store method, `Idempotency-Key: checkout-<quote_id>`, cancel reason, return reason) and use a fake device location (`test/support/harness.dart`), so no platform plugin runs in tests. CI (`.github/workflows/mobile.yml`) also checks the generated tokens and ARB files and builds a debug APK.
 
 **Lighthouse (Phase 6 exit criterion)**: `pnpm lighthouse` against a running production build (`BASE_URL`, `API_URL`), mobile, 3G (300 ms RTT, 700 kbps, 4× CPU), median of 3 runs, fails below 85 on `/ps` and a product page. It uses DevTools (per-request) throttling. Lighthouse's default simulated mode mis-estimates an image LCP against a local server, where every request finishes before first paint (product page: simulated LCP 5.0 s vs 2.4 s measured). `LH_THROTTLING=simulate` shows that number for comparison.
 

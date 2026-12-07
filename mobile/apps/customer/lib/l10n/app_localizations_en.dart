@@ -49,6 +49,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_search => 'Search';
 
   @override
+  String get nav_orders => 'Orders';
+
+  @override
   String get common_seeAll => 'See all';
 
   @override
@@ -250,9 +253,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cart_checkout => 'Checkout';
 
   @override
-  String get cart_checkoutSoon => 'Checkout opens soon. Your cart is saved.';
-
-  @override
   String cart_minOrderNotMet(String amount) {
     return 'Add $amount more to reach this store\'s minimum order.';
   }
@@ -384,6 +384,422 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_RATE_LIMITED =>
       'Too many attempts. Please wait and try again.';
+
+  @override
+  String get error_QUOTE_EXPIRED =>
+      'Your checkout timed out. Please check it again.';
+
+  @override
+  String get error_PRICE_CHANGED =>
+      'A price changed. Please check your order again.';
+
+  @override
+  String get error_STOCK_CHANGED =>
+      'Stock changed. Please check your order again.';
+
+  @override
+  String get error_QUOTE_NOT_PLACEABLE =>
+      'Please fix the problems shown before placing the order.';
+
+  @override
+  String get error_QUOTE_ALREADY_PLACED => 'This order was already placed.';
+
+  @override
+  String get error_QUOTE_NOT_FOUND =>
+      'Your checkout was not found. Please start again.';
+
+  @override
+  String get error_ADDRESS_NOT_FOUND => 'That address was not found.';
+
+  @override
+  String get error_CART_EMPTY => 'Your cart is empty.';
+
+  @override
+  String get error_PAYMENT_METHOD_UNAVAILABLE =>
+      'That payment method is not available.';
+
+  @override
+  String get error_CANCEL_NOT_ALLOWED =>
+      'This order can no longer be cancelled.';
+
+  @override
+  String get error_RETURN_NOT_ALLOWED => 'This order cannot be returned.';
+
+  @override
+  String get error_RETURN_WINDOW_CLOSED => 'The return period has ended.';
+
+  @override
+  String get error_TRANSITION_NOT_ALLOWED =>
+      'This order has already changed. Please refresh.';
+
+  @override
+  String get error_IDEMPOTENCY_IN_PROGRESS =>
+      'Your order is still being placed. Please wait.';
+
+  @override
+  String get checkout_title => 'Checkout';
+
+  @override
+  String get checkout_deliverTo => 'Delivery address';
+
+  @override
+  String get checkout_noAddress => 'No address: I\'ll pick up';
+
+  @override
+  String get checkout_addAddress => 'Add a new address';
+
+  @override
+  String get checkout_howToReceive => 'How do you want to receive it?';
+
+  @override
+  String get checkout_free => 'Free';
+
+  @override
+  String checkout_eta(String min, String max) {
+    return '$min–$max min';
+  }
+
+  @override
+  String checkout_etaHours(String min, String max) {
+    return '$min–$max hours';
+  }
+
+  @override
+  String checkout_etaExact(String min) {
+    return '$min min';
+  }
+
+  @override
+  String checkout_etaHoursExact(String min) {
+    return '$min hours';
+  }
+
+  @override
+  String checkout_distance(String km) {
+    return '$km km away';
+  }
+
+  @override
+  String get checkout_method_vendor_delivery => 'Store delivery';
+
+  @override
+  String get checkout_method_platform_delivery => 'TolBazar delivery';
+
+  @override
+  String get checkout_method_pickup => 'Pick up at the store';
+
+  @override
+  String get checkout_reason_NOT_OFFERED => 'Not offered by this store';
+
+  @override
+  String get checkout_reason_NOT_YET_AVAILABLE => 'Coming soon';
+
+  @override
+  String get checkout_reason_ADDRESS_REQUIRED =>
+      'Choose a delivery address first';
+
+  @override
+  String get checkout_reason_OUT_OF_RANGE =>
+      'Outside this store\'s delivery area';
+
+  @override
+  String checkout_pickupAt(String address) {
+    return 'Pick up at: $address';
+  }
+
+  @override
+  String get checkout_issue_ITEM_UNAVAILABLE =>
+      'An item is no longer available.';
+
+  @override
+  String get checkout_issue_ITEM_QUANTITY_LIMIT =>
+      'An item is over the per-order limit.';
+
+  @override
+  String get checkout_issue_ITEM_INSUFFICIENT_STOCK =>
+      'Not enough stock for an item.';
+
+  @override
+  String get checkout_issue_STORE_UNAVAILABLE =>
+      'This store is not taking orders right now.';
+
+  @override
+  String get checkout_issue_NO_FULFILLMENT_METHOD =>
+      'This store can\'t get the order to you yet.';
+
+  @override
+  String get checkout_issue_METHOD_UNAVAILABLE =>
+      'Choose another way to receive this order.';
+
+  @override
+  String checkout_issue_BELOW_MIN_ORDER(String amount) {
+    return 'Below this store\'s minimum order of $amount.';
+  }
+
+  @override
+  String get checkout_issue_CURRENCY_MISMATCH =>
+      'This order can\'t be priced right now.';
+
+  @override
+  String get checkout_issue_CART_EMPTY => 'Your cart is empty.';
+
+  @override
+  String get checkout_fixInCart => 'Change your cart';
+
+  @override
+  String get checkout_subtotal => 'Items';
+
+  @override
+  String get checkout_deliveryFee => 'Delivery';
+
+  @override
+  String get checkout_total => 'Total';
+
+  @override
+  String checkout_savings(String amount) {
+    return 'You save $amount';
+  }
+
+  @override
+  String get checkout_payment => 'Payment';
+
+  @override
+  String get checkout_cod => 'Cash when you receive it';
+
+  @override
+  String get checkout_codHint =>
+      'Pay the store or courier in cash when you get your order. Online payment comes later.';
+
+  @override
+  String get checkout_note => 'Note for the stores (optional)';
+
+  @override
+  String get checkout_place => 'Place order';
+
+  @override
+  String get checkout_placing => 'Placing your order…';
+
+  @override
+  String get checkout_changed =>
+      'Prices or stock changed. Please check your order again.';
+
+  @override
+  String get checkout_expired => 'Your checkout timed out, so we refreshed it.';
+
+  @override
+  String get address_label => 'Label (e.g. Home)';
+
+  @override
+  String get address_recipientName => 'Recipient name';
+
+  @override
+  String get address_recipientPhone => 'Recipient mobile number';
+
+  @override
+  String get address_province => 'Province';
+
+  @override
+  String get address_chooseProvince => 'Choose a province';
+
+  @override
+  String get address_landmark => 'Landmark and directions';
+
+  @override
+  String get address_landmarkHint => 'e.g. behind the blue mosque, second gate';
+
+  @override
+  String get address_addressLine => 'Street and house (optional)';
+
+  @override
+  String get address_location => 'Location';
+
+  @override
+  String get address_useLocation => 'Use my current location';
+
+  @override
+  String get address_locating => 'Finding your location…';
+
+  @override
+  String get address_locationSet => 'Location set';
+
+  @override
+  String get address_locationDenied =>
+      'We couldn\'t get your location. Allow location access and try again.';
+
+  @override
+  String get address_locationRequired =>
+      'Your location is needed so stores can deliver to you.';
+
+  @override
+  String get address_save => 'Save address';
+
+  @override
+  String get address_cancel => 'Cancel';
+
+  @override
+  String get orders_title => 'My orders';
+
+  @override
+  String get orders_empty => 'You have no orders yet.';
+
+  @override
+  String orders_number(String number) {
+    return 'Order $number';
+  }
+
+  @override
+  String orders_placedOn(String date) {
+    return 'Placed $date';
+  }
+
+  @override
+  String get orders_placedBanner => 'Thank you! Your order has been placed.';
+
+  @override
+  String get orders_placedHint =>
+      'Each store confirms its part of the order. Pay in cash when you receive it.';
+
+  @override
+  String get orders_status_pending_payment => 'Awaiting payment';
+
+  @override
+  String get orders_status_in_progress => 'In progress';
+
+  @override
+  String get orders_status_partially_completed => 'Partly completed';
+
+  @override
+  String get orders_status_completed => 'Completed';
+
+  @override
+  String get orders_status_cancelled => 'Cancelled';
+
+  @override
+  String get orders_voStatus_pending_payment => 'Awaiting payment';
+
+  @override
+  String get orders_voStatus_placed => 'Waiting for the store';
+
+  @override
+  String get orders_voStatus_accepted => 'Accepted';
+
+  @override
+  String get orders_voStatus_rejected => 'Declined by the store';
+
+  @override
+  String get orders_voStatus_preparing => 'Being prepared';
+
+  @override
+  String get orders_voStatus_ready => 'Ready for delivery';
+
+  @override
+  String get orders_voStatus_ready_for_pickup => 'Ready for pickup';
+
+  @override
+  String get orders_voStatus_out_for_delivery => 'On the way';
+
+  @override
+  String get orders_voStatus_delivered => 'Delivered';
+
+  @override
+  String get orders_voStatus_picked_up => 'Picked up';
+
+  @override
+  String get orders_voStatus_completed => 'Completed';
+
+  @override
+  String get orders_voStatus_cancelled => 'Cancelled';
+
+  @override
+  String get orders_voStatus_return_requested => 'Return requested';
+
+  @override
+  String get orders_voStatus_returned => 'Returned';
+
+  @override
+  String get orders_voStatus_refunded => 'Refunded';
+
+  @override
+  String get orders_pickupCode => 'Pickup code';
+
+  @override
+  String get orders_pickupCodeHint => 'Show this code at the store.';
+
+  @override
+  String get orders_storePhone => 'Store phone';
+
+  @override
+  String get orders_note => 'Your note';
+
+  @override
+  String get orders_cancel => 'Cancel this part';
+
+  @override
+  String get orders_cancelReason => 'Why are you cancelling?';
+
+  @override
+  String get orders_confirmCancel => 'Cancel order';
+
+  @override
+  String get orders_keep => 'Keep it';
+
+  @override
+  String get orders_reason_changed_mind => 'I changed my mind';
+
+  @override
+  String get orders_reason_ordered_by_mistake => 'Ordered by mistake';
+
+  @override
+  String get orders_reason_found_cheaper => 'Found it cheaper';
+
+  @override
+  String get orders_reason_delivery_too_slow => 'Delivery is too slow';
+
+  @override
+  String get orders_reason_other => 'Other reason';
+
+  @override
+  String get orders_requestReturn => 'Request a return';
+
+  @override
+  String get orders_returnReason => 'What is wrong with the order?';
+
+  @override
+  String orders_returnBy(String date) {
+    return 'You can ask for a return until $date';
+  }
+
+  @override
+  String get orders_sendReturn => 'Send return request';
+
+  @override
+  String orders_refund(String amount) {
+    return 'Refund $amount';
+  }
+
+  @override
+  String get orders_refundStatus_requested => 'requested';
+
+  @override
+  String get orders_refundStatus_approved => 'approved';
+
+  @override
+  String get orders_refundStatus_processing => 'in progress';
+
+  @override
+  String get orders_refundStatus_completed => 'paid';
+
+  @override
+  String get orders_refundStatus_rejected => 'declined';
+
+  @override
+  String get orders_history => 'Progress';
+
+  @override
+  String get orders_more => 'Show more orders';
+
+  @override
+  String get orders_view => 'View order';
 
   @override
   String search_results(int count, String countText) {

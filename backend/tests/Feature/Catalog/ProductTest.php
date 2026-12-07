@@ -2,6 +2,7 @@
 
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Search\Engines\SearchEngine;
+use App\Modules\Shared\Media\ImageProcessor;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -45,11 +46,20 @@ it('scenario 4: a vendor adds a product, it is approved, stocked and found by cu
     $img = $this->post("$base/products/$product/images", ['image' => fakeJpeg(1200, 900), 'alt' => ['en' => 'Front']], ($this->h)($token))
         ->assertCreated()->assertJsonPath('data.width', 1200)->json('data');
     expect(array_keys($img['urls']))->toEqualCanonicalizing(['sm', 'md', 'lg']);
+    // Three WebP sizes always; three AVIF sizes too when this PHP build's GD supports AVIF.
     $files = Storage::disk('media')->allFiles("products/$product");
-    expect($files)->toHaveCount(3);
+    $byFormat = ['webp' => [], 'avif' => []];
     foreach ($files as $f) {
-        expect($f)->toEndWith('.webp');
+        $byFormat[pathinfo($f, PATHINFO_EXTENSION)][] = $f;
+    }
+    expect($files)->toHaveCount(ImageProcessor::avifSupported() ? 6 : 3)
+        ->and($byFormat['webp'])->toHaveCount(3)
+        ->and($byFormat['avif'])->toHaveCount(ImageProcessor::avifSupported() ? 3 : 0);
+    foreach ($byFormat['webp'] as $f) {
         expect(substr(Storage::disk('media')->get($f), 8, 4))->toBe('WEBP');
+    }
+    foreach ($byFormat['avif'] as $f) {
+        expect(substr(Storage::disk('media')->get($f), 4, 8))->toBe('ftypavif');
     }
     expect(getimagesizefromstring(Storage::disk('media')->get(collect($files)->first(fn ($f) => str_contains($f, '/sm.'))))[0])->toBe(320);
 

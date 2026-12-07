@@ -393,3 +393,507 @@ class AuthSession {
   final String token;
   final String phone;
 }
+
+// ---------------------------------------------------------------------------------------
+// Checkout and orders (Phase 7)
+
+class Province {
+  const Province({required this.code, required this.name});
+  factory Province.fromJson(Json j) =>
+      Province(code: j['code'] as String, name: j['name'] as String);
+  final String code;
+  final String name;
+}
+
+class LatLng {
+  const LatLng(this.lat, this.lng);
+  factory LatLng.fromJson(Json j) =>
+      LatLng((j['lat'] as num).toDouble(), (j['lng'] as num).toDouble());
+  final double lat;
+  final double lng;
+  Json toJson() => {'lat': lat, 'lng': lng};
+}
+
+class Address {
+  const Address({
+    required this.uuid,
+    this.label,
+    required this.recipientName,
+    required this.recipientPhone,
+    this.province,
+    required this.landmark,
+    this.addressLine,
+    required this.location,
+    required this.isDefault,
+  });
+  factory Address.fromJson(Json j) => Address(
+    uuid: j['uuid'] as String,
+    label: j['label'] as String?,
+    recipientName: j['recipient_name'] as String,
+    recipientPhone: j['recipient_phone'] as String,
+    province: j['province'] == null
+        ? null
+        : Province.fromJson(j['province'] as Json),
+    landmark: j['landmark'] as String,
+    addressLine: j['address_line'] as String?,
+    location: LatLng.fromJson(j['location'] as Json),
+    isDefault: j['is_default'] as bool,
+  );
+  final String uuid;
+  final String? label;
+  final String recipientName;
+  final String recipientPhone;
+  final Province? province;
+  final String landmark;
+  final String? addressLine;
+  final LatLng location;
+  final bool isDefault;
+}
+
+/// A new delivery address (POST /me/addresses).
+class NewAddress {
+  const NewAddress({
+    this.label,
+    required this.recipientName,
+    required this.recipientPhone,
+    required this.provinceCode,
+    required this.landmark,
+    this.addressLine,
+    required this.location,
+  });
+  final String? label;
+  final String recipientName;
+  final String recipientPhone;
+  final String provinceCode;
+  final String landmark;
+  final String? addressLine;
+  final LatLng location;
+  Json toJson() => {
+    'label': label,
+    'recipient_name': recipientName,
+    'recipient_phone': recipientPhone,
+    'province_code': provinceCode,
+    'landmark': landmark,
+    'address_line': addressLine,
+    'location': location.toJson(),
+  };
+}
+
+/// Delivery or preparation time range, in minutes.
+class Eta {
+  const Eta(this.min, this.max);
+  static Eta? maybe(Object? j) =>
+      j == null ? null : Eta((j as Json)['min'] as int, j['max'] as int);
+  final int min;
+  final int max;
+}
+
+/// `vendor_delivery`, `platform_delivery` or `pickup`.
+typedef FulfillmentMethod = String;
+
+class FulfillmentOption {
+  const FulfillmentOption({
+    required this.method,
+    required this.available,
+    this.reason,
+    this.fee,
+    this.eta,
+    this.distanceKm,
+  });
+  factory FulfillmentOption.fromJson(Json j) => FulfillmentOption(
+    method: j['method'] as String,
+    available: j['available'] as bool,
+    reason: j['reason'] as String?,
+    fee: Money.maybe(j['fee']),
+    eta: Eta.maybe(j['eta_minutes']),
+    distanceKm: (j['distance_km'] as num?)?.toDouble(),
+  );
+  final FulfillmentMethod method;
+  final bool available;
+
+  /// NOT_OFFERED, NOT_YET_AVAILABLE, ADDRESS_REQUIRED or OUT_OF_RANGE.
+  final String? reason;
+
+  /// Null when the method is not available.
+  final Money? fee;
+  final Eta? eta;
+  final double? distanceKm;
+}
+
+class QuoteItem {
+  const QuoteItem({
+    required this.offerUuid,
+    this.name,
+    required this.variant,
+    this.image,
+    required this.qty,
+    required this.unitPrice,
+    required this.lineTotal,
+    this.issue,
+  });
+  factory QuoteItem.fromJson(Json j) => QuoteItem(
+    offerUuid: j['offer_uuid'] as String,
+    name: j['name'] as String?,
+    variant: Map<String, Object>.from(j['variant'] as Map),
+    image: ImageSet.maybe(j['image']),
+    qty: j['qty'] as int,
+    unitPrice: Money.fromJson(j['unit_price'] as Json),
+    lineTotal: Money.fromJson(j['line_total'] as Json),
+    issue: j['issue'] as String?,
+  );
+  final String offerUuid;
+  final String? name;
+  final Map<String, Object> variant;
+  final ImageSet? image;
+  final int qty;
+  final Money unitPrice;
+  final Money lineTotal;
+  final String? issue;
+}
+
+/// One store's part of a checkout quote.
+class QuoteGroup {
+  const QuoteGroup({
+    required this.store,
+    this.method,
+    required this.fee,
+    this.eta,
+    required this.options,
+    this.pickupAddress,
+    required this.items,
+    required this.minOrder,
+    required this.subtotal,
+    required this.total,
+    required this.issues,
+  });
+  factory QuoteGroup.fromJson(Json j) {
+    final f = j['fulfillment'] as Json;
+    return QuoteGroup(
+      store: StoreRef.fromJson(j['store'] as Json),
+      method: f['method'] as String?,
+      fee: Money.fromJson(f['fee'] as Json),
+      eta: Eta.maybe(f['eta_minutes']),
+      options: [
+        for (final o in f['options'] as List)
+          FulfillmentOption.fromJson(o as Json),
+      ],
+      pickupAddress: (f['pickup'] as Json?)?['address'] as String?,
+      items: [
+        for (final i in j['items'] as List) QuoteItem.fromJson(i as Json),
+      ],
+      minOrder: Money.fromJson(j['min_order'] as Json),
+      subtotal: Money.fromJson(j['subtotal'] as Json),
+      total: Money.fromJson(j['total'] as Json),
+      issues: [for (final i in j['issues'] as List) i as String],
+    );
+  }
+  final StoreRef store;
+
+  /// The chosen method (null when none is available).
+  final FulfillmentMethod? method;
+  final Money fee;
+  final Eta? eta;
+  final List<FulfillmentOption> options;
+  final String? pickupAddress;
+  final List<QuoteItem> items;
+  final Money minOrder;
+  final Money subtotal;
+  final Money total;
+  final List<String> issues;
+}
+
+class OrderTotals {
+  const OrderTotals({
+    required this.subtotal,
+    required this.deliveryFee,
+    required this.discount,
+    required this.total,
+  });
+  factory OrderTotals.fromJson(Json j) => OrderTotals(
+    subtotal: Money.fromJson(j['subtotal'] as Json),
+    deliveryFee: Money.fromJson(j['delivery_fee'] as Json),
+    discount: Money.fromJson(j['discount'] as Json),
+    total: Money.fromJson(j['total'] as Json),
+  );
+  final Money subtotal;
+  final Money deliveryFee;
+  final Money discount;
+  final Money total;
+}
+
+/// A priced, time-limited checkout (POST /checkout/quote).
+class Quote {
+  const Quote({
+    required this.quoteId,
+    required this.expiresAt,
+    required this.placeable,
+    required this.issues,
+    this.addressUuid,
+    required this.groups,
+    required this.totals,
+    required this.vendorSavings,
+    required this.paymentMethods,
+  });
+  factory Quote.fromJson(Json j) {
+    final t = j['totals'] as Json;
+    return Quote(
+      quoteId: j['quote_id'] as String,
+      expiresAt: DateTime.parse(j['expires_at'] as String),
+      placeable: j['placeable'] as bool,
+      issues: [for (final i in j['issues'] as List) i as String],
+      addressUuid: (j['address'] as Json?)?['uuid'] as String?,
+      groups: [
+        for (final g in j['groups'] as List) QuoteGroup.fromJson(g as Json),
+      ],
+      totals: OrderTotals.fromJson(t),
+      vendorSavings: Money.fromJson(t['vendor_savings'] as Json),
+      paymentMethods: [
+        for (final m in j['payment_methods'] as List) m as String,
+      ],
+    );
+  }
+  final String quoteId;
+  final DateTime expiresAt;
+  final bool placeable;
+  final List<String> issues;
+  final String? addressUuid;
+  final List<QuoteGroup> groups;
+  final OrderTotals totals;
+  final Money vendorSavings;
+  final List<String> paymentMethods;
+}
+
+class OrderListVendorOrder {
+  const OrderListVendorOrder({
+    required this.uuid,
+    required this.status,
+    required this.method,
+    this.store,
+    required this.total,
+  });
+  factory OrderListVendorOrder.fromJson(Json j) => OrderListVendorOrder(
+    uuid: j['uuid'] as String,
+    status: j['status'] as String,
+    method: j['fulfillment_method'] as String,
+    store: j['store'] == null ? null : StoreRef.fromJson(j['store'] as Json),
+    total: Money.fromJson(j['total'] as Json),
+  );
+  final String uuid;
+  final String status;
+  final FulfillmentMethod method;
+  final StoreRef? store;
+  final Money total;
+}
+
+class OrderListItem {
+  const OrderListItem({
+    required this.uuid,
+    required this.number,
+    required this.status,
+    required this.placedAt,
+    required this.totals,
+    required this.vendorOrders,
+  });
+  factory OrderListItem.fromJson(Json j) => OrderListItem(
+    uuid: j['uuid'] as String,
+    number: j['number'] as String,
+    status: j['status'] as String,
+    placedAt: DateTime.parse(j['placed_at'] as String),
+    totals: OrderTotals.fromJson(j['totals'] as Json),
+    vendorOrders: [
+      for (final v in j['vendor_orders'] as List)
+        OrderListVendorOrder.fromJson(v as Json),
+    ],
+  );
+  final String uuid;
+  final String number;
+  final String status;
+  final DateTime placedAt;
+  final OrderTotals totals;
+  final List<OrderListVendorOrder> vendorOrders;
+}
+
+class OrderListPage {
+  const OrderListPage({required this.data, this.nextCursor});
+  factory OrderListPage.fromJson(Json j) => OrderListPage(
+    data: [
+      for (final o in j['data'] as List) OrderListItem.fromJson(o as Json),
+    ],
+    nextCursor: (j['meta'] as Json)['next_cursor'] as String?,
+  );
+  final List<OrderListItem> data;
+  final String? nextCursor;
+}
+
+class OrderItem {
+  const OrderItem({
+    this.productUuid,
+    this.name,
+    required this.variant,
+    this.image,
+    required this.qty,
+    required this.unitPrice,
+    required this.lineTotal,
+  });
+  factory OrderItem.fromJson(Json j) => OrderItem(
+    productUuid: j['product_uuid'] as String?,
+    name: j['name'] as String?,
+    variant: Map<String, Object>.from(j['variant'] as Map),
+    image: ImageSet.maybe(j['image']),
+    qty: j['qty'] as int,
+    unitPrice: Money.fromJson(j['unit_price'] as Json),
+    lineTotal: Money.fromJson(j['line_total'] as Json),
+  );
+  final String? productUuid;
+  final String? name;
+  final Map<String, Object> variant;
+  final ImageSet? image;
+  final int qty;
+  final Money unitPrice;
+  final Money lineTotal;
+}
+
+class Refund {
+  const Refund({required this.amount, required this.status});
+  factory Refund.fromJson(Json j) => Refund(
+    amount: Money.fromJson(j['amount'] as Json),
+    status: j['status'] as String,
+  );
+  final Money amount;
+  final String status;
+}
+
+class PickupInfo {
+  const PickupInfo({this.code, this.address, this.phone, this.instructions});
+  static PickupInfo? maybe(Object? j) => j == null
+      ? null
+      : PickupInfo(
+          code: (j as Json)['code'] as String?,
+          address: j['address'] as String?,
+          phone: j['phone'] as String?,
+          instructions: j['instructions'] as String?,
+        );
+  final String? code;
+  final String? address;
+  final String? phone;
+  final String? instructions;
+}
+
+class StatusChange {
+  const StatusChange(this.status, this.at);
+  final String status;
+  final DateTime at;
+}
+
+/// One store's part of an order.
+class VendorOrder {
+  const VendorOrder({
+    required this.uuid,
+    required this.number,
+    required this.status,
+    required this.method,
+    this.store,
+    this.eta,
+    required this.items,
+    required this.totals,
+    required this.refunds,
+    this.pickup,
+    required this.canCancel,
+    required this.canRequestReturn,
+    this.returnDeadline,
+    required this.history,
+  });
+  factory VendorOrder.fromJson(Json j) => VendorOrder(
+    uuid: j['uuid'] as String,
+    number: j['number'] as String,
+    status: j['status'] as String,
+    method: j['fulfillment_method'] as String,
+    store: j['store'] == null ? null : StoreRef.fromJson(j['store'] as Json),
+    eta: Eta.maybe(j['eta_minutes']),
+    items: [for (final i in j['items'] as List) OrderItem.fromJson(i as Json)],
+    totals: OrderTotals.fromJson(j['totals'] as Json),
+    refunds: [for (final r in j['refunds'] as List) Refund.fromJson(r as Json)],
+    pickup: PickupInfo.maybe(j['pickup']),
+    canCancel: j['can_cancel'] as bool,
+    canRequestReturn: j['can_request_return'] as bool,
+    returnDeadline: j['return_deadline'] == null
+        ? null
+        : DateTime.parse(j['return_deadline'] as String),
+    history: [
+      for (final h in j['history'] as List)
+        StatusChange(
+          (h as Json)['status'] as String,
+          DateTime.parse(h['at'] as String),
+        ),
+    ],
+  );
+  final String uuid;
+  final String number;
+  final String status;
+  final FulfillmentMethod method;
+  final StoreRef? store;
+  final Eta? eta;
+  final List<OrderItem> items;
+  final OrderTotals totals;
+  final List<Refund> refunds;
+  final PickupInfo? pickup;
+  final bool canCancel;
+  final bool canRequestReturn;
+  final DateTime? returnDeadline;
+  final List<StatusChange> history;
+}
+
+class OrderAddress {
+  const OrderAddress({
+    this.label,
+    required this.recipientName,
+    required this.landmark,
+    this.addressLine,
+  });
+  static OrderAddress? maybe(Object? j) => j == null
+      ? null
+      : OrderAddress(
+          label: (j as Json)['label'] as String?,
+          recipientName: j['recipient_name'] as String,
+          landmark: j['landmark'] as String,
+          addressLine: j['address_line'] as String?,
+        );
+  final String? label;
+  final String recipientName;
+  final String landmark;
+  final String? addressLine;
+}
+
+class Order {
+  const Order({
+    required this.uuid,
+    required this.number,
+    required this.status,
+    required this.placedAt,
+    required this.totals,
+    this.note,
+    this.address,
+    required this.vendorOrders,
+  });
+  factory Order.fromJson(Json j) => Order(
+    uuid: j['uuid'] as String,
+    number: j['number'] as String,
+    status: j['status'] as String,
+    placedAt: DateTime.parse(j['placed_at'] as String),
+    totals: OrderTotals.fromJson(j['totals'] as Json),
+    note: j['note'] as String?,
+    address: OrderAddress.maybe(j['address']),
+    vendorOrders: [
+      for (final v in j['vendor_orders'] as List)
+        VendorOrder.fromJson(v as Json),
+    ],
+  );
+  final String uuid;
+  final String number;
+  final String status;
+  final DateTime placedAt;
+  final OrderTotals totals;
+  final String? note;
+  final OrderAddress? address;
+  final List<VendorOrder> vendorOrders;
+}

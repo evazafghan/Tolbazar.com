@@ -6,6 +6,15 @@ on:
   push:
     branches: [main]
     paths: ['web/**', 'design/tokens.json', 'backend/openapi/openapi.json', 'mobile/packages/ui/lib/src/tokens.g.dart', '.github/workflows/web.yml']
+  # Visual baselines are rendered on GitHub's runners, the environment of record: text
+  # anti-aliasing differs between machines (CPU-specific rendering paths), so baselines made
+  # elsewhere fail here. Run this workflow manually on a branch to refresh them.
+  workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: Re-render the visual baselines and commit them to this branch
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -49,6 +58,7 @@ jobs:
   # End-to-end (RTL, visual, shopping) and the Lighthouse 3G check against a real API seeded
   # with the labelled demo catalogue in a throwaway *_e2e database.
   e2e:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-24.04
     services:
       postgres:
@@ -119,6 +129,10 @@ jobs:
       - name: End-to-end tests
         working-directory: web/apps/customer
         run: pnpm e2e --trace off
+      - name: Explain visual differences (text, for when the report artifact can't be opened)
+        if: failure()
+        working-directory: web/apps/customer
+        run: node e2e/diff-report.mjs test-results
       - name: Lighthouse (mobile, 3G, >= 85)
         working-directory: web/apps/customer
         run: |
@@ -134,3 +148,91 @@ jobs:
             web/apps/customer/lighthouse-reports
           if-no-files-found: ignore
           retention-days: 14
+
+  snapshots:
+    if: github.event_name == 'workflow_dispatch' && inputs.update_snapshots
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_PASSWORD: ci, POSTGRES_DB: tolbazar_e2e }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7.2-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+      meilisearch:
+        image: getmeili/meilisearch:v1.11
+        env: { MEILI_MASTER_KEY: ci-only-meili-master-key, MEILI_NO_ANALYTICS: "true" }
+        ports: ["7700:7700"]
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: ci
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ""
+      SEARCH_DRIVER: meilisearch
+      MEILISEARCH_HOST: http://127.0.0.1:7700
+      MEILISEARCH_KEY: ci-only-meili-master-key
+    steps:
+      - name: Checkout (SHA-256 repository; actions/checkout only inits SHA-1 repos)
+        working-directory: .
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --format='checked out %H'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, pgsql, redis, intl, sodium, gd, exif
+          coverage: none
+      - name: Extensions in the e2e database
+        working-directory: .
+        run: |
+          sudo apt-get install -y -q postgresql-client
+          PGPASSWORD=ci psql -h 127.0.0.1 -U postgres -d tolbazar_e2e \
+            -c 'CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS pgcrypto; CREATE EXTENSION IF NOT EXISTS btree_gist;'
+      - name: Backend
+        working-directory: backend
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          cp .env.example .env && php artisan key:generate
+      - uses: pnpm/action-setup@v4
+        with: { package_json_file: web/package.json }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright browser
+        working-directory: web/apps/customer
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Start test API (demo catalogue, port 8001)
+        run: |
+          nohup apps/customer/e2e/backend.sh > "$RUNNER_TEMP/e2e-api.log" 2>&1 &
+          for i in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:8001/api/v1/categories && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/e2e-api.log"; exit 1
+      - name: Re-render visual baselines
+        working-directory: web/apps/customer
+        run: pnpm e2e --trace off --update-snapshots=changed
+      - name: Commit changed baselines
+        working-directory: web/apps/customer
+        env:
+          TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git add e2e/__screenshots__
+          if git diff --cached --quiet; then echo "baselines unchanged"; exit 0; fi
+          git diff --cached --stat
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "test(web): visual baselines rendered in CI"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push -q origin "HEAD:refs/heads/$BRANCH"

@@ -62,6 +62,15 @@ final class ListingPresenter implements OfferListings
                 $r->max_per_order !== null ? (int) $r->max_per_order : null,
                 $q?->amount ?? (int) $r->price_amount, $r->currency,
                 $r->is_visible ? $this->present($r, $q) : null,
+                businessId: (int) $r->business_id,
+                productId: (int) $r->product_id,
+                variantId: (int) $r->variant_id,
+                baseAmount: $q?->baseAmount ?? (int) $r->price_amount,
+                discountUuid: $q?->discountUuid,
+                productName: json_decode($r->product_name, true) ?: [],
+                variantAttributes: json_decode($r->variant_attributes, true) ?: [],
+                productUuid: $r->product_uuid,
+                variantUuid: $r->variant_uuid,
             );
         }
 
