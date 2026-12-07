@@ -1,7 +1,8 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-07
-**Current phase:** Phase 8, Three-model delivery: **BUILT, AWAITING OWNER REVIEW** (§P8). Started 2026-12-07; maps: **OpenStreetMap** (ADR-12), chosen by the owner.
+**Current phase:** Phase 9, Payments & finance: **STARTED** 2026-12-07, **cash only** (no payment provider contracted). Design: `FINANCE_ENGINE.md`.
+**Phase 8:** Three-model delivery: **APPROVED** 2026-12-07 (§P8), dispatch settings kept as built; pilot fees and the map tile provider still open
 **Phase 7:** Multi-vendor orders: **APPROVED** 2026-12-07 (§P7; PR #3 merged), accepting 30 min to accept, 72 h return window and cash on delivery only
 **Phase 6:** Customer web & mobile: **APPROVED** 2026-12-05 (§P6)
 **Phase 5:** Catalog & Inventory: **APPROVED** 2026-12-03
@@ -31,7 +32,7 @@
 
 ## P8. Phase 8 progress report: Three-model delivery
 
-**Status: built and tested locally, awaiting owner review.** A vendor order now reaches the customer in one of three
+**Status: approved 2026-12-07.** A vendor order now reaches the customer in one of three
 ways: a **TolBazar driver** (dispatched in waves), the **store's own driver**, or **customer pickup** (Phase 7). Design:
 `DELIVERY_ENGINE.md`; tables `DATABASE_SCHEMA.md` §8; endpoints `API_DOCUMENTATION.md` §3.5. Not deployed.
 
@@ -559,3 +560,5 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 | 7 (start) | Same approval | 2026-12-05 |
 | 7 | Project owner (chat: "Approve, start Phase 8"), accepting the §P7 defaults: 30 min accept window, 72 h return window, cash on delivery only. PR #3 merged | 2026-12-07 |
 | 8 (start) | Same approval; maps provider: OpenStreetMap (owner's choice, per ADR-12) | 2026-12-07 |
+| 8 | Project owner (chat: "Approve, start Phase 9 (cash only)"), keeping the §P8 dispatch defaults; pilot zones/fees and the tile provider stay open | 2026-12-07 |
+| 9 (start) | Same approval: build Phase 9 without a payment provider (cash on delivery and pickup only) | 2026-12-07 |
