@@ -241,3 +241,91 @@ function idem(): array
 {
     return ['Idempotency-Key' => (string) Str::uuid()];
 }
+
+/** A platform driver (Delivery `drivers` row) for $user; approved by default. Returns the row. */
+function platformDriver(User $user, array $attributes = []): object
+{
+    $uuid = (string) Str::uuid7();
+    DB::table('drivers')->insert($attributes + [
+        'uuid' => $uuid, 'user_id' => $user->id, 'status' => 'approved',
+        'province_id' => DB::table('provinces')->where('code', 'AF-KAB')->value('id'),
+        'vehicle_type' => 'motorcycle',
+    ]);
+
+    return DB::table('drivers')->where('uuid', $uuid)->first();
+}
+
+/** TEST ONLY: an active delivery zone (a box around central Kabul, incl. makeStore/makeAddress points). */
+function kabulZone(float $south = 34.45, float $west = 69.05, float $north = 34.62, float $east = 69.30): int
+{
+    $poly = json_encode(['type' => 'Polygon', 'coordinates' => [[[$west, $south], [$east, $south], [$east, $north], [$west, $north], [$west, $south]]]]);
+    DB::insert("INSERT INTO delivery_zones (uuid, province_id, name, area)
+        VALUES (?, 1, '{\"ps\":\"کابل\",\"fa\":\"کابل\",\"en\":\"Kabul\"}', ST_Multi(ST_GeomFromGeoJSON(?))::geography)", [(string) Str::uuid7(), $poly]);
+
+    return (int) DB::table('delivery_zones')->max('id');
+}
+
+/** TEST ONLY: a platform delivery fee rule (amounts in minor units). */
+function deliveryFeeRule(?int $zoneId, array $over = []): object
+{
+    $uuid = (string) Str::uuid7();
+    DB::table('delivery_fee_rules')->insert($over + [
+        'uuid' => $uuid, 'zone_id' => $zoneId, 'base_amount' => 5000, 'per_km_amount' => 2000, 'min_amount' => 6000,
+        'max_amount' => 40000, 'surge_bps' => 0, 'platform_commission_bps' => 2000,
+    ]);
+
+    return DB::table('delivery_fee_rules')->where('uuid', $uuid)->first();
+}
+
+/** TEST ONLY: an approved, online platform driver reporting a fresh position. Returns [user, token, driver row]. */
+function onlineDriver(float $lat = 34.531, float $lng = 69.171, array $over = []): array
+{
+    $u = User::factory()->create();
+    $d = platformDriver($u, $over + ['availability' => 'online']);
+    DB::update('UPDATE drivers SET last_location = ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography, last_location_at = now() - interval \'30 seconds\' WHERE id = ?', [$lng, $lat, $d->id]);
+
+    return [$u, tokenFor($u, 'driver'), $d];
+}
+
+/** Vendor moves its order to ready (or ready_for_pickup) through the real endpoints. */
+function vendorReady(array $shop, string $voUuid, bool $pickup = false): void
+{
+    $base = "/api/v1/vendor/businesses/{$shop['business']->uuid}/orders/$voUuid";
+    test()->postJson("$base/accept", [], bearer($shop['token']))->assertOk();
+    test()->postJson("$base/preparing", [], bearer($shop['token']))->assertOk();
+    test()->postJson($pickup ? "$base/ready-for-pickup" : "$base/ready", [], bearer($shop['token']))->assertOk();
+}
+
+function voStatus(string $uuid): string
+{
+    return DB::table('vendor_orders')->where('uuid', $uuid)->value('status');
+}
+
+/** A placed platform- or vendor-delivery order made ready; returns [shop, customer token, order, vendor order, job row]. */
+function readyDeliveryOrder(string $method = 'platform_delivery'): array
+{
+    $zone = kabulZone();
+    deliveryFeeRule($zone);
+    [$customer, $t] = makeCustomer();
+    $address = makeAddress($customer);
+    $shop = makeShop(storeOver: ['supports_platform_delivery' => true]);
+    if ($method === 'vendor_delivery') {
+        enableVendorDelivery($shop['store']);
+    }
+    addToCart($t, $shop['offer'], 1);
+    $q = test()->postJson('/api/v1/checkout/quote', ['address_id' => $address->uuid,
+        'fulfillment' => [['store' => $shop['store']->uuid, 'method' => $method]]], bearer($t))->assertOk()->json('data');
+    $order = test()->postJson('/api/v1/orders', ['quote_id' => $q['quote_id'], 'payment_method' => 'cod'], bearer($t) + idem())->assertCreated()->json('data');
+    $vo = $order['vendor_orders'][0];
+    vendorReady($shop, $vo['uuid']);
+    dispatchOutbox();
+
+    return [$shop, $t, $order, $vo, DB::table('delivery_jobs')->where('deliverable_uuid', $vo['uuid'])->first()];
+}
+
+function takeOffer(string $driverToken): array
+{
+    $uuid = test()->getJson('/api/v1/driver/offers', bearer($driverToken))->assertOk()->json('data.0.uuid');
+
+    return test()->postJson("/api/v1/driver/offers/$uuid/accept", [], bearer($driverToken))->assertOk()->json('data');
+}

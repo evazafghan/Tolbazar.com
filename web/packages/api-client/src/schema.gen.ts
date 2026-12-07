@@ -41,6 +41,232 @@ export interface paths {
         patch: operations["me.addresses.update"];
         trace?: never;
     };
+    "/admin/delivery-fee-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.fee-rules.index"];
+        put?: never;
+        /** Rules are never edited in place: deactivate one and create its replacement, so history stays readable */
+        post: operations["admin.fee-rules.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/delivery-fee-rules/{rule}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.fee-rules.deactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/delivery-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Escalated platform jobs first, then jobs still being offered */
+        get: operations["admin.delivery-jobs.queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/delivery-jobs/{job}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.delivery-jobs.assign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/drivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.drivers.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/drivers/{driver}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.drivers.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/drivers/{driver}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.drivers.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/drivers/{driver}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.drivers.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/drivers/{driver}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.drivers.suspend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/drivers/{driver}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.drivers.reinstate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/drivers/{driver}/documents/{document}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.drivers.documents.review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/drivers/{driver}/documents/{document}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.drivers.documents.download"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/delivery-zones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.zones.index"];
+        put?: never;
+        post: operations["admin.zones.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/delivery-zones/{zone}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["admin.zones.update"];
+        trace?: never;
+    };
     "/auth/otp/request": {
         parameters: {
             query?: never;
@@ -640,6 +866,282 @@ export interface paths {
         get: operations["vendor.documents.download"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["driver.me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Go online (receive offers) or offline. Online needs a recent position */
+        post: operations["driver.availability"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["driver.locations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["driver.offers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/offers/{offer}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["driver.offers.accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/offers/{offer}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["driver.offers.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My jobs: active by default, `?status=ended` for the last 50 finished ones */
+        get: operations["driver.jobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/jobs/{job}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["driver.jobs.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/jobs/{job}/arrived-pickup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["driver.jobs.arrived-pickup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/jobs/{job}/picked-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["driver.jobs.picked-up"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/jobs/{job}/arrived-dropoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["driver.jobs.arrived-dropoff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/jobs/{job}/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["driver.jobs.deliver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/jobs/{job}/fail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["driver.jobs.fail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/jobs/{job}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["driver.jobs.release"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending earnings (paid out with the ledger from Phase 9) */
+        get: operations["driver.earnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver-application": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["driver-application.show"];
+        put?: never;
+        /** Apply, or apply again after a rejection */
+        post: operations["driver-application.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver-application/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["driver-application.documents"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1326,6 +1828,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orders/{order}/vendor-orders/{vendorOrder}/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["orders.delivery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vendor/businesses/{business}/products/{product}/variants": {
         parameters: {
             query?: never;
@@ -1358,6 +1876,106 @@ export interface paths {
         head?: never;
         /** Edit a variant; `is_default: true` makes it the default, `is_active: false` hides it */
         patch: operations["vendor.products.variants.update"];
+        trace?: never;
+    };
+    "/vendor/businesses/{business}/drivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vendor.delivery.drivers.index"];
+        put?: never;
+        /** Add a driver by mobile number; a new number gets an unverified account that is verified at first sign-in */
+        post: operations["vendor.delivery.drivers.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/businesses/{business}/drivers/{driver}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["vendor.delivery.drivers.update"];
+        trace?: never;
+    };
+    "/vendor/businesses/{business}/delivery-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The business's delivery jobs (both modes), newest first */
+        get: operations["vendor.delivery.jobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/businesses/{business}/orders/{vendorOrder}/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vendor.delivery.order"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/businesses/{business}/orders/{vendorOrder}/delivery/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Vendor delivery: give the ready order to one of the business's active drivers (or reassign before pickup) */
+        post: operations["vendor.delivery.assign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/businesses/{business}/orders/{vendorOrder}/delivery/redispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Platform delivery: after a failed delivery the store asks for a courier again */
+        post: operations["vendor.delivery.redispatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/vendor/businesses/{business}/orders": {
@@ -2019,6 +2637,696 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.fee-rules.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string[];
+                    };
+                };
+            };
+        };
+    };
+    "admin.fee-rules.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    zone?: string | null;
+                    base_amount: number;
+                    per_km_amount: number;
+                    min_amount?: number;
+                    max_amount?: number | null;
+                    surge_bps?: number;
+                    platform_commission_bps: number;
+                    /** @enum {string} */
+                    currency?: "AFN";
+                    priority?: number;
+                    /** Format: date-time */
+                    valid_from?: string;
+                    /** Format: date-time */
+                    valid_to?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            zone: {
+                                uuid: string;
+                                name: {
+                                    [key: string]: string;
+                                };
+                            } | null;
+                            base: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            per_km: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            max: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            surge_bps: number;
+                            platform_commission_bps: number;
+                            priority: number;
+                            is_active: boolean;
+                            valid_from: string;
+                            valid_to: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.fee-rules.deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            zone: {
+                                uuid: string;
+                                name: {
+                                    [key: string]: string;
+                                };
+                            } | null;
+                            base: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            per_km: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            max: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            surge_bps: number;
+                            platform_commission_bps: number;
+                            priority: number;
+                            is_active: boolean;
+                            valid_from: string;
+                            valid_to: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.delivery-jobs.queue": {
+        parameters: {
+            query?: {
+                escalated?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.delivery-jobs.assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    driver: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.drivers.index": {
+        parameters: {
+            query?: {
+                status?: "pending" | "approved" | "rejected" | "suspended";
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        meta: {
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.drivers.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                driver: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            status: string;
+                            availability: string;
+                            vehicle_type: string;
+                            plate_number: string | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            max_concurrent_jobs: number;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string;
+                            documents: string[];
+                            user: {
+                                uuid: string;
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            last_location_at: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.drivers.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                driver: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    max_concurrent_jobs?: number;
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            status: string;
+                            availability: string;
+                            vehicle_type: string;
+                            plate_number: string | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            max_concurrent_jobs: number;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string;
+                            documents: string[];
+                            user: {
+                                uuid: string;
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            last_location_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.drivers.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                driver: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            status: string;
+                            availability: string;
+                            vehicle_type: string;
+                            plate_number: string | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            max_concurrent_jobs: number;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string;
+                            documents: string[];
+                            user: {
+                                uuid: string;
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            last_location_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.drivers.suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                driver: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            status: string;
+                            availability: string;
+                            vehicle_type: string;
+                            plate_number: string | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            max_concurrent_jobs: number;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string;
+                            documents: string[];
+                            user: {
+                                uuid: string;
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            last_location_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.drivers.reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                driver: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            status: string;
+                            availability: string;
+                            vehicle_type: string;
+                            plate_number: string | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            max_concurrent_jobs: number;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string;
+                            documents: string[];
+                            user: {
+                                uuid: string;
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            last_location_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.drivers.documents.review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                driver: string;
+                document: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "approved" | "rejected";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            type: string;
+                            status: string;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.drivers.documents.download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                driver: string;
+                document: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    "admin.zones.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+        };
+    };
+    "admin.zones.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            name: unknown;
+                            is_active: boolean;
+                            area_km2: number;
+                            area: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.zones.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                zone: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            name: unknown;
+                            is_active: boolean;
+                            area_km2: number;
+                            area: unknown;
+                        };
+                    };
+                };
+            };
         };
     };
     "auth.otp.request": {
@@ -3803,6 +5111,1048 @@ export interface operations {
             };
         };
     };
+    "driver.me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            platform: {
+                                uuid: string;
+                                status: string;
+                                availability: string;
+                                vehicle_type: string;
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                max_concurrent_jobs: number;
+                            } | null;
+                            vendor: unknown[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "driver.availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    online: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            availability: "online" | "offline";
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "driver.locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    points: {
+                        lat: number;
+                        lng: number;
+                        accuracy_m?: number | null;
+                        /** Format: date-time */
+                        recorded_at: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            accepted: number;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "driver.offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+        };
+    };
+    "driver.offers.accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                offer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "driver.offers.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                offer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "driver.jobs": {
+        parameters: {
+            query?: {
+                status?: "active" | "ended";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "driver.jobs.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "driver.jobs.arrived-pickup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "driver.jobs.picked-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "driver.jobs.arrived-dropoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "driver.jobs.deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "driver.jobs.fail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    reason_code: "customer_unreachable" | "customer_refused" | "address_not_found" | "vehicle_problem" | "other";
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "driver.jobs.release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "driver.earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                        meta: {
+                            totals: unknown[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "driver-application.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            status: string;
+                            availability: string;
+                            vehicle_type: string;
+                            plate_number: string | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            max_concurrent_jobs: number;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string;
+                            documents: string[];
+                            user: {
+                                uuid: string;
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            last_location_at: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "driver-application.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    province_code: string;
+                    /** @enum {string} */
+                    vehicle_type: "bicycle" | "motorcycle" | "car" | "van" | "rickshaw";
+                    plate_number?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            status: string;
+                            availability: string;
+                            vehicle_type: string;
+                            plate_number: string | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            max_concurrent_jobs: number;
+                            review_note: string | null;
+                            reviewed_at: string | null;
+                            created_at: string;
+                            documents: string[];
+                            user: {
+                                uuid: string;
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            last_location_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "driver-application.documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @enum {string} */
+                    type: "national_id" | "licence" | "vehicle_registration" | "photo";
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 10240 kilobytes.
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            type: string;
+                            status: string;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "vendor.invitations.index": {
         parameters: {
             query?: never;
@@ -5545,6 +7895,52 @@ export interface operations {
             };
         };
     };
+    "orders.delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: string;
+                vendorOrder: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            vendor_order: {
+                                uuid: string;
+                                status: string;
+                            };
+                            job: {
+                                uuid: string;
+                                mode: string;
+                                status: string;
+                            } | null;
+                            courier: {
+                                name: string | null;
+                                vehicle_type: string;
+                            };
+                            courier_position: {
+                                lat: number;
+                                lng: number;
+                                at: string | null;
+                            };
+                            /** @description Read it to the courier at the door. Shown only while the order is on its way. */
+                            delivery_code: string | null;
+                            events: unknown[];
+                        };
+                    };
+                };
+            };
+        };
+    };
     "vendor.products.variants.store": {
         parameters: {
             query?: never;
@@ -5634,6 +8030,395 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["VariantResource"];
+                    };
+                };
+            };
+        };
+    };
+    "vendor.delivery.drivers.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string[];
+                    };
+                };
+            };
+        };
+    };
+    "vendor.delivery.drivers.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    phone: string;
+                    name: string;
+                    /** @enum {string} */
+                    vehicle_type: "bicycle" | "motorcycle" | "car" | "van" | "rickshaw";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            name: string;
+                            phone: string | null;
+                            vehicle_type: string;
+                            status: string;
+                            last_location_at: string | null;
+                            active_jobs: number;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vendor.delivery.drivers.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business: string;
+                driver: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    /** @enum {string} */
+                    vehicle_type?: "bicycle" | "motorcycle" | "car" | "van" | "rickshaw";
+                    /** @enum {string} */
+                    status?: "active" | "inactive";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            name: string;
+                            phone: string | null;
+                            vehicle_type: string;
+                            status: string;
+                            last_location_at: string | null;
+                            active_jobs: number;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vendor.delivery.jobs": {
+        parameters: {
+            query?: {
+                "status[]"?: ("pending" | "offering" | "assigned" | "picked_up" | "delivered" | "failed" | "cancelled")[];
+            };
+            header?: never;
+            path: {
+                business: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vendor.delivery.order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business: string;
+                vendorOrder: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    "vendor.delivery.assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business: string;
+                vendorOrder: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    driver: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vendor.delivery.redispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business: string;
+                vendorOrder: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        };
                     };
                 };
             };

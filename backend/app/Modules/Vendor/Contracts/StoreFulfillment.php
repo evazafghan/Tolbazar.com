@@ -16,7 +16,19 @@ final readonly class StoreFulfillment
         public ?array $pickupInstructions,
         public string $addressText,
         public string $phone,
+        /** The store's location (pickup point for couriers). */
+        public ?float $lat = null,
+        public ?float $lng = null,
+        public int $businessId = 0,
     ) {}
+
+    /** A copy with one method's option replaced (used by the delivery engine for platform delivery). */
+    public function withOption(FulfillmentOption $option): self
+    {
+        return new self($this->storeId, $this->acceptingOrders, $this->prepTimeMinutes,
+            [$option->method => $option] + $this->options, $this->pickupInstructions, $this->addressText, $this->phone,
+            $this->lat, $this->lng, $this->businessId);
+    }
 
     public function option(string $method): ?FulfillmentOption
     {

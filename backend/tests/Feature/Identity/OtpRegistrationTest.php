@@ -165,12 +165,13 @@ it('refuses login for a suspended account', function () {
         ->assertStatus(403)->assertJsonPath('code', 'ACCOUNT_SUSPENDED');
 });
 
-it('only lets platform drivers sign in to the driver app', function () {
+it('only lets approved drivers sign in to the driver app', function () {
     $this->postJson('/api/v1/auth/otp/request', ['phone' => PHONE]);
     $this->postJson('/api/v1/auth/otp/verify', ['phone' => PHONE, 'code' => lastOtp(PHONE), 'device' => device('driver')])
-        ->assertStatus(403)->assertJsonPath('code', 'ROLE_REQUIRED');
+        ->assertStatus(403)->assertJsonPath('code', 'DRIVER_NOT_APPROVED');
 
-    $driver = User::factory()->withRole('platform_driver')->create(['phone' => '+93780000000']);
+    $driver = User::factory()->create(['phone' => '+93780000000']);
+    platformDriver($driver);
     $this->postJson('/api/v1/auth/otp/request', ['phone' => $driver->phone]);
     $this->postJson('/api/v1/auth/otp/verify', ['phone' => $driver->phone, 'code' => lastOtp($driver->phone), 'device' => device('driver')])
         ->assertOk();

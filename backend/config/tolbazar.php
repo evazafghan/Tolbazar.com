@@ -56,7 +56,8 @@ return [
     'apps' => [
         'customer' => ['ability' => 'customer:*', 'login' => ['otp'], 'ttl_minutes' => 60 * 24 * 60],
         'web_customer' => ['ability' => 'customer:*', 'login' => ['otp'], 'ttl_minutes' => 60 * 24 * 30],
-        'driver' => ['ability' => 'driver:*', 'login' => ['otp'], 'ttl_minutes' => 60 * 24 * 60, 'requires_role' => 'platform_driver'],
+        // Driver app: approved platform drivers and active vendor drivers (Delivery\Services\DriverLoginGuard).
+        'driver' => ['ability' => 'driver:*', 'login' => ['otp'], 'ttl_minutes' => 60 * 24 * 60],
         'vendor' => ['ability' => 'vendor:*', 'login' => ['otp', 'password'], 'second_factor' => 'totp_or_sms', 'ttl_minutes' => 60 * 24 * 30],
         'web_vendor' => ['ability' => 'vendor:*', 'login' => ['otp', 'password'], 'second_factor' => 'totp_or_sms', 'ttl_minutes' => 60 * 24 * 7],
         'web_admin' => ['ability' => 'admin:*', 'login' => ['password'], 'second_factor' => 'totp', 'ttl_minutes' => 60 * 12, 'requires_role_prefix' => 'admin_'],
@@ -105,6 +106,27 @@ return [
         'return_window_hours' => (int) env('ORDER_RETURN_WINDOW_HOURS', 72),
         // Wrong pickup codes allowed per vendor order per 15 minutes.
         'pickup_code_attempts' => 5,
+    ],
+
+    // Delivery engine (Phase 8, DELIVERY_ENGINE.md §4). Dispatch tuning and ETA estimates only:
+    // fees and commission come from delivery_fee_rules / vendor_delivery_settings.
+    'delivery' => [
+        'wave_size' => (int) env('DELIVERY_WAVE_SIZE', 3),
+        'offer_ttl_seconds' => (int) env('DELIVERY_OFFER_TTL', 30),
+        'max_waves' => (int) env('DELIVERY_MAX_WAVES', 5),
+        'radius_start_km' => (float) env('DELIVERY_RADIUS_START_KM', 3),
+        'radius_step_km' => (float) env('DELIVERY_RADIUS_STEP_KM', 2),
+        'radius_max_km' => (float) env('DELIVERY_RADIUS_MAX_KM', 15),
+        // A driver whose last position is older than this is not offered jobs.
+        'location_fresh_seconds' => (int) env('DELIVERY_LOCATION_FRESH', 300),
+        // ETA shown at checkout for platform delivery: preparation + travel at this speed (+ spread).
+        'eta_speed_kmh' => (int) env('DELIVERY_ETA_SPEED_KMH', 20),
+        'eta_spread_minutes' => (int) env('DELIVERY_ETA_SPREAD', 20),
+        // Wrong customer delivery codes allowed per job before it locks.
+        'code_attempts' => 5,
+        // Position history kept this many days (driver_locations).
+        'location_retention_days' => 90,
+        'max_locations_per_upload' => 50,
     ],
 
     // Product search. Drivers: meilisearch (production), database (PostgreSQL full-text

@@ -52,6 +52,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('idempotency:prune')->hourly();
         $schedule->command('orders:expire-unaccepted')->everyMinute()->withoutOverlapping();
         $schedule->command('orders:complete-due')->everyFifteenMinutes()->withoutOverlapping();
+        $schedule->command('delivery:dispatch')->everyTenSeconds()->withoutOverlapping();
+        $schedule->command('delivery:prune-locations')->dailyAt('02:30');
         // audit:partitions needs DDL rights (tolbazar_owner), so it runs in the deploy
         // migration step, not in the scheduler (which uses the DML-only tolbazar_app role).
     })

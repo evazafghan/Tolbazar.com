@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\DB;
  * parent order, then the vendor order, appends a history row, re-derives the parent status
  * and writes an outbox event, all in one transaction.
  *
- *   placed → accepted → preparing → ready                    (delivery; Phase 8 continues)
+ *   placed → accepted → preparing → ready → out_for_delivery → delivered   (courier steps from Delivery)
+ *                                     ↑______________| (delivery failed: goods back at the store)
  *                              └──→ ready_for_pickup → picked_up → completed
  *   placed → rejected (vendor) | cancelled (customer, timeout)
  *   accepted/preparing/ready/ready_for_pickup → cancelled (vendor)
@@ -83,6 +84,30 @@ final class OrderTransitions
         $this->requireMethod($vo, ['pickup']);
 
         return $this->run($vo, ['accepted', 'preparing'], 'ready_for_pickup', 'vendor', $actorId, null, fn () => ['ready_at' => now()]);
+    }
+
+    /** The courier picked the goods up (called by the delivery engine). */
+    public function outForDelivery(VendorOrder $vo, string $actorType, int $actorId): VendorOrder
+    {
+        $this->requireMethod($vo, self::DELIVERY);
+
+        return $this->run($vo, ['ready'], 'out_for_delivery', $actorType, $actorId);
+    }
+
+    /** The customer gave the courier the delivery code: the return window starts. */
+    public function delivered(VendorOrder $vo, string $actorType, int $actorId): VendorOrder
+    {
+        $this->requireMethod($vo, self::DELIVERY);
+
+        return $this->run($vo, ['out_for_delivery'], 'delivered', $actorType, $actorId, null, fn () => ['handed_over_at' => now()]);
+    }
+
+    /** Delivery failed and the goods went back to the store; the store can send it again or cancel. */
+    public function backToReady(VendorOrder $vo, string $actorType, int $actorId, string $reason): VendorOrder
+    {
+        $this->requireMethod($vo, self::DELIVERY);
+
+        return $this->run($vo, ['out_for_delivery'], 'ready', $actorType, $actorId, $reason);
     }
 
     /** The customer shows the pickup code at the store. Wrong codes are counted and limited. */

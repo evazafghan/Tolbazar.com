@@ -41,6 +41,9 @@ final class VendorAccess
         'orders.view' => ['owner', 'manager', 'staff'],
         'orders.fulfil' => ['owner', 'manager', 'staff'],
         'orders.cancel' => ['owner', 'manager'],
+        // Delivery: adding or deactivating the business's own drivers is for owners and managers;
+        // assigning a driver to a ready order is day-to-day fulfilment (orders.fulfil).
+        'delivery.drivers.manage' => ['owner', 'manager'],
     ];
 
     /** @return array{0: Business, 1: BusinessMember} */
