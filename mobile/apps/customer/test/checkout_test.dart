@@ -325,6 +325,45 @@ void main() {
     );
   });
 
+  testWidgets(
+    'a store order on its way shows the courier and the delivery code',
+    (tester) async {
+      final h = await pumpSignedIn(
+        tester,
+        configure: (b) => b.editOrder = (o) {
+          final vo = (o['vendor_orders'] as List)
+              .cast<Map<String, dynamic>>()
+              .firstWhere((v) => v['uuid'] == deliveryPart);
+          vo
+            ..['status'] = 'out_for_delivery'
+            ..['can_cancel'] = false;
+          return o;
+        },
+      );
+      await tapTab(tester, Icons.person_outline);
+      await tester.tap(find.byKey(const Key('my-orders')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Order TB-261205-RXSPG3'));
+      await tester.pumpAndSettle();
+
+      // Recorded from the API (backend scenario 6): a TolBazar driver on the way.
+      final recorded =
+          fixture('en', 'tracking')['data'] as Map<String, dynamic>;
+      await reveal(tester, find.byKey(const Key('delivery-code')));
+      expect(find.text(recorded['delivery_code'] as String), findsOneWidget);
+      expect(find.text('Your order is on the way'), findsOneWidget);
+      expect(
+        find.text('Karim is bringing your order · Motorcycle'),
+        findsOneWidget,
+      );
+      // Only the delivery part is tracked; pickup parts never are.
+      expect(
+        h.backend.calls.where((c) => c.endsWith('/delivery')).single,
+        endsWith('/vendor-orders/$deliveryPart/delivery'),
+      );
+    },
+  );
+
   for (final code in ['ps', 'fa']) {
     testWidgets(
       '$code checkout and order screens: right to left, local digits, no overflow at 320 px',

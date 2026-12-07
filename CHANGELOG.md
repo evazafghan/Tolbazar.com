@@ -4,6 +4,18 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 8 (Three-model delivery)
+- Delivery module: drivers (apply, documents, review, suspend), store drivers, delivery zones (Geography), fee rules, delivery jobs with a fee/commission/earning snapshot, offer waves with first-accept-wins, escalation and admin assignment, courier steps, customer delivery code (hashed, 5 attempts), failed delivery, release, positions (partitioned history, 90 days), driver earnings (pending).
+- TolBazar delivery at checkout (zone + fee rule), with reasons `ADDRESS_REQUIRED`, `OUT_OF_AREA`, `NOT_YET_AVAILABLE`.
+- Schedules `delivery:dispatch` (10 s) and `delivery:prune-locations`; deploy step `delivery:ensure-partitions`.
+- Driver app (`mobile/apps/driver`, Flutter): sign-in, online switch, offers, job screen with OpenStreetMap, delivery code, failure reasons, release, earnings; ps/fa/en; 15 widget tests; built in mobile CI.
+- Customer tracking on the website and in the app: status, courier, last position time, delivery code.
+- Tests: scenarios 6–9, accept race between two processes, tenancy (API and database), onboarding, rules (260 backend tests).
+
+### Fixed — Phase 8
+- The web checkout schema rejected the new `OUT_OF_AREA` reason; added to the schema, messages and app.
+- The concurrency tests no longer depend on file order for their shared helper.
+
 ### Added — Phase 7 (Multi-vendor orders), backend
 - Orders module: checkout quote (live prices, per-store fulfilment options and fees from `vendor_delivery_settings`, issues, 15-min quote), order placement in one transaction (parent order + one vendor order per store, snapshots, stock reservations, outbox events, cart cleanup), vendor order state machine, customer cancellation, vendor rejection/cancellation, accept timeout, pickup codes, returns with refund requests, completion after the return window.
 - Customer `/orders` and vendor `/vendor/businesses/{b}/orders` APIs; abilities `orders.view`, `orders.fulfil`, `orders.cancel`.

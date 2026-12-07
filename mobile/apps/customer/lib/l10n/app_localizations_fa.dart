@@ -529,6 +529,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'آدرس شما بیرون از ساحهٔ تحویل این فروشگاه است';
 
   @override
+  String get checkout_reason_OUT_OF_AREA =>
+      'ټول بازار هنوز به این ساحه تحویل نمی‌دهد';
+
+  @override
   String checkout_pickupAt(String address) {
     return 'محل دریافت: $address';
   }

@@ -524,6 +524,10 @@ class AppLocalizationsPs extends AppLocalizations {
       'ستاسو پته د دې هټۍ د رسولو له سیمې بهر ده';
 
   @override
+  String get checkout_reason_OUT_OF_AREA =>
+      'ټول بازار لا تر اوسه دې سیمې ته نه رسوي';
+
+  @override
   String checkout_pickupAt(String address) {
     return 'له دې ځایه یې واخلئ: $address';
   }

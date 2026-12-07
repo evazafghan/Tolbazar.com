@@ -348,6 +348,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       'NOT_YET_AVAILABLE' => l.checkout_reason_NOT_YET_AVAILABLE,
       'ADDRESS_REQUIRED' => l.checkout_reason_ADDRESS_REQUIRED,
       'OUT_OF_RANGE' => l.checkout_reason_OUT_OF_RANGE,
+      'OUT_OF_AREA' => l.checkout_reason_OUT_OF_AREA,
       _ => '',
     };
   }

@@ -24,6 +24,7 @@ const contracts: Record<string, z.ZodType> = {
   quote: data(s.quote),
   order: data(s.order),
   orders: s.orderListPage,
+  tracking: data(s.tracking),
 };
 
 describe('recorded API responses match the client contracts', () => {

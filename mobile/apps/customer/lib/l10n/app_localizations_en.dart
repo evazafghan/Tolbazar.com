@@ -530,6 +530,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Outside this store\'s delivery area';
 
   @override
+  String get checkout_reason_OUT_OF_AREA =>
+      'TolBazar does not deliver to this area yet';
+
+  @override
   String checkout_pickupAt(String address) {
     return 'Pick up at: $address';
   }

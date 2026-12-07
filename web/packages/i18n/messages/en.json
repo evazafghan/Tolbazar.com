@@ -195,7 +195,8 @@
       "NOT_OFFERED": "Not offered by this store",
       "NOT_YET_AVAILABLE": "Coming soon",
       "ADDRESS_REQUIRED": "Choose a delivery address first",
-      "OUT_OF_RANGE": "Outside this store's delivery area"
+      "OUT_OF_RANGE": "Outside this store's delivery area",
+      "OUT_OF_AREA": "TolBazar does not deliver to this area yet"
     },
     "pickupAt": "Pick up at: {address}",
     "issue": {

@@ -153,6 +153,7 @@
   "checkout_reason_NOT_YET_AVAILABLE": "ډېر ژر",
   "checkout_reason_ADDRESS_REQUIRED": "لومړی د رسولو پته وټاکئ",
   "checkout_reason_OUT_OF_RANGE": "ستاسو پته د دې هټۍ د رسولو له سیمې بهر ده",
+  "checkout_reason_OUT_OF_AREA": "ټول بازار لا تر اوسه دې سیمې ته نه رسوي",
   "checkout_pickupAt": "له دې ځایه یې واخلئ: {address}",
   "checkout_issue_ITEM_UNAVAILABLE": "یو توکی نور شتون نه لري.",
   "checkout_issue_ITEM_QUANTITY_LIMIT": "د یو توکي شمېر له حد څخه ډېر دی.",

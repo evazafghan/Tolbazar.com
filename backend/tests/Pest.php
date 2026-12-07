@@ -329,3 +329,31 @@ function takeOffer(string $driverToken): array
 
     return test()->postJson("/api/v1/driver/offers/$uuid/accept", [], bearer($driverToken))->assertOk()->json('data');
 }
+
+/**
+ * Saves a real API response as a client fixture (web/packages/api-client/fixtures/en) when the
+ * suite runs with RECORD_FIXTURES=1, for responses the demo-data recorder cannot reach (e.g. a
+ * delivery on its way). Phone numbers are masked like the recorder does.
+ */
+function recordFixture(string $name, array $body): void
+{
+    if (! env('RECORD_FIXTURES')) {
+        return;
+    }
+    $file = base_path("../web/packages/api-client/fixtures/en/{$name}.json");
+    array_walk_recursive($body, function (&$v, $k) {
+        if (in_array($k, ['recipient_phone', 'phone'], true) && is_string($v)) {
+            $v = '+93700000000';
+        }
+    });
+    file_put_contents($file, json_encode($body, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
+}
+
+/** Concurrency tests commit real rows (two processes); this clears them again. Test database only. */
+function wipeCommittedTestData(): void
+{
+    if (str_ends_with(DB::connection()->getDatabaseName(), '_test')) {
+        // TRUNCATE skips the append-only row triggers; CASCADE follows every FK to users.
+        DB::statement('TRUNCATE users, outbox_events, processed_events, idempotency_keys, personal_access_tokens, audit_logs RESTART IDENTITY CASCADE');
+    }
+}

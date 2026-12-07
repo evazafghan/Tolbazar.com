@@ -1018,6 +1018,12 @@ abstract class AppLocalizations {
   /// **'Outside this store\'s delivery area'**
   String get checkout_reason_OUT_OF_RANGE;
 
+  /// No description provided for @checkout_reason_OUT_OF_AREA.
+  ///
+  /// In en, this message translates to:
+  /// **'TolBazar does not deliver to this area yet'**
+  String get checkout_reason_OUT_OF_AREA;
+
   /// No description provided for @checkout_pickupAt.
   ///
   /// In en, this message translates to:

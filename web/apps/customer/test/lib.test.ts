@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { DeliveryJobStatus, VendorOrderStatus } from '@tolbazar/api-client';
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
 import { sameOrigin } from '@/lib/bff';
 import { href, safeNext } from '@/lib/locale';
+import { trackingLive, trackingState } from '@/lib/orders';
 import { alternates } from '@/lib/seo';
 import { proxy } from '@/proxy';
 
@@ -60,5 +64,28 @@ describe('proxy matcher', () => {
     const re = new RegExp(`^${config.matcher[0]}$`);
     expect(re.test('/storage/media/products/a/b/md.webp')).toBe(false);
     expect(re.test('/cart')).toBe(true);
+  });
+});
+
+describe('trackingState (customer delivery tracking)', () => {
+  const vo = (status: VendorOrderStatus) => ({ uuid: 'x', status });
+  const job = (status: DeliveryJobStatus) => ({ uuid: 'j', mode: 'platform' as const, status });
+  it.each([
+    [vo('ready'), null, 'waiting'],
+    [vo('ready'), job('offering'), 'waiting'],
+    [vo('ready'), job('assigned'), 'assigned'],
+    [vo('out_for_delivery'), job('picked_up'), 'onTheWay'],
+    [vo('delivered'), job('delivered'), 'delivered'],
+    [vo('ready'), job('failed'), 'failed'],
+    [vo('cancelled'), job('cancelled'), 'cancelled'],
+  ] as const)('%o + %o -> %s', (vendor_order, j, expected) => {
+    const state = trackingState({ vendor_order, job: j });
+    expect(state).toBe(expected);
+    expect(trackingLive(state)).toBe(['waiting', 'assigned', 'onTheWay'].includes(expected));
+  });
+
+  it('reads the recorded tracking response', () => {
+    const recorded = JSON.parse(readFileSync(resolve(__dirname, '../../../packages/api-client/fixtures/en/tracking.json'), 'utf8'));
+    expect(trackingState(recorded.data)).toBe('onTheWay');
   });
 });

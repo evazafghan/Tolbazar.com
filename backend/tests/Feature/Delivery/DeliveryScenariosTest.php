@@ -45,6 +45,7 @@ it('scenario 6: three stores, three ways — TolBazar driver, the store\'s own d
 
     // ---- 1. Platform delivery --------------------------------------------------------
     [$driverUser, $dt, $driver] = onlineDriver();
+    $driverUser->forceFill(['name' => 'Karim Ahmadi'])->save();
     vendorReady($p, $pVo['uuid']);
     dispatchOutbox(); // Delivery opens the job and offers wave 1
     $job = DB::table('delivery_jobs')->where('deliverable_uuid', $pVo['uuid'])->first();
@@ -81,7 +82,9 @@ it('scenario 6: three stores, three ways — TolBazar driver, the store\'s own d
         ['lat' => 34.535, 'lng' => 69.175, 'accuracy_m' => 8, 'recorded_at' => now()->subSeconds(10)->toIso8601String()],
         ['lat' => 34.538, 'lng' => 69.178, 'accuracy_m' => 6, 'recorded_at' => now()->toIso8601String()],
     ]], bearer($dt))->assertStatus(202)->assertJsonPath('data.accepted', 2);
-    $track = $this->getJson("/api/v1/orders/{$order['uuid']}/vendor-orders/{$pVo['uuid']}/delivery", bearer($t))->assertOk()->json('data');
+    $res = $this->getJson("/api/v1/orders/{$order['uuid']}/vendor-orders/{$pVo['uuid']}/delivery", bearer($t))->assertOk();
+    recordFixture('tracking', $res->json());
+    $track = $res->json('data');
     expect($track['courier_position'])->toMatchArray(['lat' => 34.538, 'lng' => 69.178])
         ->and(DB::table('driver_locations')->where('delivery_job_id', $job->id)->count())->toBe(2);
 

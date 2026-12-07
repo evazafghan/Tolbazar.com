@@ -295,6 +295,7 @@
   "checkout_reason_NOT_YET_AVAILABLE": "Coming soon",
   "checkout_reason_ADDRESS_REQUIRED": "Choose a delivery address first",
   "checkout_reason_OUT_OF_RANGE": "Outside this store's delivery area",
+  "checkout_reason_OUT_OF_AREA": "TolBazar does not deliver to this area yet",
   "checkout_pickupAt": "Pick up at: {address}",
   "@checkout_pickupAt": {
     "placeholders": {

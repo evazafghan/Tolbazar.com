@@ -1,7 +1,7 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-07
-**Current phase:** Phase 8, Three-model delivery: **STARTED** 2026-12-07 (owner approval below). Maps: **OpenStreetMap** (ADR-12), chosen by the owner.
+**Current phase:** Phase 8, Three-model delivery: **BUILT, AWAITING OWNER REVIEW** (§P8). Started 2026-12-07; maps: **OpenStreetMap** (ADR-12), chosen by the owner.
 **Phase 7:** Multi-vendor orders: **APPROVED** 2026-12-07 (§P7; PR #3 merged), accepting 30 min to accept, 72 h return window and cash on delivery only
 **Phase 6:** Customer web & mobile: **APPROVED** 2026-12-05 (§P6)
 **Phase 5:** Catalog & Inventory: **APPROVED** 2026-12-03
@@ -20,14 +20,73 @@
 | Reference DDL for integrity-critical tables | ✅ written and **executed** on PostgreSQL 16.15 |
 | Schema validation harness | ✅ 54/54 checks pass (see §4) |
 | Brand references stored in repo | ✅ `docs/brand/references/` |
-| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders; **244 tests pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P6, §P5, §P4, §P3). Not deployed |
-| Next.js apps | 🟡 customer website built and tested locally (Phase 6 browse and cart, Phase 7 checkout and orders; see §P7, §P6); vendor/admin not started (Phase 13) |
-| Flutter apps | 🟡 customer app (browse, cart, checkout, orders) and design-system package built and tested (see §P7, §P6); vendor/driver apps later. No store build yet (no signing keys) |
+| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders, Phase 8 delivery; **260 tests, 259 pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P8, §P7, §P6, §P5, §P4, §P3). Not deployed |
+| Next.js apps | 🟡 customer website built and tested locally (Phase 6 browse and cart, Phase 7 checkout and orders, Phase 8 delivery tracking; see §P8, §P7, §P6); vendor/admin not started (Phase 13) |
+| Flutter apps | 🟡 customer app (browse, cart, checkout, orders, delivery tracking), **Driver app** (Phase 8) and design-system package built and tested (see §P8, §P7, §P6); vendor app later (Phase 13). No store build yet (no signing keys) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
 | Namecheap VPS configured | ❌ **blocked: no access** |
 | DNS records / real TLS certificates | ❌ blocked: needs VPS IP + DNS access |
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
+
+## P8. Phase 8 progress report: Three-model delivery
+
+**Status: built and tested locally, awaiting owner review.** A vendor order now reaches the customer in one of three
+ways: a **TolBazar driver** (dispatched in waves), the **store's own driver**, or **customer pickup** (Phase 7). Design:
+`DELIVERY_ENGINE.md`; tables `DATABASE_SCHEMA.md` §8; endpoints `API_DOCUMENTATION.md` §3.5. Not deployed.
+
+### What was built
+| Area | What exists |
+|---|---|
+| Delivery zones (Geography) | `delivery_zones` (PostGIS MultiPolygon, ps/fa/en name, province, active); admin API with GeoJSON validation |
+| Fee rules | `delivery_fee_rules`: zone or all zones, base, per km, min, max, surge and platform commission (basis points), validity, priority. Admin API. **No amounts in code or config** |
+| Checkout | TolBazar delivery is quoted when the store allows it, the store and the address are inside an active zone and a rule matches; otherwise the reason (`ADDRESS_REQUIRED`, `OUT_OF_AREA`, `NOT_YET_AVAILABLE`). ETA = preparation + travel estimate |
+| Drivers | Customers apply (`/driver-application`, documents in private storage); TolBazar approves, rejects, suspends, reinstates (`drivers.review`). Stores add their own drivers by mobile number and deactivate them (`vendor_drivers`, separate table and code path) |
+| Jobs | A job opens when a delivery order becomes `ready` (outbox consumer, idempotent): fee/commission/earning snapshot, fee breakdown, hashed customer delivery code. Cancelling the order cancels the live job |
+| Dispatch | `delivery:dispatch` every 10 s: waves of 3 offers for 30 s, radius 3 km growing by 2 km to 15 km, candidates approved + online + fresh position + under capacity, nearest first (then rating, then longest idle). **First accept wins** (row locks + conditional update). After 5 waves the job is escalated to the admin dispatch queue |
+| Courier flow | Arrived at store → picked up (order → `out_for_delivery`) → arrived → **customer's 6-digit code** (order → `delivered`, proof `otp`, driver earning `pending`). 5 wrong codes lock it. Failed delivery with a reason (order back to `ready`), release before pickup |
+| Vendor delivery | Staff assign/reassign one of their **active** drivers before pickup; re-dispatch to TolBazar drivers after a failed attempt. A driver of another business is 404 and impossible in the database |
+| Positions | `POST /driver/locations` (up to 50 points); live position on the driver row; history in monthly partitions, 90 days (`delivery:ensure-partitions`, `delivery:prune-locations`) |
+| Driver app (Flutter, new) | `mobile/apps/driver`: SMS sign-in (approved/suspended TolBazar drivers and active store drivers only), online switch that sends the position first, offers with countdown (accept/decline), job screen with **OpenStreetMap** map, store and recipient details with call buttons, the delivery steps, code entry, failure reasons, release, earnings. Location every ~10 s on a job and ~60 s online, offers every 5 s (app open; foreground only). ps/fa/en, right-to-left |
+| Customer tracking | Website order page and app order screen show, for store parts on their way: status, courier's first name and vehicle, time of the last position and the **delivery code** to read out at the door; refreshed every 15 s (website BFF route `/bff/orders/{o}/vendor-orders/{vo}/delivery`) |
+
+### Exit criteria (measured 2026-12-07)
+| Criterion | Result |
+|---|---|
+| Scenario 6: each vendor uses a different fulfilment method | ✅ One order, three stores: a TolBazar driver (offer → accept → pickup → positions → code → delivered, earning recorded), the store's own driver (assigned by staff → delivered with the code), and pickup with the pickup code. The customer's tracking shows the courier, the position only after pickup, and the code only while on the way |
+| Scenario 7: independent driver receives an eligible job | ✅ Offline, not-yet-approved, stale-position, at-capacity and too-far drivers get nothing; the nearest are offered first; the radius grows per wave; a second accept gets `409 OFFER_TAKEN`; escalation after the last wave and admin assignment |
+| Scenario 8: vendor driver cannot access another vendor's orders | ✅ API: the driver sees only their business's jobs; every vendor delivery route is 404 for another business. Database: cross-business and cross-model assignments are refused by the composite FK and trigger |
+| Scenario 9: customer pickup completes | ✅ Handed over only with the customer's code |
+| Concurrency: two drivers accept together | ✅ Two real processes accept the same job at the same moment: exactly one gets it, the other `409 OFFER_TAKEN`. Run 3 times on its own and in the full suite, passed every time |
+
+### Test results (2026-12-07)
+- Backend: **260 tests; 259 passed, 1 skipped** (the opt-in real-Meilisearch test). 16 new (scenarios 6–9, quote reasons, code lock, failed delivery, release/cancel, vendor assignment, onboarding, zones and fee rules, tenancy ×3, the accept race). Pint passes. OpenAPI re-exported (39 delivery paths) and web API types regenerated.
+- Driver app: `flutter analyze` clean; **15 widget tests passed** (sign-in, not-a-driver message, sign-out goes offline, online reports the position first, no location → stays offline, decline, `OFFER_TAKEN`, accept → pickup → wrong code → right code, failed delivery needs a reason, release, store driver view, suspended driver, earnings, ps and fa right-to-left at 320 px).
+- Customer app: **29 widget tests passed** (1 new: a store order on its way shows the courier and the delivery code, from a response recorded from the API).
+- Website: unit tests **86 passed** (api-client 29 incl. the recorded tracking contract, customer 20 incl. the tracking states); typecheck and production build pass. The end-to-end browser suite was **not re-run** in this phase (the order page only adds a panel for parts that are ready or on their way).
+
+**Found while building:**
+1. The web client's checkout schema did not know the new `OUT_OF_AREA` reason, so a quote for an address outside every zone would have failed to load. Fixed in the schema, the messages (ps/fa/en) and the app.
+2. The two concurrency tests shared a helper defined in one of them; run alone, the new one failed. The helper moved to `tests/Pest.php`.
+
+### Decisions and deviations (please review)
+1. **Who may use the Driver app is decided by the Delivery module** (approved or suspended TolBazar drivers, active store drivers), not by a role. Suspended drivers can sign in to see their history but get no offers.
+2. **No automatic re-dispatch after a failed delivery.** The goods go back to the store; the store cancels, re-dispatches or assigns another of its drivers.
+3. **The job's fee is what the customer paid**; the commission split uses the current rule's basis points. Driver earnings stay `pending` until the ledger exists (Phase 9); collected cash is recorded, not yet reconciled.
+4. **Admin assignment ignores a driver's capacity** (an operator's decision); dispatch respects it.
+5. **Polling, not websockets**, until the application servers are deployed (Reverb later; same endpoints).
+6. **Foreground location only.** The driver keeps the app open while working; background tracking needs extra Android/iOS permissions and store review.
+7. Map tiles come from `tile.openstreetmap.org` with attribution. Its usage policy does not allow heavy production traffic: before launch we need our own tile server or a paid OSM-based tile provider (ADR-12 follow-up).
+8. The customer sees the courier's last-position time, not a live map (v1).
+9. Applying to drive is an API (`POST /driver-application`); the customer-app screen for it, the store's driver screens and the admin screens (zones, fee rules, driver review, dispatch queue) come with the vendor app and admin dashboard (Phase 13).
+10. Recorded fixtures: the tracking response is saved from backend scenario 6 (`RECORD_FIXTURES=1 php artisan test --filter="scenario 6"`) because the demo-data recorder cannot drive a delivery. The Driver app tests use a hand-written test-only backend that follows the API's JSON shapes.
+
+### Needs the project owner
+1. **Delivery zones and fee rules for the pilot** (Kabul area polygon, base fee, per km, min/max, surge, platform commission %). Until they exist, TolBazar delivery shows "coming soon" at checkout.
+2. A **map tile provider** for production (see decision 7).
+3. Confirm dispatch tuning: 3 drivers per wave, 30 s to accept, radius 3 → 15 km, 5 waves, 5 wrong-code attempts.
+4. **Native-speaker review** of the new Pashto and Dari text (Driver app, tracking, new errors).
+5. Review the results above and **approve Phase 8** (or request changes) before Phase 9 (payments and finance).
 
 ## P7. Phase 7 progress report: Multi-vendor orders
 

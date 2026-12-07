@@ -16,7 +16,7 @@ final readonly class FulfillmentOption
     public function __construct(
         public string $method,
         public bool $available,
-        /** Why it is unavailable: NOT_OFFERED, NOT_YET_AVAILABLE, ADDRESS_REQUIRED, OUT_OF_RANGE */
+        /** Why it is unavailable: NOT_OFFERED, NOT_YET_AVAILABLE, ADDRESS_REQUIRED, OUT_OF_RANGE (store's own radius), OUT_OF_AREA (outside the platform delivery zones) */
         public ?string $reason = null,
         public ?int $feeAmount = null,
         public ?string $currency = null,

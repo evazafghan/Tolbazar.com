@@ -153,6 +153,7 @@
   "checkout_reason_NOT_YET_AVAILABLE": "به‌زودی",
   "checkout_reason_ADDRESS_REQUIRED": "اول آدرس تحویل را انتخاب کنید",
   "checkout_reason_OUT_OF_RANGE": "آدرس شما بیرون از ساحهٔ تحویل این فروشگاه است",
+  "checkout_reason_OUT_OF_AREA": "ټول بازار هنوز به این ساحه تحویل نمی‌دهد",
   "checkout_pickupAt": "محل دریافت: {address}",
   "checkout_issue_ITEM_UNAVAILABLE": "یک کالا دیگر موجود نیست.",
   "checkout_issue_ITEM_QUANTITY_LIMIT": "تعداد یک کالا بیشتر از حد مجاز است.",

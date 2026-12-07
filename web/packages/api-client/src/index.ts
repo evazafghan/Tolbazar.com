@@ -14,6 +14,7 @@ import type {
   ProductDetail,
   Session,
   Store,
+  Tracking,
   User,
   WishlistItem,
 } from './schemas';
@@ -181,6 +182,9 @@ export function createApi(opts: ApiOptions) {
       }).then((r) => r.data),
     requestReturn: (order: string, vendorOrder: string, reason: string) =>
       call<{ data: Order }>('POST', path('/orders/{order}/vendor-orders/{vendorOrder}/return', order, vendorOrder), { reason }).then((r) => r.data),
+    /** Delivery status, courier and the customer's delivery code (poll about every 15 s while on the way). */
+    tracking: (order: string, vendorOrder: string) =>
+      call<{ data: Tracking }>('GET', path('/orders/{order}/vendor-orders/{vendorOrder}/delivery', order, vendorOrder)).then((r) => r.data),
 
     // Auth
     requestOtp: (phone: string) =>

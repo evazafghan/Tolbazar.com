@@ -25,14 +25,6 @@ beforeEach(function () {
 
 afterEach(fn () => wipeCommittedTestData());
 
-function wipeCommittedTestData(): void
-{
-    if (str_ends_with(DB::connection()->getDatabaseName(), '_test')) {
-        // TRUNCATE skips the append-only row triggers; CASCADE follows every FK to users.
-        DB::statement('TRUNCATE users, outbox_events, processed_events, idempotency_keys, personal_access_tokens, audit_logs RESTART IDENTITY CASCADE');
-    }
-}
-
 it('sells the last unit exactly once when two customers order it at the same time', function () {
     $shop = makeShop(price: 25000, stock: 1);
     $quotes = [];
