@@ -33,7 +33,7 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
           REF: ${{ github.ref }}
-          # GitHub sometimes has no merge commit for a PR (mergeability not computed); fall back to the PR head.
+          # The merge ref is gone once a PR is merged or closed (e.g. a job queued behind another); fall back to the PR head.
           HEAD_REF: ${{ github.event.pull_request && format('refs/pull/{0}/head', github.event.pull_request.number) || '' }}
         run: |
           git init -q --object-format=sha256 .
@@ -73,7 +73,7 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
           REF: ${{ github.ref }}
-          # GitHub sometimes has no merge commit for a PR (mergeability not computed); fall back to the PR head.
+          # The merge ref is gone once a PR is merged or closed (e.g. a job queued behind another); fall back to the PR head.
           HEAD_REF: ${{ github.event.pull_request && format('refs/pull/{0}/head', github.event.pull_request.number) || '' }}
         run: |
           git init -q --object-format=sha256 .
