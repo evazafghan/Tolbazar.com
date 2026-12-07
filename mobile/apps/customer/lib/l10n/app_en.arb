@@ -228,6 +228,14 @@
   "error_RETURN_WINDOW_CLOSED": "The return period has ended.",
   "error_TRANSITION_NOT_ALLOWED": "This order has already changed. Please refresh.",
   "error_IDEMPOTENCY_IN_PROGRESS": "Your order is still being placed. Please wait.",
+  "error_OFFER_TAKEN": "Another driver already took this delivery.",
+  "error_OFFER_EXPIRED": "This offer has expired.",
+  "error_DRIVER_AT_CAPACITY": "Finish a current delivery before taking another.",
+  "error_DELIVERY_CODE_INVALID": "The delivery code is incorrect.",
+  "error_DELIVERY_CODE_LOCKED": "Too many wrong codes. Call TolBazar support.",
+  "error_LOCATION_REQUIRED": "Share your location before going online.",
+  "error_DRIVER_NOT_APPROVED": "Your driver account is not active.",
+  "error_PLATFORM_DRIVER_ONLY": "This is only for TolBazar drivers.",
   "checkout_title": "Checkout",
   "checkout_deliverTo": "Delivery address",
   "checkout_noAddress": "No address: I'll pick up",
@@ -427,6 +435,37 @@
   "orders_history": "Progress",
   "orders_more": "Show more orders",
   "orders_view": "View order",
+  "tracking_title": "Delivery",
+  "tracking_code": "Delivery code",
+  "tracking_codeHint": "Give this code to the courier only when you have your order in hand.",
+  "tracking_courier": "{name} is bringing your order",
+  "@tracking_courier": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tracking_waiting": "Looking for a courier",
+  "tracking_assigned": "A courier is on the way to the store",
+  "tracking_onTheWay": "Your order is on the way",
+  "tracking_delivered": "Delivered",
+  "tracking_failed": "The courier could not deliver. The store will contact you.",
+  "tracking_cancelled": "Delivery cancelled",
+  "tracking_position": "Courier position (updated {time})",
+  "@tracking_position": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tracking_vehicle_bicycle": "Bicycle",
+  "tracking_vehicle_motorcycle": "Motorcycle",
+  "tracking_vehicle_car": "Car",
+  "tracking_vehicle_van": "Van",
+  "tracking_vehicle_rickshaw": "Rickshaw",
+  "tracking_track": "Track delivery",
   "search_results": "{count, plural, one{{countText} product} other{{countText} products}}",
   "@search_results": {
     "placeholders": {

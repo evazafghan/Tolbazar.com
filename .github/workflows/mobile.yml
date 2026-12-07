@@ -54,6 +54,9 @@ jobs:
       - name: Customer app
         working-directory: mobile/apps/customer
         run: flutter pub get && flutter analyze && flutter test
+      - name: Driver app
+        working-directory: mobile/apps/driver
+        run: flutter pub get && flutter analyze && flutter test
 
   android-build:
     needs: test
@@ -75,6 +78,9 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: subosito/flutter-action@v2
         with: { flutter-version: 3.47.9, channel: stable, cache: true }
-      - name: Debug APK
+      - name: Customer app debug APK
         working-directory: mobile/apps/customer
+        run: flutter build apk --debug --dart-define=API_URL=https://api.tolbazar.com/api/v1
+      - name: Driver app debug APK
+        working-directory: mobile/apps/driver
         run: flutter build apk --debug --dart-define=API_URL=https://api.tolbazar.com/api/v1

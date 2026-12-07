@@ -9,7 +9,7 @@
 | | Platform delivery | Vendor delivery | Customer pickup |
 |---|---|---|---|
 | Courier | `drivers`: independent, applied and approved by TolBazar | `vendor_drivers`: belong to one business | none |
-| Fee | platform `delivery_fee_rules` (zone, vehicle, base, per km, min, max, surge) | the store's `vendor_delivery_settings` (Phase 7) | free |
+| Fee | platform `delivery_fee_rules` (zone or all zones, base, per km, min, max, surge) | the store's `vendor_delivery_settings` (Phase 7) | free |
 | Who assigns | dispatch: offer waves to the nearest eligible drivers; first accept wins; admin queue after the last wave | the store's staff pick one of their own drivers | nobody |
 | Proof | driver marks picked up at the store; **customer delivery code** (6 digits) at the door | customer delivery code | pickup code at the store (Phase 7) |
 | Earnings | job snapshot: fee, platform commission, driver earning (`driver_earnings`, pending); paid out with the ledger in Phase 9 | internal to the business; the platform pays nothing | none |
@@ -27,8 +27,9 @@ store and the drop-off are inside an **active delivery zone**, and a fee rule ma
   (GiST index; this is the live position). Documents in `driver_documents` (private storage, like business documents).
 - **`vendor_drivers`**: business + user, active | inactive, vehicle type, own last position. `U(id, business_id)` is the
   target of the composite FK that makes cross-business assignment impossible (validated in Phase 1).
-- **`delivery_fee_rules`**: zone (or all), vehicle type (or all), base, per km, min, max, surge (basis points), platform
-  commission (basis points), valid from/to, priority. The most specific valid rule with the highest priority wins.
+- **`delivery_fee_rules`**: zone (or all), base, per km, min, max, surge (basis points), platform commission (basis
+  points), valid from/to, priority. A zone rule beats an all-zones rule, then the highest priority, then the newest.
+  The fee is quoted before a courier is known, so there is no per-vehicle rule in v1.
 - **`delivery_jobs`**: one live job per vendor order (partial unique index). Mode platform | vendor, business (vendor
   mode), pickup and drop-off points, zone, status, wave, the money snapshot (fee, commission, driver earning, cash to
   collect) and the delivery-code hash and attempts.
@@ -54,7 +55,14 @@ delivery job:             created at ready → offering → assigned → picked_
 ```
 
 - **Job creation.** Orders records `orders.vendor_order_status_changed`. The Delivery consumer (idempotent) creates the
-  job when a delivery order becomes `ready`, and cancels the live job when an order is cancelled.
+  job when a delivery order becomes `ready` (within a minute: the outbox is dispatched every minute), and cancels the
+  live job when an order is cancelled. The money snapshot is taken then: the fee the customer paid, split with the
+  commission basis points of the current rule for the pickup zone (`delivery_fee_breakdowns` explains it).
+- **Failed delivery.** After pickup the courier reports a reason; the job ends `failed` and the vendor order goes back
+  to `ready` with the goods. Nothing is re-dispatched automatically: the store cancels the order, re-dispatches
+  (`…/delivery/redispatch`, platform) or assigns another of its drivers (vendor).
+- **Release.** Before pickup a courier can hand a job back: a platform job is offered again from wave 1 (drivers who
+  already had it are skipped), a vendor job waits for the store to assign someone.
 - **Orders updates.** Delivery calls `Orders\Contracts\VendorOrderFulfilment` inside its own transaction:
   `outForDelivery()` at pickup, `delivered()` with the code, `backToReady()` after a failed delivery. Orders keeps its
   state machine and history; Delivery never writes Orders tables.
@@ -94,8 +102,9 @@ courier, and only until the job ends.
 
 ## 6. Driver app API (token ability `driver:*`)
 
-Sign-in to the driver app is allowed for approved platform drivers and active vendor drivers (a Delivery
-`AppLoginGuard`). Applying is done from the customer app (`POST /driver/applications`, customer token).
+Sign-in to the driver app is allowed for approved (and suspended, read-only) platform drivers and active vendor drivers
+(`Delivery\Services\DriverLoginGuard`, an `AppLoginGuard`). Applying is done from the customer app
+(`POST /driver-application`, customer token); TolBazar reviews it (`/admin/drivers`). Endpoints: `API_DOCUMENTATION.md` §3.5.
 
 Location: `POST /driver/locations` takes up to 50 points; the newest becomes the live position. The app reports about
 every 10 s on a job and every 60 s online and idle (SYSTEM_ARCHITECTURE.md §7).

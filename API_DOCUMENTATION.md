@@ -218,22 +218,39 @@ Errors: `422 CART_EMPTY`, `404 ADDRESS_NOT_FOUND` / `QUOTE_NOT_FOUND`, `422 PAYM
 
 Idempotency (all ⚡ endpoints): the key is 16–64 characters `[A-Za-z0-9_-]`, scoped to the user and route, kept 24 h. The same key and body replays the stored response with `Idempotent-Replayed: true`; a different body is `422 IDEMPOTENCY_KEY_REUSED`; a request still running is `409 IDEMPOTENCY_IN_PROGRESS`; a missing key is `400 IDEMPOTENCY_KEY_REQUIRED`.
 
-### 3.5 Delivery
+### 3.5 Delivery (implemented in Phase 8; design: `DELIVERY_ENGINE.md`)
+C = customer token, D = platform driver, VD = vendor driver (both use the Driver app, ability `driver:*`),
+V = vendor member (ability in brackets), A = admin (permission in brackets).
+
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| POST | `/driver/applications` | C | Apply as platform driver |
-| PUT | `/driver/status` | D | online / offline |
-| POST | `/driver/locations` | D/VD | Batched positions |
-| GET | `/driver/offers` | D | Pending job offers (redacted address) |
-| POST | `/driver/offers/{uuid}/{accept\|reject}` | D | First accept wins (`409 OFFER_TAKEN`) |
-| GET | `/driver/jobs[/{uuid}]` | D/VD | Own active/past jobs only |
-| POST | `/driver/jobs/{uuid}/{arrived-pickup\|picked-up\|arrived-dropoff\|failed}` | D/VD | Progress |
-| POST | `/driver/jobs/{uuid}/deliver` | D/VD | With customer OTP + optional photo |
-| GET | `/driver/earnings?period=day\|month` | D | Earnings & deductions |
-| POST ⚡ | `/driver/payouts` | D | Payout request |
-| GET | `/orders/{uuid}/tracking` | C | Status + courier position (while active) |
+| GET / POST | `/driver-application` | C | My application / apply (again after a rejection). `409 DRIVER_APPLICATION_EXISTS` |
+| POST | `/driver-application/documents` | C | Multipart `type` (national_id, licence, vehicle_registration, photo) + `file` (PDF/JPEG/PNG/WebP, 10 MB) |
+| GET | `/orders/{order}/vendor-orders/{vo}/delivery` | C | Tracking: job status, courier first name + vehicle, position while on the way, **delivery code**, timeline |
+| GET | `/driver/me` | D/VD | Platform profile and the businesses I drive for |
+| POST | `/driver/availability` | D | `{online}`; online needs a fresh position (`409 LOCATION_REQUIRED`) |
+| POST | `/driver/locations` | D/VD | Up to 50 points `{lat,lng,accuracy_m?,recorded_at}` → `202` |
+| GET | `/driver/offers` | D | Pending offers (store, drop-off province, distance, earning, cash to collect; no recipient details) |
+| POST | `/driver/offers/{uuid}/accept` \| `/reject` | D | First accept wins: `409 OFFER_TAKEN`; late: `409 OFFER_EXPIRED`; `409 DRIVER_AT_CAPACITY` |
+| GET | `/driver/jobs[?status=active\|ended]`, `/driver/jobs/{uuid}` | D/VD | Own jobs only (another courier's job is `404`) |
+| POST | `/driver/jobs/{uuid}/arrived-pickup` \| `picked-up` \| `arrived-dropoff` \| `release` | D/VD | Progress; `picked-up` moves the vendor order to `out_for_delivery`; `release` only before pickup |
+| POST | `/driver/jobs/{uuid}/deliver` | D/VD | `{code}` (customer's 6 digits): `422 DELIVERY_CODE_INVALID` with `attempts_left`, `429 DELIVERY_CODE_LOCKED` after 5 |
+| POST | `/driver/jobs/{uuid}/fail` | D/VD | After pickup: `{reason_code, note?}`; the vendor order goes back to `ready` |
+| GET | `/driver/earnings` | D | Pending earnings and totals (payouts in Phase 9) |
+| GET / POST | `/vendor/businesses/{b}/drivers` | V (`orders.fulfil` / `delivery.drivers.manage`) | List / add by mobile number |
+| PATCH | `/vendor/businesses/{b}/drivers/{uuid}` | V (`delivery.drivers.manage`) | Name, vehicle, `active\|inactive` (`409 DRIVER_HAS_ACTIVE_JOB`) |
+| GET | `/vendor/businesses/{b}/delivery-jobs` | V (`orders.view`) | The business's jobs (both modes) |
+| GET | `/vendor/businesses/{b}/orders/{vo}/delivery` | V (`orders.view`) | Job of one vendor order |
+| POST | `/vendor/businesses/{b}/orders/{vo}/delivery/assign` | V (`orders.fulfil`) | Vendor delivery: assign/reassign an own active driver before pickup |
+| POST | `/vendor/businesses/{b}/orders/{vo}/delivery/redispatch` | V (`orders.fulfil`) | Platform delivery: ask for a courier again after a failed delivery |
+| GET / POST / PATCH | `/admin/delivery-zones[/{uuid}]` | A (`delivery.rules`) | Zones as GeoJSON (Multi)Polygon |
+| GET / POST | `/admin/delivery-fee-rules`, `POST …/{uuid}/deactivate` | A (`delivery.rules`) | Platform fee rules (never edited in place) |
+| GET / POST | `/admin/drivers[?status=]`, `/{uuid}`, `/{uuid}/approve\|reject\|suspend\|reinstate`, `/{uuid}/documents/{doc}/review\|file` | A (`drivers.review`) | Driver review |
+| GET / POST | `/admin/delivery-jobs[?escalated=1]`, `/{uuid}/assign` | A (`delivery.dispatch`) | Dispatch queue |
 
-Realtime (Reverb, private channels, token-authorized):
+Every vendor route resolves the business through the caller's membership: another business's driver, order or job is `404`.
+
+Realtime (Reverb, private channels, token-authorized; v1 polls the endpoints above until Reverb is deployed):
 - `vendor-order.{uuid}`: customer and vendor
 - `driver.{uuid}`: offers
 - `auction.{uuid}`: public price ticks

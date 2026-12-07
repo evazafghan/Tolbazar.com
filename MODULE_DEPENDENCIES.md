@@ -31,6 +31,8 @@ flowchart BT
 
 > **As built (Phase 7):** Orders depends on `Cart\Contracts\CartLines` (read and remove ordered lines), `Search\Contracts\OfferListings` (live price, discount and name snapshots), `Inventory\Contracts\StockLedger` (reserve, commit, release, restock), `Identity\Contracts\AddressBook` (address snapshot), `Vendor\Contracts\FulfillmentQuotes` (per-store methods, fees by distance, pickup info) and `VendorTenancy`/`VendorAccess` (vendor routes). It reads no other module's tables and publishes `orders.order_placed`, `orders.vendor_order_placed`, `orders.vendor_order_status_changed` and `orders.vendor_order_completed` through the outbox. Shared adds the `idempotent` middleware.
 
+> **As built (Phase 8):** Delivery depends on `Orders\Contracts\VendorOrderFulfilment` (read delivery orders; move them `ready → out_for_delivery → delivered`, or back to `ready`), `Vendor\Contracts\FulfillmentQuotes` (which it **decorates** to price platform delivery), `VendorTenancy` (vendor routes, store names), `Geography\Contracts\DeliveryZones` / `GeoDirectory`, `Identity\Contracts\UserDirectory` and `AppLoginGuard` (Driver app sign-in). It consumes `orders.vendor_order_status_changed` (open a job at `ready`, end it at `cancelled`) and publishes `delivery.job_created`, `delivery.job_escalated` and `delivery.job_delivered`. Orders does not depend on Delivery.
+
 ## Dependency table
 
 | Module | Depends on (hard) | Listens to events from (soft) | Publishes events consumed by |
@@ -45,7 +47,7 @@ flowchart BT
 | Search | none (read projections) | Catalog, Inventory, Auctions | none |
 | Cart | Search (`OfferListings`), Vendor (`VendorTenancy`) | none | none |
 | Orders | Identity, Catalog, Inventory, Cart | Payments, Delivery | Delivery, Finance, Stars, Ratings, Notifications |
-| Delivery | Orders, Geography, Vendor | Orders (`VendorOrderReady`) | Orders, Finance, Ratings |
+| Delivery | Orders, Geography, Vendor, Identity | Orders (`orders.vendor_order_status_changed`) | Finance, Ratings, Notifications |
 | Payments | Orders (via contract `Payable`) | none | Orders, Auctions, Finance |
 | Finance | Orders, Delivery, Payments | Orders, Delivery, Payments, Auctions, Refunds | none |
 | Auctions | Identity, Notifications, Payments, Delivery | Payments | Finance, Ratings, Notifications |
@@ -75,6 +77,6 @@ This matches the 16-phase roadmap in `DEVELOPMENT_ROADMAP.md`.
 ## Forbidden dependencies (tested)
 
 - `Stars` ↛ `Ratings` and `Ratings` ↛ `Stars` (rule 8)
-- Delivery platform-driver code ↛ vendor-driver models and vice versa, except via the `Courier` contract (rule 9)
+- Platform drivers (`drivers`) and vendor drivers (`vendor_drivers`) are never merged (rule 7): the Driver app resolves a `Delivery\Services\Courier` that holds the caller's platform-driver row and vendor-driver rows side by side; the database trigger keeps each job's courier of the right kind and business
 - No module ↛ another module's `Models\*` (only `Contracts\*`)
 - No module ↛ `Admin`
