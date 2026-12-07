@@ -5,7 +5,9 @@ namespace App\Modules\Finance;
 use App\Modules\Finance\Console\ReconcileCommand;
 use App\Modules\Finance\Contracts\CommissionRates;
 use App\Modules\Finance\Contracts\CourierBalances;
+use App\Modules\Finance\Contracts\SellerBalances;
 use App\Modules\Finance\Services\LedgerCourierBalances;
+use App\Modules\Finance\Services\LedgerSellerBalances;
 use App\Modules\Finance\Services\Postings;
 use App\Modules\Finance\Services\RuleCommissionRates;
 use App\Modules\Shared\Outbox\IdempotentConsumer;
@@ -20,6 +22,7 @@ final class FinanceServiceProvider extends ServiceProvider
     {
         $this->app->scoped(CommissionRates::class, RuleCommissionRates::class);
         $this->app->scoped(CourierBalances::class, LedgerCourierBalances::class);
+        $this->app->scoped(SellerBalances::class, LedgerSellerBalances::class);
     }
 
     public function boot(): void
@@ -40,5 +43,6 @@ final class FinanceServiceProvider extends ServiceProvider
         $consume('orders.vendor_order_completed', 'finance.settlement', 'settlement');
         $consume('orders.refund_approved', 'finance.refund_approved', 'refundApproved');
         $consume('orders.refund_paid', 'finance.refund_paid', 'refundPaid');
+        $consume('auctions.transaction_completed', 'finance.auction_commission', 'auctionCommission');
     }
 }

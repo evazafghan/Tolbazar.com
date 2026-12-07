@@ -288,17 +288,38 @@ No payment provider is contracted, so `POST /payments` and provider webhooks are
 
 Deferred until a provider is contracted: `POST /payments`, `POST /webhooks/payments/{provider}`.
 
-### 3.7 Auctions (C2C)
+### 3.7 Auctions (C2C) (implemented in Phase 10, cash only; design: `AUCTION_ENGINE.md`)
+P = public (a customer token is optional and adds `viewer`); C = customer; M = admin with `auctions.moderate`
+(admin_super, admin_ops, admin_moderator). Drafts, auctions in review and rejected ones are 404 to everyone but their
+seller; another seller's auction or a transaction of other people is 404.
+
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET | `/auctions?filter[status]=live` | P | Browse |
-| GET | `/auctions/{uuid}`, `/auctions/{uuid}/bids` | P | Detail, bid history (bidder names masked) |
-| POST/PATCH | `/me/auctions[/{uuid}]` | C (verified seller) | Create draft / edit before live |
-| POST | `/me/auctions/{uuid}/submit` | C | Send to moderation |
-| POST ⚡ | `/auctions/{uuid}/bids` | C | Place bid → `201` or `409 AUCTION_CLOSED` / `422 BID_BELOW_MINIMUM` / `403 SELF_BID` |
-| PUT/DELETE | `/me/watchlist/auctions/{uuid}` | C | Watchlist |
-| GET | `/me/auction-transactions` | C | Won/sold |
-| POST | `/me/auction-transactions/{uuid}/{confirm-received\|dispute}` | C | Completion / dispute |
+| GET | `/auctions?status=live\|scheduled\|ended&category=&province=&seller=&q=&sort=&page=` | P | Browse (24 per page, `meta`); sort `ending_soon`, `newest`, `price_asc`, `price_desc`, `most_bids` |
+| GET | `/auctions/{uuid}`, `/auctions/{uuid}/bids` | P | Detail; bid history with bidders masked as "Bidder N" (`is_you` for the viewer). The reserve amount is never shown, only `has_reserve` / `met` |
+| GET | `/sellers/{uuid}` | P | Seller profile, live auctions, completed sales |
+| GET / PUT | `/me/seller-profile` | C | Seller profile (display name, province, bio); needs a verified phone (`403 PHONE_NOT_VERIFIED`) |
+| GET / POST | `/me/auctions[?status=]` | C | Own auctions / create a draft (`403 SELLER_PROFILE_REQUIRED`, `SELLER_SUSPENDED`) |
+| GET / PATCH | `/me/auctions/{uuid}` | C | Detail with reserve amount / edit a draft (`409 AUCTION_STATUS_CONFLICT` otherwise) |
+| POST / DELETE | `/me/auctions/{uuid}/images[/{image}]` | C | Photos of a draft (multipart `image`, up to `auctions.max_images`) |
+| POST | `/me/auctions/{uuid}/submit` | C | To review: `422 AUCTION_IMAGE_REQUIRED`, `AUCTION_DURATION_INVALID`; `409 SELLER_AUCTION_LIMIT`, `SELLER_COMMISSION_OWED` (with `owed`) |
+| POST | `/me/auctions/{uuid}/cancel` | C | Only without bids (`409 AUCTION_HAS_BIDS`) |
+| POST ⚡ | `/auctions/{uuid}/bids` `{amount}` | C | `201`; `409 AUCTION_CLOSED`, `ALREADY_HIGHEST_BIDDER`; `422 BID_BELOW_MINIMUM` (with `minimum`), `BID_TOO_HIGH` (with `maximum`); `403 SELF_BID`, `PHONE_NOT_VERIFIED`, `ACCOUNT_NOT_ACTIVE`. 60 per minute |
+| GET / PUT / DELETE | `/me/watchlist/auctions[/{uuid}]` | C | Watchlist |
+| GET | `/me/auction-bids` | C | Auctions the caller bid on, with `my_highest_bid` and `viewer.is_leading` |
+| GET | `/me/auction-transactions[?role=buyer\|seller]`, `/me/auction-transactions/{uuid}` | C | Won and sold auctions; the other party's name and phone; commission for the seller |
+| POST | `/me/auction-transactions/{uuid}/handed-over` `{method: pickup\|seller_delivery}` | C seller | `422 FULFILLMENT_NOT_OFFERED`, `409 ALREADY_HANDED_OVER` |
+| POST | `/me/auction-transactions/{uuid}/confirm-received` | C buyer | Completes the sale (commission is charged) |
+| POST | `/me/auction-transactions/{uuid}/no-show` | C seller | After `payment_due_at` (`409 PAYMENT_NOT_YET_DUE`) → `payment_failed` |
+| POST | `/me/auction-transactions/{uuid}/dispute` `{reason, description}` | C buyer | One dispute while awaiting fulfilment → `disputed` |
+| GET | `/admin/auctions?status=`, `/admin/auctions/{uuid}` | M | Review queue (default `pending_review`); detail with reserve and flagged bids |
+| POST | `/admin/auctions/{uuid}/approve`, `/reject {reason}`, `/cancel {reason}` | M | Moderation; cancel only without bids |
+| POST | `/admin/auction-sellers/{uuid}/suspend {reason}`, `/reinstate` | M | Seller suspension stops new listings |
+| GET / POST | `/admin/auction-disputes[?status=]`, `/admin/auction-disputes/{tx}/resolve {outcome: buyer\|seller, resolution}` | M | Seller → completed (commission charged); buyer → refunded |
+| GET | `/admin/auction-bids/flagged` | M | Bids with shill-bidding signals (`shared_ip`, `shared_session_ip`, `new_account`) |
+| GET / POST ⚡ | `/admin/finance/seller-commission-payments` `{seller_uuid, amount, note}` | A `finance.view` / `finance.operate` | Commission paid by a seller at the office (≤ owed, `422 AMOUNT_EXCEEDS_BALANCE`) |
+
+`/admin/finance/commission-rules` takes `stream: product|auction`; auction rules are `global` or `category` only.
 
 ### 3.8 Stars (loyalty)
 | Method | Path | Who | Purpose |

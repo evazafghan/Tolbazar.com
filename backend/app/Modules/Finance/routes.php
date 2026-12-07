@@ -14,6 +14,7 @@ Route::middleware(['authenticated', 'abilities:admin:*'])->prefix('admin/finance
         Route::get('commission-gaps', [AdminFinanceController::class, 'commissionGaps'])->name('commission-gaps');
         Route::get('cod-remittances', [AdminFinanceController::class, 'remittances'])->name('remittances');
         Route::get('driver-payouts', [AdminFinanceController::class, 'driverPayouts'])->name('driver-payouts');
+        Route::get('seller-commission-payments', [AdminFinanceController::class, 'sellerCommissionPayments'])->name('seller-commission-payments');
         Route::get('vendor-payouts', [AdminFinanceController::class, 'vendorPayouts'])->name('vendor-payouts');
         Route::get('reconciliations', [AdminFinanceController::class, 'reconciliations'])->name('reconciliations');
         Route::get('commission-rules', [CommissionRuleController::class, 'index'])->name('rules.index');
@@ -21,6 +22,7 @@ Route::middleware(['authenticated', 'abilities:admin:*'])->prefix('admin/finance
     Route::middleware('permission:finance.operate')->group(function () {
         Route::post('journal/{entry}/reverse', [AdminFinanceController::class, 'reverse'])->middleware('idempotent')->name('reverse');
         Route::post('cod-remittances', [AdminFinanceController::class, 'remit'])->middleware('idempotent')->name('remit');
+        Route::post('seller-commission-payments', [AdminFinanceController::class, 'recordSellerCommissionPayment'])->middleware('idempotent')->name('seller-commission-payments.store');
         Route::post('driver-payouts', [AdminFinanceController::class, 'createDriverPayout'])->middleware('idempotent')->name('driver-payouts.store');
         Route::post('driver-payouts/{payout}/pay', [AdminFinanceController::class, 'payDriverPayout'])->middleware('idempotent')->name('driver-payouts.pay');
         Route::post('driver-payouts/{payout}/reject', [AdminFinanceController::class, 'rejectDriverPayout'])->name('driver-payouts.reject');

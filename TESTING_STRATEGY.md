@@ -50,7 +50,12 @@ The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Sta
 | 20. Financial records balanced | 9 | `tests/Feature/Finance/FinanceTest.php` ✅ (every posting from delivery to payouts; trial balance 0; reconciliation; the database refuses changed, deleted and unbalanced entries) |
 | 21. Refunds and reversals auditable | 9 | `tests/Feature/Finance/FinanceTest.php` ✅ (two-admin refund approval, cash paid back, reversal once only, audit records) |
 | 22. Unauthorized access blocked (finance) | 9 | `tests/Feature/Finance/FinanceTest.php` ✅: admin permissions, vendor finance routes 404 across businesses, role checks |
-| 10–19 | 10–12 | not yet implemented |
+| 10. Customer creates auction | 10 | `tests/Feature/Auctions/AuctionTest.php` ✅ (profile → draft → photo → submit → moderation → live; drafts and rejected auctions 404) |
+| 11. Another customer places valid bid | 10 | `tests/Feature/Auctions/AuctionTest.php` ✅ (minimum, increment, self-bid, ceiling, already leading, idempotent replay, masked history) |
+| 12. Concurrent bids handled safely | 10 | `tests/Concurrency/ConcurrentBidTest.php` ✅ (two processes bid the same amount; one accepted, the other `BID_BELOW_MINIMUM` after waiting on the row lock) |
+| 13. Auction closes, winner correct | 10 | `tests/Feature/Auctions/AuctionTest.php` ✅ (won / below reserve / no bids, rerun is a no-op, anti-sniping extension and limit) |
+| 22. Unauthorized access blocked (auctions) | 10 | `tests/Feature/Auctions/AuctionTest.php` ✅: other sellers' auctions and other people's transactions 404, moderation and finance permissions |
+| 14–19 | 11–12 | not yet implemented |
 
 ## 4. Running tests
 

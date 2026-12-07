@@ -83,6 +83,26 @@ final class Postings
         ], 'Refund handed to the customer', (int) ($p['actor_id'] ?? 0) ?: null, currency: $p['currency']);
     }
 
+    /**
+     * A won auction completed (buyer has the item, seller has the cash): the seller owes the
+     * commission snapshotted at closure (AUCTION_ENGINE.md §5).
+     */
+    public function auctionCommission(array $p): void
+    {
+        $tx = $p['transaction_uuid'];
+        $amount = (int) $p['commission'];
+        $entryId = null;
+        if ($amount > 0) {
+            $entryId = (int) $this->ledger->post('auction_commission', 'auction_transaction', $tx, 'auction_commission:'.$tx, [
+                [Account::sellerCommissionReceivable((int) $p['seller_id']), $amount, 0],
+                [Account::commissionRevenue('auction'), 0, $amount],
+            ], 'Commission on a completed auction', currency: $p['currency'])->id;
+        }
+        DB::statement('INSERT INTO commission_transactions (source_type, source_uuid, stream, business_id, rule_missing, base_amount, amount, currency, journal_entry_id)
+                       VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?) ON CONFLICT (source_type, source_uuid, stream) DO NOTHING',
+            ['auction_transaction', $tx, 'auction', $p['commission_rule_id'] === null, (int) $p['hammer'], $amount, $p['currency'], $entryId]);
+    }
+
     private function commission(string $voUuid, string $stream, ?int $business, int $base, int $amount, string $currency, ?int $entryId, bool $ruleMissing): void
     {
         DB::statement('INSERT INTO commission_transactions (source_type, source_uuid, stream, business_id, rule_missing, base_amount, amount, currency, journal_entry_id)

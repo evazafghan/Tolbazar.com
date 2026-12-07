@@ -96,6 +96,29 @@ return [
 
     // Checkout and orders (Phase 7). Operational timings only: prices, fees and commission
     // always come from the database.
+    // C2C auctions (Phase 10, AUCTION_ENGINE.md). Copied onto each auction when it is created.
+    'auctions' => [
+        'snipe_window_seconds' => (int) env('AUCTION_SNIPE_WINDOW', 120),
+        'snipe_extension_seconds' => (int) env('AUCTION_SNIPE_EXTENSION', 120),
+        'max_extensions' => (int) env('AUCTION_MAX_EXTENSIONS', 10),
+        'min_duration_hours' => (int) env('AUCTION_MIN_DURATION_HOURS', 1),
+        'max_duration_days' => (int) env('AUCTION_MAX_DURATION_DAYS', 14),
+        // A bid above this multiple of the current (or starting) price is refused as a likely typo.
+        'max_bid_multiple' => (int) env('AUCTION_MAX_BID_MULTIPLE', 10),
+        'max_images' => 8,
+        'max_live_per_seller' => (int) env('AUCTION_MAX_LIVE_PER_SELLER', 20),
+        // Cash at handover: the buyer has this long to pay and collect before the seller may report a no-show.
+        'payment_due_days' => (int) env('AUCTION_PAYMENT_DUE_DAYS', 3),
+        // After the seller marks the item handed over, it completes this long later unless the buyer disputes.
+        'auto_complete_days' => (int) env('AUCTION_AUTO_COMPLETE_DAYS', 7),
+        // Unpaid auction commission (minor units) above which a seller cannot submit new auctions.
+        'max_commission_owed' => (int) env('AUCTION_MAX_COMMISSION_OWED', 0),
+        // Bids from accounts younger than this are flagged for moderators (shill-bidding signal).
+        'new_account_flag_hours' => (int) env('AUCTION_NEW_ACCOUNT_FLAG_HOURS', 24),
+        // How far back the seller's sign-in IPs are compared with a bidder's (shill-bidding signal).
+        'shared_ip_lookback_days' => 30,
+    ],
+
     'orders' => [
         // A checkout quote can be placed for this long; after that the customer re-quotes.
         'quote_ttl_minutes' => (int) env('ORDER_QUOTE_TTL', 15),

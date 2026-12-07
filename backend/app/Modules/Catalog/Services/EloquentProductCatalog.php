@@ -78,6 +78,13 @@ final class EloquentProductCatalog implements ProductCatalog
         return array_values(array_unique($out));
     }
 
+    public function categorySummary(int $categoryId): ?array
+    {
+        $c = Category::query()->find($categoryId);
+
+        return $c ? ['uuid' => $c->uuid, 'slug' => $c->slug, 'name' => (array) $c->name, 'is_active' => (bool) $c->is_active] : null;
+    }
+
     public function publicUuid(string $type, int $id): ?string
     {
         $model = match ($type) {

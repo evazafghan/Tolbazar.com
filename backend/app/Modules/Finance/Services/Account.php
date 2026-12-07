@@ -47,6 +47,12 @@ final readonly class Account
         return new self("customer:$userId:refund_payable", 'liability', 'customer', $userId);
     }
 
+    /** Auction commission a C2C seller owes TolBazar (AUCTION_ENGINE.md §5). */
+    public static function sellerCommissionReceivable(int $userId): self
+    {
+        return new self("customer:$userId:commission_receivable", 'asset', 'customer', $userId);
+    }
+
     public static function commissionRevenue(string $stream): self
     {
         return new self("revenue:commission:$stream", 'revenue', 'platform', null);

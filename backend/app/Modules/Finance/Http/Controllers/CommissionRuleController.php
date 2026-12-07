@@ -28,16 +28,22 @@ final class CommissionRuleController
 
     public function index(Request $request): JsonResponse
     {
-        $data = $request->validate(['status' => ['sometimes', Rule::in(['pending', 'active', 'rejected', 'retired'])]]);
+        $data = $request->validate([
+            'status' => ['sometimes', Rule::in(['pending', 'active', 'rejected', 'retired'])],
+            'stream' => ['sometimes', Rule::in(['product', 'auction'])],
+        ]);
 
         return response()->json(['data' => DB::table('commission_rules')->when($data['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
+            ->when($data['stream'] ?? null, fn ($q, $s) => $q->where('stream', $s))
             ->orderByDesc('id')->limit(200)->get()->map(fn ($r) => $this->present->rule($r))->all()]);
     }
 
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'scope' => ['required', Rule::in(['global', 'category', 'business'])],
+            'stream' => ['sometimes', Rule::in(['product', 'auction'])],
+            // Auction sellers are individuals: auction rules are global or per category.
+            'scope' => ['required', Rule::in(($request->input('stream') === 'auction') ? ['global', 'category'] : ['global', 'category', 'business'])],
             'scope_uuid' => ['required_unless:scope,global', 'prohibited_if:scope,global', 'uuid'],
             'rate_bps' => ['required', 'integer', 'between:0,10000'],
             'priority' => ['sometimes', 'integer', 'between:-1000,1000'],
@@ -59,7 +65,7 @@ final class CommissionRuleController
         }
         $uuid = (string) Str::uuid7();
         DB::table('commission_rules')->insert([
-            'uuid' => $uuid, 'scope' => $data['scope'], 'scope_id' => $scopeId, 'rate_bps' => $data['rate_bps'],
+            'uuid' => $uuid, 'stream' => $data['stream'] ?? 'product', 'scope' => $data['scope'], 'scope_id' => $scopeId, 'rate_bps' => $data['rate_bps'],
             'priority' => $data['priority'] ?? 0, 'valid_from' => $from, 'valid_to' => $data['valid_to'] ?? null,
             'note' => $data['note'], 'proposed_by' => $request->user()->getAuthIdentifier(),
         ]);

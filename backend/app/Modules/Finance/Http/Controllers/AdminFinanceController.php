@@ -7,6 +7,8 @@ use App\Modules\Finance\Services\Account;
 use App\Modules\Finance\Services\CashOperations;
 use App\Modules\Finance\Services\FinancePresenter;
 use App\Modules\Finance\Services\Ledger;
+use App\Modules\Identity\Contracts\UserDirectory;
+use App\Modules\Identity\Contracts\UserSummary;
 use App\Modules\Shared\Audit\Audit;
 use App\Modules\Shared\Errors\ProblemException;
 use App\Modules\Vendor\Contracts\VendorTenancy;
@@ -25,6 +27,7 @@ final class AdminFinanceController
         private readonly FinancePresenter $present,
         private readonly PlatformCouriers $couriers,
         private readonly VendorTenancy $tenancy,
+        private readonly UserDirectory $users,
     ) {}
 
     public function journal(Request $request): JsonResponse
@@ -93,7 +96,9 @@ final class AdminFinanceController
         $rows = DB::table('commission_transactions')->where('rule_missing', true)->orderByDesc('id')->limit(100)->get();
 
         return response()->json(['data' => $rows->map(fn ($t) => [
-            'vendor_order_uuid' => $t->source_uuid,
+            'stream' => $t->stream,
+            'source' => ['type' => $t->source_type, 'uuid' => $t->source_uuid],
+            'vendor_order_uuid' => $t->source_type === 'vendor_order' ? $t->source_uuid : null,
             'business' => $t->business_id ? $this->businessRef((int) $t->business_id) : null,
             'base' => FinancePresenter::money($t->base_amount, $t->currency),
             'created_at' => FinancePresenter::iso($t->created_at),
@@ -116,6 +121,38 @@ final class AdminFinanceController
         $r = $this->cash->remit($this->driverId($data['driver_uuid']), (int) $data['amount'], $this->admin($request), $data['note'] ?? null);
 
         return response()->json(['data' => $this->present->remittance($r)], 201);
+    }
+
+    public function sellerCommissionPayments(): JsonResponse
+    {
+        $rows = DB::table('seller_commission_payments')->orderByDesc('id')->limit(100)->get();
+        $users = $this->users->findMany($rows->pluck('seller_id')->map(fn ($v) => (int) $v)->unique()->values()->all());
+
+        return response()->json(['data' => $rows->map(fn ($p) => $this->sellerPayment($p, $users[(int) $p->seller_id] ?? null))->all()]);
+    }
+
+    /** A C2C seller hands in cash for the auction commission they owe (AUCTION_ENGINE.md §5). */
+    public function recordSellerCommissionPayment(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'seller_uuid' => ['required', 'uuid'],
+            'amount' => ['required', 'integer', 'min:1'],
+            'note' => ['sometimes', 'nullable', 'string', 'max:500'],
+        ]);
+        $seller = $this->users->findByUuid($data['seller_uuid']) ?? throw ProblemException::make(404, 'NOT_FOUND');
+        $p = $this->cash->sellerCommissionPayment($seller->id, (int) $data['amount'], $this->admin($request), $data['note'] ?? null);
+
+        return response()->json(['data' => $this->sellerPayment($p, $seller)], 201);
+    }
+
+    private function sellerPayment(object $p, ?UserSummary $seller): array
+    {
+        return [
+            'uuid' => $p->uuid, 'seller' => $seller ? ['uuid' => $seller->uuid, 'name' => $seller->name] : null,
+            'amount' => FinancePresenter::money($p->amount, $p->currency), 'note' => $p->note,
+            'journal_entry' => DB::table('journal_entries')->where('id', $p->journal_entry_id)->value('uuid'),
+            'created_at' => FinancePresenter::iso($p->created_at),
+        ];
     }
 
     public function driverPayouts(Request $request): JsonResponse

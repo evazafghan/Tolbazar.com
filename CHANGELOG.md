@@ -4,6 +4,18 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 10 (C2C auctions, cash only)
+- Auctions module: seller profiles, drafts with photos, submission and moderation (approve, reject, cancel), scheduled start, browse and search, watchlist, bid history with masked bidders.
+- Bidding in one transaction with the auction row locked and the database clock: minimum and increment, self-bid refused (also by a trigger), typo ceiling, idempotent bids, anti-sniping extensions up to a limit, shill-bidding flags for moderators.
+- Closure (`auctions:close-due`, every minute, `SKIP LOCKED`): won with a transaction, or unsold below the reserve or without bids; `auctions:start-due` and `auctions:complete-due`.
+- Cash at handover: seller marks handed over, buyer confirms (or auto-completion after `auctions.auto_complete_days`), buyer no-show after the payment due date, one dispute per sale decided by a moderator.
+- Auction commission: `commission_rules.stream = auction`, snapshot at closure, charged on completion to the seller's receivable; office payments (`/admin/finance/seller-commission-payments`); owed commission blocks new listings.
+- Contracts `Identity\AccountSignals`, `UserDirectory::findByUuid`, `ProductCatalog::categorySummary`, `Finance\SellerBalances`, `CommissionRates::forAuction`; permission `auctions.moderate`.
+- Tests: scenarios 10–13 including a two-process concurrent-bid test (280 backend tests).
+
+### Fixed
+- Commission rules are matched against the database wall clock, so a rule approved moments earlier applies within the same request transaction (an intermittent failure in the scenario 20 test).
+
 ### Added — Phase 9 (Payments & finance, cash only)
 - Finance module: double-entry ledger (balanced and append-only, enforced by the database), account balances, postings from `delivery.job_delivered`, `orders.vendor_order_completed`, `orders.refund_approved` and `orders.refund_paid`, reversal entries.
 - Commission rules (business / category / global, priority, validity) with two-admin approval; per-item snapshot at order placement; commission charged at completion; commission gaps list.

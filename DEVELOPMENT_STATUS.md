@@ -1,7 +1,8 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-07
-**Current phase:** Phase 9, Payments & finance: **BUILT, awaiting owner review** (§P9), **cash only** (no payment provider contracted). Design: `FINANCE_ENGINE.md`.
+**Current phase:** Phase 10, C2C auctions (cash only): backend **BUILT, AWAITING OWNER REVIEW** (§P10). Design: `AUCTION_ENGINE.md`.
+**Phase 9:** Payments & finance (cash only): **APPROVED** 2026-12-07 (§P9; PR #4 merged); pilot commission rates and the refund threshold stay open
 **Phase 8:** Three-model delivery: **APPROVED** 2026-12-07 (§P8), dispatch settings kept as built; pilot fees and the map tile provider still open
 **Phase 7:** Multi-vendor orders: **APPROVED** 2026-12-07 (§P7; PR #3 merged), accepting 30 min to accept, 72 h return window and cash on delivery only
 **Phase 6:** Customer web & mobile: **APPROVED** 2026-12-05 (§P6)
@@ -21,7 +22,7 @@
 | Reference DDL for integrity-critical tables | ✅ written and **executed** on PostgreSQL 16.15 |
 | Schema validation harness | ✅ 54/54 checks pass (see §4) |
 | Brand references stored in repo | ✅ `docs/brand/references/` |
-| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders, Phase 8 delivery, Phase 9 finance (cash only); **267 tests, 266 pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P9, §P8, §P7, §P6, §P5, §P4, §P3). Not deployed |
+| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders, Phase 8 delivery, Phase 9 finance (cash only), Phase 10 auctions (cash only); **280 tests, 279 pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P10, §P9, §P8, §P7, §P6, §P5, §P4, §P3). Not deployed |
 | Next.js apps | 🟡 customer website built and tested locally (Phase 6 browse and cart, Phase 7 checkout and orders, Phase 8 delivery tracking; see §P8, §P7, §P6); vendor/admin not started (Phase 13) |
 | Flutter apps | 🟡 customer app (browse, cart, checkout, orders, delivery tracking), **Driver app** (Phase 8) and design-system package built and tested (see §P8, §P7, §P6); vendor app later (Phase 13). No store build yet (no signing keys) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
@@ -30,9 +31,54 @@
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
 
+## P10. Phase 10 progress report: C2C auctions (cash only)
+
+**Status: backend built and tested, awaiting owner review.** Customers can sell items by auction to other customers: a
+seller profile, a draft with photos, moderation, live bidding with anti-sniping, closure with the right winner, and cash
+at handover between the two people. TolBazar earns a commission on completed sales, which the seller pays at the office.
+Design: `AUCTION_ENGINE.md`; tables `DATABASE_SCHEMA.md` §9; endpoints `API_DOCUMENTATION.md` §3.7. Not deployed.
+
+### What was built
+| Area | What exists |
+|---|---|
+| Selling | Seller profile (verified phone required), drafts with up to 8 photos, submit to review (photo, duration 1 h–14 days, at most 20 open auctions per seller), cancel only without bids. Moderators approve (live now, or scheduled), reject with a reason, cancel, suspend and reinstate sellers |
+| Bidding | One transaction with the auction row locked and the **database clock** (ADR-08): first bid ≥ starting price, then current + increment; the seller cannot bid (also a database trigger); a typo ceiling of 10 × current; no outbidding yourself; idempotent by `Idempotency-Key`. Bids are append-only |
+| Anti-sniping | A bid in the last 2 minutes extends the end by 2 minutes, at most 10 times (settings copied onto each auction) |
+| Closure | `auctions:close-due` every minute, one auction per transaction, `SKIP LOCKED`, rerun-safe. Highest bid ≥ reserve (or starting price) → `won` and one sale; otherwise `unsold`. The reserve amount is never shown to bidders |
+| Cash at handover | The seller marks it handed over (pickup or seller delivery); the buyer confirms receipt, or it completes 7 days after handover. After 3 days without a handover the seller can report a no-show. The buyer can open one dispute; a moderator decides for the seller (completed) or the buyer (refunded) |
+| Commission | Auction rules in `commission_rules` (stream `auction`, global or category, two-admin approval as in Phase 9). Rate snapshotted at closure, **charged at completion** to the seller's receivable; the seller pays at the office (finance records it, never more than owed). A seller who owes commission cannot submit new auctions |
+| Privacy and fraud signals | Bidders shown as "Bidder N"; phone numbers only to the buyer and seller of a won auction. Bids from a new account or sharing an IP with the seller are **flagged** for moderators, never refused |
+| Schedules | `auctions:start-due` and `auctions:close-due` every minute, `auctions:complete-due` hourly |
+
+### Test results (2026-12-07)
+- Backend: **280 tests; 279 passed, 1 skipped** (the opt-in real-Meilisearch test). New: 12 in `tests/Feature/Auctions/AuctionTest.php` (scenarios 10, 11, 13; anti-sniping and its limit; cancellation rules; commission charged, blocking and office payment; no-show and disputes; auto-completion; scheduled start; flags; seller suspension; tenancy and permission checks) and `tests/Concurrency/ConcurrentBidTest.php` (scenario 12: two processes bid the same amount; one is accepted, the other waits on the lock and is refused against the new minimum). Pint passes. OpenAPI re-exported (30 auction paths) and web API types regenerated; web typecheck passes.
+- No customer screens yet for auctions (see below).
+
+**Found while building:** commission rules were compared with PostgreSQL `now()` (the transaction's start) while their start time came from the application clock, so a rule approved a moment earlier could be ignored inside the same transaction. This made the scenario 20 test fail intermittently; rules are now matched against the database wall clock.
+
+### Decisions and deviations (please review)
+1. **Cash only, no escrow** (owner, 2026-12-07): the buyer pays the seller at handover; TolBazar holds no money. Deposits and online payment wait for a provider.
+2. **No TolBazar-driver delivery for auctions yet**: pickup or seller delivery only (needs store-less pickups in Delivery).
+3. **Commission is charged at completion** and owed by the seller (not netted, since TolBazar never holds the sale money). Default limit of owed commission before blocking: 0 AFN (`AUCTION_MAX_COMMISSION_OWED`).
+4. If the planned start passes while an auction waits for review, approval **starts it now and keeps the planned duration** (instead of rejecting it).
+5. Shill-bidding signals only flag bids; moderators decide.
+6. Browse uses PostgreSQL, not Meilisearch; clients poll instead of realtime updates.
+7. Defaults (all in `config/tolbazar.php` → `auctions`): 2-minute anti-sniping window and extension, 10 extensions, 1 h–14 day duration, 8 photos, 20 open auctions per seller, 3 days to pay, 7 days to auto-complete.
+
+### Not built yet in this phase
+- **Customer web and app auction screens** (browse, detail, bid, sell, my auctions). Earlier phases added screens after the backend; I can build them next if you want them in Phase 10.
+- Moderator screens come with the admin dashboard (Phase 13); the APIs exist now.
+
+### Needs the project owner
+1. **Auction commission rate** for the pilot (none until finance staff create and approve a rule; sales then complete with 0 commission and show under commission gaps).
+2. Confirm the defaults in decision 7 and the 0 AFN owed-commission limit.
+3. Whether to build the **customer auction screens** in this phase.
+4. **Native-speaker review** of the new Pashto and Dari error text.
+5. Review the results above and **approve Phase 10** (or request changes) before Phase 11 (Stars & rewards).
+
 ## P9. Phase 9 progress report: Payments & finance (cash only)
 
-**Status: built, awaiting owner review.** Every cash movement on TolBazar is now a balanced, append-only journal entry:
+**Status: approved 2026-12-07** (PR #4 merged). Every cash movement on TolBazar is now a balanced, append-only journal entry:
 cash collected by TolBazar drivers, sales settled to stores, sales commission, refunds, driver cash hand-ins and payouts to
 drivers and stores. There is **no online payment**: no provider is contracted, so no provider code, webhooks or `payments`
 table exist. Design: `FINANCE_ENGINE.md`; tables `DATABASE_SCHEMA.md` §12; endpoints `API_DOCUMENTATION.md` §3.6. Not deployed.
@@ -602,3 +648,5 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 | 8 (start) | Same approval; maps provider: OpenStreetMap (owner's choice, per ADR-12) | 2026-12-07 |
 | 8 | Project owner (chat: "Approve, start Phase 9 (cash only)"), keeping the §P8 dispatch defaults; pilot zones/fees and the tile provider stay open | 2026-12-07 |
 | 9 (start) | Same approval: build Phase 9 without a payment provider (cash on delivery and pickup only) | 2026-12-07 |
+| 9 | Project owner (chat: "Approve, start Phase 10"; PR #4 merged), keeping pilot commission rates and the 5 000 AFN refund threshold open | 2026-12-07 |
+| 10 (start) | Same approval | 2026-12-07 |

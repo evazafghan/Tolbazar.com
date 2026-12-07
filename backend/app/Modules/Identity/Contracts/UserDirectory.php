@@ -7,6 +7,8 @@ interface UserDirectory
 {
     public function find(int $id): ?UserSummary;
 
+    public function findByUuid(string $uuid): ?UserSummary;
+
     /** @param list<int> $ids  @return array<int, UserSummary> keyed by id */
     public function findMany(array $ids): array;
 

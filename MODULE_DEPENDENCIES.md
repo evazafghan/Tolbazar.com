@@ -35,6 +35,8 @@ flowchart BT
 
 > **As built (Phase 9, cash only):** Finance depends on `Catalog\Contracts\ProductCatalog` (product categories and the category path for commission rules), `Delivery\Contracts\PlatformCouriers` (driver ids and names, cash on the day's delivered jobs) and `VendorTenancy` (vendor routes, business names and ids). It consumes `delivery.job_delivered`, `orders.vendor_order_completed`, `orders.refund_approved` and `orders.refund_paid` and posts journal entries; it never writes other modules' tables. Orders depends on `Finance\Contracts\CommissionRates` (the per-item snapshot at placement) and keeps refund decisions in its own `refunds` table; Delivery depends on `Finance\Contracts\CourierBalances` for the driver's balance. There is no Payments module yet.
 
+> **As built (Phase 10, cash only):** Auctions depends on `Identity\Contracts\UserDirectory` (bidder status and phone, contact details for the two parties), `Identity\Contracts\AccountSignals` (device sessions and account age for shill-bidding flags), `Catalog\Contracts\ProductCatalog` (categories), `Geography\Contracts\GeoDirectory` (provinces) and `Finance\Contracts\CommissionRates::forAuction` (snapshot at closure) and `SellerBalances` (commission owed blocks new listings). It emits `auctions.live`, `auctions.cancelled`, `auctions.bid_placed`, `auctions.outbid`, `auctions.closed`, `auctions.transaction_completed`, `auctions.transaction_failed` and `auctions.transaction_refunded`; Finance consumes `auctions.transaction_completed` and posts the commission. No Payments or Delivery dependency yet (cash at handover, seller delivery or pickup).
+
 ## Dependency table
 
 | Module | Depends on (hard) | Listens to events from (soft) | Publishes events consumed by |
