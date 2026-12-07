@@ -3,10 +3,11 @@ import { formatDate, formatNumber, pickMessages } from '@tolbazar/i18n';
 import { StatusBadge } from '@tolbazar/ui';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
+import { DeliveryTracking } from '@/components/DeliveryTracking';
 import { VendorOrderActions } from '@/components/VendorOrderActions';
 import { sessionApi } from '@/lib/api';
 import { href, routeT } from '@/lib/locale';
-import { statusTone } from '@/lib/orders';
+import { statusTone, TRACKABLE_STATUSES } from '@/lib/orders';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,6 +35,15 @@ export default async function OrderPage({
     throw e;
   });
   const actionMessages = pickMessages(locale, ['orders', 'error']);
+  const trackingMessages = pickMessages(locale, ['tracking']);
+  // Delivery tracking for parts that a courier brings (failures just hide the panel).
+  const tracked = await Promise.all(
+    order.vendor_orders.map((vo) =>
+      vo.fulfillment_method !== 'pickup' && TRACKABLE_STATUSES.includes(vo.status)
+        ? api.tracking(order.uuid, vo.uuid).catch(() => null)
+        : null,
+    ),
+  );
   const dateTime = { dateStyle: 'medium', timeStyle: 'short' } as const;
 
   return (
@@ -55,7 +65,7 @@ export default async function OrderPage({
         </span>
       </header>
 
-      {order.vendor_orders.map((vo) => (
+      {order.vendor_orders.map((vo, index) => (
         <section key={vo.uuid} data-testid="vendor-order" aria-labelledby={`vo-${vo.uuid}`} className="grid gap-3 rounded-lg bg-surface p-4 shadow-card">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id={`vo-${vo.uuid}`} className="text-md font-bold">
@@ -104,6 +114,10 @@ export default async function OrderPage({
                 </a>
               ) : null}
             </div>
+          ) : null}
+
+          {tracked[index] ? (
+            <DeliveryTracking locale={locale} order={order.uuid} vendorOrder={vo.uuid} initial={tracked[index]} messages={trackingMessages} />
           ) : null}
 
           {vo.refunds.map((r) => (

@@ -1,0 +1,223 @@
+{
+  "@@locale": "en",
+  "lang_ps": "پښتو",
+  "lang_fa": "دری",
+  "lang_en": "English",
+  "lang_label": "Language",
+  "common_seeAll": "See all",
+  "common_retry": "Try again",
+  "common_loading": "Loading…",
+  "common_back": "Back",
+  "common_close": "Close",
+  "common_previous": "Previous",
+  "common_next": "Next",
+  "common_pageOf": "Page {page} of {pages}",
+  "@common_pageOf": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "common_demoImage": "Placeholder image",
+  "auth_signIn": "Sign in",
+  "auth_signOut": "Sign out",
+  "auth_phone": "Mobile number",
+  "auth_phoneHint": "Afghan mobile number, e.g. 0790 123 456",
+  "auth_sendCode": "Send code",
+  "auth_code": "Verification code",
+  "auth_codeSent": "We sent a code by SMS to {phone}.",
+  "@auth_codeSent": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "auth_verify": "Verify and sign in",
+  "auth_changePhone": "Change number",
+  "auth_resendIn": "Resend code in {seconds} s",
+  "@auth_resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "auth_resend": "Resend code",
+  "auth_signedInAs": "Signed in as {phone}",
+  "@auth_signedInAs": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "error_title": "Something went wrong",
+  "error_generic": "Please try again in a moment.",
+  "error_notFound": "We couldn't find that page.",
+  "error_offline": "You're offline. Showing what we have.",
+  "error_OFFER_UNAVAILABLE": "This product is no longer available.",
+  "error_INSUFFICIENT_STOCK": "Not enough stock for that quantity.",
+  "error_QUANTITY_LIMIT": "That quantity is over the per-order limit.",
+  "error_CART_FULL": "Your cart is full.",
+  "error_WISHLIST_FULL": "Your wishlist is full.",
+  "error_OTP_INVALID": "That code is not correct.",
+  "error_OTP_EXPIRED": "That code has expired. Request a new one.",
+  "error_VALIDATION_FAILED": "Please check what you entered.",
+  "error_OTP_ATTEMPTS_EXCEEDED": "Too many wrong codes. Request a new code.",
+  "error_OTP_LIMIT_REACHED": "Too many codes requested. Please try again later.",
+  "error_OTP_RESEND_TOO_SOON": "Please wait before requesting another code.",
+  "error_RATE_LIMITED": "Too many attempts. Please wait and try again.",
+  "error_QUOTE_EXPIRED": "Your checkout timed out. Please check it again.",
+  "error_PRICE_CHANGED": "A price changed. Please check your order again.",
+  "error_STOCK_CHANGED": "Stock changed. Please check your order again.",
+  "error_QUOTE_NOT_PLACEABLE": "Please fix the problems shown before placing the order.",
+  "error_QUOTE_ALREADY_PLACED": "This order was already placed.",
+  "error_QUOTE_NOT_FOUND": "Your checkout was not found. Please start again.",
+  "error_ADDRESS_NOT_FOUND": "That address was not found.",
+  "error_CART_EMPTY": "Your cart is empty.",
+  "error_PAYMENT_METHOD_UNAVAILABLE": "That payment method is not available.",
+  "error_CANCEL_NOT_ALLOWED": "This order can no longer be cancelled.",
+  "error_RETURN_NOT_ALLOWED": "This order cannot be returned.",
+  "error_RETURN_WINDOW_CLOSED": "The return period has ended.",
+  "error_TRANSITION_NOT_ALLOWED": "This order has already changed. Please refresh.",
+  "error_IDEMPOTENCY_IN_PROGRESS": "Your order is still being placed. Please wait.",
+  "error_OFFER_TAKEN": "Another driver already took this delivery.",
+  "error_OFFER_EXPIRED": "This offer has expired.",
+  "error_DRIVER_AT_CAPACITY": "Finish a current delivery before taking another.",
+  "error_DELIVERY_CODE_INVALID": "The delivery code is incorrect.",
+  "error_DELIVERY_CODE_LOCKED": "Too many wrong codes. Call TolBazar support.",
+  "error_LOCATION_REQUIRED": "Share your location before going online.",
+  "error_DRIVER_NOT_APPROVED": "Your driver account is not active.",
+  "error_PLATFORM_DRIVER_ONLY": "This is only for TolBazar drivers.",
+  "driver_appName": "TolBazar Driver",
+  "driver_signInIntro": "For TolBazar drivers and store drivers. Sign in with your mobile number.",
+  "driver_notApproved": "This number is not an approved driver yet. Apply to drive in the TolBazar app, or ask your store to add you.",
+  "driver_online": "Online",
+  "driver_offline": "Offline",
+  "driver_onlineHint": "You get delivery offers near you while online.",
+  "driver_offlineHint": "Go online to receive delivery offers.",
+  "driver_locationNeeded": "Allow location access to go online and deliver.",
+  "driver_suspended": "Your driver account is suspended. Contact TolBazar support.",
+  "driver_storeDriverFor": "Driver for {store}",
+  "@driver_storeDriverFor": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "driver_offersTitle": "New offers",
+  "driver_noOffers": "No offers right now. New jobs near you appear here.",
+  "driver_jobsTitle": "My deliveries",
+  "driver_noJobs": "No active deliveries.",
+  "driver_earn": "You earn {amount}",
+  "@driver_earn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "driver_collect": "Collect {amount} in cash",
+  "@driver_collect": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "driver_trip": "Trip {km} km",
+  "@driver_trip": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "driver_toPickup": "Store {km} km away",
+  "@driver_toPickup": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "driver_secondsLeft": "{seconds} s left",
+  "@driver_secondsLeft": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "driver_accept": "Accept",
+  "driver_decline": "Decline",
+  "driver_accepted": "The delivery is yours.",
+  "driver_earnings": "Earnings",
+  "driver_refresh": "Refresh",
+  "driver_job_title": "Delivery {number}",
+  "@driver_job_title": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "driver_job_pickup": "Pick up at",
+  "driver_job_dropoff": "Deliver to",
+  "driver_job_call": "Call",
+  "driver_job_cash": "Cash to collect",
+  "driver_job_earning": "Your earning",
+  "driver_job_arrivedPickup": "I'm at the store",
+  "driver_job_pickedUp": "I have the order",
+  "driver_job_arrivedDropoff": "I'm at the customer",
+  "driver_job_code": "Customer's delivery code",
+  "driver_job_codeHint": "Ask the customer for the 6-digit code when you hand over the order.",
+  "driver_job_deliver": "Confirm delivery",
+  "driver_job_delivered": "Delivered. Thank you!",
+  "driver_job_wrongCode": "Wrong code. Tries left: {attempts}",
+  "@driver_job_wrongCode": {
+    "placeholders": {
+      "attempts": {
+        "type": "String"
+      }
+    }
+  },
+  "driver_job_fail": "Can't deliver",
+  "driver_job_failTitle": "Why could the order not be delivered?",
+  "driver_job_failNote": "Details",
+  "driver_job_failConfirm": "Return the order to the store",
+  "driver_job_failed": "Take the order back to the store.",
+  "driver_job_release": "Hand back this delivery",
+  "driver_job_released": "The delivery was handed back.",
+  "driver_job_map": "Map of the pickup and drop-off",
+  "driver_status_pending": "Waiting for the store",
+  "driver_status_offering": "Looking for a driver",
+  "driver_status_assigned": "Go to the store",
+  "driver_status_picked_up": "On the way to the customer",
+  "driver_status_delivered": "Delivered",
+  "driver_status_failed": "Not delivered",
+  "driver_status_cancelled": "Cancelled",
+  "driver_failReason_customer_unreachable": "Customer not reachable",
+  "driver_failReason_customer_refused": "Customer refused the order",
+  "driver_failReason_address_not_found": "Address not found",
+  "driver_failReason_vehicle_problem": "Vehicle problem",
+  "driver_failReason_other": "Other reason",
+  "driver_earningsPending": "Waiting for payout",
+  "driver_earningsHint": "Earnings are paid out by TolBazar. Cash you collect is handed over to TolBazar.",
+  "driver_earningsNone": "No earnings yet.",
+  "driver_deliveries": "Deliveries: {count}",
+  "@driver_deliveries": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "driver_cashCollected": "Cash collected"
+}

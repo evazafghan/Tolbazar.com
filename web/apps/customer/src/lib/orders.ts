@@ -1,4 +1,4 @@
-import type { OrderStatus, VendorOrderStatus } from '@tolbazar/api-client';
+import type { OrderStatus, Tracking, VendorOrderStatus } from '@tolbazar/api-client';
 
 type Tone = 'success' | 'pending' | 'danger' | 'info' | 'neutral';
 
@@ -24,3 +24,30 @@ export function statusTone(status: OrderStatus | VendorOrderStatus): Tone {
       return 'info';
   }
 }
+
+/** Store parts that can be tracked: delivered by a courier and handed over (or about to be). */
+export const TRACKABLE_STATUSES: readonly VendorOrderStatus[] = ['ready', 'out_for_delivery', 'delivered'];
+
+export type TrackingState = 'waiting' | 'assigned' | 'onTheWay' | 'delivered' | 'failed' | 'cancelled';
+
+/** What the customer is told about a delivery (DELIVERY_ENGINE.md §3). */
+export function trackingState(t: Pick<Tracking, 'job' | 'vendor_order'>): TrackingState {
+  if (t.vendor_order.status === 'delivered' || t.vendor_order.status === 'completed') return 'delivered';
+  switch (t.job?.status) {
+    case 'assigned':
+      return 'assigned';
+    case 'picked_up':
+      return 'onTheWay';
+    case 'delivered':
+      return 'delivered';
+    case 'failed':
+      return 'failed';
+    case 'cancelled':
+      return 'cancelled';
+    default:
+      return t.vendor_order.status === 'out_for_delivery' ? 'onTheWay' : 'waiting';
+  }
+}
+
+/** Keep polling (about every 15 s) while the delivery can still change. */
+export const trackingLive = (s: TrackingState) => s === 'waiting' || s === 'assigned' || s === 'onTheWay';

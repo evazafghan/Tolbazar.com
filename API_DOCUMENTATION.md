@@ -218,37 +218,75 @@ Errors: `422 CART_EMPTY`, `404 ADDRESS_NOT_FOUND` / `QUOTE_NOT_FOUND`, `422 PAYM
 
 Idempotency (all ⚡ endpoints): the key is 16–64 characters `[A-Za-z0-9_-]`, scoped to the user and route, kept 24 h. The same key and body replays the stored response with `Idempotent-Replayed: true`; a different body is `422 IDEMPOTENCY_KEY_REUSED`; a request still running is `409 IDEMPOTENCY_IN_PROGRESS`; a missing key is `400 IDEMPOTENCY_KEY_REQUIRED`.
 
-### 3.5 Delivery
+### 3.5 Delivery (implemented in Phase 8; design: `DELIVERY_ENGINE.md`)
+C = customer token, D = platform driver, VD = vendor driver (both use the Driver app, ability `driver:*`),
+V = vendor member (ability in brackets), A = admin (permission in brackets).
+
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| POST | `/driver/applications` | C | Apply as platform driver |
-| PUT | `/driver/status` | D | online / offline |
-| POST | `/driver/locations` | D/VD | Batched positions |
-| GET | `/driver/offers` | D | Pending job offers (redacted address) |
-| POST | `/driver/offers/{uuid}/{accept\|reject}` | D | First accept wins (`409 OFFER_TAKEN`) |
-| GET | `/driver/jobs[/{uuid}]` | D/VD | Own active/past jobs only |
-| POST | `/driver/jobs/{uuid}/{arrived-pickup\|picked-up\|arrived-dropoff\|failed}` | D/VD | Progress |
-| POST | `/driver/jobs/{uuid}/deliver` | D/VD | With customer OTP + optional photo |
-| GET | `/driver/earnings?period=day\|month` | D | Earnings & deductions |
-| POST ⚡ | `/driver/payouts` | D | Payout request |
-| GET | `/orders/{uuid}/tracking` | C | Status + courier position (while active) |
+| GET / POST | `/driver-application` | C | My application / apply (again after a rejection). `409 DRIVER_APPLICATION_EXISTS` |
+| POST | `/driver-application/documents` | C | Multipart `type` (national_id, licence, vehicle_registration, photo) + `file` (PDF/JPEG/PNG/WebP, 10 MB) |
+| GET | `/orders/{order}/vendor-orders/{vo}/delivery` | C | Tracking: job status, courier first name + vehicle, position while on the way, **delivery code**, timeline |
+| GET | `/driver/me` | D/VD | Platform profile and the businesses I drive for |
+| POST | `/driver/availability` | D | `{online}`; online needs a fresh position (`409 LOCATION_REQUIRED`) |
+| POST | `/driver/locations` | D/VD | Up to 50 points `{lat,lng,accuracy_m?,recorded_at}` → `202` |
+| GET | `/driver/offers` | D | Pending offers (store, drop-off province, distance, earning, cash to collect; no recipient details) |
+| POST | `/driver/offers/{uuid}/accept` \| `/reject` | D | First accept wins: `409 OFFER_TAKEN`; late: `409 OFFER_EXPIRED`; `409 DRIVER_AT_CAPACITY` |
+| GET | `/driver/jobs[?status=active\|ended]`, `/driver/jobs/{uuid}` | D/VD | Own jobs only (another courier's job is `404`) |
+| POST | `/driver/jobs/{uuid}/arrived-pickup` \| `picked-up` \| `arrived-dropoff` \| `release` | D/VD | Progress; `picked-up` moves the vendor order to `out_for_delivery`; `release` only before pickup |
+| POST | `/driver/jobs/{uuid}/deliver` | D/VD | `{code}` (customer's 6 digits): `422 DELIVERY_CODE_INVALID` with `attempts_left`, `429 DELIVERY_CODE_LOCKED` after 5 |
+| POST | `/driver/jobs/{uuid}/fail` | D/VD | After pickup: `{reason_code, note?}`; the vendor order goes back to `ready` |
+| GET | `/driver/earnings` | D | Pending earnings and totals (payouts in Phase 9) |
+| GET / POST | `/vendor/businesses/{b}/drivers` | V (`orders.fulfil` / `delivery.drivers.manage`) | List / add by mobile number |
+| PATCH | `/vendor/businesses/{b}/drivers/{uuid}` | V (`delivery.drivers.manage`) | Name, vehicle, `active\|inactive` (`409 DRIVER_HAS_ACTIVE_JOB`) |
+| GET | `/vendor/businesses/{b}/delivery-jobs` | V (`orders.view`) | The business's jobs (both modes) |
+| GET | `/vendor/businesses/{b}/orders/{vo}/delivery` | V (`orders.view`) | Job of one vendor order |
+| POST | `/vendor/businesses/{b}/orders/{vo}/delivery/assign` | V (`orders.fulfil`) | Vendor delivery: assign/reassign an own active driver before pickup |
+| POST | `/vendor/businesses/{b}/orders/{vo}/delivery/redispatch` | V (`orders.fulfil`) | Platform delivery: ask for a courier again after a failed delivery |
+| GET / POST / PATCH | `/admin/delivery-zones[/{uuid}]` | A (`delivery.rules`) | Zones as GeoJSON (Multi)Polygon |
+| GET / POST | `/admin/delivery-fee-rules`, `POST …/{uuid}/deactivate` | A (`delivery.rules`) | Platform fee rules (never edited in place) |
+| GET / POST | `/admin/drivers[?status=]`, `/{uuid}`, `/{uuid}/approve\|reject\|suspend\|reinstate`, `/{uuid}/documents/{doc}/review\|file` | A (`drivers.review`) | Driver review |
+| GET / POST | `/admin/delivery-jobs[?escalated=1]`, `/{uuid}/assign` | A (`delivery.dispatch`) | Dispatch queue |
 
-Realtime (Reverb, private channels, token-authorized):
+Every vendor route resolves the business through the caller's membership: another business's driver, order or job is `404`.
+
+Realtime (Reverb, private channels, token-authorized; v1 polls the endpoints above until Reverb is deployed):
 - `vendor-order.{uuid}`: customer and vendor
 - `driver.{uuid}`: offers
 - `auction.{uuid}`: public price ticks
 - `user.{uuid}`: notifications
 
-### 3.6 Payments & finance
+### 3.6 Payments & finance (implemented in Phase 9, cash only; design: `FINANCE_ENGINE.md`)
+No payment provider is contracted, so `POST /payments` and provider webhooks are **not built**; orders are paid in cash
+(delivery or pickup). ⚡ = `Idempotency-Key` required. Amounts are minor units (`{amount, currency, formatted}`).
+
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| POST ⚡ | `/payments` | C | Start provider payment for order/auction transaction |
-| POST | `/webhooks/payments/{provider}` | provider | Signature-verified, deduplicated by event id |
-| GET | `/vendor/finance/statement?from=&to=` | V | Sales, commission, net |
-| POST ⚡ | `/vendor/finance/payouts` | V owner | Settlement request |
-| GET | `/admin/finance/journal`, `/admin/finance/reconciliations` | A finance | Ledger views |
-| POST ⚡ | `/admin/refunds/{uuid}/approve` | A | Approve refund → journal entry |
-| POST ⚡ | `/admin/cod-remittances` | A finance | Record driver cash hand-in |
+| GET | `/vendor/businesses/{b}/finance/statement` | V owner, manager | Payable, commission owed, available for payout, totals, last 100 settled sales |
+| GET | `/vendor/businesses/{b}/finance/payouts` | V owner, manager | The business's payouts |
+| POST ⚡ | `/vendor/businesses/{b}/finance/payouts` | V owner | Ask for a payout ≤ available (`422 AMOUNT_EXCEEDS_BALANCE` with `available`) |
+| GET | `/driver/earnings` | D | Adds `meta.balance.owed` and `meta.balance.cash_held` from the ledger |
+| GET | `/admin/refunds?status=` | A `refunds.approve` | Refund requests |
+| POST ⚡ | `/admin/refunds/{uuid}/approve` | A `refunds.approve` | Approve; above `finance.refund_second_approval_over` a second, different admin approves (`409 SECOND_APPROVER_REQUIRED`) |
+| POST ⚡ | `/admin/refunds/{uuid}/pay` | A `refunds.approve` | Cash handed to the customer (TolBazar-delivered orders) |
+| POST | `/admin/refunds/{uuid}/reject` | A `refunds.approve` | With a reason |
+| GET | `/admin/finance/journal?type=&source_uuid=&before=`, `/admin/finance/journal/{uuid}` | A `finance.view` | Entries with lines, `reverses` / `reversed_by` |
+| POST ⚡ | `/admin/finance/journal/{uuid}/reverse` | A `finance.operate` | Reversal entry with a reason (`409 ENTRY_ALREADY_REVERSED`, `ENTRY_IS_REVERSAL`) |
+| GET | `/admin/finance/accounts?owner_type=&code=` | A `finance.view` | Accounts with natural balances |
+| GET | `/admin/finance/commission-gaps` | A `finance.view` | Completed sales with no commission rule |
+| GET / POST ⚡ | `/admin/finance/cod-remittances` | A `finance.view` / `finance.operate` | Driver cash hand-ins (≤ cash held) |
+| GET / POST ⚡ | `/admin/finance/driver-payouts` | A `finance.view` / `finance.operate` | Driver payouts, method `cash` or `cod_offset` |
+| POST ⚡ / POST | `/admin/finance/driver-payouts/{uuid}/pay`, `/reject` | A `finance.operate` | Paid by an admin other than the creator |
+| GET | `/admin/finance/vendor-payouts?status=` | A `finance.view` | All businesses' payouts |
+| POST ⚡ | `/admin/finance/vendor-payouts/{uuid}/approve`, `/pay` | A `finance.operate` | Payer ≠ approver; commission owed is netted |
+| POST | `/admin/finance/vendor-payouts/{uuid}/reject` | A `finance.operate` | With a reason |
+| GET | `/admin/finance/reconciliations?status=` | A `finance.view` | Nightly `ledger` and `cod_driver` results |
+| POST | `/admin/finance/reconciliations/{uuid}/resolve` | A `finance.operate` | Close an open mismatch with notes (`409 RECONCILIATION_NOT_OPEN`) |
+| GET | `/admin/finance/commission-rules?status=` | A `finance.view` | Rules with scope uuids |
+| POST | `/admin/finance/commission-rules` | A `finance.rules` | Propose (`pending`): scope `global`/`category`/`business`, `rate_bps`, priority, validity, note |
+| POST | `/admin/finance/commission-rules/{uuid}/approve`, `/reject`, `/retire` | A `finance.rules` | Approver ≠ proposer; retire ends an active rule (`409 RULE_STATUS_CONFLICT`) |
+
+Deferred until a provider is contracted: `POST /payments`, `POST /webhooks/payments/{provider}`.
 
 ### 3.7 Auctions (C2C)
 | Method | Path | Who | Purpose |

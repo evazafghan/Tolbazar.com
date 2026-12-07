@@ -1,0 +1,37 @@
+{
+    "data": {
+        "vendor_order": {
+            "uuid": "01a24fa3-8c5a-7ad0-87f7-069f0df1e1cf",
+            "status": "out_for_delivery"
+        },
+        "job": {
+            "uuid": "01a24fa3-8d25-791e-b0e0-9adb960c9d0e",
+            "mode": "platform",
+            "status": "picked_up"
+        },
+        "courier": {
+            "name": "Karim",
+            "vehicle_type": "motorcycle"
+        },
+        "courier_position": {
+            "lat": 34.538,
+            "lng": 69.178,
+            "at": "2026-12-07T08:34:08Z"
+        },
+        "delivery_code": "136649",
+        "events": [
+            {
+                "type": "created",
+                "at": "2026-12-07T08:34:07Z"
+            },
+            {
+                "type": "assigned",
+                "at": "2026-12-07T08:34:07Z"
+            },
+            {
+                "type": "picked_up",
+                "at": "2026-12-07T08:34:07Z"
+            }
+        ]
+    }
+}

@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\DB;
  * parent order, then the vendor order, appends a history row, re-derives the parent status
  * and writes an outbox event, all in one transaction.
  *
- *   placed → accepted → preparing → ready                    (delivery; Phase 8 continues)
+ *   placed → accepted → preparing → ready → out_for_delivery → delivered   (courier steps from Delivery)
+ *                                     ↑______________| (delivery failed: goods back at the store)
  *                              └──→ ready_for_pickup → picked_up → completed
  *   placed → rejected (vendor) | cancelled (customer, timeout)
  *   accepted/preparing/ready/ready_for_pickup → cancelled (vendor)
@@ -83,6 +84,30 @@ final class OrderTransitions
         $this->requireMethod($vo, ['pickup']);
 
         return $this->run($vo, ['accepted', 'preparing'], 'ready_for_pickup', 'vendor', $actorId, null, fn () => ['ready_at' => now()]);
+    }
+
+    /** The courier picked the goods up (called by the delivery engine). */
+    public function outForDelivery(VendorOrder $vo, string $actorType, int $actorId): VendorOrder
+    {
+        $this->requireMethod($vo, self::DELIVERY);
+
+        return $this->run($vo, ['ready'], 'out_for_delivery', $actorType, $actorId);
+    }
+
+    /** The customer gave the courier the delivery code: the return window starts. */
+    public function delivered(VendorOrder $vo, string $actorType, int $actorId): VendorOrder
+    {
+        $this->requireMethod($vo, self::DELIVERY);
+
+        return $this->run($vo, ['out_for_delivery'], 'delivered', $actorType, $actorId, null, fn () => ['handed_over_at' => now()]);
+    }
+
+    /** Delivery failed and the goods went back to the store; the store can send it again or cancel. */
+    public function backToReady(VendorOrder $vo, string $actorType, int $actorId, string $reason): VendorOrder
+    {
+        $this->requireMethod($vo, self::DELIVERY);
+
+        return $this->run($vo, ['out_for_delivery'], 'ready', $actorType, $actorId, $reason);
     }
 
     /** The customer shows the pickup code at the store. Wrong codes are counted and limited. */
@@ -192,7 +217,20 @@ final class OrderTransitions
     /** After the return window a handed-over order is completed (Stars, ratings and settlement follow). */
     public function complete(VendorOrder $vo): VendorOrder
     {
-        return $this->run($vo, ['delivered', 'picked_up'], 'completed', 'system', null, null, fn () => ['completed_at' => now()]);
+        return $this->run($vo, ['delivered', 'picked_up'], 'completed', 'system', null, null, function (VendorOrder $vo) {
+            // Sales commission from the per-item snapshot (FINANCE_ENGINE.md §4).
+            $items = $vo->items()->get(['line_total_amount', 'commission_bps', 'commission_rule_id']);
+            $bps = $items->pluck('commission_bps')->unique();
+            $rules = $items->pluck('commission_rule_id')->unique();
+
+            return [
+                'completed_at' => now(),
+                'commission_amount' => $items->sum(fn ($i) => intdiv((int) $i->line_total_amount * (int) $i->commission_bps, 10_000)),
+                // Order-level snapshot only when every item had the same rule.
+                'commission_bps_snapshot' => $bps->count() === 1 ? (int) $bps->first() : null,
+                'commission_rule_id' => $rules->count() === 1 ? $rules->first() : null,
+            ];
+        });
     }
 
     /**
@@ -225,6 +263,9 @@ final class OrderTransitions
                     'vendor_order_uuid' => $locked->uuid, 'order_uuid' => $order->uuid, 'business_id' => $locked->business_id,
                     'customer_uuid' => $this->users->find((int) $order->user_id)?->uuid,
                     'amount' => $locked->subtotal_amount, 'total' => $locked->total_amount, 'currency' => $locked->currency,
+                    'fulfillment_method' => $locked->fulfillment_method, 'delivery_fee' => $locked->delivery_fee_amount,
+                    'commission' => (int) $locked->commission_amount,
+                    'commission_rule_missing' => $locked->items()->whereNull('commission_rule_id')->exists(),
                 ]);
             }
 

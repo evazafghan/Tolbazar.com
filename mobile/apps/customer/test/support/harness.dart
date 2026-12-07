@@ -6,6 +6,7 @@ import 'package:tolbazar_customer/api/models.dart';
 import 'package:tolbazar_customer/app.dart';
 import 'package:tolbazar_customer/state/app_session.dart';
 import 'package:tolbazar_customer/state/device_location.dart';
+import 'package:tolbazar_customer/widgets/delivery_tracking.dart';
 
 import 'fake_backend.dart';
 
@@ -34,6 +35,7 @@ Future<Harness> pumpApp(
   void Function(FakeBackend backend)? configure,
   FakeLocation? location,
 }) async {
+  DeliveryTrackingCard.polling = false; // a 15 s timer never lets frames settle
   tester.view.devicePixelRatio = 2.625;
   tester.view.physicalSize = size * 2.625;
   addTearDown(tester.view.reset);

@@ -49,7 +49,7 @@ arch('controllers are not invoked from domain services')
     ->expect('App\Modules\Identity\Services')->not->toUse('App\Modules\Identity\Http');
 
 arch('contracts are interfaces or value objects only')
-    ->expect('App\Modules\Geography\Contracts')->toBeInterfaces()->ignoring('App\Modules\Geography\Contracts\ProvinceData');
+    ->expect('App\Modules\Geography\Contracts')->toBeInterfaces()->ignoring(['App\Modules\Geography\Contracts\ProvinceData', 'App\Modules\Geography\Contracts\ZoneData']);
 
 arch('no float casts on money-like columns are possible yet — guard against env() outside config')
     ->expect('env')->not->toBeUsed()->ignoring('config');

@@ -26,6 +26,9 @@ interface VendorTenancy
     /** @return array{uuid:string,display_name:array<string,string>,status:string}|null */
     public function businessSummary(int $businessId): ?array;
 
+    /** Internal id of a business by public uuid, any status (null if it does not exist). */
+    public function businessIdByUuid(string $uuid): ?int;
+
     /** A store customers may see: store active and business approved. */
     public function publicStoreBySlug(string $slug): ?TenantStore;
 }

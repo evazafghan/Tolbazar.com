@@ -1,0 +1,7 @@
+# ARB files are GENERATED from web/packages/i18n/messages by
+# web/packages/i18n/scripts/build-arb.mjs (one source of truth for ps / fa / en).
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Orders\Http\Controllers\AdminRefundController;
 use App\Modules\Orders\Http\Controllers\CheckoutController;
 use App\Modules\Orders\Http\Controllers\OrderController;
 use App\Modules\Orders\Http\Controllers\VendorOrderController;
@@ -28,4 +29,12 @@ Route::middleware(['authenticated', 'abilities:vendor:*'])->prefix('vendor/busin
     Route::post('{vendorOrder}/cancel', [VendorOrderController::class, 'cancel'])->name('cancel');
     Route::post('{vendorOrder}/accept-return', [VendorOrderController::class, 'acceptReturn'])->name('accept-return');
     Route::post('{vendorOrder}/reject-return', [VendorOrderController::class, 'rejectReturn'])->name('reject-return');
+});
+
+// Admin: refund decisions (FINANCE_ENGINE.md §5).
+Route::middleware(['authenticated', 'abilities:admin:*', 'permission:refunds.approve'])->prefix('admin/refunds')->name('admin.refunds.')->group(function () {
+    Route::get('/', [AdminRefundController::class, 'index'])->name('index');
+    Route::post('{refund}/approve', [AdminRefundController::class, 'approve'])->middleware('idempotent')->name('approve');
+    Route::post('{refund}/pay', [AdminRefundController::class, 'pay'])->middleware('idempotent')->name('pay');
+    Route::post('{refund}/reject', [AdminRefundController::class, 'reject'])->name('reject');
 });

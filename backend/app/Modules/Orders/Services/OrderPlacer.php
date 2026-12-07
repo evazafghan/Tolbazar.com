@@ -3,6 +3,7 @@
 namespace App\Modules\Orders\Services;
 
 use App\Modules\Cart\Contracts\CartLines;
+use App\Modules\Finance\Contracts\CommissionRates;
 use App\Modules\Identity\Contracts\UserDirectory;
 use App\Modules\Inventory\Contracts\StockLedger;
 use App\Modules\Orders\Models\CheckoutSession;
@@ -30,6 +31,7 @@ final class OrderPlacer
         private readonly StockLedger $stock,
         private readonly CartLines $cart,
         private readonly UserDirectory $users,
+        private readonly CommissionRates $commission,
     ) {}
 
     public function place(int $userId, string $quoteUuid, string $paymentMethod, ?string $note, string $idempotencyKey): Order
@@ -115,7 +117,10 @@ final class OrderPlacer
                     'eta_min_minutes' => $g['eta'][0] ?? null, 'eta_max_minutes' => $g['eta'][1] ?? null,
                     'accept_by' => now()->addMinutes($timeout),
                 ]);
+                // Commission snapshot per item (FINANCE_ENGINE.md §4); the amount is charged at completion.
+                $rates = $this->commission->forProducts((int) $g['business_id'], array_values(array_filter(array_column($g['items'], 'product_uuid'))));
                 foreach ($g['items'] as $i) {
+                    $rate = $rates[$i['product_uuid']] ?? null;
                     OrderItem::query()->create([
                         'vendor_order_id' => $vo->id, 'store_product_id' => $i['offer_id'],
                         'product_uuid' => $i['product_uuid'], 'variant_uuid' => $i['variant_uuid'],
@@ -123,6 +128,7 @@ final class OrderPlacer
                         'image_snapshot' => $i['image'], 'unit_price_amount' => $i['unit_price'], 'qty' => $i['qty'],
                         'discount_amount' => $i['unit_discount'] * $i['qty'], 'line_total_amount' => $i['line_total'],
                         'reservation_uuid' => $reservations[$r++],
+                        'commission_bps' => $rate->bps ?? 0, 'commission_rule_id' => $rate?->ruleId,
                     ]);
                     $qtyByOffer[$i['offer_id']] = ($qtyByOffer[$i['offer_id']] ?? 0) + $i['qty'];
                 }

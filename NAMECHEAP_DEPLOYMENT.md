@@ -198,6 +198,7 @@ The API container connects as **`tolbazar_app`** (DML only). Schema changes run 
 # one-off container from the new API image, owner credentials only for this command
 DB_USERNAME=tolbazar_owner DB_PASSWORD=… php artisan migrate --force
 DB_USERNAME=tolbazar_owner DB_PASSWORD=… php artisan audit:partitions   # audit_logs partitions, 12 months ahead
+DB_USERNAME=tolbazar_owner DB_PASSWORD=… php artisan delivery:ensure-partitions   # driver_locations partitions, 3 months ahead
 ```
 
 **Queue worker:** run `php artisan queue:work redis --queue=sms,default` (OTP SMS jobs use the `sms` queue; a worker listening only on `default` would never send them). Run the scheduler (`php artisan schedule:work`) for `outbox:dispatch` (also feeds the search index), `inventory:expire-reservations` and `search:refresh-discounts`.

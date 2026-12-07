@@ -432,6 +432,33 @@ class AppLocalizationsPs extends AppLocalizations {
       'ستاسو فرمایش لا ثبتېږي. مهرباني وکړئ انتظار وکړئ.';
 
   @override
+  String get error_OFFER_TAKEN => 'دا سپارنه بل چلوونکي واخیسته.';
+
+  @override
+  String get error_OFFER_EXPIRED => 'د دې وړاندیز وخت تېر شو.';
+
+  @override
+  String get error_DRIVER_AT_CAPACITY =>
+      'بله سپارنه اخیستو مخکې روانه سپارنه بشپړه کړئ.';
+
+  @override
+  String get error_DELIVERY_CODE_INVALID => 'د سپارنې کوډ سم نه دی.';
+
+  @override
+  String get error_DELIVERY_CODE_LOCKED =>
+      'ډېر ناسم کوډونه. د ټول بازار ملاتړ ته زنګ ووهئ.';
+
+  @override
+  String get error_LOCATION_REQUIRED => 'آنلاین کېدو مخکې خپل ځای شریک کړئ.';
+
+  @override
+  String get error_DRIVER_NOT_APPROVED => 'ستاسو د چلوونکي حساب فعال نه دی.';
+
+  @override
+  String get error_PLATFORM_DRIVER_ONLY =>
+      'دا یوازې د ټول بازار چلوونکو لپاره دی.';
+
+  @override
   String get checkout_title => 'د پیرود بشپړول';
 
   @override
@@ -495,6 +522,10 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get checkout_reason_OUT_OF_RANGE =>
       'ستاسو پته د دې هټۍ د رسولو له سیمې بهر ده';
+
+  @override
+  String get checkout_reason_OUT_OF_AREA =>
+      'ټول بازار لا تر اوسه دې سیمې ته نه رسوي';
 
   @override
   String checkout_pickupAt(String address) {
@@ -793,6 +824,63 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get orders_view => 'فرمایش وګورئ';
+
+  @override
+  String get tracking_title => 'سپارنه';
+
+  @override
+  String get tracking_code => 'د سپارنې کوډ';
+
+  @override
+  String get tracking_codeHint =>
+      'دا کوډ یوازې هغه وخت چلوونکي ته ورکړئ چې فرمایش مو ترلاسه کړ.';
+
+  @override
+  String tracking_courier(String name) {
+    return '$name ستاسو فرمایش راوړي';
+  }
+
+  @override
+  String get tracking_waiting => 'د چلوونکي په لټه کې';
+
+  @override
+  String get tracking_assigned => 'چلوونکی پلورنځي ته روان دی';
+
+  @override
+  String get tracking_onTheWay => 'ستاسو فرمایش په لاره دی';
+
+  @override
+  String get tracking_delivered => 'وسپارل شو';
+
+  @override
+  String get tracking_failed =>
+      'چلوونکی ونه توانېد چې وسپاري. پلورنځی به درسره اړیکه ونیسي.';
+
+  @override
+  String get tracking_cancelled => 'سپارنه لغوه شوه';
+
+  @override
+  String tracking_position(String time) {
+    return 'د چلوونکي ځای (تازه $time)';
+  }
+
+  @override
+  String get tracking_vehicle_bicycle => 'بایسکل';
+
+  @override
+  String get tracking_vehicle_motorcycle => 'موټرسایکل';
+
+  @override
+  String get tracking_vehicle_car => 'موټر';
+
+  @override
+  String get tracking_vehicle_van => 'وین';
+
+  @override
+  String get tracking_vehicle_rickshaw => 'رکشا';
+
+  @override
+  String get tracking_track => 'سپارنه وڅارئ';
 
   @override
   String search_results(int count, String countText) {

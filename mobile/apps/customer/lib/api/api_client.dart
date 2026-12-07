@@ -299,6 +299,18 @@ class ApiClient {
     (await _data('GET', '/orders/${_seg(uuid)}'))['data'] as Json,
   );
 
+  /// Delivery status, courier and the delivery code (poll about every 15 s while live).
+  Future<Tracking> tracking(
+    String order,
+    String vendorOrder,
+  ) async => Tracking.fromJson(
+    (await _data(
+          'GET',
+          '/orders/${_seg(order)}/vendor-orders/${_seg(vendorOrder)}/delivery',
+        ))['data']
+        as Json,
+  );
+
   /// [reasonCode]: one of [cancelReasons].
   Future<void> cancelVendorOrder(
     String order,

@@ -4,6 +4,7 @@ import 'package:tolbazar_ui/tolbazar_ui.dart';
 import '../api/api_client.dart';
 import '../api/models.dart';
 import '../widgets/async_view.dart';
+import '../widgets/delivery_tracking.dart';
 import '../widgets/order_text.dart';
 import '../widgets/scope.dart';
 
@@ -210,6 +211,14 @@ class _VendorOrderCard extends StatelessWidget {
                 '${l.orders_storePhone}: ${p!.phone!}',
                 style: t.bodySmall,
                 textDirection: TextDirection.ltr,
+              ),
+            if (vo.method != 'pickup' &&
+                DeliveryTrackingCard.statuses.contains(vo.status))
+              DeliveryTrackingCard(
+                key: ValueKey('tracking-${vo.uuid}-${vo.status}'),
+                order: order,
+                vendorOrder: vo.uuid,
+                onStatusChanged: onChanged,
               ),
             for (final i in vo.items)
               Padding(

@@ -20,11 +20,12 @@ final class StoreFulfillmentQuotes implements FulfillmentQuotes
             ->leftJoin('vendor_delivery_settings as d', 'd.store_id', '=', 's.id')
             ->whereIn('s.id', $storeIds)
             ->select([
-                's.id', 's.status', 'b.status as business_status', 's.supports_platform_delivery', 's.supports_pickup',
+                's.id', 's.business_id', 's.status', 'b.status as business_status', 's.supports_platform_delivery', 's.supports_pickup',
                 's.pickup_instructions', 's.address_text', 's.phone', 's.prep_time_minutes', 's.currency',
                 'd.is_enabled as vd_enabled', 'd.fee_mode', 'd.flat_fee_amount', 'd.base_fee_amount', 'd.per_km_amount',
                 'd.free_over_amount', 'd.currency as vd_currency', 'd.max_distance_km', 'd.delivery_time_min', 'd.delivery_time_max',
             ])
+            ->selectRaw('ST_Y(s.location::geometry) AS lat, ST_X(s.location::geometry) AS lng')
             ->when($hasPoint, fn ($q) => $q->selectRaw(
                 'ST_Distance(s.location, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography) AS meters', [$lng, $lat]))
             ->get();
@@ -45,6 +46,9 @@ final class StoreFulfillmentQuotes implements FulfillmentQuotes
                 $r->pickup_instructions !== null ? json_decode($r->pickup_instructions, true) : null,
                 $r->address_text,
                 $r->phone,
+                (float) $r->lat,
+                (float) $r->lng,
+                (int) $r->business_id,
             );
         }
 

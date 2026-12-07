@@ -64,7 +64,8 @@ it('returns 404 when revoking another user\'s device session', function () {
 });
 
 it('blocks tokens from other apps on customer-only endpoints', function () {
-    $driver = User::factory()->withRole('platform_driver')->create();
+    $driver = User::factory()->create();
+    platformDriver($driver);
     $this->getJson('/api/v1/me/addresses', bearer(tokenFor($driver, 'driver')))
         ->assertStatus(403)->assertJsonPath('code', 'TOKEN_ABILITY_MISSING');
     // ...but shared endpoints work

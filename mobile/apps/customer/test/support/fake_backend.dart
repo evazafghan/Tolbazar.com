@@ -196,6 +196,11 @@ class FakeBackend {
       case 'GET /orders':
         return _json(fixture('en', 'orders'));
     }
+    if (req.method == 'GET' &&
+        RegExp(r'^/orders/[^/]+/vendor-orders/[^/]+/delivery$')
+            .hasMatch(path)) {
+      return _json(fixture('en', 'tracking'));
+    }
     if (req.method == 'GET' && path.startsWith('/orders/')) {
       return _json({'data': _order()});
     }

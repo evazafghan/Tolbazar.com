@@ -42,7 +42,15 @@ The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Sta
 | 5. Customer buys from three vendors | 7 | `tests/Feature/Orders/MultiVendorOrderTest.php` ✅ |
 | Last stock unit under concurrency (Phase 7 exit) | 7 | `tests/Concurrency/LastStockUnitTest.php` ✅ |
 | 22. Unauthorized access blocked (orders) | 7 | `tests/Feature/Orders/OrderLifecycleTest.php` ✅ |
-| 6–21 | 8–14 | not yet implemented |
+| 6. Each vendor uses a different fulfilment method | 8 | `tests/Feature/Delivery/DeliveryScenariosTest.php` ✅ |
+| 7. Independent driver receives eligible job | 8 | `tests/Feature/Delivery/DeliveryScenariosTest.php` ✅ |
+| 8. Vendor driver cannot access another vendor's orders | 8 | `tests/Feature/Delivery/DeliveryTenantIsolationTest.php` ✅ (API + database) |
+| 9. Customer pickup completes | 8 | `tests/Feature/Delivery/DeliveryScenariosTest.php` ✅ |
+| Two drivers accept the same job (Phase 8) | 8 | `tests/Concurrency/OfferAcceptRaceTest.php` ✅ |
+| 20. Financial records balanced | 9 | `tests/Feature/Finance/FinanceTest.php` ✅ (every posting from delivery to payouts; trial balance 0; reconciliation; the database refuses changed, deleted and unbalanced entries) |
+| 21. Refunds and reversals auditable | 9 | `tests/Feature/Finance/FinanceTest.php` ✅ (two-admin refund approval, cash paid back, reversal once only, audit records) |
+| 22. Unauthorized access blocked (finance) | 9 | `tests/Feature/Finance/FinanceTest.php` ✅: admin permissions, vendor finance routes 404 across businesses, role checks |
+| 10–19 | 10–12 | not yet implemented |
 
 ## 4. Running tests
 

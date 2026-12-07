@@ -246,7 +246,7 @@ export const quote = z.strictObject({
           z.strictObject({
             method: fulfillmentMethod,
             available: z.boolean(),
-            reason: z.enum(['NOT_OFFERED', 'NOT_YET_AVAILABLE', 'ADDRESS_REQUIRED', 'OUT_OF_RANGE']).nullable(),
+            reason: z.enum(['NOT_OFFERED', 'NOT_YET_AVAILABLE', 'ADDRESS_REQUIRED', 'OUT_OF_RANGE', 'OUT_OF_AREA']).nullable(),
             /** null when the method is not available. */
             fee: money.nullable(),
             eta_minutes: eta,
@@ -377,7 +377,27 @@ export const problem = z
   .object({ type: z.string(), title: z.string(), status: z.number().int(), code: z.string(), trace_id: z.string().optional() })
   .passthrough();
 
+// Customer delivery tracking (GET /orders/{order}/vendor-orders/{vendorOrder}/delivery).
+export const deliveryJobStatus = z.enum(['pending', 'offering', 'assigned', 'picked_up', 'delivered', 'failed', 'cancelled']);
+export const vehicleType = z.enum(['bicycle', 'motorcycle', 'car', 'van', 'rickshaw']);
+export const tracking = z.strictObject({
+  vendor_order: z.strictObject({ uuid, status: vendorOrderStatus }),
+  job: z.strictObject({ uuid, mode: z.enum(['platform', 'vendor']), status: deliveryJobStatus }).nullable(),
+  courier: z.strictObject({ name: z.string().nullable(), vehicle_type: vehicleType }).nullable(),
+  courier_position: z.strictObject({ lat: z.number(), lng: z.number(), at: isoDate }).nullable(),
+  /** Read it to the courier at the door; only while the order is on its way. */
+  delivery_code: z.string().regex(/^\d{6}$/).nullable(),
+  events: z.array(
+    z.strictObject({
+      type: z.enum(['created', 'assigned', 'picked_up', 'arrived_dropoff', 'delivered', 'failed', 'cancelled']),
+      at: isoDate,
+    }),
+  ),
+});
+
 export type Money = z.infer<typeof money>;
+export type Tracking = z.infer<typeof tracking>;
+export type DeliveryJobStatus = z.infer<typeof deliveryJobStatus>;
 export type ImageSet = z.infer<typeof imageSet>;
 export type Listing = z.infer<typeof listing>;
 export type ListingPage = z.infer<typeof listingPage>;

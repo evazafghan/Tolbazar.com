@@ -235,64 +235,62 @@ Platform or vendor codes; Stars rewards issue coupons.
 
 ## 8. Delivery
 
-> `drivers` (platform, independent) and `vendor_drivers` (belong to one business) are **separate tables by design** (rule 9).
+> `drivers` (platform, independent) and `vendor_drivers` (belong to one business) are **separate tables by design** (rule 7).
+> As built in Phase 8 (migration `Delivery/…/2026_12_07_110000_create_delivery_tables.php`; zones in Geography). Design: `DELIVERY_ENGINE.md`.
+
+### delivery_zones (Geography)
+`id int`, `uuid`, `province_id`, `name jsonb` (ps/fa/en), `area geography(MultiPolygon)` (GiST), `is_active`. Platform delivery needs the store and the drop-off inside active zones.
 
 ### drivers
-`id`, `uuid`, `user_id FK U`, `status` (C: `pending, approved, suspended, rejected`), `availability` (C: `offline, online, busy`), `home_zone_id FK`, `max_concurrent_jobs`, `rating_avg`, `rating_count`, `approved_by`, `approved_at`.
+`id`, `uuid`, `user_id FK U`, `status` (C: `pending, approved, rejected, suspended`), `availability` (C: `offline, online`; C: only approved drivers can be online), `province_id`, `vehicle_type` (C: `bicycle, motorcycle, car, van, rickshaw`), `plate_number`, `max_concurrent_jobs` (1–5), `rating_avg`, `rating_count`, **`last_location geography(Point)` + `last_location_at`** (live position; partial GiST index on online approved drivers), `last_job_ended_at`, `reviewed_by`, `reviewed_at`, `review_note`.
+(One vehicle per driver in v1; `driver_vehicles` and `driver_shifts` are not needed yet.)
 
 ### driver_documents
-`driver_id`, `type` (C: `national_id, licence, vehicle_registration, photo`), `path` (private), `status`, `expires_at`.
-
-### driver_vehicles
-`driver_id`, `type` (C: `bicycle, motorcycle, car, van, rickshaw`), `plate_number`, `capacity_kg`, `is_active`.
-
-### driver_shifts
-`driver_id`, `started_at`, `ended_at` (replaces `driver_availability`).
+`uuid`, `driver_id`, `type` (C: `national_id, licence, vehicle_registration, photo`), `disk`, `path` (private), `mime_type`, `size_bytes`, `sha256`, `status` (C: `pending, approved, rejected`).
 
 ### driver_locations
-**Partitioned by month.**
+**Partitioned by month** (`recorded_at`) with a DEFAULT partition; `delivery:ensure-partitions` creates months ahead at deploy, `delivery:prune-locations` deletes rows after 90 days.
 
-`driver_type` (C: `platform, vendor`), `driver_id`, `delivery_job_id null`, `location geography(Point)`, `accuracy_m`, `recorded_at`. Retention 90 days. Live position lives in Redis GEO.
+`driver_type` (C: `platform, vendor`), `driver_id`, `delivery_job_id null`, `location geography(Point)`, `accuracy_m`, `recorded_at`, `received_at`. The live position is on `drivers` / `vendor_drivers` (Redis GEO deferred).
 
 ### vendor_drivers
-`id`, `uuid`, `business_id FK`, `user_id FK`, `status` (C: `active, inactive`), `vehicle_type`, `rating_avg`, `rating_count`. U(`business_id`,`user_id`), **U(`id`,`business_id`)**, which is the target of a composite FK.
+`id`, `uuid`, `business_id FK`, `user_id FK`, `name`, `status` (C: `active, inactive`), `vehicle_type`, `rating_avg`, `rating_count`, `last_location`, `last_location_at`, `created_by`. U(`business_id`,`user_id`), **U(`id`,`business_id`)**, which is the target of a composite FK.
 
 ### delivery_fee_rules
-Platform delivery fee rules.
+Platform delivery fee rules (never in code or config).
 
-`id`, `zone_id null`, `vehicle_type null`, `base_amount`, `per_km_amount`, `min_amount`, `max_amount`, `surge_bps`, `platform_commission_bps`, `valid_from`, `valid_to`, `priority`.
+`id`, `uuid`, `zone_id null` (null = all zones), `base_amount`, `per_km_amount`, `min_amount`, `max_amount null`, `surge_bps`, `platform_commission_bps`, `currency`, `priority`, `is_active`, `valid_from`, `valid_to`, `created_by`. A zone rule beats an all-zones rule, then priority, then newest. Fee = base + per km × distance (rounded up), clamped to min/max, plus surge.
 
 ### delivery_jobs
-One per vendor order (`platform_delivery` / `vendor_delivery`); also used for auction deliveries.
+One live job per vendor order (`platform_delivery` / `vendor_delivery`); also for auction deliveries later.
 
-`id`, `uuid`, `deliverable_type` (C: `vendor_order, auction_transaction`), `deliverable_id`, `mode` (C: `platform, vendor`), `business_id null` (required when mode=vendor), `pickup_location`, `dropoff_location`, `pickup_zone_id`, `status` (C: `pending, offering, assigned, picked_up, delivered, failed, cancelled`), `fee_amount`, `driver_earning_amount`, `platform_commission_amount`, `cod_amount`, `delivery_otp_hash`, `wave smallint`. U(`deliverable_type`,`deliverable_id`) WHERE status not in (`cancelled`,`failed`).
+`id`, `uuid`, `deliverable_type` (C: `vendor_order, auction_transaction`), `deliverable_id`, `deliverable_uuid`, `mode` (C: `platform, vendor`), `business_id` + `store_id` (composite FK → stores), `pickup_location`, `dropoff_location`, `pickup_zone_id`, `distance_m`, `status` (C: `pending, offering, assigned, picked_up, delivered, failed, cancelled`), `wave`, `wave_expires_at`, `escalated_at`, `fee_amount`, `platform_commission_amount`, `driver_earning_amount`, `cod_amount`, `currency`, `delivery_code_hash` (keyed HMAC), `code_attempts`, `assigned_at`, `picked_up_at`, `delivered_at`, `ended_at`, `end_reason`.
+C: platform jobs `fee = commission + driver earning`; vendor jobs have neither. Partial U(`deliverable_type`,`deliverable_id`) WHERE status not in (`cancelled`,`failed`).
 
 ### delivery_offers
-`delivery_job_id`, `driver_id FK→drivers`, `wave`, `expires_at`, `response` (C: `pending, accepted, rejected, expired`). U(`delivery_job_id`,`driver_id`).
+`uuid`, `delivery_job_id`, `driver_id FK→drivers`, `wave`, `distance_m`, `expires_at`, `response` (C: `pending, accepted, rejected, expired`), `responded_at`. U(`delivery_job_id`,`driver_id`).
 
 ### delivery_assignments
-`id`, `delivery_job_id`, `driver_id FK→drivers null`, `vendor_driver_id null`, `business_id null`, `assigned_by`, `status` (C: `active, completed, reassigned, cancelled`), `assigned_at`, `ended_at`.
+`id`, `uuid`, `delivery_job_id`, `driver_id FK→drivers null`, `vendor_driver_id null`, `business_id null`, `assigned_by`, `status` (C: `active, completed, reassigned, cancelled`), `assigned_at`, `ended_at`.
 
 Constraints:
 - **C: exactly one of `driver_id` / `vendor_driver_id`.**
-- **Composite FK (`vendor_driver_id`,`business_id`) → vendor_drivers(`id`,`business_id`)**, plus a trigger that checks the job's `business_id` matches. Cross-vendor assignment is impossible at the DB level.
+- **Composite FK (`vendor_driver_id`,`business_id`) → vendor_drivers(`id`,`business_id`)**, plus trigger `delivery_assignment_matches_job`: platform jobs need a platform driver; vendor jobs a vendor driver of the job's business. Cross-vendor assignment is impossible at the DB level.
 - Partial U(`delivery_job_id`) WHERE `status='active'`.
 
 ### delivery_tracking_events
-Append-only, partitioned monthly.
-
-`delivery_job_id`, `type` (C: `created, offered, assigned, arrived_pickup, picked_up, arrived_dropoff, delivered, failed, cancelled, reassigned`), `location`, `actor_id`, `meta JSONB`, `created_at`.
+Append-only (trigger). `delivery_job_id`, `type` (C: `created, offered, assigned, arrived_pickup, picked_up, arrived_dropoff, delivered, failed, cancelled, reassigned, escalated`), `location`, `actor_type` (C: `system, driver, vendor_driver, vendor, admin`), `actor_id`, `meta JSONB`, `created_at`.
 
 ### delivery_proofs
-`delivery_job_id`, `type` (C: `otp, photo, signature, pickup_code`), `path null`, `verified_at`.
+Append-only. `delivery_job_id`, `type` (C: `otp, photo, signature`; only `otp` used in v1), `path null`, `actor_type`, `actor_id`, `verified_at`.
 
 ### delivery_fee_breakdowns
-`delivery_job_id` U, `base`, `distance_km`, `distance_amount`, `surge_amount`, `total`, `rule_id`, which explains the customer fee.
+`delivery_job_id` PK, `rule_id`, `base_amount`, `distance_m`, `distance_amount`, `surge_amount`, `total_amount`, `commission_bps`: explains the customer fee.
 
 ### driver_earnings
-`driver_id`, `delivery_job_id` U, `gross_amount`, `commission_amount`, `net_amount`, `status` (C: `pending, available, paid`), `journal_entry_id`.
+`driver_id`, `delivery_job_id` U, `gross_amount`, `commission_amount`, `net_amount` (C: gross − commission), `cod_collected`, `currency`, `status` (C: `pending, available, paid`), `journal_entry_id` (Phase 9).
 
-### driver_payouts
+### driver_payouts (Phase 9)
 `id`, `uuid`, `driver_id`, `amount`, `method`, `status` (C: `requested, approved, paid, rejected`), `journal_entry_id`, `paid_at`.
 
 ---
@@ -416,47 +414,48 @@ Append-only: `rating_id`, `moderator_id`, `action`, `reason`.
 
 ## 12. Financial
 
+> **As built (Phase 9, cash only):** migration `Finance/Database/Migrations/2026_12_07_150000_create_finance_tables.php`;
+> postings in `FINANCE_ENGINE.md` §3. `payments`, `payment_transactions` and `payment_webhooks` are **not created**
+> until a payment provider is contracted.
+
 ### ledger_accounts
-`id`, `code` U (e.g. `vendor:123:payable`), `type` (C: `asset, liability, revenue, expense, equity`), `owner_type` (C: `platform, business, driver, customer`), `owner_id`, `currency`, `is_active`.
+`id`, `code` U (e.g. `vendor:123:payable`, `platform:cash`), `type` (C: `asset, liability, revenue, expense, equity`), `owner_type` (C: `platform, business, driver, customer`), `owner_id` (C: null ⇔ platform), `currency`. Created on first use.
 
 ### journal_entries
-**Immutable once posted.**
+**Append-only** (trigger refuses UPDATE/DELETE).
 
-`id`, `uuid`, `entry_type` (e.g. `order_settlement, cod_remittance, payout, refund, reversal, adjustment`), `source_type`, `source_id`, `reverses_entry_id null U`, `idempotency_key U`, `memo`, `posted_at`, `created_by`.
+`id`, `uuid`, `entry_type` (C: `delivery_cash, order_settlement, vendor_commission, refund_approved, refund_paid, cod_remittance, driver_payout, vendor_payout, reversal`), `source_type`, `source_uuid`, `reverses_entry_id null U` (C: set ⇔ `reversal`), `idempotency_key U`, `currency`, `memo`, `posted_at`, `created_by`.
+- **Deferred constraint triggers at commit:** Σdebit = Σcredit per entry, at least two lines, and no entry without lines.
 
 ### journal_lines
-**Immutable.**
-
-`id`, `journal_entry_id`, `ledger_account_id`, `debit_amount`, `credit_amount`.
-- C: one side > 0, the other = 0
-- **Deferred trigger: Σdebit = Σcredit per entry**
+**Append-only.** `id`, `journal_entry_id`, `ledger_account_id`, `debit_amount`, `credit_amount`.
+- C: amounts ≥ 0, exactly one side > 0
 
 ### account_balances
-Cached projection: `ledger_account_id` PK, `balance`, `last_line_id`. Rebuilt nightly and compared.
-
-### payments
-`id`, `uuid`, `payable_type` (C: `order, auction_transaction`), `payable_id`, `method` (C: `cod, provider, customer_credit`), `provider_code null`, `amount`, `status` (C: `pending, authorized, captured, failed, cancelled, refunded, partially_refunded`), `provider_reference U null`, `idempotency_key U`.
-
-### payment_transactions
-Provider call log: `payment_id`, `type`, `request JSONB` (redacted), `response JSONB` (redacted), `status`, `created_at`.
-
-### payment_webhooks
-`provider_code`, `event_id`, `signature_valid bool`, `payload JSONB`, `processed_at`. U(`provider_code`,`event_id`).
+Projection updated in the posting transaction: `ledger_account_id` PK, `balance` (Σdebit − Σcredit), `last_line_id`, `updated_at`. Checked nightly against the lines (`finance:reconcile`).
 
 ### commission_rules
-`id`, `stream` (C: `product, delivery, auction, real_estate, vehicle, handicraft`), `scope` (C: `global, category, business`), `scope_id`, `rate_bps`, `fixed_amount`, `min_amount`, `max_amount`, `valid_from`, `valid_to`, `priority`. Never hardcoded.
+`id`, `uuid`, `stream` (C: `product`; delivery commission stays on `delivery_fee_rules`), `scope` (C: `global, category, business`), `scope_id` (C: null ⇔ global), `rate_bps` (0–10000), `priority`, `valid_from`, `valid_to`, `status` (C: `pending, active, rejected, retired`), `note`, `proposed_by`, `approved_by` (C: ≠ `proposed_by`; required when active), `approved_at`, `retired_by`. Never hardcoded. `categories.commission_bps_default` is not used.
+
+Order items store the snapshot: `order_items.commission_bps` (0–10000) and `commission_rule_id`.
 
 ### commission_transactions
-`source_type`, `source_id`, `rule_id`, `base_amount`, `rate_bps`, `amount`, `journal_entry_id`. U(`source_type`,`source_id`,`stream`).
+**Append-only.** `source_type` (C: `vendor_order`), `source_uuid`, `stream` (C: `product, delivery`), `business_id`, `rule_missing`, `base_amount`, `amount` (C: 0 ≤ amount ≤ base), `currency`, `journal_entry_id`. U(`source_type`,`source_uuid`,`stream`).
 
 ### vendor_payouts
-`id`, `uuid`, `business_id`, `period_start`, `period_end`, `gross`, `commission`, `adjustments`, `net`, `status` (C: `requested, approved, paid, rejected`), `requested_by`, `approved_by`, `journal_entry_id`.
+`id`, `uuid`, `business_id`, `amount`, `netted_amount` (commission owed deducted at payment), `status` (C: `requested, approved, paid, rejected`), `note`, `requested_by`, `approved_by`, `approved_at`, `paid_by` (C: ≠ `approved_by`), `paid_at`, `payment_reference`, `rejected_by`, `rejection_reason` (C: required when rejected), `journal_entry_id` (C: set ⇔ paid).
+
+### driver_payouts
+`id`, `uuid`, `driver_id`, `amount`, `method` (C: `cash, cod_offset`), `status` (C: `requested, paid, rejected`), `note`, `created_by`, `paid_by` (C: ≠ `created_by`), `paid_at`, `rejected_by`, `rejection_reason`, `journal_entry_id` (C: set ⇔ paid).
 
 ### cod_remittances
-`driver_id`, `amount`, `received_by`, `journal_entry_id`, for the cash hand-over from platform drivers.
+**Append-only.** `uuid`, `driver_id`, `amount`, `received_by`, `note`, `journal_entry_id`: cash handed in by TolBazar drivers.
+
+### refunds (Orders, Phase 9 columns)
+`first_approved_by/at` (above the second-approval threshold), `approved_by/at`, `paid_by/at`, `payment_reference`, `rejected_by`, `rejection_reason`. C: the second approver differs from the first; a rejection has a reason.
 
 ### financial_reconciliations
-`type` (C: `cod_driver, provider_settlement, bank`), `period`, `expected_amount`, `actual_amount`, `difference`, `status`, `resolved_by`, `notes`.
+`uuid`, `type` (C: `ledger, cod_driver`), `period` (Kabul date), `expected_amount`, `actual_amount`, `difference` (C: = actual − expected), `details JSONB`, `status` (C: `matched, open, resolved`), `resolved_by` (C: required when resolved), `resolved_at`, `notes`. U(`type`,`period`).
 
 ---
 

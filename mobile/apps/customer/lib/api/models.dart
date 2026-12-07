@@ -897,3 +897,54 @@ class Order {
   final OrderAddress? address;
   final List<VendorOrder> vendorOrders;
 }
+
+/// Customer delivery tracking for one store's part (GET …/vendor-orders/{vo}/delivery).
+class Tracking {
+  const Tracking({
+    required this.vendorOrderStatus,
+    required this.jobStatus,
+    required this.courierName,
+    required this.vehicleType,
+    required this.positionAt,
+    required this.deliveryCode,
+  });
+  factory Tracking.fromJson(Json j) {
+    final courier = j['courier'] as Json?;
+    final position = j['courier_position'] as Json?;
+    return Tracking(
+      vendorOrderStatus: (j['vendor_order'] as Json)['status'] as String,
+      jobStatus: (j['job'] as Json?)?['status'] as String?,
+      courierName: courier?['name'] as String?,
+      vehicleType: courier?['vehicle_type'] as String?,
+      positionAt: position == null
+          ? null
+          : DateTime.parse(position['at'] as String),
+      deliveryCode: j['delivery_code'] as String?,
+    );
+  }
+  final String vendorOrderStatus;
+  final String? jobStatus;
+  final String? courierName;
+  final String? vehicleType;
+  final DateTime? positionAt;
+
+  /// Read it to the courier at the door; only while the order is on its way.
+  final String? deliveryCode;
+
+  /// waiting, assigned, onTheWay, delivered, failed or cancelled (same rules as the website).
+  String get state {
+    if (vendorOrderStatus == 'delivered' || vendorOrderStatus == 'completed') {
+      return 'delivered';
+    }
+    return switch (jobStatus) {
+      'assigned' => 'assigned',
+      'picked_up' => 'onTheWay',
+      'delivered' => 'delivered',
+      'failed' => 'failed',
+      'cancelled' => 'cancelled',
+      _ => vendorOrderStatus == 'out_for_delivery' ? 'onTheWay' : 'waiting',
+    };
+  }
+
+  bool get live => const ['waiting', 'assigned', 'onTheWay'].contains(state);
+}

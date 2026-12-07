@@ -437,6 +437,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your order is still being placed. Please wait.';
 
   @override
+  String get error_OFFER_TAKEN => 'Another driver already took this delivery.';
+
+  @override
+  String get error_OFFER_EXPIRED => 'This offer has expired.';
+
+  @override
+  String get error_DRIVER_AT_CAPACITY =>
+      'Finish a current delivery before taking another.';
+
+  @override
+  String get error_DELIVERY_CODE_INVALID => 'The delivery code is incorrect.';
+
+  @override
+  String get error_DELIVERY_CODE_LOCKED =>
+      'Too many wrong codes. Call TolBazar support.';
+
+  @override
+  String get error_LOCATION_REQUIRED =>
+      'Share your location before going online.';
+
+  @override
+  String get error_DRIVER_NOT_APPROVED => 'Your driver account is not active.';
+
+  @override
+  String get error_PLATFORM_DRIVER_ONLY => 'This is only for TolBazar drivers.';
+
+  @override
   String get checkout_title => 'Checkout';
 
   @override
@@ -501,6 +528,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkout_reason_OUT_OF_RANGE =>
       'Outside this store\'s delivery area';
+
+  @override
+  String get checkout_reason_OUT_OF_AREA =>
+      'TolBazar does not deliver to this area yet';
 
   @override
   String checkout_pickupAt(String address) {
@@ -800,6 +831,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orders_view => 'View order';
+
+  @override
+  String get tracking_title => 'Delivery';
+
+  @override
+  String get tracking_code => 'Delivery code';
+
+  @override
+  String get tracking_codeHint =>
+      'Give this code to the courier only when you have your order in hand.';
+
+  @override
+  String tracking_courier(String name) {
+    return '$name is bringing your order';
+  }
+
+  @override
+  String get tracking_waiting => 'Looking for a courier';
+
+  @override
+  String get tracking_assigned => 'A courier is on the way to the store';
+
+  @override
+  String get tracking_onTheWay => 'Your order is on the way';
+
+  @override
+  String get tracking_delivered => 'Delivered';
+
+  @override
+  String get tracking_failed =>
+      'The courier could not deliver. The store will contact you.';
+
+  @override
+  String get tracking_cancelled => 'Delivery cancelled';
+
+  @override
+  String tracking_position(String time) {
+    return 'Courier position (updated $time)';
+  }
+
+  @override
+  String get tracking_vehicle_bicycle => 'Bicycle';
+
+  @override
+  String get tracking_vehicle_motorcycle => 'Motorcycle';
+
+  @override
+  String get tracking_vehicle_car => 'Car';
+
+  @override
+  String get tracking_vehicle_van => 'Van';
+
+  @override
+  String get tracking_vehicle_rickshaw => 'Rickshaw';
+
+  @override
+  String get tracking_track => 'Track delivery';
 
   @override
   String search_results(int count, String countText) {

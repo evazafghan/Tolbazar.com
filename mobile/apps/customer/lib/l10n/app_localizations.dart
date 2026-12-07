@@ -862,6 +862,54 @@ abstract class AppLocalizations {
   /// **'Your order is still being placed. Please wait.'**
   String get error_IDEMPOTENCY_IN_PROGRESS;
 
+  /// No description provided for @error_OFFER_TAKEN.
+  ///
+  /// In en, this message translates to:
+  /// **'Another driver already took this delivery.'**
+  String get error_OFFER_TAKEN;
+
+  /// No description provided for @error_OFFER_EXPIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'This offer has expired.'**
+  String get error_OFFER_EXPIRED;
+
+  /// No description provided for @error_DRIVER_AT_CAPACITY.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish a current delivery before taking another.'**
+  String get error_DRIVER_AT_CAPACITY;
+
+  /// No description provided for @error_DELIVERY_CODE_INVALID.
+  ///
+  /// In en, this message translates to:
+  /// **'The delivery code is incorrect.'**
+  String get error_DELIVERY_CODE_INVALID;
+
+  /// No description provided for @error_DELIVERY_CODE_LOCKED.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Call TolBazar support.'**
+  String get error_DELIVERY_CODE_LOCKED;
+
+  /// No description provided for @error_LOCATION_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your location before going online.'**
+  String get error_LOCATION_REQUIRED;
+
+  /// No description provided for @error_DRIVER_NOT_APPROVED.
+  ///
+  /// In en, this message translates to:
+  /// **'Your driver account is not active.'**
+  String get error_DRIVER_NOT_APPROVED;
+
+  /// No description provided for @error_PLATFORM_DRIVER_ONLY.
+  ///
+  /// In en, this message translates to:
+  /// **'This is only for TolBazar drivers.'**
+  String get error_PLATFORM_DRIVER_ONLY;
+
   /// No description provided for @checkout_title.
   ///
   /// In en, this message translates to:
@@ -969,6 +1017,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Outside this store\'s delivery area'**
   String get checkout_reason_OUT_OF_RANGE;
+
+  /// No description provided for @checkout_reason_OUT_OF_AREA.
+  ///
+  /// In en, this message translates to:
+  /// **'TolBazar does not deliver to this area yet'**
+  String get checkout_reason_OUT_OF_AREA;
 
   /// No description provided for @checkout_pickupAt.
   ///
@@ -1515,6 +1569,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View order'**
   String get orders_view;
+
+  /// No description provided for @tracking_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get tracking_title;
+
+  /// No description provided for @tracking_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery code'**
+  String get tracking_code;
+
+  /// No description provided for @tracking_codeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give this code to the courier only when you have your order in hand.'**
+  String get tracking_codeHint;
+
+  /// No description provided for @tracking_courier.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is bringing your order'**
+  String tracking_courier(String name);
+
+  /// No description provided for @tracking_waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for a courier'**
+  String get tracking_waiting;
+
+  /// No description provided for @tracking_assigned.
+  ///
+  /// In en, this message translates to:
+  /// **'A courier is on the way to the store'**
+  String get tracking_assigned;
+
+  /// No description provided for @tracking_onTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is on the way'**
+  String get tracking_onTheWay;
+
+  /// No description provided for @tracking_delivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get tracking_delivered;
+
+  /// No description provided for @tracking_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The courier could not deliver. The store will contact you.'**
+  String get tracking_failed;
+
+  /// No description provided for @tracking_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery cancelled'**
+  String get tracking_cancelled;
+
+  /// No description provided for @tracking_position.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier position (updated {time})'**
+  String tracking_position(String time);
+
+  /// No description provided for @tracking_vehicle_bicycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bicycle'**
+  String get tracking_vehicle_bicycle;
+
+  /// No description provided for @tracking_vehicle_motorcycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Motorcycle'**
+  String get tracking_vehicle_motorcycle;
+
+  /// No description provided for @tracking_vehicle_car.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get tracking_vehicle_car;
+
+  /// No description provided for @tracking_vehicle_van.
+  ///
+  /// In en, this message translates to:
+  /// **'Van'**
+  String get tracking_vehicle_van;
+
+  /// No description provided for @tracking_vehicle_rickshaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Rickshaw'**
+  String get tracking_vehicle_rickshaw;
+
+  /// No description provided for @tracking_track.
+  ///
+  /// In en, this message translates to:
+  /// **'Track delivery'**
+  String get tracking_track;
 
   /// No description provided for @search_results.
   ///

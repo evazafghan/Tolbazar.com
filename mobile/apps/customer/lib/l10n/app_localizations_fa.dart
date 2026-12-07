@@ -435,6 +435,34 @@ class AppLocalizationsFa extends AppLocalizations {
       'سفارش شما هنوز در حال ثبت است. لطفاً صبر کنید.';
 
   @override
+  String get error_OFFER_TAKEN => 'این تحویل را راننده دیگری گرفته است.';
+
+  @override
+  String get error_OFFER_EXPIRED => 'مهلت این پیشنهاد گذشته است.';
+
+  @override
+  String get error_DRIVER_AT_CAPACITY =>
+      'پیش از گرفتن تحویل دیگر، تحویل فعلی را تمام کنید.';
+
+  @override
+  String get error_DELIVERY_CODE_INVALID => 'کد تحویل نادرست است.';
+
+  @override
+  String get error_DELIVERY_CODE_LOCKED =>
+      'کدهای نادرست زیاد وارد شد. با پشتیبانی تول بازار تماس بگیرید.';
+
+  @override
+  String get error_LOCATION_REQUIRED =>
+      'پیش از آنلاین شدن، موقعیت خود را به اشتراک بگذارید.';
+
+  @override
+  String get error_DRIVER_NOT_APPROVED => 'حساب راننده‌گی شما فعال نیست.';
+
+  @override
+  String get error_PLATFORM_DRIVER_ONLY =>
+      'این بخش فقط برای راننده‌های تول بازار است.';
+
+  @override
   String get checkout_title => 'تکمیل خرید';
 
   @override
@@ -499,6 +527,10 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get checkout_reason_OUT_OF_RANGE =>
       'آدرس شما بیرون از ساحهٔ تحویل این فروشگاه است';
+
+  @override
+  String get checkout_reason_OUT_OF_AREA =>
+      'ټول بازار هنوز به این ساحه تحویل نمی‌دهد';
 
   @override
   String checkout_pickupAt(String address) {
@@ -797,6 +829,63 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get orders_view => 'دیدن سفارش';
+
+  @override
+  String get tracking_title => 'تحویل';
+
+  @override
+  String get tracking_code => 'کد تحویل';
+
+  @override
+  String get tracking_codeHint =>
+      'این کد را فقط وقتی سفارش را در دست دارید به پیک بدهید.';
+
+  @override
+  String tracking_courier(String name) {
+    return '$name سفارش شما را می‌آورد';
+  }
+
+  @override
+  String get tracking_waiting => 'در جستجوی پیک';
+
+  @override
+  String get tracking_assigned => 'پیک در راه فروشگاه است';
+
+  @override
+  String get tracking_onTheWay => 'سفارش شما در راه است';
+
+  @override
+  String get tracking_delivered => 'تحویل شد';
+
+  @override
+  String get tracking_failed =>
+      'پیک نتوانست تحویل دهد. فروشگاه با شما تماس می‌گیرد.';
+
+  @override
+  String get tracking_cancelled => 'تحویل لغو شد';
+
+  @override
+  String tracking_position(String time) {
+    return 'موقعیت پیک (به‌روز $time)';
+  }
+
+  @override
+  String get tracking_vehicle_bicycle => 'بایسکل';
+
+  @override
+  String get tracking_vehicle_motorcycle => 'موتورسیکلت';
+
+  @override
+  String get tracking_vehicle_car => 'موتر';
+
+  @override
+  String get tracking_vehicle_van => 'ون';
+
+  @override
+  String get tracking_vehicle_rickshaw => 'رکشا';
+
+  @override
+  String get tracking_track => 'پیگیری تحویل';
 
   @override
   String search_results(int count, String countText) {
