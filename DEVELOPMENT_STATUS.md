@@ -1,7 +1,8 @@
 # TolBazar — Development Status
 
-**Last updated:** 2026-12-05
-**Current phase:** Phase 7, Multi-vendor orders: **BUILT AND TESTED LOCALLY** (backend, website and app checkout and order screens), awaiting owner review and approval (§P7).
+**Last updated:** 2026-12-07
+**Current phase:** Phase 8, Three-model delivery: **STARTED** 2026-12-07 (owner approval below). Maps: **OpenStreetMap** (ADR-12), chosen by the owner.
+**Phase 7:** Multi-vendor orders: **APPROVED** 2026-12-07 (§P7; PR #3 merged), accepting 30 min to accept, 72 h return window and cash on delivery only
 **Phase 6:** Customer web & mobile: **APPROVED** 2026-12-05 (§P6)
 **Phase 5:** Catalog & Inventory: **APPROVED** 2026-12-03
 **Phase 4:** Vendor & Store Management: **APPROVED** 2026-12-03
@@ -30,7 +31,7 @@
 
 ## P7. Phase 7 progress report: Multi-vendor orders
 
-**Status: built and tested locally, awaiting owner review.** Checkout, order placement, the vendor order state machine, cancellations, returns and refund requests are done in the API, and customers can check out and follow their orders on the **website and in the app**. Store-side order screens wait for the vendor app (Phase 13); stores use the vendor API until then. Not deployed.
+**Status: approved 2026-12-07.** Checkout, order placement, the vendor order state machine, cancellations, returns and refund requests are done in the API, and customers can check out and follow their orders on the **website and in the app**. Store-side order screens wait for the vendor app (Phase 13); stores use the vendor API until then. Not deployed.
 
 ### What was built
 | Area | What exists |
@@ -497,3 +498,5 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 | 6 (start) | Same approval | 2026-12-03 |
 | 6 | Project owner (chat: "Approve, start Phase 7"), accepting the Phase 6 decisions in §P6 | 2026-12-05 |
 | 7 (start) | Same approval | 2026-12-05 |
+| 7 | Project owner (chat: "Approve, start Phase 8"), accepting the §P7 defaults: 30 min accept window, 72 h return window, cash on delivery only. PR #3 merged | 2026-12-07 |
+| 8 (start) | Same approval; maps provider: OpenStreetMap (owner's choice, per ADR-12) | 2026-12-07 |
