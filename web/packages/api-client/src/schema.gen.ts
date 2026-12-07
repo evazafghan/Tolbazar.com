@@ -235,6 +235,312 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/finance/journal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.finance.journal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/journal/{entry}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.finance.entry"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Accounts with their natural balances; filter by owner type or code prefix */
+        get: operations["admin.finance.accounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/commission-gaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Completed sales charged with no commission rule (FINANCE_ENGINE.md §4) */
+        get: operations["admin.finance.commission-gaps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/cod-remittances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.finance.remittances"];
+        put?: never;
+        post: operations["admin.finance.remit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/driver-payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.finance.driver-payouts"];
+        put?: never;
+        post: operations["admin.finance.driver-payouts.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/vendor-payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.finance.vendor-payouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/reconciliations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.finance.reconciliations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/journal/{entry}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.finance.reverse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/driver-payouts/{payout}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.finance.driver-payouts.pay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/driver-payouts/{payout}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.finance.driver-payouts.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/vendor-payouts/{payout}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.finance.vendor-payouts.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/vendor-payouts/{payout}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.finance.vendor-payouts.pay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/vendor-payouts/{payout}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.finance.vendor-payouts.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/reconciliations/{reconciliation}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.finance.reconciliations.resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.refunds.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/refunds/{refund}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.refunds.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/refunds/{refund}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.refunds.pay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/refunds/{refund}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.refunds.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/delivery-zones": {
         parameters: {
             query?: never;
@@ -799,6 +1105,71 @@ export interface paths {
          *     `tolbazar.orders.quote_ttl_minutes`). `placeable: false` comes with `issues` to fix first
          */
         post: operations["orders.quote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/commission-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.finance.rules.index"];
+        put?: never;
+        post: operations["admin.finance.rules.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/commission-rules/{rule}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.finance.rules.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/commission-rules/{rule}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.finance.rules.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/finance/commission-rules/{rule}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ends an active rule now. One admin is enough: it can only stop a rate, never raise one */
+        post: operations["admin.finance.rules.retire"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1972,6 +2343,38 @@ export interface paths {
         put?: never;
         /** Platform delivery: after a failed delivery the store asks for a courier again */
         post: operations["vendor.delivery.redispatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/businesses/{business}/finance/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vendor.finance.statement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/businesses/{business}/finance/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vendor.finance.payouts"];
+        put?: never;
+        post: operations["vendor.finance.payouts.store"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3242,6 +3645,920 @@ export interface operations {
                     "application/octet-stream": string;
                 };
             };
+        };
+    };
+    "admin.finance.journal": {
+        parameters: {
+            query?: {
+                type?: string;
+                source_uuid?: string;
+                before?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            type: string;
+                            source: {
+                                type: string;
+                                uuid: string;
+                            };
+                            memo: string;
+                            posted_at: string | null;
+                            reverses: unknown;
+                            reversed_by: unknown;
+                            lines: unknown[];
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.entry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            type: string;
+                            source: {
+                                type: string;
+                                uuid: string;
+                            };
+                            memo: string;
+                            posted_at: string | null;
+                            reverses: unknown;
+                            reversed_by: unknown;
+                            lines: unknown[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.finance.accounts": {
+        parameters: {
+            query?: {
+                owner_type?: "platform" | "driver" | "vendor" | "customer";
+                code?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            code: string;
+                            type: string;
+                            owner_type: string;
+                            balance: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.commission-gaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            vendor_order_uuid: string;
+                            business: {
+                                uuid: string;
+                                display_name: {
+                                    [key: string]: string;
+                                } | string;
+                            } | null;
+                            base: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            created_at: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "admin.finance.remittances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            driver: unknown;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            note: string;
+                            journal_entry: unknown;
+                            created_at: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "admin.finance.remit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    driver_uuid: string;
+                    amount: number;
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            driver: unknown;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            note: string;
+                            journal_entry: unknown;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.driver-payouts": {
+        parameters: {
+            query?: {
+                status?: "requested" | "paid" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            driver: unknown;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            method: string;
+                            status: string;
+                            note: string;
+                            rejection_reason: string;
+                            paid_at: string | null;
+                            journal_entry: unknown;
+                            created_at: string | null;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.driver-payouts.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    driver_uuid: string;
+                    amount: number;
+                    /** @enum {string} */
+                    method: "cash" | "cod_offset";
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            driver: unknown;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            method: string;
+                            status: string;
+                            note: string;
+                            rejection_reason: string;
+                            paid_at: string | null;
+                            journal_entry: unknown;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.vendor-payouts": {
+        parameters: {
+            query?: {
+                status?: "requested" | "approved" | "paid" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            status: string;
+                            note: string;
+                            netted: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            payment_reference: string;
+                            rejection_reason: string;
+                            approved_at: string | null;
+                            paid_at: string | null;
+                            created_at: string | null;
+                            business: {
+                                uuid: string;
+                                display_name: {
+                                    [key: string]: string;
+                                } | string;
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.reconciliations": {
+        parameters: {
+            query?: {
+                status?: "matched" | "open" | "resolved";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            type: string;
+                            period: string;
+                            status: string;
+                            expected: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            actual: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            difference: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            details: unknown;
+                            notes: string;
+                            resolved_at: string | null;
+                            created_at: string | null;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            type: string;
+                            source: {
+                                type: string;
+                                uuid: string;
+                            };
+                            memo: string;
+                            posted_at: string | null;
+                            reverses: unknown;
+                            reversed_by: unknown;
+                            lines: unknown[];
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.driver-payouts.pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payout: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    reference?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            driver: unknown;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            method: string;
+                            status: string;
+                            note: string;
+                            rejection_reason: string;
+                            paid_at: string | null;
+                            journal_entry: unknown;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.driver-payouts.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payout: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            driver: unknown;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            method: string;
+                            status: string;
+                            note: string;
+                            rejection_reason: string;
+                            paid_at: string | null;
+                            journal_entry: unknown;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.vendor-payouts.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payout: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            status: string;
+                            note: string;
+                            netted: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            payment_reference: string;
+                            rejection_reason: string;
+                            approved_at: string | null;
+                            paid_at: string | null;
+                            created_at: string | null;
+                            business: {
+                                uuid: string;
+                                display_name: {
+                                    [key: string]: string;
+                                } | string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.finance.vendor-payouts.pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payout: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    reference?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            status: string;
+                            note: string;
+                            netted: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            payment_reference: string;
+                            rejection_reason: string;
+                            approved_at: string | null;
+                            paid_at: string | null;
+                            created_at: string | null;
+                            business: {
+                                uuid: string;
+                                display_name: {
+                                    [key: string]: string;
+                                } | string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.vendor-payouts.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payout: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            status: string;
+                            note: string;
+                            netted: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            payment_reference: string;
+                            rejection_reason: string;
+                            approved_at: string | null;
+                            paid_at: string | null;
+                            created_at: string | null;
+                            business: {
+                                uuid: string;
+                                display_name: {
+                                    [key: string]: string;
+                                } | string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.reconciliations.resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reconciliation: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    notes: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            type: string;
+                            period: string;
+                            status: string;
+                            expected: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            actual: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            difference: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            details: unknown;
+                            notes: string;
+                            resolved_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.refunds.index": {
+        parameters: {
+            query?: {
+                status?: "requested" | "approved" | "completed" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.refunds.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refund: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            status: string;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            method: string;
+                            reason: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                fulfillment_method: string;
+                            } | null;
+                            awaiting_second_approval: boolean;
+                            rejection_reason: string | null;
+                            payment_reference: string | null;
+                            approved_at: string | null;
+                            paid_at: string | null;
+                            created_at: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.refunds.pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refund: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    reference?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            status: string;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            method: string;
+                            reason: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                fulfillment_method: string;
+                            } | null;
+                            awaiting_second_approval: boolean;
+                            rejection_reason: string | null;
+                            payment_reference: string | null;
+                            approved_at: string | null;
+                            paid_at: string | null;
+                            created_at: string;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.refunds.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refund: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            status: string;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            method: string;
+                            reason: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                fulfillment_method: string;
+                            } | null;
+                            awaiting_second_approval: boolean;
+                            rejection_reason: string | null;
+                            payment_reference: string | null;
+                            approved_at: string | null;
+                            paid_at: string | null;
+                            created_at: string;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
         };
     };
     "admin.zones.index": {
@@ -4854,6 +6171,216 @@ export interface operations {
             };
         };
     };
+    "admin.finance.rules.index": {
+        parameters: {
+            query?: {
+                status?: "pending" | "active" | "rejected" | "retired";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            stream: string;
+                            scope: string;
+                            scope_uuid: string | null;
+                            rate_bps: number;
+                            priority: number;
+                            valid_from: string | null;
+                            valid_to: string | null;
+                            status: string;
+                            note: string;
+                            approved_at: string | null;
+                            created_at: string | null;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.rules.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    scope: "global" | "category" | "business";
+                    /** Format: uuid */
+                    scope_uuid?: string;
+                    rate_bps: number;
+                    priority?: number;
+                    /** Format: date-time */
+                    valid_from?: string;
+                    /** Format: date-time */
+                    valid_to?: string | null;
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            stream: string;
+                            scope: string;
+                            scope_uuid: string | null;
+                            rate_bps: number;
+                            priority: number;
+                            valid_from: string | null;
+                            valid_to: string | null;
+                            status: string;
+                            note: string;
+                            approved_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.rules.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            stream: string;
+                            scope: string;
+                            scope_uuid: string | null;
+                            rate_bps: number;
+                            priority: number;
+                            valid_from: string | null;
+                            valid_to: string | null;
+                            status: string;
+                            note: string;
+                            approved_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.finance.rules.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            stream: string;
+                            scope: string;
+                            scope_uuid: string | null;
+                            rate_bps: number;
+                            priority: number;
+                            valid_from: string | null;
+                            valid_to: string | null;
+                            status: string;
+                            note: string;
+                            approved_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.rules.retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            stream: string;
+                            scope: string;
+                            scope_uuid: string | null;
+                            rate_bps: number;
+                            priority: number;
+                            valid_from: string | null;
+                            valid_to: string | null;
+                            status: string;
+                            note: string;
+                            approved_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "vendor.discounts.index": {
         parameters: {
             query?: never;
@@ -5991,6 +7518,18 @@ export interface operations {
                         data: unknown[];
                         meta: {
                             totals: unknown[];
+                            balance: {
+                                owed: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                                cash_held: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
                         };
                     };
                 };
@@ -8422,6 +9961,181 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    "vendor.finance.statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            payable: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            commission_owed: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            available_for_payout: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            totals: {
+                                completed_orders: number;
+                                sales: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                                commission: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                                paid_out: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            sales: {
+                                vendor_order_uuid: string;
+                                sales: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                                commission: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                                settled_at: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "vendor.finance.payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            status: string;
+                            note: string;
+                            netted: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            payment_reference: string;
+                            rejection_reason: string;
+                            approved_at: string | null;
+                            paid_at: string | null;
+                            created_at: string | null;
+                            business: {
+                                uuid: string;
+                                display_name: {
+                                    [key: string]: string;
+                                } | string;
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "vendor.finance.payouts.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amount: number;
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            status: string;
+                            note: string;
+                            netted: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            payment_reference: string;
+                            rejection_reason: string;
+                            approved_at: string | null;
+                            paid_at: string | null;
+                            created_at: string | null;
+                            business: {
+                                uuid: string;
+                                display_name: {
+                                    [key: string]: string;
+                                } | string;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
         };
     };
     "vendor.orders.index": {

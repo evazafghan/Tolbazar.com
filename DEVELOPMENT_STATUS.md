@@ -1,7 +1,7 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-07
-**Current phase:** Phase 9, Payments & finance: **STARTED** 2026-12-07, **cash only** (no payment provider contracted). Design: `FINANCE_ENGINE.md`.
+**Current phase:** Phase 9, Payments & finance: **BUILT, awaiting owner review** (§P9), **cash only** (no payment provider contracted). Design: `FINANCE_ENGINE.md`.
 **Phase 8:** Three-model delivery: **APPROVED** 2026-12-07 (§P8), dispatch settings kept as built; pilot fees and the map tile provider still open
 **Phase 7:** Multi-vendor orders: **APPROVED** 2026-12-07 (§P7; PR #3 merged), accepting 30 min to accept, 72 h return window and cash on delivery only
 **Phase 6:** Customer web & mobile: **APPROVED** 2026-12-05 (§P6)
@@ -21,7 +21,7 @@
 | Reference DDL for integrity-critical tables | ✅ written and **executed** on PostgreSQL 16.15 |
 | Schema validation harness | ✅ 54/54 checks pass (see §4) |
 | Brand references stored in repo | ✅ `docs/brand/references/` |
-| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders, Phase 8 delivery; **260 tests, 259 pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P8, §P7, §P6, §P5, §P4, §P3). Not deployed |
+| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders, Phase 8 delivery, Phase 9 finance (cash only); **267 tests, 266 pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P9, §P8, §P7, §P6, §P5, §P4, §P3). Not deployed |
 | Next.js apps | 🟡 customer website built and tested locally (Phase 6 browse and cart, Phase 7 checkout and orders, Phase 8 delivery tracking; see §P8, §P7, §P6); vendor/admin not started (Phase 13) |
 | Flutter apps | 🟡 customer app (browse, cart, checkout, orders, delivery tracking), **Driver app** (Phase 8) and design-system package built and tested (see §P8, §P7, §P6); vendor app later (Phase 13). No store build yet (no signing keys) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
@@ -29,6 +29,46 @@
 | DNS records / real TLS certificates | ❌ blocked: needs VPS IP + DNS access |
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
+
+## P9. Phase 9 progress report: Payments & finance (cash only)
+
+**Status: built, awaiting owner review.** Every cash movement on TolBazar is now a balanced, append-only journal entry:
+cash collected by TolBazar drivers, sales settled to stores, sales commission, refunds, driver cash hand-ins and payouts to
+drivers and stores. There is **no online payment**: no provider is contracted, so no provider code, webhooks or `payments`
+table exist. Design: `FINANCE_ENGINE.md`; tables `DATABASE_SCHEMA.md` §12; endpoints `API_DOCUMENTATION.md` §3.6. Not deployed.
+
+### What was built
+| Area | What exists |
+|---|---|
+| Ledger | `ledger_accounts`, `journal_entries`, `journal_lines`, `account_balances`. Database triggers refuse an unbalanced entry at commit and any change to posted entries; corrections are reversal entries (one per entry, reversals not reversible). Every posting has an idempotency key, so a replayed event never posts twice |
+| Postings from events | TolBazar driver delivers → driver holds the cash, goods wait in `orders_in_progress`, driver earning and delivery commission booked. Order completes (return window over) → goods settled to the store less commission; for store delivery or pickup the store owes the commission. Refund approved / paid → customer refund payable / cash out |
+| Commission rules | Scopes business → category (nearest ancestor) → global, priority, validity. **Four-eyes**: a rule is pending until a different admin approves it. Rate and rule id are snapshotted per order item at placement; the amount is charged at completion, so returned orders never pay commission. Orders without a rule are listed as gaps. No rule exists until finance staff create one |
+| Refunds | Finance approves; above `FINANCE_REFUND_SECOND_APPROVAL_OVER` (default 5 000 AFN) a **second, different** admin must approve; then the cash is handed over (paid). For store delivery or pickup the store already gave the cash back, so approval completes the refund |
+| Cash and payouts | Driver cash hand-ins (≤ cash held); driver payouts (cash, or kept from cash held) paid by an admin other than the creator; store payouts requested by the owner (≤ available), approved by finance and paid by a **different** admin, netting any commission the store owes |
+| Reconciliation | `finance:reconcile` nightly (01:15 Kabul): ledger (entries balance, debits = credits, balances = lines) and driver cash (the day's delivered TolBazar-driver jobs vs cash posted). Mismatches stay open for staff to resolve and are logged as errors |
+| APIs | Store statement and payouts (owner/manager; payouts owner only), driver balance in `/driver/earnings`, admin journal, accounts, gaps, hand-ins, payouts, refunds, reconciliations, commission rules. New permissions `finance.view`, `finance.operate`, `finance.rules`, `refunds.approve` (admin_super, admin_finance) |
+
+### Test results (2026-12-07)
+- Backend: **267 tests; 266 passed, 1 skipped** (the opt-in real-Meilisearch test). 7 new in `tests/Feature/Finance/FinanceTest.php`: scenario 20 (a TolBazar-delivered order through delivery, hand-in, settlement, driver payout and store payout; trial balance 0; reconciliation matched; the database refuses changed, deleted and unbalanced entries), scenario 21 (two-admin refund, cash paid back, reversal once only, audit records), cash mismatch recorded and resolved, store commission netted from its payout, commission gaps, rule resolution, and permissions/tenancy (404 across businesses, role checks). Pint passes. OpenAPI re-exported (25 new paths) and web API types regenerated; web typecheck and unit tests pass.
+- No app screens changed: finance screens come with the admin dashboard and vendor app (Phase 13).
+
+**Found while building:** admin test sessions expire during the 73-hour time jump used to close the return window; the tests now return to the present after completing orders.
+
+### Decisions and deviations (please review)
+1. **Cash only** (owner, 2026-12-07). Online payments, provider clearing accounts and webhooks come with the first contracted provider. The roadmap's WAL/PITR entry criterion "before live payments" stays open for that step.
+2. **Commission is charged at completion**, not at delivery, so a return never needs a commission reversal.
+3. **Delivery commission stays on `delivery_fee_rules`** (Phase 8); `commission_rules` covers sales only. `categories.commission_bps_default` is not used.
+4. **Retiring a commission rule needs one admin** (it can only stop a rate); creating one needs two.
+5. A store that delivers itself or hands over at pickup keeps the cash; the commission it owes is **netted from its next payout** (no invoicing yet).
+6. Refunds stay in the Orders module (its `refunds` table); Finance only posts entries from the events.
+7. The ledger is single-currency (AFN) in practice; the columns carry a currency for later.
+
+### Needs the project owner
+1. **Commission rates for the pilot** (global, and any category or store rates). Until a rule is approved, sales complete with 0 commission and appear under commission gaps.
+2. Confirm the **second-approval threshold for refunds** (5 000 AFN).
+3. A **payment provider** when online payments are wanted (then the provider adapter, webhooks and reconciliation against provider reports).
+4. **Native-speaker review** of the new Pashto and Dari error text.
+5. Review the results above and **approve Phase 9** (or request changes) before Phase 10 (C2C auctions).
 
 ## P8. Phase 8 progress report: Three-model delivery
 

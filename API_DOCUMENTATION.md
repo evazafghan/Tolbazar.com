@@ -256,16 +256,37 @@ Realtime (Reverb, private channels, token-authorized; v1 polls the endpoints abo
 - `auction.{uuid}`: public price ticks
 - `user.{uuid}`: notifications
 
-### 3.6 Payments & finance
+### 3.6 Payments & finance (implemented in Phase 9, cash only; design: `FINANCE_ENGINE.md`)
+No payment provider is contracted, so `POST /payments` and provider webhooks are **not built**; orders are paid in cash
+(delivery or pickup). ⚡ = `Idempotency-Key` required. Amounts are minor units (`{amount, currency, formatted}`).
+
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| POST ⚡ | `/payments` | C | Start provider payment for order/auction transaction |
-| POST | `/webhooks/payments/{provider}` | provider | Signature-verified, deduplicated by event id |
-| GET | `/vendor/finance/statement?from=&to=` | V | Sales, commission, net |
-| POST ⚡ | `/vendor/finance/payouts` | V owner | Settlement request |
-| GET | `/admin/finance/journal`, `/admin/finance/reconciliations` | A finance | Ledger views |
-| POST ⚡ | `/admin/refunds/{uuid}/approve` | A | Approve refund → journal entry |
-| POST ⚡ | `/admin/cod-remittances` | A finance | Record driver cash hand-in |
+| GET | `/vendor/businesses/{b}/finance/statement` | V owner, manager | Payable, commission owed, available for payout, totals, last 100 settled sales |
+| GET | `/vendor/businesses/{b}/finance/payouts` | V owner, manager | The business's payouts |
+| POST ⚡ | `/vendor/businesses/{b}/finance/payouts` | V owner | Ask for a payout ≤ available (`422 AMOUNT_EXCEEDS_BALANCE` with `available`) |
+| GET | `/driver/earnings` | D | Adds `meta.balance.owed` and `meta.balance.cash_held` from the ledger |
+| GET | `/admin/refunds?status=` | A `refunds.approve` | Refund requests |
+| POST ⚡ | `/admin/refunds/{uuid}/approve` | A `refunds.approve` | Approve; above `finance.refund_second_approval_over` a second, different admin approves (`409 SECOND_APPROVER_REQUIRED`) |
+| POST ⚡ | `/admin/refunds/{uuid}/pay` | A `refunds.approve` | Cash handed to the customer (TolBazar-delivered orders) |
+| POST | `/admin/refunds/{uuid}/reject` | A `refunds.approve` | With a reason |
+| GET | `/admin/finance/journal?type=&source_uuid=&before=`, `/admin/finance/journal/{uuid}` | A `finance.view` | Entries with lines, `reverses` / `reversed_by` |
+| POST ⚡ | `/admin/finance/journal/{uuid}/reverse` | A `finance.operate` | Reversal entry with a reason (`409 ENTRY_ALREADY_REVERSED`, `ENTRY_IS_REVERSAL`) |
+| GET | `/admin/finance/accounts?owner_type=&code=` | A `finance.view` | Accounts with natural balances |
+| GET | `/admin/finance/commission-gaps` | A `finance.view` | Completed sales with no commission rule |
+| GET / POST ⚡ | `/admin/finance/cod-remittances` | A `finance.view` / `finance.operate` | Driver cash hand-ins (≤ cash held) |
+| GET / POST ⚡ | `/admin/finance/driver-payouts` | A `finance.view` / `finance.operate` | Driver payouts, method `cash` or `cod_offset` |
+| POST ⚡ / POST | `/admin/finance/driver-payouts/{uuid}/pay`, `/reject` | A `finance.operate` | Paid by an admin other than the creator |
+| GET | `/admin/finance/vendor-payouts?status=` | A `finance.view` | All businesses' payouts |
+| POST ⚡ | `/admin/finance/vendor-payouts/{uuid}/approve`, `/pay` | A `finance.operate` | Payer ≠ approver; commission owed is netted |
+| POST | `/admin/finance/vendor-payouts/{uuid}/reject` | A `finance.operate` | With a reason |
+| GET | `/admin/finance/reconciliations?status=` | A `finance.view` | Nightly `ledger` and `cod_driver` results |
+| POST | `/admin/finance/reconciliations/{uuid}/resolve` | A `finance.operate` | Close an open mismatch with notes (`409 RECONCILIATION_NOT_OPEN`) |
+| GET | `/admin/finance/commission-rules?status=` | A `finance.view` | Rules with scope uuids |
+| POST | `/admin/finance/commission-rules` | A `finance.rules` | Propose (`pending`): scope `global`/`category`/`business`, `rate_bps`, priority, validity, note |
+| POST | `/admin/finance/commission-rules/{uuid}/approve`, `/reject`, `/retire` | A `finance.rules` | Approver ≠ proposer; retire ends an active rule (`409 RULE_STATUS_CONFLICT`) |
+
+Deferred until a provider is contracted: `POST /payments`, `POST /webhooks/payments/{provider}`.
 
 ### 3.7 Auctions (C2C)
 | Method | Path | Who | Purpose |

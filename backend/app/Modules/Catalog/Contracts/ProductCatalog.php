@@ -38,4 +38,7 @@ interface ProductCatalog
      * @return array<string,mixed>|null
      */
     public function publicProduct(string $productUuid): ?array;
+
+    /** Category of each product, by product UUID (unknown products are left out). @param list<string> $productUuids @return array<string, int> */
+    public function categoriesOfProducts(array $productUuids): array;
 }

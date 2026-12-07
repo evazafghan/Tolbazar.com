@@ -4,6 +4,16 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 9 (Payments & finance, cash only)
+- Finance module: double-entry ledger (balanced and append-only, enforced by the database), account balances, postings from `delivery.job_delivered`, `orders.vendor_order_completed`, `orders.refund_approved` and `orders.refund_paid`, reversal entries.
+- Commission rules (business / category / global, priority, validity) with two-admin approval; per-item snapshot at order placement; commission charged at completion; commission gaps list.
+- Refund approval with a second approver above `FINANCE_REFUND_SECOND_APPROVAL_OVER`, refund payment, rejection (`/admin/refunds`).
+- Driver cash hand-ins, driver payouts, store payouts with commission netting; four-eyes rules in code and database constraints.
+- `finance:reconcile` (nightly): ledger and driver-cash checks, open mismatches for staff to resolve.
+- Store statement and payouts API; driver balance in `/driver/earnings`; admin finance API; permissions `finance.view`, `finance.operate`, `finance.rules`, `refunds.approve`.
+- Contracts `Finance\CommissionRates`, `Finance\CourierBalances`, `Delivery\PlatformCouriers`, `ProductCatalog::categoriesOfProducts`, `VendorTenancy::businessIdByUuid`.
+- Tests: scenarios 20 and 21, reconciliation, netting, gaps, rule resolution, tenancy (267 backend tests).
+
 ### Added — Phase 8 (Three-model delivery)
 - Delivery module: drivers (apply, documents, review, suspend), store drivers, delivery zones (Geography), fee rules, delivery jobs with a fee/commission/earning snapshot, offer waves with first-accept-wins, escalation and admin assignment, courier steps, customer delivery code (hashed, 5 attempts), failed delivery, release, positions (partitioned history, 90 days), driver earnings (pending).
 - TolBazar delivery at checkout (zone + fee rule), with reasons `ADDRESS_REQUIRED`, `OUT_OF_AREA`, `NOT_YET_AVAILABLE`.

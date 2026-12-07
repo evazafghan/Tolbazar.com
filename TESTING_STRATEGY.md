@@ -47,7 +47,10 @@ The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Sta
 | 8. Vendor driver cannot access another vendor's orders | 8 | `tests/Feature/Delivery/DeliveryTenantIsolationTest.php` ✅ (API + database) |
 | 9. Customer pickup completes | 8 | `tests/Feature/Delivery/DeliveryScenariosTest.php` ✅ |
 | Two drivers accept the same job (Phase 8) | 8 | `tests/Concurrency/OfferAcceptRaceTest.php` ✅ |
-| 10–21 | 9–14 | not yet implemented |
+| 20. Financial records balanced | 9 | `tests/Feature/Finance/FinanceTest.php` ✅ (every posting from delivery to payouts; trial balance 0; reconciliation; the database refuses changed, deleted and unbalanced entries) |
+| 21. Refunds and reversals auditable | 9 | `tests/Feature/Finance/FinanceTest.php` ✅ (two-admin refund approval, cash paid back, reversal once only, audit records) |
+| 22. Unauthorized access blocked (finance) | 9 | `tests/Feature/Finance/FinanceTest.php` ✅: admin permissions, vendor finance routes 404 across businesses, role checks |
+| 10–19 | 10–12 | not yet implemented |
 
 ## 4. Running tests
 

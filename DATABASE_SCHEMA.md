@@ -414,47 +414,48 @@ Append-only: `rating_id`, `moderator_id`, `action`, `reason`.
 
 ## 12. Financial
 
+> **As built (Phase 9, cash only):** migration `Finance/Database/Migrations/2026_12_07_150000_create_finance_tables.php`;
+> postings in `FINANCE_ENGINE.md` §3. `payments`, `payment_transactions` and `payment_webhooks` are **not created**
+> until a payment provider is contracted.
+
 ### ledger_accounts
-`id`, `code` U (e.g. `vendor:123:payable`), `type` (C: `asset, liability, revenue, expense, equity`), `owner_type` (C: `platform, business, driver, customer`), `owner_id`, `currency`, `is_active`.
+`id`, `code` U (e.g. `vendor:123:payable`, `platform:cash`), `type` (C: `asset, liability, revenue, expense, equity`), `owner_type` (C: `platform, business, driver, customer`), `owner_id` (C: null ⇔ platform), `currency`. Created on first use.
 
 ### journal_entries
-**Immutable once posted.**
+**Append-only** (trigger refuses UPDATE/DELETE).
 
-`id`, `uuid`, `entry_type` (e.g. `order_settlement, cod_remittance, payout, refund, reversal, adjustment`), `source_type`, `source_id`, `reverses_entry_id null U`, `idempotency_key U`, `memo`, `posted_at`, `created_by`.
+`id`, `uuid`, `entry_type` (C: `delivery_cash, order_settlement, vendor_commission, refund_approved, refund_paid, cod_remittance, driver_payout, vendor_payout, reversal`), `source_type`, `source_uuid`, `reverses_entry_id null U` (C: set ⇔ `reversal`), `idempotency_key U`, `currency`, `memo`, `posted_at`, `created_by`.
+- **Deferred constraint triggers at commit:** Σdebit = Σcredit per entry, at least two lines, and no entry without lines.
 
 ### journal_lines
-**Immutable.**
-
-`id`, `journal_entry_id`, `ledger_account_id`, `debit_amount`, `credit_amount`.
-- C: one side > 0, the other = 0
-- **Deferred trigger: Σdebit = Σcredit per entry**
+**Append-only.** `id`, `journal_entry_id`, `ledger_account_id`, `debit_amount`, `credit_amount`.
+- C: amounts ≥ 0, exactly one side > 0
 
 ### account_balances
-Cached projection: `ledger_account_id` PK, `balance`, `last_line_id`. Rebuilt nightly and compared.
-
-### payments
-`id`, `uuid`, `payable_type` (C: `order, auction_transaction`), `payable_id`, `method` (C: `cod, provider, customer_credit`), `provider_code null`, `amount`, `status` (C: `pending, authorized, captured, failed, cancelled, refunded, partially_refunded`), `provider_reference U null`, `idempotency_key U`.
-
-### payment_transactions
-Provider call log: `payment_id`, `type`, `request JSONB` (redacted), `response JSONB` (redacted), `status`, `created_at`.
-
-### payment_webhooks
-`provider_code`, `event_id`, `signature_valid bool`, `payload JSONB`, `processed_at`. U(`provider_code`,`event_id`).
+Projection updated in the posting transaction: `ledger_account_id` PK, `balance` (Σdebit − Σcredit), `last_line_id`, `updated_at`. Checked nightly against the lines (`finance:reconcile`).
 
 ### commission_rules
-`id`, `stream` (C: `product, delivery, auction, real_estate, vehicle, handicraft`), `scope` (C: `global, category, business`), `scope_id`, `rate_bps`, `fixed_amount`, `min_amount`, `max_amount`, `valid_from`, `valid_to`, `priority`. Never hardcoded.
+`id`, `uuid`, `stream` (C: `product`; delivery commission stays on `delivery_fee_rules`), `scope` (C: `global, category, business`), `scope_id` (C: null ⇔ global), `rate_bps` (0–10000), `priority`, `valid_from`, `valid_to`, `status` (C: `pending, active, rejected, retired`), `note`, `proposed_by`, `approved_by` (C: ≠ `proposed_by`; required when active), `approved_at`, `retired_by`. Never hardcoded. `categories.commission_bps_default` is not used.
+
+Order items store the snapshot: `order_items.commission_bps` (0–10000) and `commission_rule_id`.
 
 ### commission_transactions
-`source_type`, `source_id`, `rule_id`, `base_amount`, `rate_bps`, `amount`, `journal_entry_id`. U(`source_type`,`source_id`,`stream`).
+**Append-only.** `source_type` (C: `vendor_order`), `source_uuid`, `stream` (C: `product, delivery`), `business_id`, `rule_missing`, `base_amount`, `amount` (C: 0 ≤ amount ≤ base), `currency`, `journal_entry_id`. U(`source_type`,`source_uuid`,`stream`).
 
 ### vendor_payouts
-`id`, `uuid`, `business_id`, `period_start`, `period_end`, `gross`, `commission`, `adjustments`, `net`, `status` (C: `requested, approved, paid, rejected`), `requested_by`, `approved_by`, `journal_entry_id`.
+`id`, `uuid`, `business_id`, `amount`, `netted_amount` (commission owed deducted at payment), `status` (C: `requested, approved, paid, rejected`), `note`, `requested_by`, `approved_by`, `approved_at`, `paid_by` (C: ≠ `approved_by`), `paid_at`, `payment_reference`, `rejected_by`, `rejection_reason` (C: required when rejected), `journal_entry_id` (C: set ⇔ paid).
+
+### driver_payouts
+`id`, `uuid`, `driver_id`, `amount`, `method` (C: `cash, cod_offset`), `status` (C: `requested, paid, rejected`), `note`, `created_by`, `paid_by` (C: ≠ `created_by`), `paid_at`, `rejected_by`, `rejection_reason`, `journal_entry_id` (C: set ⇔ paid).
 
 ### cod_remittances
-`driver_id`, `amount`, `received_by`, `journal_entry_id`, for the cash hand-over from platform drivers.
+**Append-only.** `uuid`, `driver_id`, `amount`, `received_by`, `note`, `journal_entry_id`: cash handed in by TolBazar drivers.
+
+### refunds (Orders, Phase 9 columns)
+`first_approved_by/at` (above the second-approval threshold), `approved_by/at`, `paid_by/at`, `payment_reference`, `rejected_by`, `rejection_reason`. C: the second approver differs from the first; a rejection has a reason.
 
 ### financial_reconciliations
-`type` (C: `cod_driver, provider_settlement, bank`), `period`, `expected_amount`, `actual_amount`, `difference`, `status`, `resolved_by`, `notes`.
+`uuid`, `type` (C: `ledger, cod_driver`), `period` (Kabul date), `expected_amount`, `actual_amount`, `difference` (C: = actual − expected), `details JSONB`, `status` (C: `matched, open, resolved`), `resolved_by` (C: required when resolved), `resolved_at`, `notes`. U(`type`,`period`).
 
 ---
 

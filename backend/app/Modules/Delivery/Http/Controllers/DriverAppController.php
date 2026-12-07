@@ -7,6 +7,7 @@ use App\Modules\Delivery\Services\Couriers;
 use App\Modules\Delivery\Services\JobFlow;
 use App\Modules\Delivery\Services\JobPresenter;
 use App\Modules\Delivery\Services\Locations;
+use App\Modules\Finance\Contracts\CourierBalances;
 use App\Modules\Geography\Contracts\GeoDirectory;
 use App\Modules\Shared\Errors\ProblemException;
 use App\Modules\Shared\Support\MoneyPresenter;
@@ -30,6 +31,7 @@ final class DriverAppController
         private readonly JobPresenter $presenter,
         private readonly GeoDirectory $geo,
         private readonly VendorTenancy $tenancy,
+        private readonly CourierBalances $balances,
     ) {}
 
     public function me(Request $request): JsonResponse
@@ -172,6 +174,9 @@ final class DriverAppController
         $totals = DB::select('SELECT status, currency, sum(net_amount)::bigint AS net, sum(cod_collected)::bigint AS cod, count(*) AS jobs
                                 FROM driver_earnings WHERE driver_id = ? GROUP BY status, currency', [$d->id]);
 
+        // What TolBazar owes the driver and the cash they still hold, from the ledger (FINANCE_ENGINE.md §7).
+        $balance = $this->balances->forDriver($d->id);
+
         return response()->json([
             'data' => array_map(fn ($e) => [
                 'job_uuid' => $e->job_uuid, 'status' => $e->status,
@@ -185,7 +190,11 @@ final class DriverAppController
                 'status' => $t->status, 'jobs' => (int) $t->jobs,
                 'net' => MoneyPresenter::present((int) $t->net, $t->currency),
                 'cash_collected' => MoneyPresenter::present((int) $t->cod, $t->currency),
-            ], $totals)],
+            ], $totals),
+                'balance' => [
+                    'owed' => MoneyPresenter::present($balance['owed'], $balance['currency']),
+                    'cash_held' => MoneyPresenter::present($balance['cash_held'], $balance['currency']),
+                ]],
         ]);
     }
 

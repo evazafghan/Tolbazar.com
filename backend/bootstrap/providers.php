@@ -3,6 +3,7 @@
 use App\Modules\Cart\CartServiceProvider;
 use App\Modules\Catalog\CatalogServiceProvider;
 use App\Modules\Delivery\DeliveryServiceProvider;
+use App\Modules\Finance\FinanceServiceProvider;
 use App\Modules\Geography\GeographyServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
 use App\Modules\Inventory\InventoryServiceProvider;
@@ -25,4 +26,5 @@ return [
     CartServiceProvider::class,
     OrdersServiceProvider::class,
     DeliveryServiceProvider::class,
+    FinanceServiceProvider::class,
 ];

@@ -171,7 +171,7 @@ final class JobFlow
             $this->orders->delivered((int) $job->deliverable_id, 'driver', $c->userId);
             Outbox::record('delivery.job_delivered', 'delivery_job', $job->uuid, [
                 'job_uuid' => $job->uuid, 'vendor_order_uuid' => $job->deliverable_uuid, 'mode' => $job->mode,
-                'courier' => $a->driver_id !== null ? 'platform' : 'vendor',
+                'courier' => $a->driver_id !== null ? 'platform' : 'vendor', 'driver_id' => $a->driver_id,
                 'fee' => $job->fee_amount, 'commission' => $job->platform_commission_amount,
                 'driver_earning' => $job->driver_earning_amount, 'cod' => $job->cod_amount, 'currency' => $job->currency,
             ]);

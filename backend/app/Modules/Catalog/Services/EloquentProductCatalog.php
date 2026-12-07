@@ -130,4 +130,11 @@ final class EloquentProductCatalog implements ProductCatalog
 
         return new VariantRef($v->id, $v->uuid, $v->sku, $v->is_active, $p->id, $p->uuid, $p->status, $p->business_id, $p->category_id);
     }
+
+    public function categoriesOfProducts(array $productUuids): array
+    {
+        $uuids = array_values(array_filter($productUuids, fn ($u) => is_string($u) && Str::isUuid($u)));
+
+        return $uuids === [] ? [] : Product::query()->whereIn('uuid', $uuids)->pluck('category_id', 'uuid')->map(fn ($v) => (int) $v)->all();
+    }
 }

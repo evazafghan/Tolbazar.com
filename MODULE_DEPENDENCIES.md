@@ -33,6 +33,8 @@ flowchart BT
 
 > **As built (Phase 8):** Delivery depends on `Orders\Contracts\VendorOrderFulfilment` (read delivery orders; move them `ready → out_for_delivery → delivered`, or back to `ready`), `Vendor\Contracts\FulfillmentQuotes` (which it **decorates** to price platform delivery), `VendorTenancy` (vendor routes, store names), `Geography\Contracts\DeliveryZones` / `GeoDirectory`, `Identity\Contracts\UserDirectory` and `AppLoginGuard` (Driver app sign-in). It consumes `orders.vendor_order_status_changed` (open a job at `ready`, end it at `cancelled`) and publishes `delivery.job_created`, `delivery.job_escalated` and `delivery.job_delivered`. Orders does not depend on Delivery.
 
+> **As built (Phase 9, cash only):** Finance depends on `Catalog\Contracts\ProductCatalog` (product categories and the category path for commission rules), `Delivery\Contracts\PlatformCouriers` (driver ids and names, cash on the day's delivered jobs) and `VendorTenancy` (vendor routes, business names and ids). It consumes `delivery.job_delivered`, `orders.vendor_order_completed`, `orders.refund_approved` and `orders.refund_paid` and posts journal entries; it never writes other modules' tables. Orders depends on `Finance\Contracts\CommissionRates` (the per-item snapshot at placement) and keeps refund decisions in its own `refunds` table; Delivery depends on `Finance\Contracts\CourierBalances` for the driver's balance. There is no Payments module yet.
+
 ## Dependency table
 
 | Module | Depends on (hard) | Listens to events from (soft) | Publishes events consumed by |

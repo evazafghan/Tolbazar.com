@@ -49,7 +49,7 @@ commission, *E* = driver earning, *D* = delivery commission (*F* = *E* + *D*).
 | A refund is approved — TolBazar delivery | `orders.refund_approved` | Dr `orders_in_progress` *B*, Dr `expense:refunded_delivery_fees` *F* / Cr `customer:refund_payable` *T* |
 | The refund is handed to the customer | `orders.refund_paid` | Dr `customer:refund_payable` / Cr `platform:cash` |
 | A refund is approved — store delivery or pickup | `orders.refund_approved` | none: the store gave the cash back when it took the goods; commission was never charged because the order never completed. The refund is closed with an audit record |
-| A driver hands in cash | `POST /admin/cod-remittances` | Dr `platform:cash` / Cr `driver:cod_held` |
+| A driver hands in cash | `POST /admin/finance/cod-remittances` | Dr `platform:cash` / Cr `driver:cod_held` |
 | A driver is paid | driver payout, paid | Dr `driver:payable` / Cr `platform:cash` (method `cash`) or Cr `driver:cod_held` (method `cod_offset`: the driver keeps it from cash they hold) |
 | A business is paid | vendor payout, paid | Dr `vendor:payable` *X* + *R* / Cr `vendor:receivable` *R*, Cr `platform:cash` *X* (any commission the business owes, *R*, is netted) |
 | A correction | `POST /admin/finance/journal/{e}/reverse` | the original lines with debit and credit swapped |

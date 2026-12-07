@@ -217,7 +217,20 @@ final class OrderTransitions
     /** After the return window a handed-over order is completed (Stars, ratings and settlement follow). */
     public function complete(VendorOrder $vo): VendorOrder
     {
-        return $this->run($vo, ['delivered', 'picked_up'], 'completed', 'system', null, null, fn () => ['completed_at' => now()]);
+        return $this->run($vo, ['delivered', 'picked_up'], 'completed', 'system', null, null, function (VendorOrder $vo) {
+            // Sales commission from the per-item snapshot (FINANCE_ENGINE.md §4).
+            $items = $vo->items()->get(['line_total_amount', 'commission_bps', 'commission_rule_id']);
+            $bps = $items->pluck('commission_bps')->unique();
+            $rules = $items->pluck('commission_rule_id')->unique();
+
+            return [
+                'completed_at' => now(),
+                'commission_amount' => $items->sum(fn ($i) => intdiv((int) $i->line_total_amount * (int) $i->commission_bps, 10_000)),
+                // Order-level snapshot only when every item had the same rule.
+                'commission_bps_snapshot' => $bps->count() === 1 ? (int) $bps->first() : null,
+                'commission_rule_id' => $rules->count() === 1 ? $rules->first() : null,
+            ];
+        });
     }
 
     /**
@@ -250,6 +263,9 @@ final class OrderTransitions
                     'vendor_order_uuid' => $locked->uuid, 'order_uuid' => $order->uuid, 'business_id' => $locked->business_id,
                     'customer_uuid' => $this->users->find((int) $order->user_id)?->uuid,
                     'amount' => $locked->subtotal_amount, 'total' => $locked->total_amount, 'currency' => $locked->currency,
+                    'fulfillment_method' => $locked->fulfillment_method, 'delivery_fee' => $locked->delivery_fee_amount,
+                    'commission' => (int) $locked->commission_amount,
+                    'commission_rule_missing' => $locked->items()->whereNull('commission_rule_id')->exists(),
                 ]);
             }
 

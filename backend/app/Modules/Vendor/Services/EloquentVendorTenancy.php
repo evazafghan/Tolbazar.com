@@ -49,6 +49,13 @@ final class EloquentVendorTenancy implements VendorTenancy
         return $b ? ['uuid' => $b->uuid, 'display_name' => (array) $b->display_name, 'status' => $b->status] : null;
     }
 
+    public function businessIdByUuid(string $uuid): ?int
+    {
+        $id = Str::isUuid($uuid) ? Business::query()->where('uuid', $uuid)->value('id') : null;
+
+        return $id === null ? null : (int) $id;
+    }
+
     public function publicStoreBySlug(string $slug): ?TenantStore
     {
         $s = Store::query()->where('slug', $slug)->where('status', 'active')

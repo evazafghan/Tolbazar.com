@@ -115,4 +115,12 @@ return [
     'NOT_VENDOR_DELIVERY' => 'This order is not delivered by the store.',
     'NOT_PLATFORM_DELIVERY' => 'This order is not delivered by TolBazar drivers.',
     'ORDER_NOT_READY' => 'Mark the order ready first.',
+    'AMOUNT_EXCEEDS_BALANCE' => 'The amount is more than the available balance.',
+    'SECOND_APPROVER_REQUIRED' => 'A different finance administrator must do this step.',
+    'PAYOUT_NOT_PENDING' => 'This payout is no longer waiting for this step.',
+    'REFUND_NOT_PENDING' => 'This refund is no longer waiting for this step.',
+    'ENTRY_IS_REVERSAL' => 'A reversal entry cannot be reversed.',
+    'ENTRY_ALREADY_REVERSED' => 'This entry has already been reversed.',
+    'RECONCILIATION_NOT_OPEN' => 'This reconciliation is not open.',
+    'RULE_STATUS_CONFLICT' => 'This action is not possible in the current status of the rule.',
 ];

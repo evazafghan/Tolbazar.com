@@ -129,6 +129,12 @@ return [
         'max_locations_per_upload' => 50,
     ],
 
+    // Finance (Phase 9, FINANCE_ENGINE.md). Controls only: commission comes from commission_rules.
+    'finance' => [
+        // Refunds above this many minor units need two different approvers (SECURITY_POLICY.md four-eyes).
+        'refund_second_approval_over' => (int) env('FINANCE_REFUND_SECOND_APPROVAL_OVER', 500_000),
+    ],
+
     // Product search. Drivers: meilisearch (production), database (PostgreSQL full-text
     // fallback), array (TESTS ONLY, in-memory; refused in production).
     'search' => [

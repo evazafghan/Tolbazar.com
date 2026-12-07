@@ -44,6 +44,9 @@ final class VendorAccess
         // Delivery: adding or deactivating the business's own drivers is for owners and managers;
         // assigning a driver to a ready order is day-to-day fulfilment (orders.fulfil).
         'delivery.drivers.manage' => ['owner', 'manager'],
+        // Finance: the statement for owners and managers; asking for a payout is for the owner only.
+        'finance.view' => ['owner', 'manager'],
+        'finance.payouts' => ['owner'],
     ];
 
     /** @return array{0: Business, 1: BusinessMember} */

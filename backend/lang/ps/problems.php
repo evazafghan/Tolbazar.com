@@ -115,4 +115,12 @@ return [
     'NOT_VENDOR_DELIVERY' => 'دا فرمایش د پلورنځي له خوا نه سپارل کېږي.',
     'NOT_PLATFORM_DELIVERY' => 'دا فرمایش د ټول بازار چلوونکي نه سپاري.',
     'ORDER_NOT_READY' => 'لومړی فرمایش چمتو په نښه کړئ.',
+    'AMOUNT_EXCEEDS_BALANCE' => 'اندازه له شته بیلانس څخه ډېر دی.',
+    'SECOND_APPROVER_REQUIRED' => 'دا ګام باید یو بل مالي مدیر ترسره کړي.',
+    'PAYOUT_NOT_PENDING' => 'دا تادیه نور د دې ګام لپاره په تمه نه ده.',
+    'REFUND_NOT_PENDING' => 'دا بېرته ورکړه نور د دې ګام لپاره په تمه نه ده.',
+    'ENTRY_IS_REVERSAL' => 'د بېرته ګرځولو ثبت بېرته نه شي ګرځول کېدای.',
+    'ENTRY_ALREADY_REVERSED' => 'دا ثبت مخکې بېرته ګرځول شوی دی.',
+    'RECONCILIATION_NOT_OPEN' => 'دا تطبیق خلاص نه دی.',
+    'RULE_STATUS_CONFLICT' => 'د قاعدې په اوسني حالت کې دا کار نه شي کېدای.',
 ];
