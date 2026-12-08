@@ -216,6 +216,8 @@ export const address = z.strictObject({
 const storeRef = z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() });
 const eta = z.strictObject({ min: z.number().int(), max: z.number().int() }).nullable();
 export const fulfillmentMethod = z.enum(['vendor_delivery', 'platform_delivery', 'pickup']);
+/** Why a Stars coupon cannot be used (STARS_ENGINE.md §5). */
+export const couponIssue = z.enum(['COUPON_NOT_FOUND', 'COUPON_USED', 'COUPON_EXPIRED', 'COUPON_CURRENCY', 'COUPON_MIN_ORDER']);
 export const quoteGroupIssue = z.enum([
   'ITEM_UNAVAILABLE',
   'ITEM_QUANTITY_LIMIT',
@@ -233,7 +235,7 @@ export const quote = z.strictObject({
   expires_at: isoDate,
   placeable: z.boolean(),
   currency: z.string().length(3),
-  issues: z.array(z.union([quoteGroupIssue, z.literal('CART_EMPTY')])),
+  issues: z.array(z.union([quoteGroupIssue, couponIssue, z.literal('CART_EMPTY')])),
   address: z.strictObject({ uuid, label: z.string().nullable(), landmark: z.string() }).nullable(),
   groups: z.array(
     z.strictObject({
@@ -272,13 +274,24 @@ export const quote = z.strictObject({
       min_order: money,
       subtotal: money,
       delivery_fee: money,
+      /** This store's share of the Stars coupon discount (paid by TolBazar). */
+      stars_discount: money,
       total: money,
       issues: z.array(quoteGroupIssue),
     }),
   ),
   totals: totals.extend({ vendor_savings: money }),
   payment_methods: z.array(z.string()),
-  stars: z.strictObject({ available: z.boolean(), usable: z.number().int() }),
+  /** The applied Stars coupon, or why it cannot be used (then the quote is not placeable). */
+  coupon: z
+    .strictObject({
+      uuid,
+      code: z.string().nullable(),
+      name: z.string().nullable(),
+      discount: money,
+      issue: couponIssue.nullable(),
+    })
+    .nullable(),
 });
 
 export const vendorOrderStatus = z.enum([

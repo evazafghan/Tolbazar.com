@@ -13,6 +13,7 @@ use App\Modules\Orders\Models\OrderStatusHistory;
 use App\Modules\Orders\Models\VendorOrder;
 use App\Modules\Shared\Errors\ProblemException;
 use App\Modules\Shared\Outbox\Outbox;
+use App\Modules\Stars\Contracts\StarCoupons;
 use App\Modules\Vendor\Contracts\FulfillmentOption;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -32,6 +33,7 @@ final class OrderPlacer
         private readonly CartLines $cart,
         private readonly UserDirectory $users,
         private readonly CommissionRates $commission,
+        private readonly StarCoupons $coupons,
     ) {}
 
     public function place(int $userId, string $quoteUuid, string $paymentMethod, ?string $note, string $idempotencyKey): Order
@@ -55,7 +57,7 @@ final class OrderPlacer
             }
 
             $address = $this->checkout->address($userId, $session->address_uuid);
-            $quote = $this->builder->build($session->lines, $address, $session->fulfillment);
+            $quote = $this->checkout->withCoupon($this->builder->build($session->lines, $address, $session->fulfillment), $userId, $session->coupon_uuid);
             if ($quote->hasStockIssue()) {
                 throw ProblemException::make(409, 'STOCK_CHANGED');
             }
@@ -67,6 +69,14 @@ final class OrderPlacer
             }
 
             $orderUuid = (string) Str::uuid7();
+            $coupon = null;
+            if ($session->coupon_uuid !== null) {
+                // Locks the coupon: two orders can never use it (STARS_ENGINE.md §5).
+                $coupon = $this->coupons->use($userId, $session->coupon_uuid, $quote->subtotal(), $quote->currency, $orderUuid);
+                if ($coupon->issue !== null) {
+                    throw ProblemException::make(409, $coupon->issue);
+                }
+            }
             $lines = [];
             foreach ($quote->groups as $g) {
                 foreach ($g['items'] as $i) {
@@ -87,8 +97,8 @@ final class OrderPlacer
             $order = Order::query()->forceCreate([
                 'uuid' => $orderUuid, 'number' => $number, 'user_id' => $userId, 'status' => 'in_progress',
                 'subtotal_amount' => $quote->subtotal(), 'delivery_fee_amount' => $quote->deliveryFee(),
-                'discount_amount' => 0, 'stars_discount_amount' => 0, 'total_amount' => $quote->total(),
-                'currency' => $quote->currency, 'payment_method' => $paymentMethod, 'customer_note' => $note,
+                'discount_amount' => 0, 'stars_discount_amount' => $quote->starsDiscount(), 'total_amount' => $quote->total(),
+                'stars_redeemed' => $coupon?->starsCost ?? 0, 'currency' => $quote->currency, 'payment_method' => $paymentMethod, 'customer_note' => $note,
                 'idempotency_key' => $idempotencyKey, 'placed_at' => now(),
             ]);
             if ($address !== null) {
@@ -111,7 +121,7 @@ final class OrderPlacer
                     'business_id' => $g['business_id'], 'store_id' => $g['store_id'],
                     'fulfillment_method' => $g['method'], 'status' => 'placed',
                     'subtotal_amount' => $g['subtotal'], 'delivery_fee_amount' => $g['fee'],
-                    'discount_amount' => 0, 'stars_discount_amount' => 0, 'total_amount' => $g['total'],
+                    'discount_amount' => 0, 'stars_discount_amount' => $g['stars_discount'] ?? 0, 'total_amount' => $g['total'],
                     'currency' => $g['currency'],
                     'pickup_code_hash' => $g['method'] === FulfillmentOption::PICKUP ? PickupCodes::hash($voUuid, PickupCodes::for($voUuid)) : null,
                     'eta_min_minutes' => $g['eta'][0] ?? null, 'eta_max_minutes' => $g['eta'][1] ?? null,

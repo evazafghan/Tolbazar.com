@@ -1,7 +1,7 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-08
-**Current phase:** Phase 11, Stars & rewards: **STARTED** 2026-12-08 (§P11). Design: `STARS_ENGINE.md`.
+**Current phase:** Phase 11, Stars & rewards: **IN PROGRESS** (started 2026-12-08; backend built, screens next; §P11). Design: `STARS_ENGINE.md`.
 **Phase 10:** C2C auctions (cash only): **APPROVED** 2026-12-08 (§P10); auction commission rate and native-speaker review stay open
 **Phase 9:** Payments & finance (cash only): **APPROVED** 2026-12-07 (§P9; PR #4 merged); pilot commission rates and the refund threshold stay open
 **Phase 8:** Three-model delivery: **APPROVED** 2026-12-07 (§P8), dispatch settings kept as built; pilot fees and the map tile provider still open
@@ -40,7 +40,19 @@ rewards that issue platform-funded coupons used at checkout, nightly expiry and 
 
 **Reward economics are not decided.** How many Stars per afghani, when they become usable, when they expire and what
 rewards cost and are worth are rows that admins propose and a second admin approves. None exist until the owner sets
-them; demo values are only in the labelled demo seeder.
+them; demo values (for screens and recorded test responses) will live only in the labelled demo seeder.
+
+| Part | Status |
+|---|---|
+| Stars module: wallet, append-only ledger with lots (FIFO, expiry), consumptions, rules, campaigns, reward items, coupons, redemptions, adjustments, reconciliation issues | ✅ built (database guards: unique keys, sign and status CHECKs, append-only triggers, approver ≠ requester) |
+| Earning from `orders.vendor_order_completed` (purchase amount on goods paid, first order) and `identity.user_registered`; caps per period; pending days; campaigns with budget; frozen wallets | ✅ |
+| Admin API (`stars.manage`): rules, campaigns, rewards, adjustments, wallet view, freeze, reconciliation; every proposal needs a second admin; audit records | ✅ |
+| Customer API: wallet, history, public rewards, idempotent redemption → coupon, my coupons | ✅ |
+| Checkout: coupon on the quote, split across stores by goods share, used in the order transaction, returned if every store order is cancelled | ✅ |
+| Finance: `stars_discount` entry (Dr `expense:promotions:stars` / Cr store payable) at completion; commission on pre-coupon prices | ✅ |
+| Jobs: `stars:release-pending` (hourly), `stars:expire` (00:20 Kabul), `stars:reconcile` (01:40 Kabul) | ✅ |
+| Tests: scenarios 14–17, redemption race (two processes), 293 backend tests | ✅ 292 passed, 1 skipped (optional real-Meilisearch test) |
+| Website and app screens: wallet, history, rewards, redeem, coupon at checkout | ⏳ next |
 
 ## P10. Phase 10 progress report: C2C auctions (cash only)
 

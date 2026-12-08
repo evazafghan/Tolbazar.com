@@ -12,6 +12,7 @@ use App\Modules\Orders\Models\Refund;
 use App\Modules\Orders\Models\VendorOrder;
 use App\Modules\Shared\Errors\ProblemException;
 use App\Modules\Shared\Outbox\Outbox;
+use App\Modules\Stars\Contracts\StarCoupons;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -38,7 +39,11 @@ final class OrderTransitions
 
     private const DELIVERY = ['platform_delivery', 'vendor_delivery'];
 
-    public function __construct(private readonly StockLedger $stock, private readonly UserDirectory $users) {}
+    public function __construct(
+        private readonly StockLedger $stock,
+        private readonly UserDirectory $users,
+        private readonly StarCoupons $coupons,
+    ) {}
 
     public function accept(VendorOrder $vo, int $actorId): VendorOrder
     {
@@ -254,6 +259,10 @@ final class OrderTransitions
                 'actor_type' => $actorType, 'actor_id' => $actorId, 'reason' => $reason !== null ? mb_substr($reason, 0, 500) : null,
             ]);
             $this->deriveParent($order);
+            if ($order->status === 'cancelled' && (int) $order->stars_discount_amount > 0) {
+                // Nothing was bought: the customer gets the Stars coupon back (STARS_ENGINE.md §4).
+                $this->coupons->release($order->uuid);
+            }
 
             $payload = ['vendor_order_uuid' => $locked->uuid, 'order_uuid' => $order->uuid, 'from' => $previous, 'to' => $to, 'actor' => $actorType];
             Outbox::record('orders.vendor_order_status_changed', 'vendor_order', $locked->uuid, $payload);
@@ -266,6 +275,11 @@ final class OrderTransitions
                     'fulfillment_method' => $locked->fulfillment_method, 'delivery_fee' => $locked->delivery_fee_amount,
                     'commission' => (int) $locked->commission_amount,
                     'commission_rule_missing' => $locked->items()->whereNull('commission_rule_id')->exists(),
+                    // Paid by TolBazar (Stars coupon); Finance moves it to the store's payable.
+                    'stars_discount' => (int) $locked->stars_discount_amount,
+                    // For the Stars first-order rule: this customer's completed store orders, this one included.
+                    'customer_completed_orders' => VendorOrder::query()->where('status', 'completed')
+                        ->whereIn('order_id', Order::query()->select('id')->where('user_id', $order->user_id))->count(),
                 ]);
             }
 

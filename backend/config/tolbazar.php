@@ -119,6 +119,14 @@ return [
         'shared_ip_lookback_days' => 30,
     ],
 
+    // Stars (Phase 11, STARS_ENGINE.md). Display settings only: how many Stars are earned, when they
+    // become usable or expire, and what rewards cost live in admin-approved star_rules / reward items.
+    'stars' => [
+        // The balance shows Stars expiring within this many days.
+        'expiring_soon_days' => 30,
+        'page_size' => 30,
+    ],
+
     'orders' => [
         // A checkout quote can be placed for this long; after that the customer re-quotes.
         'quote_ttl_minutes' => (int) env('ORDER_QUOTE_TTL', 15),

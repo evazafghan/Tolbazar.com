@@ -46,7 +46,7 @@ Builds on ADR-09 (append-only ledger + lots), `SYSTEM_ARCHITECTURE.md` §9.4 and
 
 Not built yet: `repeat_purchase`, `referral`, `milestone`, `promo_event` (CHECK values reserved).
 
-- **Active rule** = approved, `is_active`, `valid_from ≤ db clock < valid_to`; if several of a trigger match, the highest
+- **Active rule** = `status = active` (approved by a second admin), `valid_from ≤ db clock < valid_to`; if several of a trigger match, the highest
   `priority` wins (then the newest). The rule id is stored on the transaction.
 - **Caps** (anti-fraud): `per_user_cap` Stars per `period` (`day`, `month`, `lifetime`, `once`), counted from the ledger
   under the wallet lock; an earning that would exceed the cap is cut to what is left (0 → nothing recorded).
@@ -92,7 +92,9 @@ when the store order completes. Commission is on the store's own prices, before 
 |---|---|
 | A store order with a Stars discount *S* completes | Dr `expense:promotions:stars` *S* / Cr `vendor:<id>:payable` *S* (in addition to the Phase 9 entries) |
 
-A cancelled store order never completes, so nothing is posted. Stars themselves are not money and have no ledger entry
+As built: journal entry type `stars_discount`, idempotency key `stars_discount:<vendor order uuid>`, posted by
+`Postings::settlement` from the `stars_discount` field of `orders.vendor_order_completed`; the commission record's base is
+the goods price before the coupon. A cancelled store order never completes, so nothing is posted. Stars themselves are not money and have no ledger entry
 until a coupon is used.
 
 ## 7. Admin and audit

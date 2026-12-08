@@ -58,6 +58,12 @@ final readonly class Account
         return new self("revenue:commission:$stream", 'revenue', 'platform', null);
     }
 
+    /** Stars coupon discounts TolBazar pays for (STARS_ENGINE.md §6). */
+    public static function starsPromotionExpense(): self
+    {
+        return new self('expense:promotions:stars', 'expense', 'platform', null);
+    }
+
     public static function refundedDeliveryFees(): self
     {
         return new self('expense:refunded_delivery_fees', 'expense', 'platform', null);

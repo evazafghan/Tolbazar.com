@@ -206,6 +206,13 @@ Vendor-funded price promotions.
 ### coupons, coupon_redemptions
 Platform or vendor codes; Stars rewards issue coupons.
 
+> **As built (Phase 11):** only personal, single-use, platform-funded Stars coupons exist (Stars module, §10):
+> `coupons(uuid, code U, user_id, source C 'stars', funded_by C 'platform', type C 'fixed', value_amount, currency,
+> min_order_amount, stars_cost, name JSONB, status C issued|used|expired, expires_at, used_at, used_on_order uuid)`
+> with CHECK `status = used ⇔ used_on_order and used_at set`. The order it was used on is `used_on_order`, so there is no
+> `coupon_redemptions` table yet. `checkout_sessions.coupon_uuid` holds the coupon applied to a quote;
+> `orders.stars_discount_amount`, `orders.stars_redeemed` and `vendor_orders.stars_discount_amount` record the discount.
+
 - `coupons`: `code` U, `funded_by` (C: `platform, business`), `business_id null`, `type`, `value`, `min_order_amount`, `max_discount_amount`, `usage_limit`, `per_user_limit`, `user_id null` (personal), `starts_at`, `ends_at`.
 - `coupon_redemptions`: U(`coupon_id`,`order_id`).
 
@@ -365,6 +372,24 @@ Account `customer:<id>:commission_receivable`.
 ---
 
 ## 10. Stars (loyalty) — *not ratings*
+
+> **As built (Phase 11, migration `Stars/…/2026_12_08_100000_create_stars_tables.php`; design `STARS_ENGINE.md`):**
+> - `star_transactions`: `source_uuid` (not `source_id`), `note`, `lot_expiry_days` (the lot's expiry is set when the
+>   Stars become available); no `expires_at`. Trigger `star_transactions_guard`: no deletes; the only update is
+>   `status pending → available | void`. Sign CHECK per type; debits are always `available`.
+> - `star_rules`: `uuid`, `status` (C: `pending, active, rejected, retired`) instead of `is_active`, `note`,
+>   `requested_by` / `approved_by` (CHECK ≠, and `active` needs an approver), CHECKs that `purchase_amount` has
+>   `config.per_amount` and `config.stars` and `registration` / `first_order` have `stars_fixed`; no `code`.
+> - `star_campaigns`: `uuid`, `rule_ids bigint[]`, `status` (C: `pending, active, rejected, ended`), maker-checker
+>   columns, CHECK `spent_stars ≤ budget_stars`; no `audience` yet.
+> - `star_reward_items`: `uuid`, `description`, `currency`, `min_order_amount`, `valid_days`, `stock null` (unlimited),
+>   `sort`, `status` (C: `pending, active, rejected, retired`) and maker-checker columns.
+> - `star_redemptions`: append-only, `coupon_id NOT NULL U`; no `status` (the coupon's status is the source of truth).
+> - `star_adjustments`: `uuid`, `decided_at`, `decision_note`; CHECK `approved ⇔ transaction_id`, `approved` needs an
+>   approver; a requester may reject (withdraw) their own request.
+> - `star_lot_consumptions`: append-only, U(`lot_id`,`transaction_id`).
+> - `star_reconciliation_issues`: `run_at`, `user_id`, `kind` (C: `available, pending, lots`), `expected`, `actual`, `status`.
+> - Wallet: `frozen_by`, CHECK frozen ⇒ reason. Permission `stars.manage` (super, ops, finance admins).
 
 ### customer_star_wallets
 `user_id` PK/FK, `available int C>=0`, `pending int C>=0`, `total_earned`, `total_redeemed`, `total_expired`, `is_frozen`, `frozen_reason`, `updated_at`. Cached projection of the ledger.

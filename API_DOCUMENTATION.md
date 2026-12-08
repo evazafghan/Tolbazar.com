@@ -321,16 +321,26 @@ seller; another seller's auction or a transaction of other people is 404.
 
 `/admin/finance/commission-rules` takes `stream: product|auction`; auction rules are `global` or `category` only.
 
-### 3.8 Stars (loyalty)
+### 3.8 Stars (loyalty) (implemented in Phase 11; design: `STARS_ENGINE.md`)
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET | `/me/stars` | C | Wallet: available, pending, earned, redeemed, expired, next expiry |
-| GET | `/me/stars/transactions` | C | Ledger history |
-| GET | `/stars/rewards` | C | Redeemable items |
-| POST ⚡ | `/me/stars/redemptions` | C | Redeem → coupon |
-| CRUD | `/admin/stars/rules`, `/admin/stars/campaigns`, `/admin/stars/rewards` | A | Configuration |
-| POST | `/admin/stars/adjustments` → `/approve` | A (maker → checker) | Manual award/deduction |
-| POST | `/admin/stars/wallets/{user}/freeze` | A | Fraud hold |
+| GET | `/me/stars` | C | Wallet: `available`, `pending`, `total_earned`, `total_redeemed`, `total_expired`, `frozen`, `expiring_soon {stars, first_at}` (within `STARS_EXPIRING_SOON_DAYS`) |
+| GET | `/me/stars/transactions?cursor=` | C | History, newest first (`meta.next_cursor`); `note` only on admin awards and deductions |
+| GET | `/stars/rewards` | public | Active rewards: cost in Stars, coupon value, minimum order, days valid, `in_stock` |
+| POST ⚡ | `/me/stars/redemptions` `{reward}` | C | Redeem → 201 with the coupon. `409 STARS_INSUFFICIENT`, `STARS_WALLET_FROZEN`, `REWARD_OUT_OF_STOCK`; `404 REWARD_NOT_FOUND`. Throttled 20/min |
+| GET | `/me/coupons?status=usable\|all` | C | The customer's coupons (`issued`, `used`, `expired`) |
+| GET / POST | `/admin/stars/rules`, `/campaigns`, `/rewards` | A `stars.manage` | Proposals are `pending`; `…/{uuid}/approve` (a second admin, `409 SECOND_APPROVER_REQUIRED`), `/reject {reason}`, rules and rewards `/retire`, campaigns `/end` |
+| GET / POST | `/admin/stars/adjustments` `{customer, direction: award\|deduct, stars, reason}` → `/approve`, `/reject {note}` | A (maker → checker) | Manual award (available at once, never expires) or deduction (`409 STARS_INSUFFICIENT`) |
+| GET | `/admin/stars/wallets/{customer}` | A | Wallet and the last transactions with notes |
+| POST | `/admin/stars/wallets/{customer}/freeze` `{reason}`, `/unfreeze` | A | Fraud hold: earnings stay pending, redemptions refused |
+| GET | `/admin/stars/reconciliation` | A | Open differences between cached wallets, the ledger and lots |
+
+Checkout: `POST /checkout/quote` accepts `coupon` (a coupon uuid). The quote returns `coupon {uuid, code, name, discount,
+issue}` (null without one), `totals.stars_discount` and each store's `stars_discount` (split by goods subtotal; never
+on delivery). A coupon `issue` (`COUPON_NOT_FOUND`, `COUPON_USED`, `COUPON_EXPIRED`, `COUPON_CURRENCY`,
+`COUPON_MIN_ORDER`) is also in `issues`, so the quote is not placeable. Placing the order marks the coupon used in the same
+transaction; it is returned to the customer only if every store order is cancelled. `stars_to_redeem` on `POST /orders`
+stays refused (`STARS_NOT_AVAILABLE`): Stars are spent on rewards, not at checkout.
 
 ### 3.9 Ratings (feedback)
 | Method | Path | Who | Purpose |

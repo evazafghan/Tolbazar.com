@@ -55,7 +55,16 @@ The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Sta
 | 12. Concurrent bids handled safely | 10 | `tests/Concurrency/ConcurrentBidTest.php` ✅ (two processes bid the same amount; one accepted, the other `BID_BELOW_MINIMUM` after waiting on the row lock) |
 | 13. Auction closes, winner correct | 10 | `tests/Feature/Auctions/AuctionTest.php` ✅ (won / below reserve / no bids, rerun is a no-op, anti-sniping extension and limit) |
 | 22. Unauthorized access blocked (auctions) | 10 | `tests/Feature/Auctions/AuctionTest.php` ✅: other sellers' auctions and other people's transactions 404, moderation and finance permissions |
-| 14–19 | 11–12 | not yet implemented |
+| 14. Stars earned after eligible purchase | 11 | `tests/Feature/Stars/StarsTest.php` ✅ (only by approved rules, only at completion, minimum amount, first order, pending then released, expiry) |
+| 15. Admin awards stars | 11 | `tests/Feature/Stars/StarsTest.php` ✅ (maker-checker, deduction above the balance refused, notes, audit, permissions) |
+| 16. Duplicate events → no duplicate stars | 11 | `tests/Feature/Stars/StarsTest.php` ✅ (the completion event delivered again and handled directly; the database refuses a repeated key and any edit or delete) |
+| 17. Customer redeems reward | 11 | `tests/Feature/Stars/StarsTest.php` ✅ (idempotent redemption, coupon at checkout, minimum order, used once, split across stores, returned on cancellation, expiry, finance entry, trial balance 0) and `tests/Concurrency/ConcurrentRedemptionTest.php` ✅ (two processes, Stars for one reward: one coupon) |
+| 18–19 | 12 | not yet implemented |
+
+Time in tests: auctions, commission rules and Stars decide due dates with the database clock (`clock_timestamp()`),
+which Laravel's `travel()` does not move. Their tests age the rows instead (for Stars, `starsAge()` in
+`tests/Feature/Stars/StarsTest.php`, which briefly lifts the append-only guard on `star_transactions` inside the test
+transaction). Order completion still uses the application clock, so those tests use `travel()`.
 
 ## 4. Running tests
 
