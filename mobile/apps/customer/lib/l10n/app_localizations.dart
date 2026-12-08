@@ -184,6 +184,12 @@ abstract class AppLocalizations {
   /// **'Orders'**
   String get nav_orders;
 
+  /// No description provided for @nav_auctions.
+  ///
+  /// In en, this message translates to:
+  /// **'Auctions'**
+  String get nav_auctions;
+
   /// No description provided for @common_seeAll.
   ///
   /// In en, this message translates to:
@@ -909,6 +915,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is only for TolBazar drivers.'**
   String get error_PLATFORM_DRIVER_ONLY;
+
+  /// No description provided for @error_SELLER_PROFILE_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a seller profile first.'**
+  String get error_SELLER_PROFILE_REQUIRED;
+
+  /// No description provided for @error_SELLER_SUSPENDED.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seller account is suspended.'**
+  String get error_SELLER_SUSPENDED;
+
+  /// No description provided for @error_SELLER_COMMISSION_OWED.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the commission you owe at a TolBazar office before listing again.'**
+  String get error_SELLER_COMMISSION_OWED;
+
+  /// No description provided for @error_AUCTION_IMAGE_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one photo.'**
+  String get error_AUCTION_IMAGE_REQUIRED;
+
+  /// No description provided for @error_AUCTION_DURATION_INVALID.
+  ///
+  /// In en, this message translates to:
+  /// **'That start time or duration is not allowed.'**
+  String get error_AUCTION_DURATION_INVALID;
+
+  /// No description provided for @error_SELLER_AUCTION_LIMIT.
+  ///
+  /// In en, this message translates to:
+  /// **'You have too many open auctions.'**
+  String get error_SELLER_AUCTION_LIMIT;
+
+  /// No description provided for @error_AUCTION_STATUS_CONFLICT.
+  ///
+  /// In en, this message translates to:
+  /// **'This auction can no longer be changed.'**
+  String get error_AUCTION_STATUS_CONFLICT;
+
+  /// No description provided for @error_AUCTION_HAS_BIDS.
+  ///
+  /// In en, this message translates to:
+  /// **'An auction with bids cannot be cancelled.'**
+  String get error_AUCTION_HAS_BIDS;
+
+  /// No description provided for @error_AUCTION_CLOSED.
+  ///
+  /// In en, this message translates to:
+  /// **'This auction is not taking bids.'**
+  String get error_AUCTION_CLOSED;
+
+  /// No description provided for @error_SELF_BID.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot bid on your own auction.'**
+  String get error_SELF_BID;
+
+  /// No description provided for @error_BID_BELOW_MINIMUM.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone bid first. Bid at least the new minimum.'**
+  String get error_BID_BELOW_MINIMUM;
+
+  /// No description provided for @error_BID_TOO_HIGH.
+  ///
+  /// In en, this message translates to:
+  /// **'That bid looks too high. Please check the amount.'**
+  String get error_BID_TOO_HIGH;
+
+  /// No description provided for @error_ALREADY_HIGHEST_BIDDER.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have the highest bid.'**
+  String get error_ALREADY_HIGHEST_BIDDER;
+
+  /// No description provided for @error_PHONE_NOT_VERIFIED.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your phone number first.'**
+  String get error_PHONE_NOT_VERIFIED;
+
+  /// No description provided for @error_ACCOUNT_NOT_ACTIVE.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not active.'**
+  String get error_ACCOUNT_NOT_ACTIVE;
+
+  /// No description provided for @error_AUCTION_PARTY_ONLY.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the buyer or the seller can do this.'**
+  String get error_AUCTION_PARTY_ONLY;
+
+  /// No description provided for @error_TRANSACTION_STATUS_CONFLICT.
+  ///
+  /// In en, this message translates to:
+  /// **'This sale has already moved on.'**
+  String get error_TRANSACTION_STATUS_CONFLICT;
+
+  /// No description provided for @error_ALREADY_HANDED_OVER.
+  ///
+  /// In en, this message translates to:
+  /// **'The item was already handed over.'**
+  String get error_ALREADY_HANDED_OVER;
+
+  /// No description provided for @error_FULFILLMENT_NOT_OFFERED.
+  ///
+  /// In en, this message translates to:
+  /// **'This auction does not offer that handover.'**
+  String get error_FULFILLMENT_NOT_OFFERED;
+
+  /// No description provided for @error_PAYMENT_NOT_YET_DUE.
+  ///
+  /// In en, this message translates to:
+  /// **'The buyer still has time to collect it.'**
+  String get error_PAYMENT_NOT_YET_DUE;
+
+  /// No description provided for @error_IMAGE_LIMIT_REACHED.
+  ///
+  /// In en, this message translates to:
+  /// **'You have added the most photos allowed.'**
+  String get error_IMAGE_LIMIT_REACHED;
+
+  /// No description provided for @error_IMAGE_TYPE_NOT_ALLOWED.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a JPEG, PNG or WebP photo.'**
+  String get error_IMAGE_TYPE_NOT_ALLOWED;
+
+  /// No description provided for @error_IMAGE_UNREADABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo could not be read. Try another one.'**
+  String get error_IMAGE_UNREADABLE;
+
+  /// No description provided for @error_IMAGE_DIMENSIONS_INVALID.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo is too small or too large.'**
+  String get error_IMAGE_DIMENSIONS_INVALID;
 
   /// No description provided for @checkout_title.
   ///
@@ -1672,6 +1822,804 @@ abstract class AppLocalizations {
   /// **'Track delivery'**
   String get tracking_track;
 
+  /// No description provided for @auctions_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Auctions'**
+  String get auctions_title;
+
+  /// No description provided for @auctions_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid on items sold by people across Afghanistan'**
+  String get auctions_subtitle;
+
+  /// No description provided for @auctions_tabs_live.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get auctions_tabs_live;
+
+  /// No description provided for @auctions_tabs_scheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting soon'**
+  String get auctions_tabs_scheduled;
+
+  /// No description provided for @auctions_tabs_ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get auctions_tabs_ended;
+
+  /// No description provided for @auctions_sort_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get auctions_sort_label;
+
+  /// No description provided for @auctions_sort_ending_soon.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending soon'**
+  String get auctions_sort_ending_soon;
+
+  /// No description provided for @auctions_sort_newest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get auctions_sort_newest;
+
+  /// No description provided for @auctions_sort_price_asc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: low to high'**
+  String get auctions_sort_price_asc;
+
+  /// No description provided for @auctions_sort_price_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: high to low'**
+  String get auctions_sort_price_desc;
+
+  /// No description provided for @auctions_sort_most_bids.
+  ///
+  /// In en, this message translates to:
+  /// **'Most bids'**
+  String get auctions_sort_most_bids;
+
+  /// No description provided for @auctions_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No auctions here yet.'**
+  String get auctions_empty;
+
+  /// No description provided for @auctions_status_draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get auctions_status_draft;
+
+  /// No description provided for @auctions_status_pending_review.
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get auctions_status_pending_review;
+
+  /// No description provided for @auctions_status_scheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting soon'**
+  String get auctions_status_scheduled;
+
+  /// No description provided for @auctions_status_live.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get auctions_status_live;
+
+  /// No description provided for @auctions_status_won.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get auctions_status_won;
+
+  /// No description provided for @auctions_status_unsold.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sold'**
+  String get auctions_status_unsold;
+
+  /// No description provided for @auctions_status_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get auctions_status_cancelled;
+
+  /// No description provided for @auctions_status_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get auctions_status_rejected;
+
+  /// No description provided for @auctions_currentBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Current bid'**
+  String get auctions_currentBid;
+
+  /// No description provided for @auctions_startingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting price'**
+  String get auctions_startingPrice;
+
+  /// No description provided for @auctions_endsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends in {time}'**
+  String auctions_endsIn(String time);
+
+  /// No description provided for @auctions_startsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in {time}'**
+  String auctions_startsIn(String time);
+
+  /// No description provided for @auctions_endedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {date}'**
+  String auctions_endedOn(String date);
+
+  /// No description provided for @auctions_endsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String auctions_endsAt(String date);
+
+  /// No description provided for @auctions_time_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} d {hours} h'**
+  String auctions_time_days(String days, String hours);
+
+  /// No description provided for @auctions_time_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String auctions_time_hours(String hours, String minutes);
+
+  /// No description provided for @auctions_time_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min {seconds} s'**
+  String auctions_time_minutes(String minutes, String seconds);
+
+  /// No description provided for @auctions_endingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending now'**
+  String get auctions_endingNow;
+
+  /// No description provided for @auctions_reserveNotMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve price not met yet'**
+  String get auctions_reserveNotMet;
+
+  /// No description provided for @auctions_reserveMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve price met'**
+  String get auctions_reserveMet;
+
+  /// No description provided for @auctions_seller.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get auctions_seller;
+
+  /// No description provided for @auctions_memberSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Member since {date}'**
+  String auctions_memberSince(String date);
+
+  /// No description provided for @auctions_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get auctions_location;
+
+  /// No description provided for @auctions_handover.
+  ///
+  /// In en, this message translates to:
+  /// **'Handover'**
+  String get auctions_handover;
+
+  /// No description provided for @auctions_pickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pickup from the seller'**
+  String get auctions_pickup;
+
+  /// No description provided for @auctions_sellerDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'The seller delivers'**
+  String get auctions_sellerDelivery;
+
+  /// No description provided for @auctions_cashOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the seller in cash when you receive the item.'**
+  String get auctions_cashOnly;
+
+  /// No description provided for @auctions_antiSnipe.
+  ///
+  /// In en, this message translates to:
+  /// **'A bid in the last {minutes} minutes extends the auction by {extension} minutes.'**
+  String auctions_antiSnipe(String minutes, String extension);
+
+  /// No description provided for @auctions_extended.
+  ///
+  /// In en, this message translates to:
+  /// **'Extended by late bids'**
+  String get auctions_extended;
+
+  /// No description provided for @auctions_history.
+  ///
+  /// In en, this message translates to:
+  /// **'Bid history'**
+  String get auctions_history;
+
+  /// No description provided for @auctions_noBids.
+  ///
+  /// In en, this message translates to:
+  /// **'No bids yet. Be the first!'**
+  String get auctions_noBids;
+
+  /// No description provided for @auctions_bidderN.
+  ///
+  /// In en, this message translates to:
+  /// **'Bidder {n}'**
+  String auctions_bidderN(String n);
+
+  /// No description provided for @auctions_you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get auctions_you;
+
+  /// No description provided for @auctions_yourBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bid (AFN)'**
+  String get auctions_yourBid;
+
+  /// No description provided for @auctions_minimumBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum bid: {amount}'**
+  String auctions_minimumBid(String amount);
+
+  /// No description provided for @auctions_placeBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Place bid'**
+  String get auctions_placeBid;
+
+  /// No description provided for @auctions_bidPlaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bid is in. You are the highest bidder.'**
+  String get auctions_bidPlaced;
+
+  /// No description provided for @auctions_leading.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the highest bidder'**
+  String get auctions_leading;
+
+  /// No description provided for @auctions_signInToBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to bid'**
+  String get auctions_signInToBid;
+
+  /// No description provided for @auctions_yourAuction.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your auction.'**
+  String get auctions_yourAuction;
+
+  /// No description provided for @auctions_watch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get auctions_watch;
+
+  /// No description provided for @auctions_watching.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching'**
+  String get auctions_watching;
+
+  /// No description provided for @auctions_notStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Bidding opens when the auction starts.'**
+  String get auctions_notStarted;
+
+  /// No description provided for @auctions_closed.
+  ///
+  /// In en, this message translates to:
+  /// **'Bidding has ended.'**
+  String get auctions_closed;
+
+  /// No description provided for @auctions_wonByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You won this auction.'**
+  String get auctions_wonByYou;
+
+  /// No description provided for @auctions_seeDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'See how to collect it'**
+  String get auctions_seeDeal;
+
+  /// No description provided for @auctions_my_title.
+  ///
+  /// In en, this message translates to:
+  /// **'My auctions'**
+  String get auctions_my_title;
+
+  /// No description provided for @auctions_my_tabs_bids.
+  ///
+  /// In en, this message translates to:
+  /// **'My bids'**
+  String get auctions_my_tabs_bids;
+
+  /// No description provided for @auctions_my_tabs_watching.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching'**
+  String get auctions_my_tabs_watching;
+
+  /// No description provided for @auctions_my_tabs_won.
+  ///
+  /// In en, this message translates to:
+  /// **'Won'**
+  String get auctions_my_tabs_won;
+
+  /// No description provided for @auctions_my_tabs_sold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get auctions_my_tabs_sold;
+
+  /// No description provided for @auctions_my_tabs_selling.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling'**
+  String get auctions_my_tabs_selling;
+
+  /// No description provided for @auctions_my_empty_bids.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not bid on anything yet.'**
+  String get auctions_my_empty_bids;
+
+  /// No description provided for @auctions_my_empty_watching.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not watching any auction.'**
+  String get auctions_my_empty_watching;
+
+  /// No description provided for @auctions_my_empty_won.
+  ///
+  /// In en, this message translates to:
+  /// **'Auctions you win appear here.'**
+  String get auctions_my_empty_won;
+
+  /// No description provided for @auctions_my_empty_sold.
+  ///
+  /// In en, this message translates to:
+  /// **'Items you sell appear here.'**
+  String get auctions_my_empty_sold;
+
+  /// No description provided for @auctions_my_empty_selling.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not selling anything yet.'**
+  String get auctions_my_empty_selling;
+
+  /// No description provided for @auctions_my_highestBid.
+  ///
+  /// In en, this message translates to:
+  /// **'Your highest bid: {amount}'**
+  String auctions_my_highestBid(String amount);
+
+  /// No description provided for @auctions_my_outbid.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbid'**
+  String get auctions_my_outbid;
+
+  /// No description provided for @auctions_tx_status_awaiting_fulfillment.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for handover'**
+  String get auctions_tx_status_awaiting_fulfillment;
+
+  /// No description provided for @auctions_tx_status_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get auctions_tx_status_completed;
+
+  /// No description provided for @auctions_tx_status_payment_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer did not come'**
+  String get auctions_tx_status_payment_failed;
+
+  /// No description provided for @auctions_tx_status_disputed.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem reported'**
+  String get auctions_tx_status_disputed;
+
+  /// No description provided for @auctions_tx_status_refunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled for the buyer'**
+  String get auctions_tx_status_refunded;
+
+  /// No description provided for @auctions_tx_payCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} in cash at handover.'**
+  String auctions_tx_payCash(String amount);
+
+  /// No description provided for @auctions_tx_receiveCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive {amount} in cash at handover.'**
+  String auctions_tx_receiveCash(String amount);
+
+  /// No description provided for @auctions_tx_payBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange the handover by {date}.'**
+  String auctions_tx_payBy(String date);
+
+  /// No description provided for @auctions_tx_buyer.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyer'**
+  String get auctions_tx_buyer;
+
+  /// No description provided for @auctions_tx_handedOver.
+  ///
+  /// In en, this message translates to:
+  /// **'I handed it over'**
+  String get auctions_tx_handedOver;
+
+  /// No description provided for @auctions_tx_handedOverHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you hand it over?'**
+  String get auctions_tx_handedOverHow;
+
+  /// No description provided for @auctions_tx_handedOverOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed over {date}'**
+  String auctions_tx_handedOverOn(String date);
+
+  /// No description provided for @auctions_tx_completedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed {date}'**
+  String auctions_tx_completedOn(String date);
+
+  /// No description provided for @auctions_tx_autoComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'If there is no problem, the sale completes {days} days after handover.'**
+  String auctions_tx_autoComplete(String days);
+
+  /// No description provided for @auctions_tx_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I received the item'**
+  String get auctions_tx_confirm;
+
+  /// No description provided for @auctions_tx_noShow.
+  ///
+  /// In en, this message translates to:
+  /// **'The buyer did not come'**
+  String get auctions_tx_noShow;
+
+  /// No description provided for @auctions_tx_dispute.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get auctions_tx_dispute;
+
+  /// No description provided for @auctions_tx_disputeReason.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong?'**
+  String get auctions_tx_disputeReason;
+
+  /// No description provided for @auctions_tx_disputeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the problem'**
+  String get auctions_tx_disputeDescription;
+
+  /// No description provided for @auctions_tx_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get auctions_tx_send;
+
+  /// No description provided for @auctions_tx_keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get auctions_tx_keep;
+
+  /// No description provided for @auctions_tx_reason_not_received.
+  ///
+  /// In en, this message translates to:
+  /// **'I did not receive it'**
+  String get auctions_tx_reason_not_received;
+
+  /// No description provided for @auctions_tx_reason_not_as_described.
+  ///
+  /// In en, this message translates to:
+  /// **'Not as described'**
+  String get auctions_tx_reason_not_as_described;
+
+  /// No description provided for @auctions_tx_reason_damaged.
+  ///
+  /// In en, this message translates to:
+  /// **'It is damaged'**
+  String get auctions_tx_reason_damaged;
+
+  /// No description provided for @auctions_tx_reason_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get auctions_tx_reason_other;
+
+  /// No description provided for @auctions_tx_disputeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'A TolBazar moderator is looking at your report.'**
+  String get auctions_tx_disputeOpen;
+
+  /// No description provided for @auctions_tx_resolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision: {text}'**
+  String auctions_tx_resolution(String text);
+
+  /// No description provided for @auctions_tx_commission.
+  ///
+  /// In en, this message translates to:
+  /// **'TolBazar commission: {amount}'**
+  String auctions_tx_commission(String amount);
+
+  /// No description provided for @auctions_tx_commissionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the commission at a TolBazar office after the sale completes.'**
+  String get auctions_tx_commissionHint;
+
+  /// No description provided for @auctions_sell_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell by auction'**
+  String get auctions_sell_title;
+
+  /// No description provided for @auctions_sell_cta.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell an item'**
+  String get auctions_sell_cta;
+
+  /// No description provided for @auctions_sell_profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seller profile'**
+  String get auctions_sell_profileTitle;
+
+  /// No description provided for @auctions_sell_profileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers see this name. Your phone number is only shared with the winning buyer.'**
+  String get auctions_sell_profileHint;
+
+  /// No description provided for @auctions_sell_displayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name shown to buyers'**
+  String get auctions_sell_displayName;
+
+  /// No description provided for @auctions_sell_province.
+  ///
+  /// In en, this message translates to:
+  /// **'Province'**
+  String get auctions_sell_province;
+
+  /// No description provided for @auctions_sell_bio.
+  ///
+  /// In en, this message translates to:
+  /// **'About you (optional)'**
+  String get auctions_sell_bio;
+
+  /// No description provided for @auctions_sell_saveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save profile'**
+  String get auctions_sell_saveProfile;
+
+  /// No description provided for @auctions_sell_newAuction.
+  ///
+  /// In en, this message translates to:
+  /// **'New auction'**
+  String get auctions_sell_newAuction;
+
+  /// No description provided for @auctions_sell_itemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Item title'**
+  String get auctions_sell_itemTitle;
+
+  /// No description provided for @auctions_sell_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get auctions_sell_description;
+
+  /// No description provided for @auctions_sell_condition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get auctions_sell_condition;
+
+  /// No description provided for @auctions_sell_category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get auctions_sell_category;
+
+  /// No description provided for @auctions_sell_startingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting price (AFN)'**
+  String get auctions_sell_startingPrice;
+
+  /// No description provided for @auctions_sell_reservePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve price (AFN, optional)'**
+  String get auctions_sell_reservePrice;
+
+  /// No description provided for @auctions_sell_reserveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The item is only sold if bidding reaches this price. Bidders do not see it.'**
+  String get auctions_sell_reserveHint;
+
+  /// No description provided for @auctions_sell_increment.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum raise (AFN)'**
+  String get auctions_sell_increment;
+
+  /// No description provided for @auctions_sell_duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get auctions_sell_duration;
+
+  /// No description provided for @auctions_sell_startsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time (optional, otherwise right after review)'**
+  String get auctions_sell_startsAt;
+
+  /// No description provided for @auctions_sell_handover.
+  ///
+  /// In en, this message translates to:
+  /// **'Handover options'**
+  String get auctions_sell_handover;
+
+  /// No description provided for @auctions_sell_saveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get auctions_sell_saveDraft;
+
+  /// No description provided for @auctions_sell_photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get auctions_sell_photos;
+
+  /// No description provided for @auctions_sell_photosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add up to {max} photos. The first one is shown in lists.'**
+  String auctions_sell_photosHint(String max);
+
+  /// No description provided for @auctions_sell_addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get auctions_sell_addPhoto;
+
+  /// No description provided for @auctions_sell_removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get auctions_sell_removePhoto;
+
+  /// No description provided for @auctions_sell_submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for review'**
+  String get auctions_sell_submit;
+
+  /// No description provided for @auctions_sell_submitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A TolBazar moderator checks the auction before it goes live.'**
+  String get auctions_sell_submitHint;
+
+  /// No description provided for @auctions_sell_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel auction'**
+  String get auctions_sell_cancel;
+
+  /// No description provided for @auctions_sell_draftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved. Add photos, then send it for review.'**
+  String get auctions_sell_draftSaved;
+
+  /// No description provided for @auctions_sell_inReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent for review. We will publish it after a moderator checks it.'**
+  String get auctions_sell_inReview;
+
+  /// No description provided for @auctions_sell_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved: {reason}'**
+  String auctions_sell_rejected(String reason);
+
+  /// No description provided for @auctions_sell_viewPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'View the public page'**
+  String get auctions_sell_viewPublic;
+
+  /// No description provided for @auctions_sell_languageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write in the language you are using; buyers in other languages see it as written.'**
+  String get auctions_sell_languageHint;
+
   /// No description provided for @search_results.
   ///
   /// In en, this message translates to:
@@ -1689,6 +2637,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{countText} item} other{{countText} items}}'**
   String cart_items(int count, String countText);
+
+  /// No description provided for @auctions_bids.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{countText} bid} other{{countText} bids}}'**
+  String auctions_bids(int count, String countText);
+
+  /// No description provided for @auctions_liveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{countText} live auction} other{{countText} live auctions}}'**
+  String auctions_liveCount(int count, String countText);
+
+  /// No description provided for @auctions_salesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{countText} completed sale} other{{countText} completed sales}}'**
+  String auctions_salesCount(int count, String countText);
+
+  /// No description provided for @auctions_sell_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{countText} hour} other{{countText} hours}}'**
+  String auctions_sell_hours(int count, String countText);
+
+  /// No description provided for @auctions_sell_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{countText} day} other{{countText} days}}'**
+  String auctions_sell_days(int count, String countText);
 }
 
 class _AppLocalizationsDelegate

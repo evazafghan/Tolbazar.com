@@ -4,8 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tolbazar_customer/api/api_client.dart';
 import 'package:tolbazar_customer/api/models.dart';
 import 'package:tolbazar_customer/app.dart';
+import 'package:tolbazar_customer/screens/auction_screen.dart';
 import 'package:tolbazar_customer/state/app_session.dart';
 import 'package:tolbazar_customer/state/device_location.dart';
+import 'package:tolbazar_customer/widgets/auction_widgets.dart';
 import 'package:tolbazar_customer/widgets/delivery_tracking.dart';
 
 import 'fake_backend.dart';
@@ -36,6 +38,10 @@ Future<Harness> pumpApp(
   FakeLocation? location,
 }) async {
   DeliveryTrackingCard.polling = false; // a 15 s timer never lets frames settle
+  AuctionScreen.polling = false;
+  Ticker.ticking = false;
+  // The recorded auctions were live at this time (they end 2026-12-09T04:33:41Z).
+  Ticker.clock = () => DateTime.utc(2026, 12, 8, 5);
   tester.view.devicePixelRatio = 2.625;
   tester.view.physicalSize = size * 2.625;
   addTearDown(tester.view.reset);

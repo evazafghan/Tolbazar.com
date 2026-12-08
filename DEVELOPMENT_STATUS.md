@@ -1,7 +1,7 @@
 # TolBazar — Development Status
 
-**Last updated:** 2026-12-07
-**Current phase:** Phase 10, C2C auctions (cash only): backend **BUILT, AWAITING OWNER REVIEW** (§P10). Design: `AUCTION_ENGINE.md`.
+**Last updated:** 2026-12-08
+**Current phase:** Phase 10, C2C auctions (cash only): backend, customer website and app screens **BUILT, AWAITING OWNER REVIEW** (§P10). Design: `AUCTION_ENGINE.md`.
 **Phase 9:** Payments & finance (cash only): **APPROVED** 2026-12-07 (§P9; PR #4 merged); pilot commission rates and the refund threshold stay open
 **Phase 8:** Three-model delivery: **APPROVED** 2026-12-07 (§P8), dispatch settings kept as built; pilot fees and the map tile provider still open
 **Phase 7:** Multi-vendor orders: **APPROVED** 2026-12-07 (§P7; PR #3 merged), accepting 30 min to accept, 72 h return window and cash on delivery only
@@ -22,9 +22,9 @@
 | Reference DDL for integrity-critical tables | ✅ written and **executed** on PostgreSQL 16.15 |
 | Schema validation harness | ✅ 54/54 checks pass (see §4) |
 | Brand references stored in repo | ✅ `docs/brand/references/` |
-| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders, Phase 8 delivery, Phase 9 finance (cash only), Phase 10 auctions (cash only); **280 tests, 279 pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P10, §P9, §P8, §P7, §P6, §P5, §P4, §P3). Not deployed |
-| Next.js apps | 🟡 customer website built and tested locally (Phase 6 browse and cart, Phase 7 checkout and orders, Phase 8 delivery tracking; see §P8, §P7, §P6); vendor/admin not started (Phase 13) |
-| Flutter apps | 🟡 customer app (browse, cart, checkout, orders, delivery tracking), **Driver app** (Phase 8) and design-system package built and tested (see §P8, §P7, §P6); vendor app later (Phase 13). No store build yet (no signing keys) |
+| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders, Phase 8 delivery, Phase 9 finance (cash only), Phase 10 auctions (cash only); **281 tests, 280 pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P10, §P9, §P8, §P7, §P6, §P5, §P4, §P3). Not deployed |
+| Next.js apps | 🟡 customer website built and tested locally (Phase 6 browse and cart, Phase 7 checkout and orders, Phase 8 delivery tracking, Phase 10 auctions: browse, bid, sell, my auctions; see §P10, §P8, §P7, §P6); vendor/admin not started (Phase 13) |
+| Flutter apps | 🟡 customer app (browse, cart, checkout, orders, delivery tracking, auctions: browse, bid, watch, after-sale steps), **Driver app** (Phase 8) and design-system package built and tested (see §P8, §P7, §P6); vendor app later (Phase 13). No store build yet (no signing keys) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
 | Namecheap VPS configured | ❌ **blocked: no access** |
 | DNS records / real TLS certificates | ❌ blocked: needs VPS IP + DNS access |
@@ -33,7 +33,7 @@
 
 ## P10. Phase 10 progress report: C2C auctions (cash only)
 
-**Status: backend built and tested, awaiting owner review.** Customers can sell items by auction to other customers: a
+**Status: backend, customer website and app screens built and tested, awaiting owner review.** Customers can sell items by auction to other customers: a
 seller profile, a draft with photos, moderation, live bidding with anti-sniping, closure with the right winner, and cash
 at handover between the two people. TolBazar earns a commission on completed sales, which the seller pays at the office.
 Design: `AUCTION_ENGINE.md`; tables `DATABASE_SCHEMA.md` §9; endpoints `API_DOCUMENTATION.md` §3.7. Not deployed.
@@ -49,10 +49,15 @@ Design: `AUCTION_ENGINE.md`; tables `DATABASE_SCHEMA.md` §9; endpoints `API_DOC
 | Commission | Auction rules in `commission_rules` (stream `auction`, global or category, two-admin approval as in Phase 9). Rate snapshotted at closure, **charged at completion** to the seller's receivable; the seller pays at the office (finance records it, never more than owed). A seller who owes commission cannot submit new auctions |
 | Privacy and fraud signals | Bidders shown as "Bidder N"; phone numbers only to the buyer and seller of a won auction. Bids from a new account or sharing an IP with the seller are **flagged** for moderators, never refused |
 | Schedules | `auctions:start-due` and `auctions:close-due` every minute, `auctions:complete-due` hourly |
+| Customer website (2026-12-08) | `/auctions` (live, starting soon, ended; sort; search box), auction page (photos, countdown, reserve met or not, bid form with the minimum, watch, masked bid history refreshed every 10 s), seller page, **My auctions** (my bids with "outbid", watching, won, sold, selling) with the after-sale steps (handed over, received, no-show, report a problem), and **Sell** (seller profile → draft → photos → send for review, cancel). Entry points: header gavel, home "Auctions" section, account page. ps/fa/en |
+| Customer app (2026-12-08) | Auctions (home bar and account), auction screen with bidding and watch, seller page, My auctions (bids, watching, won, sold) with the same after-sale steps. ps/fa/en. **Listing an item is on the website only for now** (the app has no photo picker yet) |
+| Demo data | The demo seeder adds a DEMO seller with two live auctions and one scheduled one (labelled DEMO) |
 
 ### Test results (2026-12-07)
 - Backend: **280 tests; 279 passed, 1 skipped** (the opt-in real-Meilisearch test). New: 12 in `tests/Feature/Auctions/AuctionTest.php` (scenarios 10, 11, 13; anti-sniping and its limit; cancellation rules; commission charged, blocking and office payment; no-show and disputes; auto-completion; scheduled start; flags; seller suspension; tenancy and permission checks) and `tests/Concurrency/ConcurrentBidTest.php` (scenario 12: two processes bid the same amount; one is accepted, the other waits on the lock and is refused against the new minimum). Pint passes. OpenAPI re-exported (30 auction paths) and web API types regenerated; web typecheck passes.
-- No customer screens yet for auctions (see below).
+- Screens (2026-12-08): web API client **44 tests** (13 new contracts parse the recorded auction responses); web unit **24**; i18n **14** (ARB files in sync); browser tests **21 passed** against the real API, 3 new (guest browsing in Pashto is sent to sign in to bid; scenario 11 in the browser: bid, lead, history, My bids, watch; scenario 10 in the browser: seller profile, draft, refused without a photo, photo upload, send for review). Flutter customer app **40 passed** (12 new: amount parsing in three digit sets, countdown, recorded responses; guest browsing in Pashto; a bid typed in Dari digits, a dropped connection retried **with the same Idempotency-Key**; "someone bid first" reloads the minimum; watch, masked history, seller page; buyer reports a problem; seller marks handed over; ps and fa at 320 px), driver app 15, design system 29, `flutter analyze` clean. Backend **281 tests; 280 passed, 1 skipped** (a new test records the auction responses for both clients).
+
+**Found while building the screens:** in the Flutter app, "Try again" and pull-to-refresh on every loading screen called `setState` with a function that returned a Future, which Flutter rejects in debug builds (release builds ignored it). Fixed in `AsyncView`; the new dispute test covers the reload. Also, the selling tab showed an auction's status twice.
 
 **Found while building:** commission rules were compared with PostgreSQL `now()` (the transaction's start) while their start time came from the application clock, so a rule approved a moment earlier could be ignored inside the same transaction. This made the scenario 20 test fail intermittently; rules are now matched against the database wall clock.
 
@@ -66,14 +71,15 @@ Design: `AUCTION_ENGINE.md`; tables `DATABASE_SCHEMA.md` §9; endpoints `API_DOC
 7. Defaults (all in `config/tolbazar.php` → `auctions`): 2-minute anti-sniping window and extension, 10 extensions, 1 h–14 day duration, 8 photos, 20 open auctions per seller, 3 days to pay, 7 days to auto-complete.
 
 ### Not built yet in this phase
-- **Customer web and app auction screens** (browse, detail, bid, sell, my auctions). Earlier phases added screens after the backend; I can build them next if you want them in Phase 10.
+- **Refreshed home-page visual baselines**: the home page now has an auctions section and a header gavel, so the CI baselines (`home-{ps,fa,en}.png`) must be re-rendered (Actions → web → Run workflow, "update snapshots") before the next pull request; locally the pixel comparison is skipped.
+- **Listing an item from the app** (needs a photo picker plugin and camera permissions); the website covers it.
 - Moderator screens come with the admin dashboard (Phase 13); the APIs exist now.
 
 ### Needs the project owner
 1. **Auction commission rate** for the pilot (none until finance staff create and approve a rule; sales then complete with 0 commission and show under commission gaps).
 2. Confirm the defaults in decision 7 and the 0 AFN owed-commission limit.
-3. Whether to build the **customer auction screens** in this phase.
-4. **Native-speaker review** of the new Pashto and Dari error text.
+3. Whether the app should also **list items for auction** in this phase (photo picker), or the website is enough for the pilot.
+4. **Native-speaker review** of the new Pashto and Dari auction text (screens and errors).
 5. Review the results above and **approve Phase 10** (or request changes) before Phase 11 (Stars & rewards).
 
 ## P9. Phase 9 progress report: Payments & finance (cash only)

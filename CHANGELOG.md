@@ -12,8 +12,12 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Auction commission: `commission_rules.stream = auction`, snapshot at closure, charged on completion to the seller's receivable; office payments (`/admin/finance/seller-commission-payments`); owed commission blocks new listings.
 - Contracts `Identity\AccountSignals`, `UserDirectory::findByUuid`, `ProductCatalog::categorySummary`, `Finance\SellerBalances`, `CommissionRates::forAuction`; permission `auctions.moderate`.
 - Tests: scenarios 10–13 including a two-process concurrent-bid test (280 backend tests).
+- Customer website: auctions list, auction page with bidding, watch and bid history, seller page, My auctions with the after-sale steps, and the sell flow (seller profile, draft, photos, review); 3 browser tests.
+- Customer app: auctions, auction screen with bidding (idempotent retries) and watch, seller page, My auctions with the after-sale steps; 12 widget tests. Listing from the app is not built yet.
+- API client: typed auction methods and schemas checked against recorded API responses; ps/fa/en auction text; DEMO auctions in the demo seeder.
 
 ### Fixed
+- Flutter app: "Try again" and pull-to-refresh failed in debug builds (`AsyncView` passed a Future-returning function to `setState`).
 - Commission rules are matched against the database wall clock, so a rule approved moments earlier applies within the same request transaction (an intermittent failure in the scenario 20 test).
 
 ### Added — Phase 9 (Payments & finance, cash only)

@@ -52,6 +52,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_orders => 'Orders';
 
   @override
+  String get nav_auctions => 'Auctions';
+
+  @override
   String get common_seeAll => 'See all';
 
   @override
@@ -462,6 +465,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get error_PLATFORM_DRIVER_ONLY => 'This is only for TolBazar drivers.';
+
+  @override
+  String get error_SELLER_PROFILE_REQUIRED => 'Create a seller profile first.';
+
+  @override
+  String get error_SELLER_SUSPENDED => 'Your seller account is suspended.';
+
+  @override
+  String get error_SELLER_COMMISSION_OWED =>
+      'Pay the commission you owe at a TolBazar office before listing again.';
+
+  @override
+  String get error_AUCTION_IMAGE_REQUIRED => 'Add at least one photo.';
+
+  @override
+  String get error_AUCTION_DURATION_INVALID =>
+      'That start time or duration is not allowed.';
+
+  @override
+  String get error_SELLER_AUCTION_LIMIT => 'You have too many open auctions.';
+
+  @override
+  String get error_AUCTION_STATUS_CONFLICT =>
+      'This auction can no longer be changed.';
+
+  @override
+  String get error_AUCTION_HAS_BIDS =>
+      'An auction with bids cannot be cancelled.';
+
+  @override
+  String get error_AUCTION_CLOSED => 'This auction is not taking bids.';
+
+  @override
+  String get error_SELF_BID => 'You cannot bid on your own auction.';
+
+  @override
+  String get error_BID_BELOW_MINIMUM =>
+      'Someone bid first. Bid at least the new minimum.';
+
+  @override
+  String get error_BID_TOO_HIGH =>
+      'That bid looks too high. Please check the amount.';
+
+  @override
+  String get error_ALREADY_HIGHEST_BIDDER =>
+      'You already have the highest bid.';
+
+  @override
+  String get error_PHONE_NOT_VERIFIED => 'Verify your phone number first.';
+
+  @override
+  String get error_ACCOUNT_NOT_ACTIVE => 'Your account is not active.';
+
+  @override
+  String get error_AUCTION_PARTY_ONLY =>
+      'Only the buyer or the seller can do this.';
+
+  @override
+  String get error_TRANSACTION_STATUS_CONFLICT =>
+      'This sale has already moved on.';
+
+  @override
+  String get error_ALREADY_HANDED_OVER => 'The item was already handed over.';
+
+  @override
+  String get error_FULFILLMENT_NOT_OFFERED =>
+      'This auction does not offer that handover.';
+
+  @override
+  String get error_PAYMENT_NOT_YET_DUE =>
+      'The buyer still has time to collect it.';
+
+  @override
+  String get error_IMAGE_LIMIT_REACHED =>
+      'You have added the most photos allowed.';
+
+  @override
+  String get error_IMAGE_TYPE_NOT_ALLOWED => 'Use a JPEG, PNG or WebP photo.';
+
+  @override
+  String get error_IMAGE_UNREADABLE =>
+      'That photo could not be read. Try another one.';
+
+  @override
+  String get error_IMAGE_DIMENSIONS_INVALID =>
+      'That photo is too small or too large.';
 
   @override
   String get checkout_title => 'Checkout';
@@ -890,6 +979,461 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tracking_track => 'Track delivery';
 
   @override
+  String get auctions_title => 'Auctions';
+
+  @override
+  String get auctions_subtitle =>
+      'Bid on items sold by people across Afghanistan';
+
+  @override
+  String get auctions_tabs_live => 'Live';
+
+  @override
+  String get auctions_tabs_scheduled => 'Starting soon';
+
+  @override
+  String get auctions_tabs_ended => 'Ended';
+
+  @override
+  String get auctions_sort_label => 'Sort';
+
+  @override
+  String get auctions_sort_ending_soon => 'Ending soon';
+
+  @override
+  String get auctions_sort_newest => 'Newest';
+
+  @override
+  String get auctions_sort_price_asc => 'Price: low to high';
+
+  @override
+  String get auctions_sort_price_desc => 'Price: high to low';
+
+  @override
+  String get auctions_sort_most_bids => 'Most bids';
+
+  @override
+  String get auctions_empty => 'No auctions here yet.';
+
+  @override
+  String get auctions_status_draft => 'Draft';
+
+  @override
+  String get auctions_status_pending_review => 'In review';
+
+  @override
+  String get auctions_status_scheduled => 'Starting soon';
+
+  @override
+  String get auctions_status_live => 'Live';
+
+  @override
+  String get auctions_status_won => 'Sold';
+
+  @override
+  String get auctions_status_unsold => 'Not sold';
+
+  @override
+  String get auctions_status_cancelled => 'Cancelled';
+
+  @override
+  String get auctions_status_rejected => 'Rejected';
+
+  @override
+  String get auctions_currentBid => 'Current bid';
+
+  @override
+  String get auctions_startingPrice => 'Starting price';
+
+  @override
+  String auctions_endsIn(String time) {
+    return 'Ends in $time';
+  }
+
+  @override
+  String auctions_startsIn(String time) {
+    return 'Starts in $time';
+  }
+
+  @override
+  String auctions_endedOn(String date) {
+    return 'Ended $date';
+  }
+
+  @override
+  String auctions_endsAt(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String auctions_time_days(String days, String hours) {
+    return '$days d $hours h';
+  }
+
+  @override
+  String auctions_time_hours(String hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String auctions_time_minutes(String minutes, String seconds) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
+  String get auctions_endingNow => 'Ending now';
+
+  @override
+  String get auctions_reserveNotMet => 'Reserve price not met yet';
+
+  @override
+  String get auctions_reserveMet => 'Reserve price met';
+
+  @override
+  String get auctions_seller => 'Seller';
+
+  @override
+  String auctions_memberSince(String date) {
+    return 'Member since $date';
+  }
+
+  @override
+  String get auctions_location => 'Location';
+
+  @override
+  String get auctions_handover => 'Handover';
+
+  @override
+  String get auctions_pickup => 'Pickup from the seller';
+
+  @override
+  String get auctions_sellerDelivery => 'The seller delivers';
+
+  @override
+  String get auctions_cashOnly =>
+      'Pay the seller in cash when you receive the item.';
+
+  @override
+  String auctions_antiSnipe(String minutes, String extension) {
+    return 'A bid in the last $minutes minutes extends the auction by $extension minutes.';
+  }
+
+  @override
+  String get auctions_extended => 'Extended by late bids';
+
+  @override
+  String get auctions_history => 'Bid history';
+
+  @override
+  String get auctions_noBids => 'No bids yet. Be the first!';
+
+  @override
+  String auctions_bidderN(String n) {
+    return 'Bidder $n';
+  }
+
+  @override
+  String get auctions_you => 'You';
+
+  @override
+  String get auctions_yourBid => 'Your bid (AFN)';
+
+  @override
+  String auctions_minimumBid(String amount) {
+    return 'Minimum bid: $amount';
+  }
+
+  @override
+  String get auctions_placeBid => 'Place bid';
+
+  @override
+  String get auctions_bidPlaced =>
+      'Your bid is in. You are the highest bidder.';
+
+  @override
+  String get auctions_leading => 'You are the highest bidder';
+
+  @override
+  String get auctions_signInToBid => 'Sign in to bid';
+
+  @override
+  String get auctions_yourAuction => 'This is your auction.';
+
+  @override
+  String get auctions_watch => 'Watch';
+
+  @override
+  String get auctions_watching => 'Watching';
+
+  @override
+  String get auctions_notStarted => 'Bidding opens when the auction starts.';
+
+  @override
+  String get auctions_closed => 'Bidding has ended.';
+
+  @override
+  String get auctions_wonByYou => 'You won this auction.';
+
+  @override
+  String get auctions_seeDeal => 'See how to collect it';
+
+  @override
+  String get auctions_my_title => 'My auctions';
+
+  @override
+  String get auctions_my_tabs_bids => 'My bids';
+
+  @override
+  String get auctions_my_tabs_watching => 'Watching';
+
+  @override
+  String get auctions_my_tabs_won => 'Won';
+
+  @override
+  String get auctions_my_tabs_sold => 'Sold';
+
+  @override
+  String get auctions_my_tabs_selling => 'Selling';
+
+  @override
+  String get auctions_my_empty_bids => 'You have not bid on anything yet.';
+
+  @override
+  String get auctions_my_empty_watching => 'You are not watching any auction.';
+
+  @override
+  String get auctions_my_empty_won => 'Auctions you win appear here.';
+
+  @override
+  String get auctions_my_empty_sold => 'Items you sell appear here.';
+
+  @override
+  String get auctions_my_empty_selling => 'You are not selling anything yet.';
+
+  @override
+  String auctions_my_highestBid(String amount) {
+    return 'Your highest bid: $amount';
+  }
+
+  @override
+  String get auctions_my_outbid => 'Outbid';
+
+  @override
+  String get auctions_tx_status_awaiting_fulfillment => 'Waiting for handover';
+
+  @override
+  String get auctions_tx_status_completed => 'Completed';
+
+  @override
+  String get auctions_tx_status_payment_failed => 'Buyer did not come';
+
+  @override
+  String get auctions_tx_status_disputed => 'Problem reported';
+
+  @override
+  String get auctions_tx_status_refunded => 'Settled for the buyer';
+
+  @override
+  String auctions_tx_payCash(String amount) {
+    return 'Pay $amount in cash at handover.';
+  }
+
+  @override
+  String auctions_tx_receiveCash(String amount) {
+    return 'Receive $amount in cash at handover.';
+  }
+
+  @override
+  String auctions_tx_payBy(String date) {
+    return 'Arrange the handover by $date.';
+  }
+
+  @override
+  String get auctions_tx_buyer => 'Buyer';
+
+  @override
+  String get auctions_tx_handedOver => 'I handed it over';
+
+  @override
+  String get auctions_tx_handedOverHow => 'How did you hand it over?';
+
+  @override
+  String auctions_tx_handedOverOn(String date) {
+    return 'Handed over $date';
+  }
+
+  @override
+  String auctions_tx_completedOn(String date) {
+    return 'Completed $date';
+  }
+
+  @override
+  String auctions_tx_autoComplete(String days) {
+    return 'If there is no problem, the sale completes $days days after handover.';
+  }
+
+  @override
+  String get auctions_tx_confirm => 'I received the item';
+
+  @override
+  String get auctions_tx_noShow => 'The buyer did not come';
+
+  @override
+  String get auctions_tx_dispute => 'Report a problem';
+
+  @override
+  String get auctions_tx_disputeReason => 'What is wrong?';
+
+  @override
+  String get auctions_tx_disputeDescription => 'Describe the problem';
+
+  @override
+  String get auctions_tx_send => 'Send';
+
+  @override
+  String get auctions_tx_keep => 'Back';
+
+  @override
+  String get auctions_tx_reason_not_received => 'I did not receive it';
+
+  @override
+  String get auctions_tx_reason_not_as_described => 'Not as described';
+
+  @override
+  String get auctions_tx_reason_damaged => 'It is damaged';
+
+  @override
+  String get auctions_tx_reason_other => 'Something else';
+
+  @override
+  String get auctions_tx_disputeOpen =>
+      'A TolBazar moderator is looking at your report.';
+
+  @override
+  String auctions_tx_resolution(String text) {
+    return 'Decision: $text';
+  }
+
+  @override
+  String auctions_tx_commission(String amount) {
+    return 'TolBazar commission: $amount';
+  }
+
+  @override
+  String get auctions_tx_commissionHint =>
+      'Pay the commission at a TolBazar office after the sale completes.';
+
+  @override
+  String get auctions_sell_title => 'Sell by auction';
+
+  @override
+  String get auctions_sell_cta => 'Sell an item';
+
+  @override
+  String get auctions_sell_profileTitle => 'Your seller profile';
+
+  @override
+  String get auctions_sell_profileHint =>
+      'Buyers see this name. Your phone number is only shared with the winning buyer.';
+
+  @override
+  String get auctions_sell_displayName => 'Name shown to buyers';
+
+  @override
+  String get auctions_sell_province => 'Province';
+
+  @override
+  String get auctions_sell_bio => 'About you (optional)';
+
+  @override
+  String get auctions_sell_saveProfile => 'Save profile';
+
+  @override
+  String get auctions_sell_newAuction => 'New auction';
+
+  @override
+  String get auctions_sell_itemTitle => 'Item title';
+
+  @override
+  String get auctions_sell_description => 'Description';
+
+  @override
+  String get auctions_sell_condition => 'Condition';
+
+  @override
+  String get auctions_sell_category => 'Category';
+
+  @override
+  String get auctions_sell_startingPrice => 'Starting price (AFN)';
+
+  @override
+  String get auctions_sell_reservePrice => 'Reserve price (AFN, optional)';
+
+  @override
+  String get auctions_sell_reserveHint =>
+      'The item is only sold if bidding reaches this price. Bidders do not see it.';
+
+  @override
+  String get auctions_sell_increment => 'Minimum raise (AFN)';
+
+  @override
+  String get auctions_sell_duration => 'Duration';
+
+  @override
+  String get auctions_sell_startsAt =>
+      'Start time (optional, otherwise right after review)';
+
+  @override
+  String get auctions_sell_handover => 'Handover options';
+
+  @override
+  String get auctions_sell_saveDraft => 'Save draft';
+
+  @override
+  String get auctions_sell_photos => 'Photos';
+
+  @override
+  String auctions_sell_photosHint(String max) {
+    return 'Add up to $max photos. The first one is shown in lists.';
+  }
+
+  @override
+  String get auctions_sell_addPhoto => 'Add photo';
+
+  @override
+  String get auctions_sell_removePhoto => 'Remove photo';
+
+  @override
+  String get auctions_sell_submit => 'Send for review';
+
+  @override
+  String get auctions_sell_submitHint =>
+      'A TolBazar moderator checks the auction before it goes live.';
+
+  @override
+  String get auctions_sell_cancel => 'Cancel auction';
+
+  @override
+  String get auctions_sell_draftSaved =>
+      'Draft saved. Add photos, then send it for review.';
+
+  @override
+  String get auctions_sell_inReview =>
+      'Sent for review. We will publish it after a moderator checks it.';
+
+  @override
+  String auctions_sell_rejected(String reason) {
+    return 'Not approved: $reason';
+  }
+
+  @override
+  String get auctions_sell_viewPublic => 'View the public page';
+
+  @override
+  String get auctions_sell_languageHint =>
+      'Write in the language you are using; buyers in other languages see it as written.';
+
+  @override
   String search_results(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -918,6 +1462,61 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$countText items',
       one: '$countText item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_bids(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText bids',
+      one: '$countText bid',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_liveCount(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText live auctions',
+      one: '$countText live auction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_salesCount(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText completed sales',
+      one: '$countText completed sale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_sell_hours(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText hours',
+      one: '$countText hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_sell_days(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText days',
+      one: '$countText day',
     );
     return '$_temp0';
   }

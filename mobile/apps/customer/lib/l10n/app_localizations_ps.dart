@@ -52,6 +52,9 @@ class AppLocalizationsPs extends AppLocalizations {
   String get nav_orders => 'فرمایشونه';
 
   @override
+  String get nav_auctions => 'لیلامونه';
+
+  @override
   String get common_seeAll => 'ټول وګورئ';
 
   @override
@@ -457,6 +460,89 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get error_PLATFORM_DRIVER_ONLY =>
       'دا یوازې د ټول بازار چلوونکو لپاره دی.';
+
+  @override
+  String get error_SELLER_PROFILE_REQUIRED =>
+      'لومړی د پلورونکي پروفایل جوړ کړئ.';
+
+  @override
+  String get error_SELLER_SUSPENDED => 'ستاسو د پلورونکي حساب ځنډول شوی دی.';
+
+  @override
+  String get error_SELLER_COMMISSION_OWED =>
+      'د نوي لیلام له اچولو مخکې پاتې کمیشن د ټول بازار په دفتر کې ورکړئ.';
+
+  @override
+  String get error_AUCTION_IMAGE_REQUIRED => 'لږ تر لږه یو انځور ورزیات کړئ.';
+
+  @override
+  String get error_AUCTION_DURATION_INVALID =>
+      'د پیل دا وخت یا موده نه منل کېږي.';
+
+  @override
+  String get error_SELLER_AUCTION_LIMIT => 'ستاسو ډېر خلاص لیلامونه دي.';
+
+  @override
+  String get error_AUCTION_STATUS_CONFLICT => 'دا لیلام نور نه شي بدلېدای.';
+
+  @override
+  String get error_AUCTION_HAS_BIDS =>
+      'هغه لیلام چې داو پرې شوی وي نه لغوه کېږي.';
+
+  @override
+  String get error_AUCTION_CLOSED => 'دا لیلام داو نه مني.';
+
+  @override
+  String get error_SELF_BID => 'په خپل لیلام داو نه شئ وهلای.';
+
+  @override
+  String get error_BID_BELOW_MINIMUM =>
+      'بل چا مخکې داو ووهه. لږ تر لږه نوی حد داو ووهئ.';
+
+  @override
+  String get error_BID_TOO_HIGH =>
+      'دا داو ډېر لوړ ښکاري. مهرباني وکړئ اندازه یې وګورئ.';
+
+  @override
+  String get error_ALREADY_HIGHEST_BIDDER => 'تاسو دمخه تر ټولو لوړ داو لرئ.';
+
+  @override
+  String get error_PHONE_NOT_VERIFIED => 'لومړی خپل د تلیفون شمېره تایید کړئ.';
+
+  @override
+  String get error_ACCOUNT_NOT_ACTIVE => 'ستاسو حساب فعال نه دی.';
+
+  @override
+  String get error_AUCTION_PARTY_ONLY =>
+      'دا کار یوازې پېرودونکی یا پلورونکی کولای شي.';
+
+  @override
+  String get error_TRANSACTION_STATUS_CONFLICT => 'دا پلور دمخه پرمخ تللی.';
+
+  @override
+  String get error_ALREADY_HANDED_OVER => 'توکی دمخه سپارل شوی.';
+
+  @override
+  String get error_FULFILLMENT_NOT_OFFERED =>
+      'دا لیلام د سپارلو دا لاره نه لري.';
+
+  @override
+  String get error_PAYMENT_NOT_YET_DUE =>
+      'پېرودونکی لا هم د ترلاسه کولو وخت لري.';
+
+  @override
+  String get error_IMAGE_LIMIT_REACHED =>
+      'تاسو د اجازې تر حده انځورونه ورزیات کړي.';
+
+  @override
+  String get error_IMAGE_TYPE_NOT_ALLOWED => 'JPEG، PNG یا WebP انځور وکاروئ.';
+
+  @override
+  String get error_IMAGE_UNREADABLE => 'دا انځور ونه لوستل شو. بل یو هڅه وکړئ.';
+
+  @override
+  String get error_IMAGE_DIMENSIONS_INVALID =>
+      'دا انځور ډېر کوچنی یا ډېر لوی دی.';
 
   @override
   String get checkout_title => 'د پیرود بشپړول';
@@ -883,6 +969,462 @@ class AppLocalizationsPs extends AppLocalizations {
   String get tracking_track => 'سپارنه وڅارئ';
 
   @override
+  String get auctions_title => 'لیلامونه';
+
+  @override
+  String get auctions_subtitle =>
+      'د افغانستان د خلکو په پلورل شویو توکو داو ووهئ';
+
+  @override
+  String get auctions_tabs_live => 'روان';
+
+  @override
+  String get auctions_tabs_scheduled => 'ژر پیلېږي';
+
+  @override
+  String get auctions_tabs_ended => 'پای ته رسېدلي';
+
+  @override
+  String get auctions_sort_label => 'ترتیب';
+
+  @override
+  String get auctions_sort_ending_soon => 'ژر پای ته رسېږي';
+
+  @override
+  String get auctions_sort_newest => 'تر ټولو نوي';
+
+  @override
+  String get auctions_sort_price_asc => 'بیه: له ټیټې تر لوړې';
+
+  @override
+  String get auctions_sort_price_desc => 'بیه: له لوړې تر ټیټې';
+
+  @override
+  String get auctions_sort_most_bids => 'ډېر داوونه';
+
+  @override
+  String get auctions_empty => 'دلته لا کوم لیلام نشته.';
+
+  @override
+  String get auctions_status_draft => 'مسوده';
+
+  @override
+  String get auctions_status_pending_review => 'د کتنې په حال کې';
+
+  @override
+  String get auctions_status_scheduled => 'ژر پیلېږي';
+
+  @override
+  String get auctions_status_live => 'روان';
+
+  @override
+  String get auctions_status_won => 'پلورل شوی';
+
+  @override
+  String get auctions_status_unsold => 'نه دی پلورل شوی';
+
+  @override
+  String get auctions_status_cancelled => 'لغوه شوی';
+
+  @override
+  String get auctions_status_rejected => 'رد شوی';
+
+  @override
+  String get auctions_currentBid => 'اوسنی داو';
+
+  @override
+  String get auctions_startingPrice => 'پیل بیه';
+
+  @override
+  String auctions_endsIn(String time) {
+    return 'په $time کې پای ته رسېږي';
+  }
+
+  @override
+  String auctions_startsIn(String time) {
+    return 'په $time کې پیلېږي';
+  }
+
+  @override
+  String auctions_endedOn(String date) {
+    return 'پای: $date';
+  }
+
+  @override
+  String auctions_endsAt(String date) {
+    return 'پای: $date';
+  }
+
+  @override
+  String auctions_time_days(String days, String hours) {
+    return '$days ورځې $hours ساعته';
+  }
+
+  @override
+  String auctions_time_hours(String hours, String minutes) {
+    return '$hours ساعته $minutes دقیقې';
+  }
+
+  @override
+  String auctions_time_minutes(String minutes, String seconds) {
+    return '$minutes دقیقې $seconds ثانیې';
+  }
+
+  @override
+  String get auctions_endingNow => 'همدا اوس پای ته رسېږي';
+
+  @override
+  String get auctions_reserveNotMet => 'لږ تر لږه بیه لا نه ده پوره شوې';
+
+  @override
+  String get auctions_reserveMet => 'لږ تر لږه بیه پوره شوه';
+
+  @override
+  String get auctions_seller => 'پلورونکی';
+
+  @override
+  String auctions_memberSince(String date) {
+    return 'له $date راهیسې غړی';
+  }
+
+  @override
+  String get auctions_location => 'ځای';
+
+  @override
+  String get auctions_handover => 'سپارل';
+
+  @override
+  String get auctions_pickup => 'له پلورونکي څخه اخیستل';
+
+  @override
+  String get auctions_sellerDelivery => 'پلورونکی یې رسوي';
+
+  @override
+  String get auctions_cashOnly =>
+      'کله چې توکی ترلاسه کړئ، پلورونکي ته نغدې پیسې ورکړئ.';
+
+  @override
+  String auctions_antiSnipe(String minutes, String extension) {
+    return 'په وروستیو $minutes دقیقو کې داو لیلام $extension دقیقې اوږدوي.';
+  }
+
+  @override
+  String get auctions_extended => 'د وروستیو داوونو له امله اوږد شو';
+
+  @override
+  String get auctions_history => 'د داوونو تاریخچه';
+
+  @override
+  String get auctions_noBids => 'لا کوم داو نشته. لومړی شئ!';
+
+  @override
+  String auctions_bidderN(String n) {
+    return 'داو وهونکی $n';
+  }
+
+  @override
+  String get auctions_you => 'تاسو';
+
+  @override
+  String get auctions_yourBid => 'ستاسو داو (افغانۍ)';
+
+  @override
+  String auctions_minimumBid(String amount) {
+    return 'لږ تر لږه داو: $amount';
+  }
+
+  @override
+  String get auctions_placeBid => 'داو ووهئ';
+
+  @override
+  String get auctions_bidPlaced =>
+      'ستاسو داو ثبت شو. تاسو تر ټولو لوړ داو لرئ.';
+
+  @override
+  String get auctions_leading => 'تاسو تر ټولو لوړ داو لرئ';
+
+  @override
+  String get auctions_signInToBid => 'د داو لپاره ننوځئ';
+
+  @override
+  String get auctions_yourAuction => 'دا ستاسو لیلام دی.';
+
+  @override
+  String get auctions_watch => 'څارل';
+
+  @override
+  String get auctions_watching => 'څارل کېږي';
+
+  @override
+  String get auctions_notStarted => 'داو هغه وخت پیلېږي چې لیلام پیل شي.';
+
+  @override
+  String get auctions_closed => 'داو پای ته رسېدلی.';
+
+  @override
+  String get auctions_wonByYou => 'تاسو دا لیلام وګټه.';
+
+  @override
+  String get auctions_seeDeal => 'وګورئ چې څنګه یې ترلاسه کړئ';
+
+  @override
+  String get auctions_my_title => 'زما لیلامونه';
+
+  @override
+  String get auctions_my_tabs_bids => 'زما داوونه';
+
+  @override
+  String get auctions_my_tabs_watching => 'څارل کېږي';
+
+  @override
+  String get auctions_my_tabs_won => 'ګټل شوي';
+
+  @override
+  String get auctions_my_tabs_sold => 'پلورل شوي';
+
+  @override
+  String get auctions_my_tabs_selling => 'پلورل کېږي';
+
+  @override
+  String get auctions_my_empty_bids => 'تاسو لا په هېڅ شي داو نه دی وهلی.';
+
+  @override
+  String get auctions_my_empty_watching => 'تاسو هېڅ لیلام نه څارئ.';
+
+  @override
+  String get auctions_my_empty_won => 'هغه لیلامونه چې ګټئ یې دلته ښکاري.';
+
+  @override
+  String get auctions_my_empty_sold => 'هغه توکي چې پلورئ یې دلته ښکاري.';
+
+  @override
+  String get auctions_my_empty_selling => 'تاسو لا څه نه پلورئ.';
+
+  @override
+  String auctions_my_highestBid(String amount) {
+    return 'ستاسو تر ټولو لوړ داو: $amount';
+  }
+
+  @override
+  String get auctions_my_outbid => 'بل لوړ داو وواهه';
+
+  @override
+  String get auctions_tx_status_awaiting_fulfillment => 'د سپارلو په تمه';
+
+  @override
+  String get auctions_tx_status_completed => 'بشپړ شو';
+
+  @override
+  String get auctions_tx_status_payment_failed => 'پېرودونکی رانغی';
+
+  @override
+  String get auctions_tx_status_disputed => 'ستونزه راپور شوې';
+
+  @override
+  String get auctions_tx_status_refunded => 'د پېرودونکي په ګټه پرېکړه شوه';
+
+  @override
+  String auctions_tx_payCash(String amount) {
+    return 'د سپارلو پر مهال $amount نغدې ورکړئ.';
+  }
+
+  @override
+  String auctions_tx_receiveCash(String amount) {
+    return 'د سپارلو پر مهال $amount نغدې ترلاسه کړئ.';
+  }
+
+  @override
+  String auctions_tx_payBy(String date) {
+    return 'سپارل تر $date پورې برابر کړئ.';
+  }
+
+  @override
+  String get auctions_tx_buyer => 'پېرودونکی';
+
+  @override
+  String get auctions_tx_handedOver => 'ما وسپاره';
+
+  @override
+  String get auctions_tx_handedOverHow => 'څنګه مو وسپاره؟';
+
+  @override
+  String auctions_tx_handedOverOn(String date) {
+    return 'سپارل شوی: $date';
+  }
+
+  @override
+  String auctions_tx_completedOn(String date) {
+    return 'بشپړ شو: $date';
+  }
+
+  @override
+  String auctions_tx_autoComplete(String days) {
+    return 'که ستونزه نه وي، پلور له سپارلو $days ورځې وروسته بشپړېږي.';
+  }
+
+  @override
+  String get auctions_tx_confirm => 'توکی مې ترلاسه کړ';
+
+  @override
+  String get auctions_tx_noShow => 'پېرودونکی رانغی';
+
+  @override
+  String get auctions_tx_dispute => 'ستونزه راپور کړئ';
+
+  @override
+  String get auctions_tx_disputeReason => 'څه ستونزه ده؟';
+
+  @override
+  String get auctions_tx_disputeDescription => 'ستونزه تشریح کړئ';
+
+  @override
+  String get auctions_tx_send => 'ولېږئ';
+
+  @override
+  String get auctions_tx_keep => 'شاته';
+
+  @override
+  String get auctions_tx_reason_not_received => 'ما ترلاسه نه کړ';
+
+  @override
+  String get auctions_tx_reason_not_as_described =>
+      'لکه څنګه چې ویل شوي وو، نه دی';
+
+  @override
+  String get auctions_tx_reason_damaged => 'زیانمن شوی';
+
+  @override
+  String get auctions_tx_reason_other => 'بل څه';
+
+  @override
+  String get auctions_tx_disputeOpen =>
+      'د ټول بازار یو څارونکی ستاسو راپور ګوري.';
+
+  @override
+  String auctions_tx_resolution(String text) {
+    return 'پرېکړه: $text';
+  }
+
+  @override
+  String auctions_tx_commission(String amount) {
+    return 'د ټول بازار کمیشن: $amount';
+  }
+
+  @override
+  String get auctions_tx_commissionHint =>
+      'له پلور وروسته کمیشن د ټول بازار په دفتر کې ورکړئ.';
+
+  @override
+  String get auctions_sell_title => 'په لیلام پلورل';
+
+  @override
+  String get auctions_sell_cta => 'یو توکی وپلورئ';
+
+  @override
+  String get auctions_sell_profileTitle => 'ستاسو د پلورونکي پروفایل';
+
+  @override
+  String get auctions_sell_profileHint =>
+      'پېرودونکي دا نوم ویني. ستاسو د تلیفون شمېره یوازې ګټونکي پېرودونکي ته ښودل کېږي.';
+
+  @override
+  String get auctions_sell_displayName => 'هغه نوم چې پېرودونکي یې ویني';
+
+  @override
+  String get auctions_sell_province => 'ولایت';
+
+  @override
+  String get auctions_sell_bio => 'ستاسو په اړه (اختیاري)';
+
+  @override
+  String get auctions_sell_saveProfile => 'پروفایل خوندي کړئ';
+
+  @override
+  String get auctions_sell_newAuction => 'نوی لیلام';
+
+  @override
+  String get auctions_sell_itemTitle => 'د توکي سرلیک';
+
+  @override
+  String get auctions_sell_description => 'تشریح';
+
+  @override
+  String get auctions_sell_condition => 'حالت';
+
+  @override
+  String get auctions_sell_category => 'کټګوري';
+
+  @override
+  String get auctions_sell_startingPrice => 'پیل بیه (افغانۍ)';
+
+  @override
+  String get auctions_sell_reservePrice => 'لږ تر لږه بیه (افغانۍ، اختیاري)';
+
+  @override
+  String get auctions_sell_reserveHint =>
+      'توکی یوازې هغه وخت پلورل کېږي چې داو دې بیې ته ورسېږي. داو وهونکي یې نه ویني.';
+
+  @override
+  String get auctions_sell_increment => 'لږ تر لږه زیاتوالی (افغانۍ)';
+
+  @override
+  String get auctions_sell_duration => 'موده';
+
+  @override
+  String get auctions_sell_startsAt =>
+      'د پیل وخت (اختیاري، که نه له کتنې سمدستي وروسته)';
+
+  @override
+  String get auctions_sell_handover => 'د سپارلو لارې';
+
+  @override
+  String get auctions_sell_saveDraft => 'مسوده خوندي کړئ';
+
+  @override
+  String get auctions_sell_photos => 'انځورونه';
+
+  @override
+  String auctions_sell_photosHint(String max) {
+    return 'تر $max پورې انځورونه ورزیات کړئ. لومړی یې په لېستونو کې ښودل کېږي.';
+  }
+
+  @override
+  String get auctions_sell_addPhoto => 'انځور ورزیات کړئ';
+
+  @override
+  String get auctions_sell_removePhoto => 'انځور لرې کړئ';
+
+  @override
+  String get auctions_sell_submit => 'د کتنې لپاره ولېږئ';
+
+  @override
+  String get auctions_sell_submitHint =>
+      'د ټول بازار یو څارونکی لیلام له خپرېدو مخکې ګوري.';
+
+  @override
+  String get auctions_sell_cancel => 'لیلام لغوه کړئ';
+
+  @override
+  String get auctions_sell_draftSaved =>
+      'مسوده خوندي شوه. انځورونه ورزیات کړئ، بیا یې د کتنې لپاره ولېږئ.';
+
+  @override
+  String get auctions_sell_inReview =>
+      'د کتنې لپاره ولېږل شو. له کتنې وروسته به خپور شي.';
+
+  @override
+  String auctions_sell_rejected(String reason) {
+    return 'ونه منل شو: $reason';
+  }
+
+  @override
+  String get auctions_sell_viewPublic => 'عامه پاڼه وګورئ';
+
+  @override
+  String get auctions_sell_languageHint =>
+      'په هغه ژبه ولیکئ چې کاروئ یې؛ نور پېرودونکي یې همداسې ویني.';
+
+  @override
   String search_results(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -911,6 +1453,61 @@ class AppLocalizationsPs extends AppLocalizations {
       locale: localeName,
       other: '$countText توکي',
       one: '$countText توکی',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_bids(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText داوونه',
+      one: '$countText داو',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_liveCount(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText روان لیلامونه',
+      one: '$countText روان لیلام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_salesCount(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText بشپړ پلورونه',
+      one: '$countText بشپړ پلور',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_sell_hours(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText ساعته',
+      one: '$countText ساعت',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_sell_days(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText ورځې',
+      one: '$countText ورځ',
     );
     return '$_temp0';
   }

@@ -4,6 +4,8 @@ import { demoProduct, expectNoHorizontalOverflow } from './helpers';
 // Product photos are masked (their boxes still count): the API stores AVIF renditions only
 // when its PHP build supports AVIF, so the same photo can decode slightly differently in CI.
 const productImages = (page: Page) => page.locator('picture');
+/** Auction countdowns tick every second (and depend on when the demo data was seeded). */
+const countdowns = (page: Page) => page.locator('[data-testid=auction-card] time');
 
 const cases = [
   { locale: 'ps', dir: 'rtl', lang: 'ps-AF' },
@@ -51,7 +53,7 @@ for (const { locale, dir, lang } of cases) {
     test('visual: home', async ({ page }) => {
       await page.goto(`/${locale}`);
       await page.waitForFunction(() => document.fonts.status === 'loaded');
-      await expect(page).toHaveScreenshot(`home-${locale}.png`, { mask: [productImages(page)] });
+      await expect(page).toHaveScreenshot(`home-${locale}.png`, { mask: [productImages(page), countdowns(page)] });
     });
 
     test('visual: product page', async ({ page }) => {

@@ -61,8 +61,81 @@ class FakeBackend {
     return o;
   }
 
+  // Auctions
+  /// The next bid fails: a problem code (409), or NETWORK for no response at all.
+  final bidErrors = <String>[];
+  bool leading = false;
+  bool watching = true;
+
+  /// Auction transactions after the customer's steps (uuid → status changes).
+  final txActions = <String>[];
+
+  Map<String, dynamic> _auction({required bool signedIn}) {
+    final a = Map<String, dynamic>.from(
+      fixture('en', 'auction')['data'] as Map<String, dynamic>,
+    );
+    if (leading) {
+      final placed =
+          (fixture('en', 'bid-placed')['data']
+                  as Map<String, dynamic>)['auction']
+              as Map<String, dynamic>;
+      a.addAll(placed);
+    }
+    if (!signedIn) {
+      a.remove('viewer');
+    } else {
+      a['viewer'] = {
+        ...a['viewer'] as Map<String, dynamic>,
+        'is_leading': leading,
+        'watching': watching,
+      };
+    }
+    return a;
+  }
+
+  Map<String, dynamic> _transactions(String role) {
+    final t = fixture(
+      'en',
+      role == 'seller' ? 'auction-transactions-seller' : 'auction-transactions',
+    );
+    for (final x in t['data'] as List) {
+      final tx = x as Map<String, dynamic>;
+      for (final action in txActions) {
+        switch (action) {
+          case 'handed-over' when role == 'seller':
+            tx
+              ..['handed_over_at'] = '2026-12-08T06:00:00Z'
+              ..['fulfillment_method'] = 'pickup';
+          case 'confirm-received' when role == 'buyer':
+            tx
+              ..['status'] = 'completed'
+              ..['completed_at'] = '2026-12-08T06:00:00Z';
+          case 'dispute' when role == 'buyer':
+            tx
+              ..['status'] = 'disputed'
+              ..['dispute'] = {
+                'uuid': '01a253ed-0000-7000-8000-000000000099',
+                'status': 'open',
+                'reason': 'damaged',
+                'description': 'Screen is cracked',
+                'resolution': null,
+                'resolved_at': null,
+              };
+        }
+      }
+    }
+    return t;
+  }
+
   late final client = MockClient((req) async {
     requests.add(req);
+    if (req.method == 'POST' &&
+        req.url.path.endsWith('/bids') &&
+        bidErrors.isNotEmpty &&
+        bidErrors.first == 'NETWORK') {
+      bidErrors.removeAt(0);
+      throw Exception('connection reset');
+    }
     return _handle(req);
   });
 
@@ -139,6 +212,42 @@ class FakeBackend {
             ? _json(fixture('en', 'wishlist'))
             : _json({'code': 'UNAUTHENTICATED', 'status': 401}, 401);
     }
+    if (route == 'GET /auctions') {
+      final page = fixture('en', 'auctions');
+      if (!signedIn) {
+        for (final a in page['data'] as List) {
+          (a as Map<String, dynamic>).remove('viewer');
+        }
+      }
+      return _json(page);
+    }
+    if (req.method == 'GET' &&
+        RegExp(r'^/auctions/[^/]+/bids$').hasMatch(path)) {
+      return _json(fixture('en', 'auction-bids'));
+    }
+    if (req.method == 'GET' && RegExp(r'^/auctions/[^/]+$').hasMatch(path)) {
+      return _json({'data': _auction(signedIn: signedIn)});
+    }
+    if (req.method == 'GET' && path.startsWith('/sellers/')) {
+      return _json(fixture('en', 'seller'));
+    }
+    if (req.method == 'POST' &&
+        RegExp(r'^/auctions/[^/]+/bids$').hasMatch(path)) {
+      if (!signedIn) {
+        return _json({'code': 'UNAUTHENTICATED', 'status': 401}, 401);
+      }
+      if (bidErrors.isNotEmpty) {
+        final code = bidErrors.removeAt(0);
+        return _json({'code': code, 'status': 409, 'title': code}, 409);
+      }
+      leading = true;
+      return _json({
+        'data': {
+          ...fixture('en', 'bid-placed')['data'] as Map<String, dynamic>,
+          'auction': _auction(signedIn: true),
+        },
+      }, 201);
+    }
     if (req.method == 'GET' && path.startsWith('/products/')) {
       return _json(fixture(lang, 'product'));
     }
@@ -161,6 +270,29 @@ class FakeBackend {
         path.startsWith('/orders');
     if (account && !signedIn) {
       return _json({'code': 'UNAUTHENTICATED', 'status': 401}, 401);
+    }
+    if (path.startsWith('/me/watchlist/auctions/')) {
+      watching = req.method == 'PUT';
+      return http.Response('', 204);
+    }
+    if (route == 'GET /me/auction-bids') {
+      return _json(fixture('en', 'my-auction-bids'));
+    }
+    if (route == 'GET /me/watchlist/auctions') {
+      return _json(fixture('en', 'auction-watchlist'));
+    }
+    if (route == 'GET /me/auction-transactions') {
+      return _json(_transactions(req.url.queryParameters['role'] ?? 'buyer'));
+    }
+    final tx = RegExp(
+      r'^/me/auction-transactions/[^/]+/(handed-over|confirm-received|no-show|dispute)$',
+    ).firstMatch(path);
+    if (req.method == 'POST' && tx != null) {
+      txActions.add(tx[1]!);
+      final role = tx[1] == 'handed-over' || tx[1] == 'no-show'
+          ? 'seller'
+          : 'buyer';
+      return _json({'data': (_transactions(role)['data'] as List).first});
     }
     switch (route) {
       case 'GET /me/addresses':

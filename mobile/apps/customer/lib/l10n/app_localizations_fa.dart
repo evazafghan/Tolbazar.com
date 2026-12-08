@@ -52,6 +52,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get nav_orders => 'سفارش‌ها';
 
   @override
+  String get nav_auctions => 'مزایده‌ها';
+
+  @override
   String get common_seeAll => 'دیدن همه';
 
   @override
@@ -461,6 +464,90 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get error_PLATFORM_DRIVER_ONLY =>
       'این بخش فقط برای راننده‌های تول بازار است.';
+
+  @override
+  String get error_SELLER_PROFILE_REQUIRED => 'ابتدا پروفایل فروشنده بسازید.';
+
+  @override
+  String get error_SELLER_SUSPENDED => 'حساب فروشندهٔ شما تعلیق شده است.';
+
+  @override
+  String get error_SELLER_COMMISSION_OWED =>
+      'پیش از مزایدهٔ جدید، کمیشن باقی‌مانده را در دفتر تول‌بازار بپردازید.';
+
+  @override
+  String get error_AUCTION_IMAGE_REQUIRED => 'دست‌کم یک عکس اضافه کنید.';
+
+  @override
+  String get error_AUCTION_DURATION_INVALID =>
+      'این زمان شروع یا مدت مجاز نیست.';
+
+  @override
+  String get error_SELLER_AUCTION_LIMIT => 'مزایده‌های باز شما بیش از حد است.';
+
+  @override
+  String get error_AUCTION_STATUS_CONFLICT =>
+      'این مزایده دیگر قابل تغییر نیست.';
+
+  @override
+  String get error_AUCTION_HAS_BIDS => 'مزایده‌ای که پیشنهاد دارد لغو نمی‌شود.';
+
+  @override
+  String get error_AUCTION_CLOSED => 'این مزایده پیشنهاد نمی‌پذیرد.';
+
+  @override
+  String get error_SELF_BID => 'روی مزایدهٔ خودتان نمی‌توانید پیشنهاد بدهید.';
+
+  @override
+  String get error_BID_BELOW_MINIMUM =>
+      'کسی زودتر پیشنهاد داد. دست‌کم حداقل جدید را پیشنهاد دهید.';
+
+  @override
+  String get error_BID_TOO_HIGH =>
+      'این پیشنهاد خیلی زیاد به نظر می‌رسد. مبلغ را بررسی کنید.';
+
+  @override
+  String get error_ALREADY_HIGHEST_BIDDER =>
+      'شما هم‌اکنون بالاترین پیشنهاد را دارید.';
+
+  @override
+  String get error_PHONE_NOT_VERIFIED => 'ابتدا شمارهٔ تلفن خود را تأیید کنید.';
+
+  @override
+  String get error_ACCOUNT_NOT_ACTIVE => 'حساب شما فعال نیست.';
+
+  @override
+  String get error_AUCTION_PARTY_ONLY =>
+      'این کار را فقط خریدار یا فروشنده می‌تواند انجام دهد.';
+
+  @override
+  String get error_TRANSACTION_STATUS_CONFLICT =>
+      'این فروش قبلاً مرحلهٔ بعد رفته است.';
+
+  @override
+  String get error_ALREADY_HANDED_OVER => 'کالا قبلاً تحویل داده شده است.';
+
+  @override
+  String get error_FULFILLMENT_NOT_OFFERED =>
+      'این مزایده این روش تحویل را ندارد.';
+
+  @override
+  String get error_PAYMENT_NOT_YET_DUE => 'خریدار هنوز برای دریافت فرصت دارد.';
+
+  @override
+  String get error_IMAGE_LIMIT_REACHED => 'حداکثر عکس مجاز را اضافه کرده‌اید.';
+
+  @override
+  String get error_IMAGE_TYPE_NOT_ALLOWED =>
+      'از عکس JPEG، PNG یا WebP استفاده کنید.';
+
+  @override
+  String get error_IMAGE_UNREADABLE =>
+      'این عکس خوانده نشد. عکس دیگری امتحان کنید.';
+
+  @override
+  String get error_IMAGE_DIMENSIONS_INVALID =>
+      'این عکس خیلی کوچک یا خیلی بزرگ است.';
 
   @override
   String get checkout_title => 'تکمیل خرید';
@@ -888,6 +975,463 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tracking_track => 'پیگیری تحویل';
 
   @override
+  String get auctions_title => 'مزایده‌ها';
+
+  @override
+  String get auctions_subtitle =>
+      'روی کالاهایی که مردم سراسر افغانستان می‌فروشند پیشنهاد بدهید';
+
+  @override
+  String get auctions_tabs_live => 'جاری';
+
+  @override
+  String get auctions_tabs_scheduled => 'به‌زودی';
+
+  @override
+  String get auctions_tabs_ended => 'پایان‌یافته';
+
+  @override
+  String get auctions_sort_label => 'ترتیب';
+
+  @override
+  String get auctions_sort_ending_soon => 'به‌زودی تمام می‌شود';
+
+  @override
+  String get auctions_sort_newest => 'جدیدترین';
+
+  @override
+  String get auctions_sort_price_asc => 'قیمت: کم به زیاد';
+
+  @override
+  String get auctions_sort_price_desc => 'قیمت: زیاد به کم';
+
+  @override
+  String get auctions_sort_most_bids => 'بیشترین پیشنهاد';
+
+  @override
+  String get auctions_empty => 'هنوز مزایده‌ای اینجا نیست.';
+
+  @override
+  String get auctions_status_draft => 'پیش‌نویس';
+
+  @override
+  String get auctions_status_pending_review => 'در حال بررسی';
+
+  @override
+  String get auctions_status_scheduled => 'به‌زودی';
+
+  @override
+  String get auctions_status_live => 'جاری';
+
+  @override
+  String get auctions_status_won => 'فروخته شد';
+
+  @override
+  String get auctions_status_unsold => 'فروخته نشد';
+
+  @override
+  String get auctions_status_cancelled => 'لغو شد';
+
+  @override
+  String get auctions_status_rejected => 'رد شد';
+
+  @override
+  String get auctions_currentBid => 'پیشنهاد فعلی';
+
+  @override
+  String get auctions_startingPrice => 'قیمت شروع';
+
+  @override
+  String auctions_endsIn(String time) {
+    return '$time دیگر تمام می‌شود';
+  }
+
+  @override
+  String auctions_startsIn(String time) {
+    return '$time دیگر شروع می‌شود';
+  }
+
+  @override
+  String auctions_endedOn(String date) {
+    return 'پایان: $date';
+  }
+
+  @override
+  String auctions_endsAt(String date) {
+    return 'پایان: $date';
+  }
+
+  @override
+  String auctions_time_days(String days, String hours) {
+    return '$days روز $hours ساعت';
+  }
+
+  @override
+  String auctions_time_hours(String hours, String minutes) {
+    return '$hours ساعت $minutes دقیقه';
+  }
+
+  @override
+  String auctions_time_minutes(String minutes, String seconds) {
+    return '$minutes دقیقه $seconds ثانیه';
+  }
+
+  @override
+  String get auctions_endingNow => 'همین حالا تمام می‌شود';
+
+  @override
+  String get auctions_reserveNotMet => 'قیمت ذخیره هنوز نرسیده';
+
+  @override
+  String get auctions_reserveMet => 'قیمت ذخیره رسید';
+
+  @override
+  String get auctions_seller => 'فروشنده';
+
+  @override
+  String auctions_memberSince(String date) {
+    return 'عضو از $date';
+  }
+
+  @override
+  String get auctions_location => 'موقعیت';
+
+  @override
+  String get auctions_handover => 'تحویل';
+
+  @override
+  String get auctions_pickup => 'دریافت از فروشنده';
+
+  @override
+  String get auctions_sellerDelivery => 'فروشنده تحویل می‌دهد';
+
+  @override
+  String get auctions_cashOnly =>
+      'وقتی کالا را دریافت کردید، پول نقد را به فروشنده بپردازید.';
+
+  @override
+  String auctions_antiSnipe(String minutes, String extension) {
+    return 'پیشنهاد در $minutes دقیقهٔ آخر، مزایده را $extension دقیقه تمدید می‌کند.';
+  }
+
+  @override
+  String get auctions_extended => 'به‌خاطر پیشنهادهای آخر تمدید شد';
+
+  @override
+  String get auctions_history => 'تاریخچهٔ پیشنهادها';
+
+  @override
+  String get auctions_noBids => 'هنوز پیشنهادی نیست. اولین نفر باشید!';
+
+  @override
+  String auctions_bidderN(String n) {
+    return 'پیشنهاددهنده $n';
+  }
+
+  @override
+  String get auctions_you => 'شما';
+
+  @override
+  String get auctions_yourBid => 'پیشنهاد شما (افغانی)';
+
+  @override
+  String auctions_minimumBid(String amount) {
+    return 'حداقل پیشنهاد: $amount';
+  }
+
+  @override
+  String get auctions_placeBid => 'ثبت پیشنهاد';
+
+  @override
+  String get auctions_bidPlaced =>
+      'پیشنهاد شما ثبت شد. شما بالاترین پیشنهاد را دارید.';
+
+  @override
+  String get auctions_leading => 'شما بالاترین پیشنهاد را دارید';
+
+  @override
+  String get auctions_signInToBid => 'برای پیشنهاد وارد شوید';
+
+  @override
+  String get auctions_yourAuction => 'این مزایدهٔ شماست.';
+
+  @override
+  String get auctions_watch => 'دنبال کردن';
+
+  @override
+  String get auctions_watching => 'دنبال می‌کنید';
+
+  @override
+  String get auctions_notStarted => 'پیشنهاد با شروع مزایده باز می‌شود.';
+
+  @override
+  String get auctions_closed => 'پیشنهاددهی تمام شده است.';
+
+  @override
+  String get auctions_wonByYou => 'شما برندهٔ این مزایده شدید.';
+
+  @override
+  String get auctions_seeDeal => 'ببینید چگونه آن را دریافت کنید';
+
+  @override
+  String get auctions_my_title => 'مزایده‌های من';
+
+  @override
+  String get auctions_my_tabs_bids => 'پیشنهادهای من';
+
+  @override
+  String get auctions_my_tabs_watching => 'دنبال‌شده';
+
+  @override
+  String get auctions_my_tabs_won => 'برده‌شده';
+
+  @override
+  String get auctions_my_tabs_sold => 'فروخته‌شده';
+
+  @override
+  String get auctions_my_tabs_selling => 'در حال فروش';
+
+  @override
+  String get auctions_my_empty_bids => 'هنوز روی چیزی پیشنهاد نداده‌اید.';
+
+  @override
+  String get auctions_my_empty_watching => 'هیچ مزایده‌ای را دنبال نمی‌کنید.';
+
+  @override
+  String get auctions_my_empty_won =>
+      'مزایده‌هایی که می‌برید اینجا نمایش داده می‌شوند.';
+
+  @override
+  String get auctions_my_empty_sold =>
+      'کالاهایی که می‌فروشید اینجا نمایش داده می‌شوند.';
+
+  @override
+  String get auctions_my_empty_selling => 'هنوز چیزی نمی‌فروشید.';
+
+  @override
+  String auctions_my_highestBid(String amount) {
+    return 'بالاترین پیشنهاد شما: $amount';
+  }
+
+  @override
+  String get auctions_my_outbid => 'پیشنهاد بالاتری ثبت شد';
+
+  @override
+  String get auctions_tx_status_awaiting_fulfillment => 'در انتظار تحویل';
+
+  @override
+  String get auctions_tx_status_completed => 'تکمیل شد';
+
+  @override
+  String get auctions_tx_status_payment_failed => 'خریدار نیامد';
+
+  @override
+  String get auctions_tx_status_disputed => 'مشکل گزارش شده';
+
+  @override
+  String get auctions_tx_status_refunded => 'به نفع خریدار حل شد';
+
+  @override
+  String auctions_tx_payCash(String amount) {
+    return 'هنگام تحویل $amount را نقد بپردازید.';
+  }
+
+  @override
+  String auctions_tx_receiveCash(String amount) {
+    return 'هنگام تحویل $amount را نقد دریافت کنید.';
+  }
+
+  @override
+  String auctions_tx_payBy(String date) {
+    return 'تحویل را تا $date هماهنگ کنید.';
+  }
+
+  @override
+  String get auctions_tx_buyer => 'خریدار';
+
+  @override
+  String get auctions_tx_handedOver => 'تحویل دادم';
+
+  @override
+  String get auctions_tx_handedOverHow => 'چگونه تحویل دادید؟';
+
+  @override
+  String auctions_tx_handedOverOn(String date) {
+    return 'تحویل‌شده: $date';
+  }
+
+  @override
+  String auctions_tx_completedOn(String date) {
+    return 'تکمیل‌شده: $date';
+  }
+
+  @override
+  String auctions_tx_autoComplete(String days) {
+    return 'اگر مشکلی نباشد، فروش $days روز پس از تحویل تکمیل می‌شود.';
+  }
+
+  @override
+  String get auctions_tx_confirm => 'کالا را دریافت کردم';
+
+  @override
+  String get auctions_tx_noShow => 'خریدار نیامد';
+
+  @override
+  String get auctions_tx_dispute => 'گزارش مشکل';
+
+  @override
+  String get auctions_tx_disputeReason => 'مشکل چیست؟';
+
+  @override
+  String get auctions_tx_disputeDescription => 'مشکل را شرح دهید';
+
+  @override
+  String get auctions_tx_send => 'ارسال';
+
+  @override
+  String get auctions_tx_keep => 'بازگشت';
+
+  @override
+  String get auctions_tx_reason_not_received => 'دریافت نکردم';
+
+  @override
+  String get auctions_tx_reason_not_as_described => 'مطابق توضیحات نیست';
+
+  @override
+  String get auctions_tx_reason_damaged => 'آسیب دیده است';
+
+  @override
+  String get auctions_tx_reason_other => 'چیز دیگر';
+
+  @override
+  String get auctions_tx_disputeOpen =>
+      'یک ناظر تول‌بازار گزارش شما را بررسی می‌کند.';
+
+  @override
+  String auctions_tx_resolution(String text) {
+    return 'تصمیم: $text';
+  }
+
+  @override
+  String auctions_tx_commission(String amount) {
+    return 'کمیشن تول‌بازار: $amount';
+  }
+
+  @override
+  String get auctions_tx_commissionHint =>
+      'پس از تکمیل فروش، کمیشن را در دفتر تول‌بازار بپردازید.';
+
+  @override
+  String get auctions_sell_title => 'فروش با مزایده';
+
+  @override
+  String get auctions_sell_cta => 'یک کالا بفروشید';
+
+  @override
+  String get auctions_sell_profileTitle => 'پروفایل فروشندهٔ شما';
+
+  @override
+  String get auctions_sell_profileHint =>
+      'خریداران این نام را می‌بینند. شمارهٔ تلفن شما فقط به خریدار برنده نشان داده می‌شود.';
+
+  @override
+  String get auctions_sell_displayName => 'نامی که خریداران می‌بینند';
+
+  @override
+  String get auctions_sell_province => 'ولایت';
+
+  @override
+  String get auctions_sell_bio => 'دربارهٔ شما (اختیاری)';
+
+  @override
+  String get auctions_sell_saveProfile => 'ذخیرهٔ پروفایل';
+
+  @override
+  String get auctions_sell_newAuction => 'مزایدهٔ جدید';
+
+  @override
+  String get auctions_sell_itemTitle => 'عنوان کالا';
+
+  @override
+  String get auctions_sell_description => 'توضیحات';
+
+  @override
+  String get auctions_sell_condition => 'وضعیت';
+
+  @override
+  String get auctions_sell_category => 'دسته‌بندی';
+
+  @override
+  String get auctions_sell_startingPrice => 'قیمت شروع (افغانی)';
+
+  @override
+  String get auctions_sell_reservePrice => 'قیمت ذخیره (افغانی، اختیاری)';
+
+  @override
+  String get auctions_sell_reserveHint =>
+      'کالا فقط وقتی فروخته می‌شود که پیشنهادها به این قیمت برسند. پیشنهاددهندگان آن را نمی‌بینند.';
+
+  @override
+  String get auctions_sell_increment => 'حداقل افزایش (افغانی)';
+
+  @override
+  String get auctions_sell_duration => 'مدت';
+
+  @override
+  String get auctions_sell_startsAt =>
+      'زمان شروع (اختیاری، وگرنه بلافاصله پس از بررسی)';
+
+  @override
+  String get auctions_sell_handover => 'روش‌های تحویل';
+
+  @override
+  String get auctions_sell_saveDraft => 'ذخیرهٔ پیش‌نویس';
+
+  @override
+  String get auctions_sell_photos => 'عکس‌ها';
+
+  @override
+  String auctions_sell_photosHint(String max) {
+    return 'تا $max عکس اضافه کنید. اولین عکس در فهرست‌ها نمایش داده می‌شود.';
+  }
+
+  @override
+  String get auctions_sell_addPhoto => 'افزودن عکس';
+
+  @override
+  String get auctions_sell_removePhoto => 'حذف عکس';
+
+  @override
+  String get auctions_sell_submit => 'ارسال برای بررسی';
+
+  @override
+  String get auctions_sell_submitHint =>
+      'یک ناظر تول‌بازار مزایده را پیش از انتشار بررسی می‌کند.';
+
+  @override
+  String get auctions_sell_cancel => 'لغو مزایده';
+
+  @override
+  String get auctions_sell_draftSaved =>
+      'پیش‌نویس ذخیره شد. عکس اضافه کنید، سپس برای بررسی بفرستید.';
+
+  @override
+  String get auctions_sell_inReview =>
+      'برای بررسی ارسال شد. پس از بررسی منتشر می‌شود.';
+
+  @override
+  String auctions_sell_rejected(String reason) {
+    return 'تأیید نشد: $reason';
+  }
+
+  @override
+  String get auctions_sell_viewPublic => 'دیدن صفحهٔ عمومی';
+
+  @override
+  String get auctions_sell_languageHint =>
+      'به زبانی که استفاده می‌کنید بنویسید؛ دیگر خریداران آن را همان‌طور می‌بینند.';
+
+  @override
   String search_results(int count, String countText) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -916,6 +1460,61 @@ class AppLocalizationsFa extends AppLocalizations {
       locale: localeName,
       other: '$countText قلم',
       one: '$countText قلم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_bids(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText پیشنهاد',
+      one: '$countText پیشنهاد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_liveCount(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText مزایدهٔ جاری',
+      one: '$countText مزایدهٔ جاری',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_salesCount(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText فروش تکمیل‌شده',
+      one: '$countText فروش تکمیل‌شده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_sell_hours(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText ساعت',
+      one: '$countText ساعت',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auctions_sell_days(int count, String countText) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countText روز',
+      one: '$countText روز',
     );
     return '$_temp0';
   }

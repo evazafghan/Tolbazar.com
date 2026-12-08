@@ -111,7 +111,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get error_INSUFFICIENT_STOCK => 'د دې شمېر لپاره کافي موجودي نشته.';
 
   @override
-  String get error_QUANTITY_LIMIT => 'دا شمېر په هر فرمایش کې له حد څخه زیات دی.';
+  String get error_QUANTITY_LIMIT =>
+      'دا شمېر په هر فرمایش کې له حد څخه زیات دی.';
 
   @override
   String get error_CART_FULL => 'ستاسو کراچۍ ډکه ده.';
@@ -132,31 +133,38 @@ class AppLocalizationsPs extends AppLocalizations {
   String get error_OTP_ATTEMPTS_EXCEEDED => 'ډېر ناسم کوډونه. نوی کوډ وغواړئ.';
 
   @override
-  String get error_OTP_LIMIT_REACHED => 'ډېر کوډونه غوښتل شوي. وروسته بیا هڅه وکړئ.';
+  String get error_OTP_LIMIT_REACHED =>
+      'ډېر کوډونه غوښتل شوي. وروسته بیا هڅه وکړئ.';
 
   @override
-  String get error_OTP_RESEND_TOO_SOON => 'مهرباني وکړئ د بل کوډ غوښتلو مخکې لږ انتظار وکړئ.';
+  String get error_OTP_RESEND_TOO_SOON =>
+      'مهرباني وکړئ د بل کوډ غوښتلو مخکې لږ انتظار وکړئ.';
 
   @override
   String get error_RATE_LIMITED => 'ډېرې هڅې. لږ انتظار وکړئ او بیا هڅه وکړئ.';
 
   @override
-  String get error_QUOTE_EXPIRED => 'ستاسو د پیرود وخت پای ته ورسېد. مهرباني وکړئ بیا یې وګورئ.';
+  String get error_QUOTE_EXPIRED =>
+      'ستاسو د پیرود وخت پای ته ورسېد. مهرباني وکړئ بیا یې وګورئ.';
 
   @override
-  String get error_PRICE_CHANGED => 'یوه بیه بدله شوې. مهرباني وکړئ خپل فرمایش بیا وګورئ.';
+  String get error_PRICE_CHANGED =>
+      'یوه بیه بدله شوې. مهرباني وکړئ خپل فرمایش بیا وګورئ.';
 
   @override
-  String get error_STOCK_CHANGED => 'موجودي بدله شوې. مهرباني وکړئ خپل فرمایش بیا وګورئ.';
+  String get error_STOCK_CHANGED =>
+      'موجودي بدله شوې. مهرباني وکړئ خپل فرمایش بیا وګورئ.';
 
   @override
-  String get error_QUOTE_NOT_PLACEABLE => 'مهرباني وکړئ د فرمایش تر ورکولو مخکې ښودل شوې ستونزې حل کړئ.';
+  String get error_QUOTE_NOT_PLACEABLE =>
+      'مهرباني وکړئ د فرمایش تر ورکولو مخکې ښودل شوې ستونزې حل کړئ.';
 
   @override
   String get error_QUOTE_ALREADY_PLACED => 'دا فرمایش مخکې ثبت شوی.';
 
   @override
-  String get error_QUOTE_NOT_FOUND => 'ستاسو پیرود ونه موندل شو. مهرباني وکړئ بیا پیل کړئ.';
+  String get error_QUOTE_NOT_FOUND =>
+      'ستاسو پیرود ونه موندل شو. مهرباني وکړئ بیا پیل کړئ.';
 
   @override
   String get error_ADDRESS_NOT_FOUND => 'دا پته ونه موندل شوه.';
@@ -177,10 +185,12 @@ class AppLocalizationsPs extends AppLocalizations {
   String get error_RETURN_WINDOW_CLOSED => 'د بېرته ورکولو موده پای ته رسېدلې.';
 
   @override
-  String get error_TRANSITION_NOT_ALLOWED => 'دا فرمایش مخکې بدل شوی. مهرباني وکړئ پاڼه تازه کړئ.';
+  String get error_TRANSITION_NOT_ALLOWED =>
+      'دا فرمایش مخکې بدل شوی. مهرباني وکړئ پاڼه تازه کړئ.';
 
   @override
-  String get error_IDEMPOTENCY_IN_PROGRESS => 'ستاسو فرمایش لا ثبتېږي. مهرباني وکړئ انتظار وکړئ.';
+  String get error_IDEMPOTENCY_IN_PROGRESS =>
+      'ستاسو فرمایش لا ثبتېږي. مهرباني وکړئ انتظار وکړئ.';
 
   @override
   String get error_OFFER_TAKEN => 'دا سپارنه بل چلوونکي واخیسته.';
@@ -189,13 +199,15 @@ class AppLocalizationsPs extends AppLocalizations {
   String get error_OFFER_EXPIRED => 'د دې وړاندیز وخت تېر شو.';
 
   @override
-  String get error_DRIVER_AT_CAPACITY => 'بله سپارنه اخیستو مخکې روانه سپارنه بشپړه کړئ.';
+  String get error_DRIVER_AT_CAPACITY =>
+      'بله سپارنه اخیستو مخکې روانه سپارنه بشپړه کړئ.';
 
   @override
   String get error_DELIVERY_CODE_INVALID => 'د سپارنې کوډ سم نه دی.';
 
   @override
-  String get error_DELIVERY_CODE_LOCKED => 'ډېر ناسم کوډونه. د ټول بازار ملاتړ ته زنګ ووهئ.';
+  String get error_DELIVERY_CODE_LOCKED =>
+      'ډېر ناسم کوډونه. د ټول بازار ملاتړ ته زنګ ووهئ.';
 
   @override
   String get error_LOCATION_REQUIRED => 'آنلاین کېدو مخکې خپل ځای شریک کړئ.';
@@ -204,13 +216,98 @@ class AppLocalizationsPs extends AppLocalizations {
   String get error_DRIVER_NOT_APPROVED => 'ستاسو د چلوونکي حساب فعال نه دی.';
 
   @override
-  String get error_PLATFORM_DRIVER_ONLY => 'دا یوازې د ټول بازار چلوونکو لپاره دی.';
+  String get error_PLATFORM_DRIVER_ONLY =>
+      'دا یوازې د ټول بازار چلوونکو لپاره دی.';
+
+  @override
+  String get error_SELLER_PROFILE_REQUIRED =>
+      'لومړی د پلورونکي پروفایل جوړ کړئ.';
+
+  @override
+  String get error_SELLER_SUSPENDED => 'ستاسو د پلورونکي حساب ځنډول شوی دی.';
+
+  @override
+  String get error_SELLER_COMMISSION_OWED =>
+      'د نوي لیلام له اچولو مخکې پاتې کمیشن د ټول بازار په دفتر کې ورکړئ.';
+
+  @override
+  String get error_AUCTION_IMAGE_REQUIRED => 'لږ تر لږه یو انځور ورزیات کړئ.';
+
+  @override
+  String get error_AUCTION_DURATION_INVALID =>
+      'د پیل دا وخت یا موده نه منل کېږي.';
+
+  @override
+  String get error_SELLER_AUCTION_LIMIT => 'ستاسو ډېر خلاص لیلامونه دي.';
+
+  @override
+  String get error_AUCTION_STATUS_CONFLICT => 'دا لیلام نور نه شي بدلېدای.';
+
+  @override
+  String get error_AUCTION_HAS_BIDS =>
+      'هغه لیلام چې داو پرې شوی وي نه لغوه کېږي.';
+
+  @override
+  String get error_AUCTION_CLOSED => 'دا لیلام داو نه مني.';
+
+  @override
+  String get error_SELF_BID => 'په خپل لیلام داو نه شئ وهلای.';
+
+  @override
+  String get error_BID_BELOW_MINIMUM =>
+      'بل چا مخکې داو ووهه. لږ تر لږه نوی حد داو ووهئ.';
+
+  @override
+  String get error_BID_TOO_HIGH =>
+      'دا داو ډېر لوړ ښکاري. مهرباني وکړئ اندازه یې وګورئ.';
+
+  @override
+  String get error_ALREADY_HIGHEST_BIDDER => 'تاسو دمخه تر ټولو لوړ داو لرئ.';
+
+  @override
+  String get error_PHONE_NOT_VERIFIED => 'لومړی خپل د تلیفون شمېره تایید کړئ.';
+
+  @override
+  String get error_ACCOUNT_NOT_ACTIVE => 'ستاسو حساب فعال نه دی.';
+
+  @override
+  String get error_AUCTION_PARTY_ONLY =>
+      'دا کار یوازې پېرودونکی یا پلورونکی کولای شي.';
+
+  @override
+  String get error_TRANSACTION_STATUS_CONFLICT => 'دا پلور دمخه پرمخ تللی.';
+
+  @override
+  String get error_ALREADY_HANDED_OVER => 'توکی دمخه سپارل شوی.';
+
+  @override
+  String get error_FULFILLMENT_NOT_OFFERED =>
+      'دا لیلام د سپارلو دا لاره نه لري.';
+
+  @override
+  String get error_PAYMENT_NOT_YET_DUE =>
+      'پېرودونکی لا هم د ترلاسه کولو وخت لري.';
+
+  @override
+  String get error_IMAGE_LIMIT_REACHED =>
+      'تاسو د اجازې تر حده انځورونه ورزیات کړي.';
+
+  @override
+  String get error_IMAGE_TYPE_NOT_ALLOWED => 'JPEG، PNG یا WebP انځور وکاروئ.';
+
+  @override
+  String get error_IMAGE_UNREADABLE => 'دا انځور ونه لوستل شو. بل یو هڅه وکړئ.';
+
+  @override
+  String get error_IMAGE_DIMENSIONS_INVALID =>
+      'دا انځور ډېر کوچنی یا ډېر لوی دی.';
 
   @override
   String get driver_appName => 'ټول بازار چلوونکی';
 
   @override
-  String get driver_signInIntro => 'د ټول بازار او پلورنځیو د چلوونکو لپاره. په خپل ګرځنده شمېره ننوځئ.';
+  String get driver_signInIntro =>
+      'د ټول بازار او پلورنځیو د چلوونکو لپاره. په خپل ګرځنده شمېره ننوځئ.';
 
   @override
   String get driver_notApproved =>
@@ -223,16 +320,19 @@ class AppLocalizationsPs extends AppLocalizations {
   String get driver_offline => 'آفلاین';
 
   @override
-  String get driver_onlineHint => 'څو چې آنلاین یاست، نږدې سپارنې درته وړاندې کېږي.';
+  String get driver_onlineHint =>
+      'څو چې آنلاین یاست، نږدې سپارنې درته وړاندې کېږي.';
 
   @override
   String get driver_offlineHint => 'د سپارنې وړاندیزونو لپاره آنلاین شئ.';
 
   @override
-  String get driver_locationNeeded => 'آنلاین کېدو او سپارلو لپاره د ځای اجازه ورکړئ.';
+  String get driver_locationNeeded =>
+      'آنلاین کېدو او سپارلو لپاره د ځای اجازه ورکړئ.';
 
   @override
-  String get driver_suspended => 'ستاسو د چلوونکي حساب ځنډول شوی. له ټول بازار ملاتړ سره اړیکه ونیسئ.';
+  String get driver_suspended =>
+      'ستاسو د چلوونکي حساب ځنډول شوی. له ټول بازار ملاتړ سره اړیکه ونیسئ.';
 
   @override
   String driver_storeDriverFor(String store) {
@@ -243,7 +343,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get driver_offersTitle => 'نوي وړاندیزونه';
 
   @override
-  String get driver_noOffers => 'اوس وړاندیز نشته. ستاسو نږدې نوې دندې دلته ښکاري.';
+  String get driver_noOffers =>
+      'اوس وړاندیز نشته. ستاسو نږدې نوې دندې دلته ښکاري.';
 
   @override
   String get driver_jobsTitle => 'زما سپارنې';
@@ -324,7 +425,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get driver_job_code => 'د پېرودونکي د سپارنې کوډ';
 
   @override
-  String get driver_job_codeHint => 'د فرمایش سپارلو پر مهال له پېرودونکي ۶ عددي کوډ وغواړئ.';
+  String get driver_job_codeHint =>
+      'د فرمایش سپارلو پر مهال له پېرودونکي ۶ عددي کوډ وغواړئ.';
 
   @override
   String get driver_job_deliver => 'سپارنه تایید کړئ';
@@ -401,7 +503,8 @@ class AppLocalizationsPs extends AppLocalizations {
   String get driver_earningsPending => 'د ورکړې په تمه';
 
   @override
-  String get driver_earningsHint => 'عاید د ټول بازار له خوا درکول کېږي. ترلاسه شوې نغدې پیسې ټول بازار ته سپارل کېږي.';
+  String get driver_earningsHint =>
+      'عاید د ټول بازار له خوا درکول کېږي. ترلاسه شوې نغدې پیسې ټول بازار ته سپارل کېږي.';
 
   @override
   String get driver_earningsNone => 'لا عاید نشته.';

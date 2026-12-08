@@ -111,7 +111,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_INSUFFICIENT_STOCK => 'Not enough stock for that quantity.';
 
   @override
-  String get error_QUANTITY_LIMIT => 'That quantity is over the per-order limit.';
+  String get error_QUANTITY_LIMIT =>
+      'That quantity is over the per-order limit.';
 
   @override
   String get error_CART_FULL => 'Your cart is full.';
@@ -129,34 +130,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_VALIDATION_FAILED => 'Please check what you entered.';
 
   @override
-  String get error_OTP_ATTEMPTS_EXCEEDED => 'Too many wrong codes. Request a new code.';
+  String get error_OTP_ATTEMPTS_EXCEEDED =>
+      'Too many wrong codes. Request a new code.';
 
   @override
-  String get error_OTP_LIMIT_REACHED => 'Too many codes requested. Please try again later.';
+  String get error_OTP_LIMIT_REACHED =>
+      'Too many codes requested. Please try again later.';
 
   @override
-  String get error_OTP_RESEND_TOO_SOON => 'Please wait before requesting another code.';
+  String get error_OTP_RESEND_TOO_SOON =>
+      'Please wait before requesting another code.';
 
   @override
-  String get error_RATE_LIMITED => 'Too many attempts. Please wait and try again.';
+  String get error_RATE_LIMITED =>
+      'Too many attempts. Please wait and try again.';
 
   @override
-  String get error_QUOTE_EXPIRED => 'Your checkout timed out. Please check it again.';
+  String get error_QUOTE_EXPIRED =>
+      'Your checkout timed out. Please check it again.';
 
   @override
-  String get error_PRICE_CHANGED => 'A price changed. Please check your order again.';
+  String get error_PRICE_CHANGED =>
+      'A price changed. Please check your order again.';
 
   @override
-  String get error_STOCK_CHANGED => 'Stock changed. Please check your order again.';
+  String get error_STOCK_CHANGED =>
+      'Stock changed. Please check your order again.';
 
   @override
-  String get error_QUOTE_NOT_PLACEABLE => 'Please fix the problems shown before placing the order.';
+  String get error_QUOTE_NOT_PLACEABLE =>
+      'Please fix the problems shown before placing the order.';
 
   @override
   String get error_QUOTE_ALREADY_PLACED => 'This order was already placed.';
 
   @override
-  String get error_QUOTE_NOT_FOUND => 'Your checkout was not found. Please start again.';
+  String get error_QUOTE_NOT_FOUND =>
+      'Your checkout was not found. Please start again.';
 
   @override
   String get error_ADDRESS_NOT_FOUND => 'That address was not found.';
@@ -165,10 +175,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_CART_EMPTY => 'Your cart is empty.';
 
   @override
-  String get error_PAYMENT_METHOD_UNAVAILABLE => 'That payment method is not available.';
+  String get error_PAYMENT_METHOD_UNAVAILABLE =>
+      'That payment method is not available.';
 
   @override
-  String get error_CANCEL_NOT_ALLOWED => 'This order can no longer be cancelled.';
+  String get error_CANCEL_NOT_ALLOWED =>
+      'This order can no longer be cancelled.';
 
   @override
   String get error_RETURN_NOT_ALLOWED => 'This order cannot be returned.';
@@ -177,10 +189,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_RETURN_WINDOW_CLOSED => 'The return period has ended.';
 
   @override
-  String get error_TRANSITION_NOT_ALLOWED => 'This order has already changed. Please refresh.';
+  String get error_TRANSITION_NOT_ALLOWED =>
+      'This order has already changed. Please refresh.';
 
   @override
-  String get error_IDEMPOTENCY_IN_PROGRESS => 'Your order is still being placed. Please wait.';
+  String get error_IDEMPOTENCY_IN_PROGRESS =>
+      'Your order is still being placed. Please wait.';
 
   @override
   String get error_OFFER_TAKEN => 'Another driver already took this delivery.';
@@ -189,16 +203,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_OFFER_EXPIRED => 'This offer has expired.';
 
   @override
-  String get error_DRIVER_AT_CAPACITY => 'Finish a current delivery before taking another.';
+  String get error_DRIVER_AT_CAPACITY =>
+      'Finish a current delivery before taking another.';
 
   @override
   String get error_DELIVERY_CODE_INVALID => 'The delivery code is incorrect.';
 
   @override
-  String get error_DELIVERY_CODE_LOCKED => 'Too many wrong codes. Call TolBazar support.';
+  String get error_DELIVERY_CODE_LOCKED =>
+      'Too many wrong codes. Call TolBazar support.';
 
   @override
-  String get error_LOCATION_REQUIRED => 'Share your location before going online.';
+  String get error_LOCATION_REQUIRED =>
+      'Share your location before going online.';
 
   @override
   String get error_DRIVER_NOT_APPROVED => 'Your driver account is not active.';
@@ -207,10 +224,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_PLATFORM_DRIVER_ONLY => 'This is only for TolBazar drivers.';
 
   @override
+  String get error_SELLER_PROFILE_REQUIRED => 'Create a seller profile first.';
+
+  @override
+  String get error_SELLER_SUSPENDED => 'Your seller account is suspended.';
+
+  @override
+  String get error_SELLER_COMMISSION_OWED =>
+      'Pay the commission you owe at a TolBazar office before listing again.';
+
+  @override
+  String get error_AUCTION_IMAGE_REQUIRED => 'Add at least one photo.';
+
+  @override
+  String get error_AUCTION_DURATION_INVALID =>
+      'That start time or duration is not allowed.';
+
+  @override
+  String get error_SELLER_AUCTION_LIMIT => 'You have too many open auctions.';
+
+  @override
+  String get error_AUCTION_STATUS_CONFLICT =>
+      'This auction can no longer be changed.';
+
+  @override
+  String get error_AUCTION_HAS_BIDS =>
+      'An auction with bids cannot be cancelled.';
+
+  @override
+  String get error_AUCTION_CLOSED => 'This auction is not taking bids.';
+
+  @override
+  String get error_SELF_BID => 'You cannot bid on your own auction.';
+
+  @override
+  String get error_BID_BELOW_MINIMUM =>
+      'Someone bid first. Bid at least the new minimum.';
+
+  @override
+  String get error_BID_TOO_HIGH =>
+      'That bid looks too high. Please check the amount.';
+
+  @override
+  String get error_ALREADY_HIGHEST_BIDDER =>
+      'You already have the highest bid.';
+
+  @override
+  String get error_PHONE_NOT_VERIFIED => 'Verify your phone number first.';
+
+  @override
+  String get error_ACCOUNT_NOT_ACTIVE => 'Your account is not active.';
+
+  @override
+  String get error_AUCTION_PARTY_ONLY =>
+      'Only the buyer or the seller can do this.';
+
+  @override
+  String get error_TRANSACTION_STATUS_CONFLICT =>
+      'This sale has already moved on.';
+
+  @override
+  String get error_ALREADY_HANDED_OVER => 'The item was already handed over.';
+
+  @override
+  String get error_FULFILLMENT_NOT_OFFERED =>
+      'This auction does not offer that handover.';
+
+  @override
+  String get error_PAYMENT_NOT_YET_DUE =>
+      'The buyer still has time to collect it.';
+
+  @override
+  String get error_IMAGE_LIMIT_REACHED =>
+      'You have added the most photos allowed.';
+
+  @override
+  String get error_IMAGE_TYPE_NOT_ALLOWED => 'Use a JPEG, PNG or WebP photo.';
+
+  @override
+  String get error_IMAGE_UNREADABLE =>
+      'That photo could not be read. Try another one.';
+
+  @override
+  String get error_IMAGE_DIMENSIONS_INVALID =>
+      'That photo is too small or too large.';
+
+  @override
   String get driver_appName => 'TolBazar Driver';
 
   @override
-  String get driver_signInIntro => 'For TolBazar drivers and store drivers. Sign in with your mobile number.';
+  String get driver_signInIntro =>
+      'For TolBazar drivers and store drivers. Sign in with your mobile number.';
 
   @override
   String get driver_notApproved =>
@@ -223,16 +327,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driver_offline => 'Offline';
 
   @override
-  String get driver_onlineHint => 'You get delivery offers near you while online.';
+  String get driver_onlineHint =>
+      'You get delivery offers near you while online.';
 
   @override
   String get driver_offlineHint => 'Go online to receive delivery offers.';
 
   @override
-  String get driver_locationNeeded => 'Allow location access to go online and deliver.';
+  String get driver_locationNeeded =>
+      'Allow location access to go online and deliver.';
 
   @override
-  String get driver_suspended => 'Your driver account is suspended. Contact TolBazar support.';
+  String get driver_suspended =>
+      'Your driver account is suspended. Contact TolBazar support.';
 
   @override
   String driver_storeDriverFor(String store) {
@@ -243,7 +350,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driver_offersTitle => 'New offers';
 
   @override
-  String get driver_noOffers => 'No offers right now. New jobs near you appear here.';
+  String get driver_noOffers =>
+      'No offers right now. New jobs near you appear here.';
 
   @override
   String get driver_jobsTitle => 'My deliveries';
@@ -324,7 +432,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driver_job_code => 'Customer\'s delivery code';
 
   @override
-  String get driver_job_codeHint => 'Ask the customer for the 6-digit code when you hand over the order.';
+  String get driver_job_codeHint =>
+      'Ask the customer for the 6-digit code when you hand over the order.';
 
   @override
   String get driver_job_deliver => 'Confirm delivery';
@@ -401,7 +510,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driver_earningsPending => 'Waiting for payout';
 
   @override
-  String get driver_earningsHint => 'Earnings are paid out by TolBazar. Cash you collect is handed over to TolBazar.';
+  String get driver_earningsHint =>
+      'Earnings are paid out by TolBazar. Cash you collect is handed over to TolBazar.';
 
   @override
   String get driver_earningsNone => 'No earnings yet.';

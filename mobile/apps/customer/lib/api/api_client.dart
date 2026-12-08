@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'auction_models.dart';
 import 'models.dart';
 
 /// An RFC 9457 problem from the API, with its stable `code` (e.g. OTP_INVALID).
@@ -328,6 +329,130 @@ class ApiClient {
         '/orders/${_seg(order)}/vendor-orders/${_seg(vendorOrder)}/return',
         body: {'reason': reason},
       );
+
+  // Auctions (public; a customer token adds `viewer`)
+
+  /// [status]: live (default), scheduled or ended. [sort]: ending_soon (default),
+  /// newest, price_asc, price_desc, most_bids.
+  Future<AuctionPage> auctions({
+    String? status,
+    String? sort,
+    String? q,
+    String? seller,
+    int? page,
+  }) async => AuctionPage.fromJson(
+    await _data(
+      'GET',
+      '/auctions',
+      query: {
+        'status': status,
+        'sort': sort,
+        'q': q,
+        'seller': seller,
+        'page': page,
+      },
+    ),
+  );
+
+  Future<Auction> auction(String uuid) async => Auction.fromJson(
+    (await _data('GET', '/auctions/${_seg(uuid)}'))['data'] as Json,
+  );
+
+  /// Newest first; bidders are masked ("Bidder N").
+  Future<List<AuctionBid>> auctionBids(String uuid) async => [
+    for (final b
+        in (await _data('GET', '/auctions/${_seg(uuid)}/bids'))['data'] as List)
+      AuctionBid.fromJson(b as Json),
+  ];
+
+  Future<SellerPublic> seller(String uuid) async => SellerPublic.fromJson(
+    (await _data('GET', '/sellers/${_seg(uuid)}'))['data'] as Json,
+  );
+
+  // Auctions (signed in)
+
+  /// Bids [amount] (minor units). The same [idempotencyKey] for a retry returns the bid
+  /// already placed instead of a second one. Returns the auction after the bid.
+  Future<Auction> placeBid(
+    String auction,
+    int amount, {
+    required String idempotencyKey,
+  }) async => Auction.fromJson(
+    ((await _data(
+              'POST',
+              '/auctions/${_seg(auction)}/bids',
+              body: {'amount': amount},
+              headers: {'Idempotency-Key': idempotencyKey},
+            ))['data']
+            as Json)['auction']
+        as Json,
+  );
+
+  /// Auctions the customer bid on, with their highest bid.
+  Future<List<Auction>> myAuctionBids() async => [
+    for (final a in (await _data('GET', '/me/auction-bids'))['data'] as List)
+      Auction.fromJson(a as Json),
+  ];
+
+  Future<List<Auction>> auctionWatchlist() async => [
+    for (final a
+        in (await _data('GET', '/me/watchlist/auctions'))['data'] as List)
+      Auction.fromJson(a as Json),
+  ];
+
+  Future<void> watchAuction(String uuid) =>
+      _call('PUT', '/me/watchlist/auctions/${_seg(uuid)}');
+
+  Future<void> unwatchAuction(String uuid) =>
+      _call('DELETE', '/me/watchlist/auctions/${_seg(uuid)}');
+
+  /// Won (role buyer) or sold (role seller) auctions.
+  Future<List<AuctionTransaction>> auctionTransactions({String? role}) async =>
+      [
+        for (final t
+            in (await _data(
+                  'GET',
+                  '/me/auction-transactions',
+                  query: {'role': role},
+                ))['data']
+                as List)
+          AuctionTransaction.fromJson(t as Json),
+      ];
+
+  Future<AuctionTransaction> _txAction(
+    String uuid,
+    String action, [
+    Object? body,
+  ]) async => AuctionTransaction.fromJson(
+    (await _data(
+          'POST',
+          '/me/auction-transactions/${_seg(uuid)}/$action',
+          body: body,
+        ))['data']
+        as Json,
+  );
+
+  /// Seller: the item was handed over ([method]: pickup or seller_delivery).
+  Future<AuctionTransaction> markHandedOver(String uuid, String method) =>
+      _txAction(uuid, 'handed-over', {'method': method});
+
+  /// Buyer: received the item (completes the sale).
+  Future<AuctionTransaction> confirmReceived(String uuid) =>
+      _txAction(uuid, 'confirm-received');
+
+  /// Seller: the buyer never came (after the payment deadline).
+  Future<AuctionTransaction> reportNoShow(String uuid) =>
+      _txAction(uuid, 'no-show');
+
+  /// Buyer: report a problem. [reason]: one of [disputeReasons].
+  Future<AuctionTransaction> openDispute(
+    String uuid,
+    String reason,
+    String description,
+  ) => _txAction(uuid, 'dispute', {
+    'reason': reason,
+    'description': description,
+  });
 }
 
 /// Reasons a customer may give when cancelling (same list as the API and website).
