@@ -14,6 +14,7 @@
   "nav_account": "Account",
   "nav_search": "Search",
   "nav_orders": "Orders",
+  "nav_auctions": "Auctions",
   "common_seeAll": "See all",
   "common_retry": "Try again",
   "common_loading": "Loading…",
@@ -236,6 +237,30 @@
   "error_LOCATION_REQUIRED": "Share your location before going online.",
   "error_DRIVER_NOT_APPROVED": "Your driver account is not active.",
   "error_PLATFORM_DRIVER_ONLY": "This is only for TolBazar drivers.",
+  "error_SELLER_PROFILE_REQUIRED": "Create a seller profile first.",
+  "error_SELLER_SUSPENDED": "Your seller account is suspended.",
+  "error_SELLER_COMMISSION_OWED": "Pay the commission you owe at a TolBazar office before listing again.",
+  "error_AUCTION_IMAGE_REQUIRED": "Add at least one photo.",
+  "error_AUCTION_DURATION_INVALID": "That start time or duration is not allowed.",
+  "error_SELLER_AUCTION_LIMIT": "You have too many open auctions.",
+  "error_AUCTION_STATUS_CONFLICT": "This auction can no longer be changed.",
+  "error_AUCTION_HAS_BIDS": "An auction with bids cannot be cancelled.",
+  "error_AUCTION_CLOSED": "This auction is not taking bids.",
+  "error_SELF_BID": "You cannot bid on your own auction.",
+  "error_BID_BELOW_MINIMUM": "Someone bid first. Bid at least the new minimum.",
+  "error_BID_TOO_HIGH": "That bid looks too high. Please check the amount.",
+  "error_ALREADY_HIGHEST_BIDDER": "You already have the highest bid.",
+  "error_PHONE_NOT_VERIFIED": "Verify your phone number first.",
+  "error_ACCOUNT_NOT_ACTIVE": "Your account is not active.",
+  "error_AUCTION_PARTY_ONLY": "Only the buyer or the seller can do this.",
+  "error_TRANSACTION_STATUS_CONFLICT": "This sale has already moved on.",
+  "error_ALREADY_HANDED_OVER": "The item was already handed over.",
+  "error_FULFILLMENT_NOT_OFFERED": "This auction does not offer that handover.",
+  "error_PAYMENT_NOT_YET_DUE": "The buyer still has time to collect it.",
+  "error_IMAGE_LIMIT_REACHED": "You have added the most photos allowed.",
+  "error_IMAGE_TYPE_NOT_ALLOWED": "Use a JPEG, PNG or WebP photo.",
+  "error_IMAGE_UNREADABLE": "That photo could not be read. Try another one.",
+  "error_IMAGE_DIMENSIONS_INVALID": "That photo is too small or too large.",
   "checkout_title": "Checkout",
   "checkout_deliverTo": "Delivery address",
   "checkout_noAddress": "No address: I'll pick up",
@@ -467,6 +492,305 @@
   "tracking_vehicle_van": "Van",
   "tracking_vehicle_rickshaw": "Rickshaw",
   "tracking_track": "Track delivery",
+  "auctions_title": "Auctions",
+  "auctions_subtitle": "Bid on items sold by people across Afghanistan",
+  "auctions_tabs_live": "Live",
+  "auctions_tabs_scheduled": "Starting soon",
+  "auctions_tabs_ended": "Ended",
+  "auctions_sort_label": "Sort",
+  "auctions_sort_ending_soon": "Ending soon",
+  "auctions_sort_newest": "Newest",
+  "auctions_sort_price_asc": "Price: low to high",
+  "auctions_sort_price_desc": "Price: high to low",
+  "auctions_sort_most_bids": "Most bids",
+  "auctions_empty": "No auctions here yet.",
+  "auctions_status_draft": "Draft",
+  "auctions_status_pending_review": "In review",
+  "auctions_status_scheduled": "Starting soon",
+  "auctions_status_live": "Live",
+  "auctions_status_won": "Sold",
+  "auctions_status_unsold": "Not sold",
+  "auctions_status_cancelled": "Cancelled",
+  "auctions_status_rejected": "Rejected",
+  "auctions_currentBid": "Current bid",
+  "auctions_startingPrice": "Starting price",
+  "auctions_endsIn": "Ends in {time}",
+  "@auctions_endsIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_startsIn": "Starts in {time}",
+  "@auctions_startsIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_endedOn": "Ended {date}",
+  "@auctions_endedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_endsAt": "Ends {date}",
+  "@auctions_endsAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_time_days": "{days} d {hours} h",
+  "@auctions_time_days": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_time_hours": "{hours} h {minutes} min",
+  "@auctions_time_hours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_time_minutes": "{minutes} min {seconds} s",
+  "@auctions_time_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_endingNow": "Ending now",
+  "auctions_reserveNotMet": "Reserve price not met yet",
+  "auctions_reserveMet": "Reserve price met",
+  "auctions_seller": "Seller",
+  "auctions_memberSince": "Member since {date}",
+  "@auctions_memberSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_location": "Location",
+  "auctions_handover": "Handover",
+  "auctions_pickup": "Pickup from the seller",
+  "auctions_sellerDelivery": "The seller delivers",
+  "auctions_cashOnly": "Pay the seller in cash when you receive the item.",
+  "auctions_antiSnipe": "A bid in the last {minutes} minutes extends the auction by {extension} minutes.",
+  "@auctions_antiSnipe": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      },
+      "extension": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_extended": "Extended by late bids",
+  "auctions_history": "Bid history",
+  "auctions_noBids": "No bids yet. Be the first!",
+  "auctions_bidderN": "Bidder {n}",
+  "@auctions_bidderN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_you": "You",
+  "auctions_yourBid": "Your bid (AFN)",
+  "auctions_minimumBid": "Minimum bid: {amount}",
+  "@auctions_minimumBid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_placeBid": "Place bid",
+  "auctions_bidPlaced": "Your bid is in. You are the highest bidder.",
+  "auctions_leading": "You are the highest bidder",
+  "auctions_signInToBid": "Sign in to bid",
+  "auctions_yourAuction": "This is your auction.",
+  "auctions_watch": "Watch",
+  "auctions_watching": "Watching",
+  "auctions_notStarted": "Bidding opens when the auction starts.",
+  "auctions_closed": "Bidding has ended.",
+  "auctions_wonByYou": "You won this auction.",
+  "auctions_seeDeal": "See how to collect it",
+  "auctions_my_title": "My auctions",
+  "auctions_my_tabs_bids": "My bids",
+  "auctions_my_tabs_watching": "Watching",
+  "auctions_my_tabs_won": "Won",
+  "auctions_my_tabs_sold": "Sold",
+  "auctions_my_tabs_selling": "Selling",
+  "auctions_my_empty_bids": "You have not bid on anything yet.",
+  "auctions_my_empty_watching": "You are not watching any auction.",
+  "auctions_my_empty_won": "Auctions you win appear here.",
+  "auctions_my_empty_sold": "Items you sell appear here.",
+  "auctions_my_empty_selling": "You are not selling anything yet.",
+  "auctions_my_highestBid": "Your highest bid: {amount}",
+  "@auctions_my_highestBid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_my_outbid": "Outbid",
+  "auctions_tx_status_awaiting_fulfillment": "Waiting for handover",
+  "auctions_tx_status_completed": "Completed",
+  "auctions_tx_status_payment_failed": "Buyer did not come",
+  "auctions_tx_status_disputed": "Problem reported",
+  "auctions_tx_status_refunded": "Settled for the buyer",
+  "auctions_tx_payCash": "Pay {amount} in cash at handover.",
+  "@auctions_tx_payCash": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_tx_receiveCash": "Receive {amount} in cash at handover.",
+  "@auctions_tx_receiveCash": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_tx_payBy": "Arrange the handover by {date}.",
+  "@auctions_tx_payBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_tx_buyer": "Buyer",
+  "auctions_tx_handedOver": "I handed it over",
+  "auctions_tx_handedOverHow": "How did you hand it over?",
+  "auctions_tx_handedOverOn": "Handed over {date}",
+  "@auctions_tx_handedOverOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_tx_completedOn": "Completed {date}",
+  "@auctions_tx_completedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_tx_autoComplete": "If there is no problem, the sale completes {days} days after handover.",
+  "@auctions_tx_autoComplete": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_tx_confirm": "I received the item",
+  "auctions_tx_noShow": "The buyer did not come",
+  "auctions_tx_dispute": "Report a problem",
+  "auctions_tx_disputeReason": "What is wrong?",
+  "auctions_tx_disputeDescription": "Describe the problem",
+  "auctions_tx_send": "Send",
+  "auctions_tx_keep": "Back",
+  "auctions_tx_reason_not_received": "I did not receive it",
+  "auctions_tx_reason_not_as_described": "Not as described",
+  "auctions_tx_reason_damaged": "It is damaged",
+  "auctions_tx_reason_other": "Something else",
+  "auctions_tx_disputeOpen": "A TolBazar moderator is looking at your report.",
+  "auctions_tx_resolution": "Decision: {text}",
+  "@auctions_tx_resolution": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_tx_commission": "TolBazar commission: {amount}",
+  "@auctions_tx_commission": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_tx_commissionHint": "Pay the commission at a TolBazar office after the sale completes.",
+  "auctions_sell_title": "Sell by auction",
+  "auctions_sell_cta": "Sell an item",
+  "auctions_sell_profileTitle": "Your seller profile",
+  "auctions_sell_profileHint": "Buyers see this name. Your phone number is only shared with the winning buyer.",
+  "auctions_sell_displayName": "Name shown to buyers",
+  "auctions_sell_province": "Province",
+  "auctions_sell_bio": "About you (optional)",
+  "auctions_sell_saveProfile": "Save profile",
+  "auctions_sell_newAuction": "New auction",
+  "auctions_sell_itemTitle": "Item title",
+  "auctions_sell_description": "Description",
+  "auctions_sell_condition": "Condition",
+  "auctions_sell_category": "Category",
+  "auctions_sell_startingPrice": "Starting price (AFN)",
+  "auctions_sell_reservePrice": "Reserve price (AFN, optional)",
+  "auctions_sell_reserveHint": "The item is only sold if bidding reaches this price. Bidders do not see it.",
+  "auctions_sell_increment": "Minimum raise (AFN)",
+  "auctions_sell_duration": "Duration",
+  "auctions_sell_startsAt": "Start time (optional, otherwise right after review)",
+  "auctions_sell_handover": "Handover options",
+  "auctions_sell_saveDraft": "Save draft",
+  "auctions_sell_photos": "Photos",
+  "auctions_sell_photosHint": "Add up to {max} photos. The first one is shown in lists.",
+  "@auctions_sell_photosHint": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_sell_addPhoto": "Add photo",
+  "auctions_sell_removePhoto": "Remove photo",
+  "auctions_sell_submit": "Send for review",
+  "auctions_sell_submitHint": "A TolBazar moderator checks the auction before it goes live.",
+  "auctions_sell_cancel": "Cancel auction",
+  "auctions_sell_draftSaved": "Draft saved. Add photos, then send it for review.",
+  "auctions_sell_inReview": "Sent for review. We will publish it after a moderator checks it.",
+  "auctions_sell_rejected": "Not approved: {reason}",
+  "@auctions_sell_rejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_sell_viewPublic": "View the public page",
+  "auctions_sell_languageHint": "Write in the language you are using; buyers in other languages see it as written.",
   "search_results": "{count, plural, one{{countText} product} other{{countText} products}}",
   "@search_results": {
     "placeholders": {
@@ -491,6 +815,61 @@
   },
   "cart_items": "{count, plural, one{{countText} item} other{{countText} items}}",
   "@cart_items": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_bids": "{count, plural, one{{countText} bid} other{{countText} bids}}",
+  "@auctions_bids": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_liveCount": "{count, plural, one{{countText} live auction} other{{countText} live auctions}}",
+  "@auctions_liveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_salesCount": "{count, plural, one{{countText} completed sale} other{{countText} completed sales}}",
+  "@auctions_salesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_sell_hours": "{count, plural, one{{countText} hour} other{{countText} hours}}",
+  "@auctions_sell_hours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "countText": {
+        "type": "String"
+      }
+    }
+  },
+  "auctions_sell_days": "{count, plural, one{{countText} day} other{{countText} days}}",
+  "@auctions_sell_days": {
     "placeholders": {
       "count": {
         "type": "int"

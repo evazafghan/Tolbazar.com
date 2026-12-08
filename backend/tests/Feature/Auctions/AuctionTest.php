@@ -364,3 +364,45 @@ it('lets a moderator suspend a seller, which stops new listings', function () {
     $this->postJson('/api/v1/me/auctions', auctionBody(), $seller)->assertCreated();
     $this->getJson("/api/v1/sellers/$profile")->assertOk()->assertJsonMissingPath('data.status')->assertJsonPath('data.live_auctions', 0);
 });
+
+it('records the customer auction responses for the web and app contracts', function () {
+    [, $seller] = auctionSeller();
+    $uuid = liveAuction($seller, ['reserve_price' => 120000]);
+    liveAuction($seller, ['title' => ['ps' => 'لرګین مېز', 'en' => 'Wooden table'], 'condition' => 'new']);
+    [, $b1] = bidder();
+    [, $b2] = bidder();
+    placeBid($b1, $uuid, 100000)->assertCreated();
+    $bid = placeBid($b2, $uuid, 105000)->assertCreated();
+    $this->putJson("/api/v1/me/watchlist/auctions/$uuid", [], $b1)->assertNoContent();
+
+    $list = $this->getJson('/api/v1/auctions', $b1)->assertOk();
+    $detail = $this->getJson("/api/v1/auctions/$uuid", $b1)->assertOk();
+    $history = $this->getJson("/api/v1/auctions/$uuid/bids", $b1)->assertOk();
+    $myBids = $this->getJson('/api/v1/me/auction-bids', $b1)->assertOk();
+    $watch = $this->getJson('/api/v1/me/watchlist/auctions', $b1)->assertOk();
+    $profile = $this->getJson('/api/v1/me/seller-profile', $seller)->assertOk();
+    $sellerPage = $this->getJson('/api/v1/sellers/'.$profile->json('data.uuid'))->assertOk();
+    $draft = $this->postJson('/api/v1/me/auctions', auctionBody(['reserve_price' => 150000]), $seller)->assertCreated();
+    $mine = $this->getJson('/api/v1/me/auctions', $seller)->assertOk();
+
+    placeBid($b1, $uuid, 130000)->assertCreated();
+    endAuction($uuid);
+    $tx = $this->getJson('/api/v1/me/auction-transactions', $b1)->assertOk()->assertJsonCount(1, 'data');
+    $sold = $this->getJson('/api/v1/me/auction-transactions', $seller)->assertOk();
+    $noBid = placeBid($b2, $uuid, 200000)->assertStatus(409);
+
+    recordFixture('auctions', $list->json());
+    recordFixture('auction', $detail->json());
+    recordFixture('auction-bids', $history->json());
+    recordFixture('bid-placed', $bid->json());
+    recordFixture('my-auction-bids', $myBids->json());
+    recordFixture('auction-watchlist', $watch->json());
+    recordFixture('seller-profile', $profile->json());
+    recordFixture('seller', $sellerPage->json());
+    recordFixture('my-auction', $draft->json());
+    recordFixture('my-auctions', $mine->json());
+    recordFixture('auction-transactions', $tx->json());
+    recordFixture('auction-transactions-seller', $sold->json());
+    recordFixture('auction-problem', $noBid->json());
+    expect($detail->json('data.viewer.watching'))->toBeTrue();
+});

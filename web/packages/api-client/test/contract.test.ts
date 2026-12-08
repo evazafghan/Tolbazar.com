@@ -25,6 +25,19 @@ const contracts: Record<string, z.ZodType> = {
   order: data(s.order),
   orders: s.orderListPage,
   tracking: data(s.tracking),
+  auctions: s.auctionPage,
+  auction: data(s.auctionDetail),
+  'auction-bids': data(z.array(s.auctionBid)),
+  'bid-placed': data(s.bidPlaced),
+  'my-auction-bids': data(z.array(s.myAuctionBid)),
+  'auction-watchlist': data(z.array(s.auctionSummary)),
+  'seller-profile': data(s.sellerProfile),
+  seller: data(s.sellerProfile),
+  'my-auction': data(s.auctionDetail),
+  'my-auctions': data(z.array(s.auctionSummary)),
+  'auction-transactions': data(z.array(s.auctionTransaction)),
+  'auction-transactions-seller': data(z.array(s.auctionTransaction)),
+  'auction-problem': s.problem,
 };
 
 describe('recorded API responses match the client contracts', () => {
@@ -62,5 +75,20 @@ describe('recorded API responses match the client contracts', () => {
     const o = s.order.parse((load('en/order') as { data: unknown }).data);
     expect(o.totals.total.amount).toBe(q.totals.total.amount);
     expect(o.vendor_orders.find((v) => v.fulfillment_method === 'pickup')?.pickup?.code).toMatch(/^\d{6}$/);
+  });
+  it('records an auction with masked bidders, a hidden reserve and a won sale with contact details', () => {
+    const a = s.auctionDetail.parse((load('en/auction') as { data: unknown }).data);
+    expect(a.status).toBe('live');
+    expect(a.reserve.amount).toBeUndefined();
+    expect(a.minimum_bid?.amount).toBe((a.current_price?.amount ?? 0) + a.min_increment.amount);
+    const bids = z.array(s.auctionBid).parse((load('en/auction-bids') as { data: unknown }).data);
+    expect(bids.every((b) => /^Bidder \d+$/.test(b.bidder))).toBe(true);
+    const draft = s.auctionDetail.parse((load('en/my-auction') as { data: unknown }).data);
+    expect(draft.reserve.amount?.amount).toBe(150000);
+    const [won] = z.array(s.auctionTransaction).parse((load('en/auction-transactions') as { data: unknown }).data);
+    expect(won?.role).toBe('buyer');
+    expect(won?.counterparty?.phone).toBe('+93700000000');
+    expect(won?.commission).toBeUndefined();
+    expect(s.problem.parse(load('en/auction-problem')).code).toBe('AUCTION_CLOSED');
   });
 });

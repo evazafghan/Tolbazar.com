@@ -1,6 +1,16 @@
 import type { paths } from './schema.gen';
 import type {
   Address,
+  AuctionDetail,
+  AuctionImage,
+  AuctionPage,
+  AuctionBid,
+  AuctionSummary,
+  AuctionTransaction,
+  BidPlaced,
+  DisputeReason,
+  MyAuctionBid,
+  SellerProfile,
   Cart,
   FulfillmentMethod,
   Order,
@@ -42,6 +52,36 @@ export interface ProductQuery {
   sort?: 'relevance' | 'price_asc' | 'price_desc' | 'newest';
   page?: number;
   per_page?: number;
+}
+
+/** Mirrors the validator in Auctions\Http\Controllers\AuctionController::index. */
+export interface AuctionQuery {
+  status?: 'live' | 'scheduled' | 'ended';
+  category?: string;
+  province?: string;
+  seller?: string;
+  q?: string;
+  sort?: 'ending_soon' | 'newest' | 'price_asc' | 'price_desc' | 'most_bids';
+  page?: number;
+}
+
+/** Translatable text: at least one of ps/fa/en. */
+export type TranslatableInput = Partial<Record<'ps' | 'fa' | 'en', string>>;
+
+/** Mirrors MyAuctionController::attributes (amounts in minor units). */
+export interface AuctionInput {
+  title: TranslatableInput;
+  description: TranslatableInput;
+  condition: 'new' | 'used' | 'refurbished';
+  category_uuid: string;
+  province: string;
+  starting_price: number;
+  reserve_price?: number | null;
+  min_increment: number;
+  starts_at?: string | null;
+  duration_hours: number;
+  allows_pickup?: boolean;
+  allows_seller_delivery?: boolean;
 }
 
 export interface NewAddress {
@@ -104,14 +144,15 @@ export function createApi(opts: ApiOptions) {
 
   async function call<T>(method: string, url: string, body?: unknown, extraHeaders: Record<string, string> = {}): Promise<T> {
     const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': opts.locale, ...extraHeaders };
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const form = body instanceof FormData;
+    if (body !== undefined && !form) headers['Content-Type'] = 'application/json';
     if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
     if (opts.cartToken) headers['X-Cart-Token'] = opts.cartToken;
     const res = await doFetch(`${base}${url}`, {
       ...opts.init,
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : form ? body : JSON.stringify(body),
     });
     if (res.status === 204) return undefined as T;
     const json = (await res.json().catch(() => null)) as unknown;
@@ -185,6 +226,51 @@ export function createApi(opts: ApiOptions) {
     /** Delivery status, courier and the customer's delivery code (poll about every 15 s while on the way). */
     tracking: (order: string, vendorOrder: string) =>
       call<{ data: Tracking }>('GET', path('/orders/{order}/vendor-orders/{vendorOrder}/delivery', order, vendorOrder)).then((r) => r.data),
+
+    // Auctions (public; a customer token adds `viewer`)
+    auctions: (query: AuctionQuery = {}) => call<AuctionPage>('GET', path('/auctions') + qs(query)),
+    auction: (uuid: string) => call<{ data: AuctionDetail }>('GET', path('/auctions/{auction}', uuid)).then((r) => r.data),
+    auctionBids: (uuid: string) => call<{ data: AuctionBid[] }>('GET', path('/auctions/{auction}/bids', uuid)).then((r) => r.data),
+    seller: (uuid: string) => call<{ data: SellerProfile }>('GET', path('/sellers/{seller}', uuid)).then((r) => r.data),
+
+    // Auctions (customer)
+    /** `idempotencyKey` must stay the same when retrying the same bid. */
+    placeBid: (uuid: string, amount: number, idempotencyKey: string) =>
+      call<{ data: BidPlaced }>('POST', path('/auctions/{auction}/bids', uuid), { amount }, { 'Idempotency-Key': idempotencyKey }).then((r) => r.data),
+    myAuctionBids: () => call<{ data: MyAuctionBid[] }>('GET', path('/me/auction-bids')).then((r) => r.data),
+    auctionWatchlist: () => call<{ data: AuctionSummary[] }>('GET', path('/me/watchlist/auctions')).then((r) => r.data),
+    watchAuction: (uuid: string) => call<void>('PUT', path('/me/watchlist/auctions/{auction}', uuid)),
+    unwatchAuction: (uuid: string) => call<void>('DELETE', path('/me/watchlist/auctions/{auction}', uuid)),
+    sellerProfile: () => call<{ data: SellerProfile }>('GET', path('/me/seller-profile')).then((r) => r.data),
+    saveSellerProfile: (input: { display_name: string; province: string; bio?: string | null }) =>
+      call<{ data: SellerProfile }>('PUT', path('/me/seller-profile'), input).then((r) => r.data),
+    myAuctions: (status?: string) => call<{ data: AuctionSummary[] }>('GET', path('/me/auctions') + qs({ status })).then((r) => r.data),
+    myAuction: (uuid: string) => call<{ data: AuctionDetail }>('GET', path('/me/auctions/{auction}', uuid)).then((r) => r.data),
+    createAuction: (input: AuctionInput) => call<{ data: AuctionDetail }>('POST', path('/me/auctions'), input).then((r) => r.data),
+    updateAuction: (uuid: string, input: Partial<AuctionInput>) =>
+      call<{ data: AuctionDetail }>('PATCH', path('/me/auctions/{auction}', uuid), input).then((r) => r.data),
+    submitAuction: (uuid: string) => call<{ data: AuctionDetail }>('POST', path('/me/auctions/{auction}/submit', uuid)).then((r) => r.data),
+    cancelAuction: (uuid: string, reason?: string) =>
+      call<{ data: AuctionDetail }>('POST', path('/me/auctions/{auction}/cancel', uuid), reason ? { reason } : {}).then((r) => r.data),
+    /** Multipart upload of one JPEG, PNG or WebP photo to a draft. */
+    addAuctionImage: (uuid: string, image: Blob, filename = 'photo.jpg') => {
+      const fd = new FormData();
+      fd.append('image', image, filename);
+      return call<{ data: AuctionImage }>('POST', path('/me/auctions/{auction}/images', uuid), fd).then((r) => r.data);
+    },
+    removeAuctionImage: (uuid: string, image: string) => call<void>('DELETE', path('/me/auctions/{auction}/images/{image}', uuid, image)),
+    auctionTransactions: (role?: 'buyer' | 'seller') =>
+      call<{ data: AuctionTransaction[] }>('GET', path('/me/auction-transactions') + qs({ role })).then((r) => r.data),
+    auctionTransaction: (uuid: string) =>
+      call<{ data: AuctionTransaction }>('GET', path('/me/auction-transactions/{transaction}', uuid)).then((r) => r.data),
+    markHandedOver: (uuid: string, method: 'pickup' | 'seller_delivery') =>
+      call<{ data: AuctionTransaction }>('POST', path('/me/auction-transactions/{transaction}/handed-over', uuid), { method }).then((r) => r.data),
+    confirmReceived: (uuid: string) =>
+      call<{ data: AuctionTransaction }>('POST', path('/me/auction-transactions/{transaction}/confirm-received', uuid)).then((r) => r.data),
+    reportNoShow: (uuid: string) =>
+      call<{ data: AuctionTransaction }>('POST', path('/me/auction-transactions/{transaction}/no-show', uuid)).then((r) => r.data),
+    openDispute: (uuid: string, reason: DisputeReason, description: string) =>
+      call<{ data: AuctionTransaction }>('POST', path('/me/auction-transactions/{transaction}/dispute', uuid), { reason, description }).then((r) => r.data),
 
     // Auth
     requestOtp: (phone: string) =>

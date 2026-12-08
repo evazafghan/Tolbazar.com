@@ -2,6 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Modules\Auctions\Models\Auction;
+use App\Modules\Auctions\Models\AuctionImage;
+use App\Modules\Auctions\Services\AuctionNumbers;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductImage;
 use App\Modules\Catalog\Models\ProductVariant;
@@ -19,14 +22,16 @@ use App\Modules\Vendor\Models\VendorDeliverySetting;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
  * DEMO DATA — local development and web/mobile fixture recording only.
  *
  * Creates three approved vendors with four stores and ~20 products with generated
- * placeholder photos (flat colour cards, clearly not real product photos), so the
- * customer apps have real API data to render. Refuses to run in production.
+ * placeholder photos (flat colour cards, clearly not real product photos), plus one demo
+ * auction seller with three auctions (two live, one scheduled), so the customer apps have
+ * real API data to render. Refuses to run in production.
  *
  *   php artisan db:seed --class=DemoCatalogSeeder && php artisan outbox:dispatch
  */
@@ -104,7 +109,43 @@ class DemoCatalogSeeder extends Seeder
                 }
             });
         }
+        $this->auctions($images);
         $this->command?->info('Demo catalogue created. Run `php artisan outbox:dispatch` to index it.');
+    }
+
+    /** DEMO DATA: a customer selling by auction; the auctions skip moderation (already approved). */
+    private function auctions(ImageProcessor $images): void
+    {
+        DB::transaction(function () use ($images) {
+            $seller = User::query()->create(['phone' => '+93799009001', 'name' => 'Demo auction seller']);
+            $seller->assignRole('customer');
+            DB::table('seller_profiles')->insert(['uuid' => (string) Str::uuid7(), 'user_id' => $seller->id,
+                'display_name' => 'DEMO Kabul Collector', 'province_id' => 1, 'bio' => 'DEMO DATA: not a real seller.']);
+            $electronics = (int) DB::table('categories')->where('slug', 'electronics')->value('id');
+            $items = [
+                ['en' => 'Demo: used smartphone, 128 GB', 'ps' => 'ازمويښتي: کارول شوی ګرځنده تلیفون', 'fa' => 'آزمایشی: گوشی کارکرده', 'price' => 800000, 'starts' => -1, 'ends' => 72, 'color' => '#3b6ea5'],
+                ['en' => 'Demo: hand-woven Afghan rug', 'ps' => 'ازمويښتي: لاسي اوبدل شوې غالۍ', 'fa' => 'آزمایشی: قالین دست‌باف', 'price' => 1500000, 'starts' => -2, 'ends' => 6, 'color' => '#8c3b3b', 'reserve' => 2500000],
+                ['en' => 'Demo: vintage radio', 'ps' => 'ازمويښتي: زوړ راډیو', 'fa' => 'آزمایشی: رادیوی قدیمی', 'price' => 300000, 'starts' => 24, 'ends' => 96, 'color' => '#5b7a3a'],
+            ];
+            foreach ($items as $it) {
+                $a = new Auction;
+                $starts = now()->addHours($it['starts']);
+                $a->forceFill([
+                    'uuid' => (string) Str::uuid7(), 'number' => AuctionNumbers::next(), 'seller_id' => $seller->id,
+                    'status' => $it['starts'] < 0 ? 'live' : 'scheduled',
+                    'title' => ['en' => $it['en'], 'ps' => $it['ps'], 'fa' => $it['fa']],
+                    'description' => ['en' => 'DEMO DATA for development. Not a real item.', 'ps' => 'ازمويښتي معلومات. ریښتینی توکی نه دی.', 'fa' => 'دادهٔ آزمایشی. کالای واقعی نیست.'],
+                    'condition' => 'used', 'category_id' => $electronics, 'province_id' => 1,
+                    'starting_price_amount' => $it['price'], 'reserve_price_amount' => $it['reserve'] ?? null, 'min_increment_amount' => 10000,
+                    'starts_at' => $starts, 'ends_at' => now()->addHours($it['ends']), 'original_ends_at' => now()->addHours($it['ends']),
+                    'snipe_window_seconds' => config('tolbazar.auctions.snipe_window_seconds'), 'snipe_extension_seconds' => config('tolbazar.auctions.snipe_extension_seconds'),
+                    'max_extensions' => config('tolbazar.auctions.max_extensions'), 'allows_pickup' => true, 'allows_seller_delivery' => true,
+                    'submitted_at' => now(), 'moderated_at' => now(),
+                ])->save();
+                $stored = $images->store($this->placeholder($it['color']), 'auctions/'.$a->uuid);
+                (new AuctionImage($stored + ['auction_id' => $a->id, 'sort' => 1]))->save();
+            }
+        });
     }
 
     /** A flat colour card with a lighter disc: obviously a placeholder, not a product photo. */

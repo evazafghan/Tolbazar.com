@@ -1,6 +1,6 @@
 import type { Locale, Translator } from '@tolbazar/i18n';
 import { Wordmark } from '@tolbazar/ui';
-import { Heart, Search, ShoppingCart, User } from 'lucide-react';
+import { Gavel, Heart, Search, ShoppingCart, User } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { href } from '@/lib/locale';
@@ -37,6 +37,9 @@ export function Header({ locale, t, query = '' }: { locale: Locale; t: Translato
           <Suspense>
             <LanguageSwitcher locale={locale} label={t('lang.label')} names={{ ps: t('lang.ps'), fa: t('lang.fa'), en: t('lang.en') }} />
           </Suspense>
+          <Link href={href.auctions(locale)} prefetch={false} className={icon} aria-label={t('nav.auctions')}>
+            <Gavel aria-hidden="true" className="size-5" />
+          </Link>
           <Link href={href.wishlist(locale)} prefetch={false} className={`${icon} max-md:hidden`} aria-label={t('nav.wishlist')}>
             <Heart aria-hidden="true" className="size-5" />
           </Link>

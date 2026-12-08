@@ -395,6 +395,109 @@ export const tracking = z.strictObject({
   ),
 });
 
+// C2C auctions (AUCTION_ENGINE.md; API_DOCUMENTATION.md §3.7). Cash at handover only.
+export const auctionStatus = z.enum(['draft', 'pending_review', 'scheduled', 'live', 'won', 'unsold', 'cancelled', 'rejected']);
+const auctionImage = z.strictObject({ uuid, width: z.number().int(), height: z.number().int(), sort: z.number().int(), urls: imageSet });
+const auctionFields = {
+  uuid,
+  number: z.string(),
+  status: auctionStatus,
+  title: z.string().nullable(),
+  condition,
+  category: z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() }).nullable(),
+  province: province.nullable(),
+  seller: z.strictObject({ uuid, display_name: z.string() }).nullable(),
+  starting_price: money,
+  current_price: money.nullable(),
+  /** Only while scheduled or live. */
+  minimum_bid: money.nullable(),
+  min_increment: money,
+  bid_count: z.number().int(),
+  /** The reserve amount is only shown to the seller. */
+  reserve: z.strictObject({ has_reserve: z.boolean(), met: z.boolean(), amount: money.nullable().optional() }),
+  starts_at: isoDate,
+  ends_at: isoDate,
+  extensions_used: z.number().int(),
+  fulfillment: z.strictObject({ pickup: z.boolean(), seller_delivery: z.boolean() }),
+  images: z.array(auctionImage),
+  /** Present when the request carried a customer token. */
+  viewer: z.strictObject({ is_seller: z.boolean(), is_leading: z.boolean(), watching: z.boolean() }).optional(),
+  // Seller only:
+  rejection_reason: z.string().nullable().optional(),
+  submitted_at: isoDate.nullable().optional(),
+};
+export const auctionSummary = z.strictObject(auctionFields);
+export const auctionDetail = z.strictObject({
+  ...auctionFields,
+  description: z.string().nullable(),
+  anti_sniping: z.strictObject({ window_seconds: z.number().int(), extension_seconds: z.number().int(), max_extensions: z.number().int() }),
+});
+export const auctionPage = z.strictObject({
+  data: z.array(auctionSummary),
+  meta: z.strictObject({ page: z.number().int(), per_page: z.number().int(), total: z.number().int(), last_page: z.number().int() }),
+});
+export const myAuctionBid = z.strictObject({ ...auctionFields, my_highest_bid: money });
+export const auctionBid = z.strictObject({
+  uuid,
+  /** Masked per auction: "Bidder 1", "Bidder 2", … */
+  bidder: z.string(),
+  is_you: z.boolean(),
+  amount: money,
+  placed_at: isoDate,
+});
+export const bidPlaced = z.strictObject({
+  bid: z.strictObject({ uuid, amount: money, placed_at: isoDate }),
+  auction: auctionDetail,
+});
+export const sellerProfile = z.strictObject({
+  uuid,
+  display_name: z.string(),
+  bio: z.string().nullable(),
+  province: province.nullable(),
+  member_since: isoDate,
+  // Own profile only:
+  status: z.enum(['active', 'suspended']).optional(),
+  suspended_reason: z.string().nullable().optional(),
+  // Public seller page only:
+  live_auctions: z.number().int().optional(),
+  completed_sales: z.number().int().optional(),
+});
+export const auctionTransactionStatus = z.enum(['awaiting_fulfillment', 'completed', 'payment_failed', 'disputed', 'refunded']);
+export const disputeReason = z.enum(['not_received', 'not_as_described', 'damaged', 'other']);
+export const auctionTransaction = z.strictObject({
+  uuid,
+  role: z.enum(['buyer', 'seller']).nullable(),
+  status: auctionTransactionStatus,
+  auction: z.strictObject({
+    uuid,
+    number: z.string(),
+    title: z.string().nullable(),
+    image: auctionImage.nullable(),
+    fulfillment: z.strictObject({ pickup: z.boolean(), seller_delivery: z.boolean() }),
+  }),
+  price: money,
+  payment: z.literal('cash_at_handover'),
+  payment_due_at: isoDate,
+  fulfillment_method: z.enum(['pickup', 'seller_delivery']).nullable(),
+  handed_over_at: isoDate.nullable(),
+  completed_at: isoDate.nullable(),
+  /** Name and phone of the other party (buyer ↔ seller only). */
+  counterparty: z.strictObject({ name: z.string().nullable(), phone: z.string() }).nullable(),
+  dispute: z
+    .strictObject({
+      uuid,
+      status: z.enum(['open', 'resolved_buyer', 'resolved_seller']),
+      reason: disputeReason,
+      description: z.string(),
+      resolution: z.string().nullable(),
+      resolved_at: isoDate.nullable(),
+    })
+    .nullable(),
+  created_at: isoDate,
+  /** Seller only. */
+  commission: z.strictObject({ bps: z.number().int(), amount: money }).optional(),
+});
+
 export type Money = z.infer<typeof money>;
 export type Tracking = z.infer<typeof tracking>;
 export type DeliveryJobStatus = z.infer<typeof deliveryJobStatus>;
@@ -426,3 +529,15 @@ export type OrderListItem = z.infer<typeof orderListItem>;
 export type OrderListPage = z.infer<typeof orderListPage>;
 export type Order = z.infer<typeof order>;
 export type VendorOrder = Order['vendor_orders'][number];
+export type AuctionStatus = z.infer<typeof auctionStatus>;
+export type AuctionSummary = z.infer<typeof auctionSummary>;
+export type AuctionDetail = z.infer<typeof auctionDetail>;
+export type AuctionPage = z.infer<typeof auctionPage>;
+export type AuctionImage = AuctionSummary['images'][number];
+export type MyAuctionBid = z.infer<typeof myAuctionBid>;
+export type AuctionBid = z.infer<typeof auctionBid>;
+export type BidPlaced = z.infer<typeof bidPlaced>;
+export type SellerProfile = z.infer<typeof sellerProfile>;
+export type AuctionTransaction = z.infer<typeof auctionTransaction>;
+export type AuctionTransactionStatus = z.infer<typeof auctionTransactionStatus>;
+export type DisputeReason = z.infer<typeof disputeReason>;

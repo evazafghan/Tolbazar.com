@@ -1,6 +1,7 @@
 import { CategoryIcon, ErrorState, SectionHeader } from '@tolbazar/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AuctionGrid } from '@/components/AuctionCard';
 import { ProductGrid } from '@/components/ProductGrid';
 import { catalogApi } from '@/lib/api';
 import { alternates } from '@/lib/seo';
@@ -16,11 +17,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale, t } = await routeT(params);
   const api = catalogApi(locale);
-  const [categories, latest, cheapest] = await Promise.allSettled([
+  const [categories, latest, cheapest, auctions] = await Promise.allSettled([
     api.categories(),
     api.products({ sort: 'newest', per_page: 10 }),
     api.products({ sort: 'price_asc', in_stock: true, per_page: 20 }),
+    api.auctions({ status: 'live', sort: 'ending_soon' }),
   ]);
+  const ending = auctions.status === 'fulfilled' ? auctions.value.data.slice(0, 4) : [];
   const deals = cheapest.status === 'fulfilled' ? cheapest.value.data.filter((l) => l.price.compare_at).slice(0, 5) : [];
 
   return (
@@ -54,6 +57,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <section aria-labelledby="h-deals" className="grid gap-3">
           <SectionHeader id="h-deals" title={t('home.deals')} />
           <ProductGrid listings={deals} locale={locale} t={t} eager={2} />
+        </section>
+      ) : null}
+
+      {ending.length > 0 ? (
+        <section aria-labelledby="h-auctions" className="grid gap-3">
+          <SectionHeader id="h-auctions" title={t('auctions.title')} action={{ href: href.auctions(locale), label: t('common.seeAll'), Link }} />
+          <AuctionGrid auctions={ending} locale={locale} t={t} hrefFor={(a) => href.auction(locale, a.uuid)} />
         </section>
       ) : null}
 

@@ -17,7 +17,8 @@
     "wishlist": "Wishlist",
     "account": "Account",
     "search": "Search",
-    "orders": "Orders"
+    "orders": "Orders",
+    "auctions": "Auctions"
   },
   "common": {
     "seeAll": "See all",
@@ -172,7 +173,31 @@
     "DELIVERY_CODE_LOCKED": "Too many wrong codes. Call TolBazar support.",
     "LOCATION_REQUIRED": "Share your location before going online.",
     "DRIVER_NOT_APPROVED": "Your driver account is not active.",
-    "PLATFORM_DRIVER_ONLY": "This is only for TolBazar drivers."
+    "PLATFORM_DRIVER_ONLY": "This is only for TolBazar drivers.",
+    "SELLER_PROFILE_REQUIRED": "Create a seller profile first.",
+    "SELLER_SUSPENDED": "Your seller account is suspended.",
+    "SELLER_COMMISSION_OWED": "Pay the commission you owe at a TolBazar office before listing again.",
+    "AUCTION_IMAGE_REQUIRED": "Add at least one photo.",
+    "AUCTION_DURATION_INVALID": "That start time or duration is not allowed.",
+    "SELLER_AUCTION_LIMIT": "You have too many open auctions.",
+    "AUCTION_STATUS_CONFLICT": "This auction can no longer be changed.",
+    "AUCTION_HAS_BIDS": "An auction with bids cannot be cancelled.",
+    "AUCTION_CLOSED": "This auction is not taking bids.",
+    "SELF_BID": "You cannot bid on your own auction.",
+    "BID_BELOW_MINIMUM": "Someone bid first. Bid at least the new minimum.",
+    "BID_TOO_HIGH": "That bid looks too high. Please check the amount.",
+    "ALREADY_HIGHEST_BIDDER": "You already have the highest bid.",
+    "PHONE_NOT_VERIFIED": "Verify your phone number first.",
+    "ACCOUNT_NOT_ACTIVE": "Your account is not active.",
+    "AUCTION_PARTY_ONLY": "Only the buyer or the seller can do this.",
+    "TRANSACTION_STATUS_CONFLICT": "This sale has already moved on.",
+    "ALREADY_HANDED_OVER": "The item was already handed over.",
+    "FULFILLMENT_NOT_OFFERED": "This auction does not offer that handover.",
+    "PAYMENT_NOT_YET_DUE": "The buyer still has time to collect it.",
+    "IMAGE_LIMIT_REACHED": "You have added the most photos allowed.",
+    "IMAGE_TYPE_NOT_ALLOWED": "Use a JPEG, PNG or WebP photo.",
+    "IMAGE_UNREADABLE": "That photo could not be read. Try another one.",
+    "IMAGE_DIMENSIONS_INVALID": "That photo is too small or too large."
   },
   "checkout": {
     "title": "Checkout",
@@ -395,5 +420,182 @@
       "rickshaw": "Rickshaw"
     },
     "track": "Track delivery"
+  },
+  "auctions": {
+    "title": "Auctions",
+    "subtitle": "Bid on items sold by people across Afghanistan",
+    "tabs": {
+      "live": "Live",
+      "scheduled": "Starting soon",
+      "ended": "Ended"
+    },
+    "sort": {
+      "label": "Sort",
+      "ending_soon": "Ending soon",
+      "newest": "Newest",
+      "price_asc": "Price: low to high",
+      "price_desc": "Price: high to low",
+      "most_bids": "Most bids"
+    },
+    "empty": "No auctions here yet.",
+    "status": {
+      "draft": "Draft",
+      "pending_review": "In review",
+      "scheduled": "Starting soon",
+      "live": "Live",
+      "won": "Sold",
+      "unsold": "Not sold",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected"
+    },
+    "currentBid": "Current bid",
+    "startingPrice": "Starting price",
+    "bids": {
+      "one": "{count} bid",
+      "other": "{count} bids"
+    },
+    "endsIn": "Ends in {time}",
+    "startsIn": "Starts in {time}",
+    "endedOn": "Ended {date}",
+    "endsAt": "Ends {date}",
+    "time": {
+      "days": "{days} d {hours} h",
+      "hours": "{hours} h {minutes} min",
+      "minutes": "{minutes} min {seconds} s"
+    },
+    "endingNow": "Ending now",
+    "reserveNotMet": "Reserve price not met yet",
+    "reserveMet": "Reserve price met",
+    "seller": "Seller",
+    "memberSince": "Member since {date}",
+    "liveCount": {
+      "one": "{count} live auction",
+      "other": "{count} live auctions"
+    },
+    "salesCount": {
+      "one": "{count} completed sale",
+      "other": "{count} completed sales"
+    },
+    "location": "Location",
+    "handover": "Handover",
+    "pickup": "Pickup from the seller",
+    "sellerDelivery": "The seller delivers",
+    "cashOnly": "Pay the seller in cash when you receive the item.",
+    "antiSnipe": "A bid in the last {minutes} minutes extends the auction by {extension} minutes.",
+    "extended": "Extended by late bids",
+    "history": "Bid history",
+    "noBids": "No bids yet. Be the first!",
+    "bidderN": "Bidder {n}",
+    "you": "You",
+    "yourBid": "Your bid (AFN)",
+    "minimumBid": "Minimum bid: {amount}",
+    "placeBid": "Place bid",
+    "bidPlaced": "Your bid is in. You are the highest bidder.",
+    "leading": "You are the highest bidder",
+    "signInToBid": "Sign in to bid",
+    "yourAuction": "This is your auction.",
+    "watch": "Watch",
+    "watching": "Watching",
+    "notStarted": "Bidding opens when the auction starts.",
+    "closed": "Bidding has ended.",
+    "wonByYou": "You won this auction.",
+    "seeDeal": "See how to collect it",
+    "my": {
+      "title": "My auctions",
+      "tabs": {
+        "bids": "My bids",
+        "watching": "Watching",
+        "won": "Won",
+        "sold": "Sold",
+        "selling": "Selling"
+      },
+      "empty": {
+        "bids": "You have not bid on anything yet.",
+        "watching": "You are not watching any auction.",
+        "won": "Auctions you win appear here.",
+        "sold": "Items you sell appear here.",
+        "selling": "You are not selling anything yet."
+      },
+      "highestBid": "Your highest bid: {amount}",
+      "outbid": "Outbid"
+    },
+    "tx": {
+      "status": {
+        "awaiting_fulfillment": "Waiting for handover",
+        "completed": "Completed",
+        "payment_failed": "Buyer did not come",
+        "disputed": "Problem reported",
+        "refunded": "Settled for the buyer"
+      },
+      "payCash": "Pay {amount} in cash at handover.",
+      "receiveCash": "Receive {amount} in cash at handover.",
+      "payBy": "Arrange the handover by {date}.",
+      "buyer": "Buyer",
+      "handedOver": "I handed it over",
+      "handedOverHow": "How did you hand it over?",
+      "handedOverOn": "Handed over {date}",
+      "completedOn": "Completed {date}",
+      "autoComplete": "If there is no problem, the sale completes {days} days after handover.",
+      "confirm": "I received the item",
+      "noShow": "The buyer did not come",
+      "dispute": "Report a problem",
+      "disputeReason": "What is wrong?",
+      "disputeDescription": "Describe the problem",
+      "send": "Send",
+      "keep": "Back",
+      "reason": {
+        "not_received": "I did not receive it",
+        "not_as_described": "Not as described",
+        "damaged": "It is damaged",
+        "other": "Something else"
+      },
+      "disputeOpen": "A TolBazar moderator is looking at your report.",
+      "resolution": "Decision: {text}",
+      "commission": "TolBazar commission: {amount}",
+      "commissionHint": "Pay the commission at a TolBazar office after the sale completes."
+    },
+    "sell": {
+      "title": "Sell by auction",
+      "cta": "Sell an item",
+      "profileTitle": "Your seller profile",
+      "profileHint": "Buyers see this name. Your phone number is only shared with the winning buyer.",
+      "displayName": "Name shown to buyers",
+      "province": "Province",
+      "bio": "About you (optional)",
+      "saveProfile": "Save profile",
+      "newAuction": "New auction",
+      "itemTitle": "Item title",
+      "description": "Description",
+      "condition": "Condition",
+      "category": "Category",
+      "startingPrice": "Starting price (AFN)",
+      "reservePrice": "Reserve price (AFN, optional)",
+      "reserveHint": "The item is only sold if bidding reaches this price. Bidders do not see it.",
+      "increment": "Minimum raise (AFN)",
+      "duration": "Duration",
+      "hours": {
+        "one": "{count} hour",
+        "other": "{count} hours"
+      },
+      "days": {
+        "one": "{count} day",
+        "other": "{count} days"
+      },
+      "startsAt": "Start time (optional, otherwise right after review)",
+      "handover": "Handover options",
+      "saveDraft": "Save draft",
+      "photos": "Photos",
+      "photosHint": "Add up to {max} photos. The first one is shown in lists.",
+      "addPhoto": "Add photo",
+      "removePhoto": "Remove photo",
+      "submit": "Send for review",
+      "submitHint": "A TolBazar moderator checks the auction before it goes live.",
+      "cancel": "Cancel auction",
+      "draftSaved": "Draft saved. Add photos, then send it for review.",
+      "inReview": "Sent for review. We will publish it after a moderator checks it.",
+      "rejected": "Not approved: {reason}",
+      "viewPublic": "View the public page",
+      "languageHint": "Write in the language you are using; buyers in other languages see it as written."
+    }
   }
 }
