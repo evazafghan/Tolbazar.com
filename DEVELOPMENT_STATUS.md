@@ -1,7 +1,8 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-08
-**Current phase:** Phase 10, C2C auctions (cash only): backend, customer website and app screens **BUILT, AWAITING OWNER REVIEW** (§P10). Design: `AUCTION_ENGINE.md`.
+**Current phase:** Phase 11, Stars & rewards: **STARTED** 2026-12-08 (§P11). Design: `STARS_ENGINE.md`.
+**Phase 10:** C2C auctions (cash only): **APPROVED** 2026-12-08 (§P10); auction commission rate and native-speaker review stay open
 **Phase 9:** Payments & finance (cash only): **APPROVED** 2026-12-07 (§P9; PR #4 merged); pilot commission rates and the refund threshold stay open
 **Phase 8:** Three-model delivery: **APPROVED** 2026-12-07 (§P8), dispatch settings kept as built; pilot fees and the map tile provider still open
 **Phase 7:** Multi-vendor orders: **APPROVED** 2026-12-07 (§P7; PR #3 merged), accepting 30 min to accept, 72 h return window and cash on delivery only
@@ -31,9 +32,19 @@
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
 
+## P11. Phase 11 progress report: Stars & rewards
+
+**Status: started 2026-12-08** after the owner approved Phase 10 ("Approve continue"). Design: `STARS_ENGINE.md`
+(append-only ledger with lots, earning from completed purchases, maker-checker for every rule and manual award,
+rewards that issue platform-funded coupons used at checkout, nightly expiry and reconciliation).
+
+**Reward economics are not decided.** How many Stars per afghani, when they become usable, when they expire and what
+rewards cost and are worth are rows that admins propose and a second admin approves. None exist until the owner sets
+them; demo values are only in the labelled demo seeder.
+
 ## P10. Phase 10 progress report: C2C auctions (cash only)
 
-**Status: backend, customer website and app screens built and tested, awaiting owner review.** Customers can sell items by auction to other customers: a
+**Status: approved 2026-12-08** (owner: "Approve continue"). Backend, customer website and app screens built and tested. Customers can sell items by auction to other customers: a
 seller profile, a draft with photos, moderation, live bidding with anti-sniping, closure with the right winner, and cash
 at handover between the two people. TolBazar earns a commission on completed sales, which the seller pays at the office.
 Design: `AUCTION_ENGINE.md`; tables `DATABASE_SCHEMA.md` §9; endpoints `API_DOCUMENTATION.md` §3.7. Not deployed.
@@ -656,3 +667,5 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 | 9 (start) | Same approval: build Phase 9 without a payment provider (cash on delivery and pickup only) | 2026-12-07 |
 | 9 | Project owner (chat: "Approve, start Phase 10"; PR #4 merged), keeping pilot commission rates and the 5 000 AFN refund threshold open | 2026-12-07 |
 | 10 (start) | Same approval | 2026-12-07 |
+| 10 | Project owner (chat: "Approve continue"), accepting the §P10 decisions and defaults as built (website-only listing for now); the auction commission rate, native-speaker review and the home visual baselines stay open | 2026-12-08 |
+| 11 (start) | Same approval. Reward economics (earning rates, expiry, reward catalogue) are **not** decided: they live in admin-approved `star_rules` / reward items, none active until the owner sets them | 2026-12-08 |
