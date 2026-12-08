@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 12 (Ratings & verticals)
+- Design `RATING_SYSTEM.md`: store and driver ratings from real completed orders, edit window, replies, reports, moderation, Bayesian aggregates; real estate, vehicles and handicrafts details.
+
 ### Added — Phase 11 (Stars & rewards)
 - Stars module (loyalty points; separate from ratings): cached wallet, append-only ledger with lots consumed first-to-expire, lot consumptions, pending Stars, expiry, frozen wallets, nightly reconciliation (`stars:release-pending`, `stars:expire`, `stars:reconcile`).
 - Earning only by admin-approved rules: purchase amount (on goods paid, after coupons, without delivery), first completed order, registration; caps per day / month / lifetime / once; campaigns with a multiplier or bonus and a Stars budget. Every earning has a unique key, so repeated events add nothing.

@@ -1,7 +1,8 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-08
-**Current phase:** Phase 11, Stars & rewards: **BUILT, awaiting owner review** (started 2026-12-08; backend, website and app screens built and tested; §P11). Design: `STARS_ENGINE.md`.
+**Current phase:** Phase 12, Ratings & verticals: **IN PROGRESS** (started 2026-12-08; design written, ratings backend next; §P12). Design: `RATING_SYSTEM.md`.
+**Phase 11:** Stars & rewards: **APPROVED** 2026-12-08 (§P11; PR #5); reward economics and native-speaker review stay open
 **Phase 10:** C2C auctions (cash only): **APPROVED** 2026-12-08 (§P10); auction commission rate and native-speaker review stay open
 **Phase 9:** Payments & finance (cash only): **APPROVED** 2026-12-07 (§P9; PR #4 merged); pilot commission rates and the refund threshold stay open
 **Phase 8:** Three-model delivery: **APPROVED** 2026-12-07 (§P8), dispatch settings kept as built; pilot fees and the map tile provider still open
@@ -31,6 +32,19 @@
 | DNS records / real TLS certificates | ❌ blocked: needs VPS IP + DNS access |
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
+
+## P12. Phase 12 progress report: Ratings & verticals
+
+**Status: started 2026-12-08** after the owner approved Phase 11. Design: `RATING_SYSTEM.md` (feedback ratings of
+stores and drivers from real completed orders, moderation, store replies, reports, aggregates; then the real estate,
+vehicles and handicrafts verticals). Ratings are **not** Stars: separate module, tables, UI and wording.
+
+| Part | Status |
+|---|---|
+| Design `RATING_SYSTEM.md` | ✅ written |
+| Ratings backend: schema, eligibility, rate store and driver, edit window, replies, reports, moderation, aggregates | ⏳ next |
+| Ratings screens: website and app | ⏳ |
+| Verticals: real estate, vehicles, handicrafts details on products and auctions | ⏳ |
 
 ## P11. Phase 11 progress report: Stars & rewards
 
@@ -62,8 +76,7 @@ them; demo values (for screens and recorded test responses) will live only in th
 2. **Native-speaker review** of the new Pashto and Dari Stars text.
 3. Admin screens for Stars (rules, rewards, awards, reconciliation) come with the admin panel; the admin API exists.
 
-### Next step
-Review the Stars screens and **approve Phase 11** (or request changes) before Phase 12.
+**Approved 2026-12-08** (owner: "Approve, start Phase 12"), with reward economics and the native-speaker review left open.
 
 ## P10. Phase 10 progress report: C2C auctions (cash only)
 
