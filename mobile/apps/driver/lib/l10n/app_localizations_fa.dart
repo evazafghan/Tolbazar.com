@@ -306,6 +306,31 @@ class AppLocalizationsFa extends AppLocalizations {
       'این عکس خیلی کوچک یا خیلی بزرگ است.';
 
   @override
+  String get error_STARS_INSUFFICIENT => 'ستاره‌های کافی برای این کار ندارید.';
+
+  @override
+  String get error_STARS_WALLET_FROZEN =>
+      'ستاره‌های شما متوقف شده‌اند. لطفاً با پشتیبانی تماس بگیرید.';
+
+  @override
+  String get error_REWARD_NOT_FOUND => 'این جایزه دیگر در دسترس نیست.';
+
+  @override
+  String get error_REWARD_OUT_OF_STOCK => 'این جایزه تمام شده است.';
+
+  @override
+  String get error_COUPON_NOT_FOUND => 'این کوپن پیدا نشد.';
+
+  @override
+  String get error_COUPON_USED => 'این کوپن قبلاً استفاده شده است.';
+
+  @override
+  String get error_COUPON_EXPIRED => 'مدت این کوپن تمام شده است.';
+
+  @override
+  String get error_COUPON_MIN_ORDER => 'سفارش شما کمتر از حداقل این کوپن است.';
+
+  @override
   String get driver_appName => 'راننده تول بازار';
 
   @override

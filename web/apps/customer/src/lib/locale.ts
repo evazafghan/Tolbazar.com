@@ -41,6 +41,7 @@ export const href = {
   },
   auction: (l: Locale, uuid: string) => `/${l}/auctions/${uuid}`,
   seller: (l: Locale, uuid: string) => `/${l}/sellers/${uuid}`,
+  stars: (l: Locale, cursor?: string) => `/${l}/stars${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`,
   myAuctions: (l: Locale, tab?: string) => `/${l}/my-auctions${tab ? `?tab=${tab}` : ''}`,
   sell: (l: Locale) => `/${l}/sell`,
   sellDraft: (l: Locale, uuid: string) => `/${l}/sell/${uuid}`,

@@ -607,18 +607,48 @@ class OrderTotals {
     required this.subtotal,
     required this.deliveryFee,
     required this.discount,
+    required this.starsDiscount,
     required this.total,
   });
   factory OrderTotals.fromJson(Json j) => OrderTotals(
     subtotal: Money.fromJson(j['subtotal'] as Json),
     deliveryFee: Money.fromJson(j['delivery_fee'] as Json),
     discount: Money.fromJson(j['discount'] as Json),
+    starsDiscount: Money.fromJson(j['stars_discount'] as Json),
     total: Money.fromJson(j['total'] as Json),
   );
   final Money subtotal;
   final Money deliveryFee;
   final Money discount;
+
+  /// Paid by TolBazar with a Stars coupon.
+  final Money starsDiscount;
   final Money total;
+}
+
+/// The Stars coupon applied to a quote, or why it cannot be used.
+class QuoteCoupon {
+  const QuoteCoupon({
+    required this.uuid,
+    this.code,
+    this.name,
+    required this.discount,
+    this.issue,
+  });
+  factory QuoteCoupon.fromJson(Json j) => QuoteCoupon(
+    uuid: j['uuid'] as String,
+    code: j['code'] as String?,
+    name: j['name'] as String?,
+    discount: Money.fromJson(j['discount'] as Json),
+    issue: j['issue'] as String?,
+  );
+  final String uuid;
+  final String? code;
+  final String? name;
+  final Money discount;
+
+  /// COUPON_NOT_FOUND, COUPON_USED, COUPON_EXPIRED, COUPON_CURRENCY, COUPON_MIN_ORDER, or null.
+  final String? issue;
 }
 
 /// A priced, time-limited checkout (POST /checkout/quote).
@@ -633,6 +663,7 @@ class Quote {
     required this.totals,
     required this.vendorSavings,
     required this.paymentMethods,
+    this.coupon,
   });
   factory Quote.fromJson(Json j) {
     final t = j['totals'] as Json;
@@ -650,6 +681,9 @@ class Quote {
       paymentMethods: [
         for (final m in j['payment_methods'] as List) m as String,
       ],
+      coupon: j['coupon'] == null
+          ? null
+          : QuoteCoupon.fromJson(j['coupon'] as Json),
     );
   }
   final String quoteId;
@@ -661,6 +695,7 @@ class Quote {
   final OrderTotals totals;
   final Money vendorSavings;
   final List<String> paymentMethods;
+  final QuoteCoupon? coupon;
 }
 
 class OrderListVendorOrder {

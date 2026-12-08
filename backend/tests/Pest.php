@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
@@ -335,18 +336,25 @@ function takeOffer(string $driverToken): array
  * suite runs with RECORD_FIXTURES=1, for responses the demo-data recorder cannot reach (e.g. a
  * delivery on its way). Phone numbers are masked like the recorder does.
  */
-function recordFixture(string $name, array $body): void
+function recordFixture(string $name, array|TestResponse $body): void
 {
     if (! env('RECORD_FIXTURES')) {
         return;
     }
     $file = base_path("../web/packages/api-client/fixtures/en/{$name}.json");
-    array_walk_recursive($body, function (&$v, $k) {
-        if (in_array($k, ['recipient_phone', 'phone'], true) && is_string($v)) {
-            $v = '+93700000000';
+    // From a response, decode to objects so empty JSON objects stay {} (not []).
+    $data = is_array($body) ? $body : json_decode($body->getContent());
+    $mask = function ($v) use (&$mask) {
+        if (is_array($v) || is_object($v)) {
+            foreach ($v as $k => $item) {
+                $item = in_array($k, ['recipient_phone', 'phone'], true) && is_string($item) ? '+93700000000' : $mask($item);
+                is_array($v) ? $v[$k] = $item : $v->$k = $item;
+            }
         }
-    });
-    file_put_contents($file, json_encode($body, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
+
+        return $v;
+    };
+    file_put_contents($file, json_encode($mask($data), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n");
 }
 
 /** Concurrency tests commit real rows (two processes); this clears them again. Test database only. */

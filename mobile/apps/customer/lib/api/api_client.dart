@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import 'auction_models.dart';
+import 'stars_models.dart';
 import 'models.dart';
 
 /// An RFC 9457 problem from the API, with its stable `code` (e.g. OTP_INVALID).
@@ -259,12 +260,14 @@ class ApiClient {
   Future<Quote> quote({
     String? addressUuid,
     Map<String, FulfillmentMethod> fulfillment = const {},
+    String? coupon,
   }) async => Quote.fromJson(
     (await _data(
           'POST',
           '/checkout/quote',
           body: {
             'address_id': addressUuid,
+            'coupon': ?coupon,
             if (fulfillment.isNotEmpty)
               'fulfillment': [
                 for (final e in fulfillment.entries)
@@ -368,6 +371,48 @@ class ApiClient {
   Future<SellerPublic> seller(String uuid) async => SellerPublic.fromJson(
     (await _data('GET', '/sellers/${_seg(uuid)}'))['data'] as Json,
   );
+
+  // Stars (loyalty points; signed in except the reward list)
+
+  Future<List<StarReward>> starRewards() async => [
+    for (final r in (await _data('GET', '/stars/rewards'))['data'] as List)
+      StarReward.fromJson(r as Json),
+  ];
+
+  Future<StarsWallet> stars() async =>
+      StarsWallet.fromJson((await _data('GET', '/me/stars'))['data'] as Json);
+
+  Future<StarTransactionPage> starTransactions({String? cursor}) async =>
+      StarTransactionPage.fromJson(
+        await _data('GET', '/me/stars/transactions', query: {'cursor': cursor}),
+      );
+
+  /// Swaps Stars for [reward]'s coupon. The same [idempotencyKey] for a retry returns the
+  /// redemption already made instead of spending the Stars twice.
+  Future<StarRedemption> redeemReward(
+    String reward, {
+    required String idempotencyKey,
+  }) async => StarRedemption.fromJson(
+    (await _data(
+          'POST',
+          '/me/stars/redemptions',
+          body: {'reward': reward},
+          headers: {'Idempotency-Key': idempotencyKey},
+        ))['data']
+        as Json,
+  );
+
+  /// The customer's coupons; [usable] for issued ones that have not expired.
+  Future<List<Coupon>> coupons({bool usable = false}) async => [
+    for (final c
+        in (await _data(
+              'GET',
+              '/me/coupons',
+              query: {'status': usable ? 'usable' : 'all'},
+            ))['data']
+            as List)
+      Coupon.fromJson(c as Json),
+  ];
 
   // Auctions (signed in)
 

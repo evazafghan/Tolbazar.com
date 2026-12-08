@@ -514,6 +514,68 @@ export const auctionTransaction = z.strictObject({
 export type Money = z.infer<typeof money>;
 export type Tracking = z.infer<typeof tracking>;
 export type DeliveryJobStatus = z.infer<typeof deliveryJobStatus>;
+// Stars (loyalty points; not ratings) — STARS_ENGINE.md
+export const starsWallet = z.strictObject({
+  available: z.number().int(),
+  pending: z.number().int(),
+  total_earned: z.number().int(),
+  total_redeemed: z.number().int(),
+  total_expired: z.number().int(),
+  frozen: z.boolean(),
+  /** Stars that expire within the configured window, and the first expiry. */
+  expiring_soon: z.strictObject({ stars: z.number().int(), first_at: isoDate }).nullable(),
+});
+
+export const starTransactionType = z.enum(['earn', 'redeem', 'expire', 'admin_award', 'admin_deduction', 'refund_reversal', 'promo_bonus']);
+export const starTransaction = z.strictObject({
+  uuid,
+  type: starTransactionType,
+  /** Signed: positive credits, negative debits. */
+  stars: z.number().int(),
+  status: z.enum(['pending', 'available', 'void']),
+  available_at: isoDate.nullable(),
+  source: z.strictObject({ type: z.string(), uuid }).nullable(),
+  /** Only on admin awards and deductions. */
+  note: z.string().nullable(),
+  created_at: isoDate,
+});
+export const starTransactionPage = z.strictObject({
+  data: z.array(starTransaction),
+  meta: z.strictObject({ next_cursor: uuid.nullable() }),
+});
+
+export const starReward = z.strictObject({
+  uuid,
+  type: z.enum(['coupon', 'delivery_discount', 'promo']),
+  name: z.string().nullable(),
+  description: z.string().nullable(),
+  cost_stars: z.number().int(),
+  value: money,
+  min_order: money,
+  valid_days: z.number().int(),
+  in_stock: z.boolean(),
+});
+
+export const coupon = z.strictObject({
+  uuid,
+  code: z.string(),
+  name: z.string().nullable(),
+  value: money,
+  min_order: money,
+  stars_cost: z.number().int(),
+  status: z.enum(['issued', 'used', 'expired']),
+  expires_at: isoDate,
+  used_at: isoDate.nullable(),
+});
+
+export const starRedemption = z.strictObject({
+  uuid,
+  stars: z.number().int(),
+  reward: starReward,
+  coupon,
+  created_at: isoDate,
+});
+
 export type ImageSet = z.infer<typeof imageSet>;
 export type Listing = z.infer<typeof listing>;
 export type ListingPage = z.infer<typeof listingPage>;
@@ -554,3 +616,11 @@ export type SellerProfile = z.infer<typeof sellerProfile>;
 export type AuctionTransaction = z.infer<typeof auctionTransaction>;
 export type AuctionTransactionStatus = z.infer<typeof auctionTransactionStatus>;
 export type DisputeReason = z.infer<typeof disputeReason>;
+export type StarsWallet = z.infer<typeof starsWallet>;
+export type StarTransaction = z.infer<typeof starTransaction>;
+export type StarTransactionType = z.infer<typeof starTransactionType>;
+export type StarTransactionPage = z.infer<typeof starTransactionPage>;
+export type StarReward = z.infer<typeof starReward>;
+export type Coupon = z.infer<typeof coupon>;
+export type StarRedemption = z.infer<typeof starRedemption>;
+export type CouponIssue = z.infer<typeof couponIssue>;

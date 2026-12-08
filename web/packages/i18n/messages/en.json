@@ -18,7 +18,8 @@
     "account": "Account",
     "search": "Search",
     "orders": "Orders",
-    "auctions": "Auctions"
+    "auctions": "Auctions",
+    "stars": "Stars"
   },
   "common": {
     "seeAll": "See all",
@@ -197,7 +198,15 @@
     "IMAGE_LIMIT_REACHED": "You have added the most photos allowed.",
     "IMAGE_TYPE_NOT_ALLOWED": "Use a JPEG, PNG or WebP photo.",
     "IMAGE_UNREADABLE": "That photo could not be read. Try another one.",
-    "IMAGE_DIMENSIONS_INVALID": "That photo is too small or too large."
+    "IMAGE_DIMENSIONS_INVALID": "That photo is too small or too large.",
+    "STARS_INSUFFICIENT": "You don't have enough Stars for this.",
+    "STARS_WALLET_FROZEN": "Your Stars are on hold. Please contact support.",
+    "REWARD_NOT_FOUND": "This reward is no longer available.",
+    "REWARD_OUT_OF_STOCK": "This reward has run out.",
+    "COUPON_NOT_FOUND": "This coupon can't be found.",
+    "COUPON_USED": "This coupon has already been used.",
+    "COUPON_EXPIRED": "This coupon has expired.",
+    "COUPON_MIN_ORDER": "Your order is below this coupon's minimum."
   },
   "checkout": {
     "title": "Checkout",
@@ -233,7 +242,12 @@
       "METHOD_UNAVAILABLE": "Choose another way to receive this order.",
       "BELOW_MIN_ORDER": "Below this store's minimum order of {amount}.",
       "CURRENCY_MISMATCH": "This order can't be priced right now.",
-      "CART_EMPTY": "Your cart is empty."
+      "CART_EMPTY": "Your cart is empty.",
+      "COUPON_NOT_FOUND": "This coupon can't be found.",
+      "COUPON_USED": "This coupon has already been used.",
+      "COUPON_EXPIRED": "This coupon has expired.",
+      "COUPON_CURRENCY": "This coupon can't be used for this order.",
+      "COUPON_MIN_ORDER": "Add more items to use this coupon (minimum {amount})."
     },
     "fixInCart": "Change your cart",
     "subtotal": "Items",
@@ -247,7 +261,11 @@
     "place": "Place order",
     "placing": "Placing your order…",
     "changed": "Prices or stock changed. Please check your order again.",
-    "expired": "Your checkout timed out, so we refreshed it."
+    "expired": "Your checkout timed out, so we refreshed it.",
+    "coupon": "Stars coupon",
+    "noCoupon": "No coupon",
+    "couponOption": "{name} · {amount} off",
+    "starsDiscount": "Stars coupon"
   },
   "address": {
     "label": "Label (e.g. Home)",
@@ -597,5 +615,52 @@
       "viewPublic": "View the public page",
       "languageHint": "Write in the language you are using; buyers in other languages see it as written."
     }
+  },
+  "stars": {
+    "title": "TolBazar Stars",
+    "subtitle": "Earn Stars when your orders are completed and swap them for coupons. Stars are reward points, not product ratings.",
+    "available": "Available Stars",
+    "starsCount": "{n} Stars",
+    "pending": "{n} more on the way",
+    "pendingHint": "Stars from recent orders become usable after a few days.",
+    "expiring": "{n} Stars expire on {date}",
+    "frozen": "Your Stars are on hold. Please contact support.",
+    "earned": "Earned",
+    "redeemed": "Used",
+    "expired": "Expired",
+    "rewards": "Rewards",
+    "rewardsEmpty": "No rewards yet. Check back soon.",
+    "worth": "{amount} off your order",
+    "minOrder": "On orders of {amount} or more",
+    "validDays": "Valid for {n} days after you redeem it",
+    "redeem": "Redeem",
+    "redeeming": "Redeeming…",
+    "needMore": "{n} more Stars needed",
+    "outOfStock": "All gone",
+    "redeemed_ok": "Done! Your coupon is ready. Choose it at checkout.",
+    "coupons": "My coupons",
+    "couponsEmpty": "No coupons yet. Redeem Stars for one.",
+    "couponStatus": {
+      "issued": "Ready to use",
+      "used": "Used",
+      "expired": "Expired"
+    },
+    "useBy": "Use by {date}",
+    "usedOn": "Used on {date}",
+    "history": "History",
+    "historyEmpty": "No Stars yet. You earn them when an order is completed.",
+    "more": "Show more",
+    "type": {
+      "earn": "Earned from an order",
+      "redeem": "Swapped for a coupon",
+      "expire": "Expired",
+      "admin_award": "Added by TolBazar",
+      "admin_deduction": "Removed by TolBazar",
+      "refund_reversal": "Order refunded",
+      "promo_bonus": "Campaign bonus"
+    },
+    "usableFrom": "Usable from {date}",
+    "cancelled": "Cancelled",
+    "code": "Coupon code"
   }
 }

@@ -4,7 +4,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
-### Added — Phase 11 (Stars & rewards, backend)
+### Added — Phase 11 (Stars & rewards)
 - Stars module (loyalty points; separate from ratings): cached wallet, append-only ledger with lots consumed first-to-expire, lot consumptions, pending Stars, expiry, frozen wallets, nightly reconciliation (`stars:release-pending`, `stars:expire`, `stars:reconcile`).
 - Earning only by admin-approved rules: purchase amount (on goods paid, after coupons, without delivery), first completed order, registration; caps per day / month / lifetime / once; campaigns with a multiplier or bonus and a Stars budget. Every earning has a unique key, so repeated events add nothing.
 - Rewards that issue personal, single-use, platform-funded coupons (`TB-XXXX-XXXX`); idempotent redemption; stock; coupon expiry.
@@ -12,7 +12,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Finance: `stars_discount` journal entry (Dr `expense:promotions:stars` / Cr store payable) when the store order completes.
 - Admin API with maker-checker for rules, campaigns, rewards and manual awards / deductions; wallet freeze; permission `stars.manage`; audit records.
 - Contract `Stars\StarCoupons`; `orders.vendor_order_completed` carries `stars_discount` and `customer_completed_orders`.
-- Tests: scenarios 14–17 and a two-process redemption race (293 backend tests).
+- Tests: scenarios 14–17 and a two-process redemption race (294 backend tests).
+- Customer website: `/stars` page (balance, pending and expiring Stars, rewards with Redeem, my coupons, history), account link, coupon choice and Stars discount at checkout, Stars discount on the order page; 2 browser tests.
+- Customer app: Stars screen with idempotent Redeem, account entry, coupon choice and Stars discount at checkout and on orders; 6 widget tests.
+- API client: typed Stars methods and zod contracts checked against responses recorded by the backend tests; ps/fa/en Stars text; DEMO Stars rules, rewards and customer in the demo seeder.
 
 ### Changed
 - API client: the quote's `stars` placeholder is replaced by `coupon`; quote groups have `stars_discount`.

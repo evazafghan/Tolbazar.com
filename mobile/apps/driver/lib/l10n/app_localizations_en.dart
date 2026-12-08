@@ -310,6 +310,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'That photo is too small or too large.';
 
   @override
+  String get error_STARS_INSUFFICIENT =>
+      'You don\'t have enough Stars for this.';
+
+  @override
+  String get error_STARS_WALLET_FROZEN =>
+      'Your Stars are on hold. Please contact support.';
+
+  @override
+  String get error_REWARD_NOT_FOUND => 'This reward is no longer available.';
+
+  @override
+  String get error_REWARD_OUT_OF_STOCK => 'This reward has run out.';
+
+  @override
+  String get error_COUPON_NOT_FOUND => 'This coupon can\'t be found.';
+
+  @override
+  String get error_COUPON_USED => 'This coupon has already been used.';
+
+  @override
+  String get error_COUPON_EXPIRED => 'This coupon has expired.';
+
+  @override
+  String get error_COUPON_MIN_ORDER =>
+      'Your order is below this coupon\'s minimum.';
+
+  @override
   String get driver_appName => 'TolBazar Driver';
 
   @override

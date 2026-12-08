@@ -5,6 +5,7 @@ import 'package:tolbazar_ui/tolbazar_ui.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
+import '../api/stars_models.dart';
 import '../widgets/order_text.dart';
 import '../widgets/scope.dart';
 import 'address_form_screen.dart';
@@ -41,6 +42,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   String? _addressUuid;
   final _choices = <String, FulfillmentMethod>{};
   Quote? _quote;
+
+  /// The customer's usable Stars coupons, and the one chosen (null: none).
+  List<Coupon> _coupons = const [];
+  String? _couponUuid;
   Object? _error;
   String? _notice;
   bool _quoting = false;
@@ -70,8 +75,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         _api.addresses(),
         _api.provinces(),
       ).wait;
+      // Coupons are optional: checkout still works if they cannot be loaded.
+      final coupons = await _api
+          .coupons(usable: true)
+          .catchError((Object _) => const <Coupon>[]);
       if (!mounted) return;
       setState(() {
+        _coupons = coupons;
         _addresses = addresses;
         _provinces = provinces;
         _addressUuid = addresses.isEmpty
@@ -101,6 +111,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       final q = await _api.quote(
         addressUuid: _addressUuid,
         fulfillment: Map.of(_choices),
+        coupon: _couponUuid,
       );
       if (!mounted || seq != _seq) return;
       setState(() {
@@ -265,9 +276,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         for (final issue in q.issues.where((i) => i == 'CART_EMPTY'))
           StatusBadge(label: _issueText(issue, null), tone: TbTone.danger),
         for (final g in q.groups) _group(g),
+        if (_coupons.isNotEmpty || q.coupon != null) ..._couponSection(q),
         const Divider(height: TbSpace.s6),
         _row(l.checkout_subtotal, q.totals.subtotal.formatted),
         _row(l.checkout_deliveryFee, context.feeText(q.totals.deliveryFee)),
+        if (q.totals.starsDiscount.amount > 0)
+          _row(
+            l.checkout_starsDiscount,
+            '−${q.totals.starsDiscount.formatted}',
+            key: const Key('checkout-stars-discount'),
+          ),
         if (q.vendorSavings.amount > 0)
           Padding(
             padding: const EdgeInsetsDirectional.only(bottom: TbSpace.s2),
@@ -299,7 +317,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           onPressed: q.placeable && !_placing && !_quoting ? _place : null,
           child: Text(_placing ? l.checkout_placing : l.checkout_place),
         ),
-        if (!q.placeable) ...[
+        // Coupon issues are fixed above (choose another coupon or none), not in the cart.
+        if (!q.placeable && q.issues.any((i) => !i.startsWith('COUPON_'))) ...[
           const SizedBox(height: TbSpace.s2),
           OutlinedButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -310,10 +329,71 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  Widget _row(String label, String value, {bool strong = false}) {
+  /// Stars coupons: one per order, chosen here and priced by the API.
+  List<Widget> _couponSection(Quote q) {
+    final l = context.l10n;
+    final issue = q.coupon?.issue;
+    return [
+      SectionHeader(title: l.checkout_coupon),
+      RadioGroup<String>(
+        key: const Key('checkout-coupons'),
+        groupValue: _couponUuid ?? '',
+        onChanged: (v) {
+          setState(() => _couponUuid = v == '' ? null : v);
+          _requote();
+        },
+        child: Column(
+          children: [
+            RadioListTile<String>(
+              key: const Key('coupon-none'),
+              value: '',
+              title: Text(l.checkout_noCoupon),
+            ),
+            for (final c in _coupons)
+              RadioListTile<String>(
+                key: Key('coupon-${c.uuid}'),
+                value: c.uuid,
+                title: Text(
+                  l.checkout_couponOption(c.name ?? c.code, c.value.formatted),
+                ),
+                subtitle: c.minOrder.amount > 0
+                    ? Text(l.stars_minOrder(c.minOrder.formatted))
+                    : null,
+              ),
+          ],
+        ),
+      ),
+      if (issue != null)
+        Semantics(
+          liveRegion: true,
+          child: StatusBadge(
+            key: const Key('coupon-issue'),
+            label: _couponIssueText(issue, q.coupon!.uuid),
+            tone: TbTone.danger,
+          ),
+        ),
+    ];
+  }
+
+  String _couponIssueText(String code, String uuid) {
+    final l = context.l10n;
+    return switch (code) {
+      'COUPON_USED' => l.checkout_issue_COUPON_USED,
+      'COUPON_EXPIRED' => l.checkout_issue_COUPON_EXPIRED,
+      'COUPON_CURRENCY' => l.checkout_issue_COUPON_CURRENCY,
+      'COUPON_MIN_ORDER' => l.checkout_issue_COUPON_MIN_ORDER(
+        _coupons.where((c) => c.uuid == uuid).firstOrNull?.minOrder.formatted ??
+            '',
+      ),
+      _ => l.checkout_issue_COUPON_NOT_FOUND,
+    };
+  }
+
+  Widget _row(String label, String value, {bool strong = false, Key? key}) {
     final t = Theme.of(context).textTheme;
     final style = strong ? t.titleMedium : t.bodyMedium;
     return Padding(
+      key: key,
       padding: const EdgeInsetsDirectional.only(bottom: TbSpace.s2),
       child: Row(
         children: [

@@ -12,6 +12,11 @@ import type {
   MyAuctionBid,
   SellerProfile,
   Cart,
+  Coupon,
+  StarRedemption,
+  StarReward,
+  StarTransactionPage,
+  StarsWallet,
   FulfillmentMethod,
   Order,
   OrderListPage,
@@ -98,6 +103,8 @@ export interface NewAddress {
 export interface QuoteInput {
   address_id?: string | null;
   fulfillment?: Array<{ store: string; method: FulfillmentMethod }>;
+  /** A Stars coupon uuid; the quote says why it cannot be used, if so. */
+  coupon?: string | null;
 }
 
 export interface PlaceOrderInput {
@@ -271,6 +278,15 @@ export function createApi(opts: ApiOptions) {
       call<{ data: AuctionTransaction }>('POST', path('/me/auction-transactions/{transaction}/no-show', uuid)).then((r) => r.data),
     openDispute: (uuid: string, reason: DisputeReason, description: string) =>
       call<{ data: AuctionTransaction }>('POST', path('/me/auction-transactions/{transaction}/dispute', uuid), { reason, description }).then((r) => r.data),
+
+    // Stars (loyalty points)
+    starRewards: () => call<{ data: StarReward[] }>('GET', path('/stars/rewards')).then((r) => r.data),
+    stars: () => call<{ data: StarsWallet }>('GET', path('/me/stars')).then((r) => r.data),
+    starTransactions: (cursor?: string) => call<StarTransactionPage>('GET', path('/me/stars/transactions') + qs({ cursor })),
+    /** `idempotencyKey` must stay the same when retrying the same redemption. */
+    redeemReward: (reward: string, idempotencyKey: string) =>
+      call<{ data: StarRedemption }>('POST', path('/me/stars/redemptions'), { reward }, { 'Idempotency-Key': idempotencyKey }).then((r) => r.data),
+    coupons: (status: 'usable' | 'all' = 'all') => call<{ data: Coupon[] }>('GET', path('/me/coupons') + qs({ status })).then((r) => r.data),
 
     // Auth
     requestOtp: (phone: string) =>

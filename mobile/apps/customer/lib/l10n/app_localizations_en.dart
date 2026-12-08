@@ -55,6 +55,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_auctions => 'Auctions';
 
   @override
+  String get nav_stars => 'Stars';
+
+  @override
   String get common_seeAll => 'See all';
 
   @override
@@ -553,6 +556,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'That photo is too small or too large.';
 
   @override
+  String get error_STARS_INSUFFICIENT =>
+      'You don\'t have enough Stars for this.';
+
+  @override
+  String get error_STARS_WALLET_FROZEN =>
+      'Your Stars are on hold. Please contact support.';
+
+  @override
+  String get error_REWARD_NOT_FOUND => 'This reward is no longer available.';
+
+  @override
+  String get error_REWARD_OUT_OF_STOCK => 'This reward has run out.';
+
+  @override
+  String get error_COUPON_NOT_FOUND => 'This coupon can\'t be found.';
+
+  @override
+  String get error_COUPON_USED => 'This coupon has already been used.';
+
+  @override
+  String get error_COUPON_EXPIRED => 'This coupon has expired.';
+
+  @override
+  String get error_COUPON_MIN_ORDER =>
+      'Your order is below this coupon\'s minimum.';
+
+  @override
   String get checkout_title => 'Checkout';
 
   @override
@@ -664,6 +694,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkout_issue_CART_EMPTY => 'Your cart is empty.';
 
   @override
+  String get checkout_issue_COUPON_NOT_FOUND => 'This coupon can\'t be found.';
+
+  @override
+  String get checkout_issue_COUPON_USED => 'This coupon has already been used.';
+
+  @override
+  String get checkout_issue_COUPON_EXPIRED => 'This coupon has expired.';
+
+  @override
+  String get checkout_issue_COUPON_CURRENCY =>
+      'This coupon can\'t be used for this order.';
+
+  @override
+  String checkout_issue_COUPON_MIN_ORDER(String amount) {
+    return 'Add more items to use this coupon (minimum $amount).';
+  }
+
+  @override
   String get checkout_fixInCart => 'Change your cart';
 
   @override
@@ -705,6 +753,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkout_expired => 'Your checkout timed out, so we refreshed it.';
+
+  @override
+  String get checkout_coupon => 'Stars coupon';
+
+  @override
+  String get checkout_noCoupon => 'No coupon';
+
+  @override
+  String checkout_couponOption(String name, String amount) {
+    return '$name · $amount off';
+  }
+
+  @override
+  String get checkout_starsDiscount => 'Stars coupon';
 
   @override
   String get address_label => 'Label (e.g. Home)';
@@ -1432,6 +1494,153 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get auctions_sell_languageHint =>
       'Write in the language you are using; buyers in other languages see it as written.';
+
+  @override
+  String get stars_title => 'TolBazar Stars';
+
+  @override
+  String get stars_subtitle =>
+      'Earn Stars when your orders are completed and swap them for coupons. Stars are reward points, not product ratings.';
+
+  @override
+  String get stars_available => 'Available Stars';
+
+  @override
+  String stars_starsCount(String n) {
+    return '$n Stars';
+  }
+
+  @override
+  String stars_pending(String n) {
+    return '$n more on the way';
+  }
+
+  @override
+  String get stars_pendingHint =>
+      'Stars from recent orders become usable after a few days.';
+
+  @override
+  String stars_expiring(String n, String date) {
+    return '$n Stars expire on $date';
+  }
+
+  @override
+  String get stars_frozen => 'Your Stars are on hold. Please contact support.';
+
+  @override
+  String get stars_earned => 'Earned';
+
+  @override
+  String get stars_redeemed => 'Used';
+
+  @override
+  String get stars_expired => 'Expired';
+
+  @override
+  String get stars_rewards => 'Rewards';
+
+  @override
+  String get stars_rewardsEmpty => 'No rewards yet. Check back soon.';
+
+  @override
+  String stars_worth(String amount) {
+    return '$amount off your order';
+  }
+
+  @override
+  String stars_minOrder(String amount) {
+    return 'On orders of $amount or more';
+  }
+
+  @override
+  String stars_validDays(String n) {
+    return 'Valid for $n days after you redeem it';
+  }
+
+  @override
+  String get stars_redeem => 'Redeem';
+
+  @override
+  String get stars_redeeming => 'Redeeming…';
+
+  @override
+  String stars_needMore(String n) {
+    return '$n more Stars needed';
+  }
+
+  @override
+  String get stars_outOfStock => 'All gone';
+
+  @override
+  String get stars_redeemed_ok =>
+      'Done! Your coupon is ready. Choose it at checkout.';
+
+  @override
+  String get stars_coupons => 'My coupons';
+
+  @override
+  String get stars_couponsEmpty => 'No coupons yet. Redeem Stars for one.';
+
+  @override
+  String get stars_couponStatus_issued => 'Ready to use';
+
+  @override
+  String get stars_couponStatus_used => 'Used';
+
+  @override
+  String get stars_couponStatus_expired => 'Expired';
+
+  @override
+  String stars_useBy(String date) {
+    return 'Use by $date';
+  }
+
+  @override
+  String stars_usedOn(String date) {
+    return 'Used on $date';
+  }
+
+  @override
+  String get stars_history => 'History';
+
+  @override
+  String get stars_historyEmpty =>
+      'No Stars yet. You earn them when an order is completed.';
+
+  @override
+  String get stars_more => 'Show more';
+
+  @override
+  String get stars_type_earn => 'Earned from an order';
+
+  @override
+  String get stars_type_redeem => 'Swapped for a coupon';
+
+  @override
+  String get stars_type_expire => 'Expired';
+
+  @override
+  String get stars_type_admin_award => 'Added by TolBazar';
+
+  @override
+  String get stars_type_admin_deduction => 'Removed by TolBazar';
+
+  @override
+  String get stars_type_refund_reversal => 'Order refunded';
+
+  @override
+  String get stars_type_promo_bonus => 'Campaign bonus';
+
+  @override
+  String stars_usableFrom(String date) {
+    return 'Usable from $date';
+  }
+
+  @override
+  String get stars_cancelled => 'Cancelled';
+
+  @override
+  String get stars_code => 'Coupon code';
 
   @override
   String search_results(int count, String countText) {

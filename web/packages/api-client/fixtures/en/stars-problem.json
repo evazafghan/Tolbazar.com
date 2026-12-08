@@ -1,0 +1,9 @@
+{
+    "type": "https://api.tolbazar.com/problems/stars-insufficient",
+    "title": "You do not have enough Stars for this.",
+    "status": 409,
+    "code": "STARS_INSUFFICIENT",
+    "available": 50,
+    "needed": 400,
+    "trace_id": "01a25587-710c-78fd-8035-a00b6b610b10"
+}

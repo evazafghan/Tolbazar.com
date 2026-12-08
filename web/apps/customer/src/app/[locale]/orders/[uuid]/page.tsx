@@ -91,6 +91,15 @@ export default async function OrderPage({
             <dd>{vo.totals.subtotal.formatted}</dd>
             <dt>{t('checkout.deliveryFee')}</dt>
             <dd>{vo.totals.delivery_fee.amount === 0 ? t('checkout.free') : vo.totals.delivery_fee.formatted}</dd>
+            {vo.totals.stars_discount.amount > 0 ? (
+              <>
+                <dt>{t('checkout.starsDiscount')}</dt>
+                <dd>
+                  <bdi dir="ltr">−</bdi>
+                  {vo.totals.stars_discount.formatted}
+                </dd>
+              </>
+            ) : null}
             <dt className="font-bold">{t('checkout.total')}</dt>
             <dd className="font-bold">{vo.totals.total.formatted}</dd>
           </dl>

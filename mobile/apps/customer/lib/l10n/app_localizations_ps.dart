@@ -55,6 +55,9 @@ class AppLocalizationsPs extends AppLocalizations {
   String get nav_auctions => 'لیلامونه';
 
   @override
+  String get nav_stars => 'ستوري';
+
+  @override
   String get common_seeAll => 'ټول وګورئ';
 
   @override
@@ -545,6 +548,32 @@ class AppLocalizationsPs extends AppLocalizations {
       'دا انځور ډېر کوچنی یا ډېر لوی دی.';
 
   @override
+  String get error_STARS_INSUFFICIENT => 'تاسو د دې لپاره کافي ستوري نه لرئ.';
+
+  @override
+  String get error_STARS_WALLET_FROZEN =>
+      'ستاسو ستوري درول شوي دي. مهرباني وکړئ له ملاتړ سره اړیکه ونیسئ.';
+
+  @override
+  String get error_REWARD_NOT_FOUND => 'دا انعام نور شتون نه لري.';
+
+  @override
+  String get error_REWARD_OUT_OF_STOCK => 'دا انعام خلاص شوی دی.';
+
+  @override
+  String get error_COUPON_NOT_FOUND => 'دا کوپون ونه موندل شو.';
+
+  @override
+  String get error_COUPON_USED => 'دا کوپون مخکې کارول شوی دی.';
+
+  @override
+  String get error_COUPON_EXPIRED => 'د دې کوپون موده تېره شوې ده.';
+
+  @override
+  String get error_COUPON_MIN_ORDER =>
+      'ستاسو فرمایش د دې کوپون له لږترلږه اندازې کم دی.';
+
+  @override
   String get checkout_title => 'د پیرود بشپړول';
 
   @override
@@ -653,6 +682,24 @@ class AppLocalizationsPs extends AppLocalizations {
   String get checkout_issue_CART_EMPTY => 'ستاسو ټوکرۍ تشه ده.';
 
   @override
+  String get checkout_issue_COUPON_NOT_FOUND => 'دا کوپون ونه موندل شو.';
+
+  @override
+  String get checkout_issue_COUPON_USED => 'دا کوپون مخکې کارول شوی دی.';
+
+  @override
+  String get checkout_issue_COUPON_EXPIRED => 'د دې کوپون موده تېره شوې ده.';
+
+  @override
+  String get checkout_issue_COUPON_CURRENCY =>
+      'دا کوپون په دې فرمایش کې نه کارول کېږي.';
+
+  @override
+  String checkout_issue_COUPON_MIN_ORDER(String amount) {
+    return 'د دې کوپون د کارولو لپاره نور توکي ورزیات کړئ (لږترلږه $amount).';
+  }
+
+  @override
   String get checkout_fixInCart => 'ټوکرۍ بدله کړئ';
 
   @override
@@ -695,6 +742,20 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get checkout_expired =>
       'ستاسو د پیرود وخت پای ته ورسېد، نو موږ یې تازه کړ.';
+
+  @override
+  String get checkout_coupon => 'د ستورو کوپون';
+
+  @override
+  String get checkout_noCoupon => 'بې کوپونه';
+
+  @override
+  String checkout_couponOption(String name, String amount) {
+    return '$name · $amount کمښت';
+  }
+
+  @override
+  String get checkout_starsDiscount => 'د ستورو کوپون';
 
   @override
   String get address_label => 'نوم (لکه کور)';
@@ -1423,6 +1484,155 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get auctions_sell_languageHint =>
       'په هغه ژبه ولیکئ چې کاروئ یې؛ نور پېرودونکي یې همداسې ویني.';
+
+  @override
+  String get stars_title => 'د ټول بازار ستوري';
+
+  @override
+  String get stars_subtitle =>
+      'کله چې مو فرمایش بشپړ شي ستوري ترلاسه کړئ او په کوپونونو یې بدل کړئ. ستوري د انعام نمرې دي، د توکو درجه‌بندي نه ده.';
+
+  @override
+  String get stars_available => 'شته ستوري';
+
+  @override
+  String stars_starsCount(String n) {
+    return '$n ستوري';
+  }
+
+  @override
+  String stars_pending(String n) {
+    return '$n نور په لاره کې دي';
+  }
+
+  @override
+  String get stars_pendingHint =>
+      'د وروستیو فرمایشونو ستوري له څو ورځو وروسته د کارولو وړ کېږي.';
+
+  @override
+  String stars_expiring(String n, String date) {
+    return '$n ستوري په $date پای ته رسېږي';
+  }
+
+  @override
+  String get stars_frozen =>
+      'ستاسو ستوري درول شوي دي. مهرباني وکړئ له ملاتړ سره اړیکه ونیسئ.';
+
+  @override
+  String get stars_earned => 'ګټل شوي';
+
+  @override
+  String get stars_redeemed => 'کارول شوي';
+
+  @override
+  String get stars_expired => 'پای ته رسېدلي';
+
+  @override
+  String get stars_rewards => 'انعامونه';
+
+  @override
+  String get stars_rewardsEmpty => 'تر اوسه انعام نشته. وروسته بیا وګورئ.';
+
+  @override
+  String stars_worth(String amount) {
+    return 'په فرمایش $amount کمښت';
+  }
+
+  @override
+  String stars_minOrder(String amount) {
+    return 'د $amount یا ډېر فرمایش لپاره';
+  }
+
+  @override
+  String stars_validDays(String n) {
+    return 'له بدلولو وروسته $n ورځې اعتبار لري';
+  }
+
+  @override
+  String get stars_redeem => 'بدل یې کړئ';
+
+  @override
+  String get stars_redeeming => 'بدلېږي…';
+
+  @override
+  String stars_needMore(String n) {
+    return '$n نور ستوري پکار دي';
+  }
+
+  @override
+  String get stars_outOfStock => 'خلاص شو';
+
+  @override
+  String get stars_redeemed_ok =>
+      'وشول! ستاسو کوپون چمتو دی. د پېرلو پر مهال یې وټاکئ.';
+
+  @override
+  String get stars_coupons => 'زما کوپونونه';
+
+  @override
+  String get stars_couponsEmpty =>
+      'تر اوسه کوپون نشته. ستوري په کوپون بدل کړئ.';
+
+  @override
+  String get stars_couponStatus_issued => 'د کارولو لپاره چمتو';
+
+  @override
+  String get stars_couponStatus_used => 'کارول شوی';
+
+  @override
+  String get stars_couponStatus_expired => 'پای ته رسېدلی';
+
+  @override
+  String stars_useBy(String date) {
+    return 'تر $date پورې یې وکاروئ';
+  }
+
+  @override
+  String stars_usedOn(String date) {
+    return 'په $date وکارول شو';
+  }
+
+  @override
+  String get stars_history => 'تاریخچه';
+
+  @override
+  String get stars_historyEmpty =>
+      'تر اوسه ستوري نه لرئ. کله چې فرمایش بشپړ شي، ستوري ترلاسه کوئ.';
+
+  @override
+  String get stars_more => 'نور وښایاست';
+
+  @override
+  String get stars_type_earn => 'له فرمایش څخه ګټل شوي';
+
+  @override
+  String get stars_type_redeem => 'په کوپون بدل شول';
+
+  @override
+  String get stars_type_expire => 'پای ته ورسېدل';
+
+  @override
+  String get stars_type_admin_award => 'د ټول بازار له خوا ورزیات شول';
+
+  @override
+  String get stars_type_admin_deduction => 'د ټول بازار له خوا کم شول';
+
+  @override
+  String get stars_type_refund_reversal => 'فرمایش بېرته ورکړل شو';
+
+  @override
+  String get stars_type_promo_bonus => 'د کمپاین بونس';
+
+  @override
+  String stars_usableFrom(String date) {
+    return 'له $date څخه د کارولو وړ';
+  }
+
+  @override
+  String get stars_cancelled => 'لغوه شو';
+
+  @override
+  String get stars_code => 'د کوپون کوډ';
 
   @override
   String search_results(int count, String countText) {

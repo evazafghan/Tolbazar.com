@@ -7,6 +7,7 @@ import 'auctions_screen.dart';
 import 'my_auctions_screen.dart';
 import 'orders_screen.dart';
 import 'signin_screen.dart';
+import 'stars_screen.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -42,6 +43,15 @@ class AccountScreen extends StatelessWidget {
               title: Text(l.auctions_my_title),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => MyAuctionsScreen.open(context),
+            ),
+            ListTile(
+              key: const Key('account-stars'),
+              contentPadding: EdgeInsetsDirectional.zero,
+              leading: const Icon(Icons.auto_awesome_outlined),
+              title: Text(l.nav_stars),
+              subtitle: Text(l.stars_subtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => StarsScreen.open(context),
             ),
             const SizedBox(height: TbSpace.s2),
             OutlinedButton(

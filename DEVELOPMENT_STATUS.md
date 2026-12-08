@@ -1,7 +1,7 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-08
-**Current phase:** Phase 11, Stars & rewards: **IN PROGRESS** (started 2026-12-08; backend built, screens next; §P11). Design: `STARS_ENGINE.md`.
+**Current phase:** Phase 11, Stars & rewards: **BUILT, awaiting owner review** (started 2026-12-08; backend, website and app screens built and tested; §P11). Design: `STARS_ENGINE.md`.
 **Phase 10:** C2C auctions (cash only): **APPROVED** 2026-12-08 (§P10); auction commission rate and native-speaker review stay open
 **Phase 9:** Payments & finance (cash only): **APPROVED** 2026-12-07 (§P9; PR #4 merged); pilot commission rates and the refund threshold stay open
 **Phase 8:** Three-model delivery: **APPROVED** 2026-12-07 (§P8), dispatch settings kept as built; pilot fees and the map tile provider still open
@@ -51,8 +51,19 @@ them; demo values (for screens and recorded test responses) will live only in th
 | Checkout: coupon on the quote, split across stores by goods share, used in the order transaction, returned if every store order is cancelled | ✅ |
 | Finance: `stars_discount` entry (Dr `expense:promotions:stars` / Cr store payable) at completion; commission on pre-coupon prices | ✅ |
 | Jobs: `stars:release-pending` (hourly), `stars:expire` (00:20 Kabul), `stars:reconcile` (01:40 Kabul) | ✅ |
-| Tests: scenarios 14–17, redemption race (two processes), 293 backend tests | ✅ 292 passed, 1 skipped (optional real-Meilisearch test) |
-| Website and app screens: wallet, history, rewards, redeem, coupon at checkout | ⏳ next |
+| Tests: scenarios 14–17, redemption race (two processes), recorded customer responses | ✅ 294 backend tests: 293 passed, 1 skipped (optional real-Meilisearch test) |
+| Customer website: `/stars` (balance, pending, expiring soon, earned / redeemed / expired, rewards with Redeem, my coupons, history with "more"), account link, coupon choice at checkout with the discount and the reason a coupon cannot be used, Stars discount on the order page. ps/fa/en | ✅ 2 browser tests (scenario 17 end to end; Dari right-to-left at 320 px); full Playwright run 23/23 |
+| Customer app: Stars screen (same content; Redeem keeps its idempotency key across a retry after a lost response), account entry, coupon choice at checkout, Stars discount on orders. ps/fa/en | ✅ 6 widget tests; app suite 46/46, driver app 15/15 |
+| API client: typed Stars methods; zod contracts checked against responses recorded by the backend test | ✅ 52 contract tests |
+| Demo data: DEMO rules, three DEMO rewards (one out of stock) and a DEMO customer (+93 799 009 002) with 150 Stars, labelled DEMO in the demo seeder only | ✅ |
+
+### Still open (owner decisions)
+1. **Reward economics**: Stars per afghani, pending days, expiry, reward costs and values, caps. Nothing is active until two admins approve rows; the demo values are not a proposal.
+2. **Native-speaker review** of the new Pashto and Dari Stars text.
+3. Admin screens for Stars (rules, rewards, awards, reconciliation) come with the admin panel; the admin API exists.
+
+### Next step
+Review the Stars screens and **approve Phase 11** (or request changes) before Phase 12.
 
 ## P10. Phase 10 progress report: C2C auctions (cash only)
 

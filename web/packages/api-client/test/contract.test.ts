@@ -38,6 +38,13 @@ const contracts: Record<string, z.ZodType> = {
   'auction-transactions': data(z.array(s.auctionTransaction)),
   'auction-transactions-seller': data(z.array(s.auctionTransaction)),
   'auction-problem': s.problem,
+  'stars-wallet': data(s.starsWallet),
+  'star-transactions': s.starTransactionPage,
+  'star-rewards': data(z.array(s.starReward)),
+  'star-redemption': data(s.starRedemption),
+  coupons: data(z.array(s.coupon)),
+  'quote-coupon': data(s.quote),
+  'stars-problem': s.problem,
 };
 
 describe('recorded API responses match the client contracts', () => {
@@ -63,6 +70,17 @@ describe('recorded API responses match the client contracts', () => {
     expect(cart.groups.length).toBe(2);
     expect(cart.subtotal.amount).toBe(cart.groups.reduce((a, g) => a + g.subtotal.amount, 0));
     expect(s.problem.parse(load('en/problem')).code).toBe('OTP_INVALID');
+  });
+
+  it('records Stars: a wallet adding up, a redemption with its coupon and a quote paid partly by it', () => {
+    const w = s.starsWallet.parse((load('en/stars-wallet') as { data: unknown }).data);
+    expect(w.available).toBe(w.total_earned - w.total_redeemed - w.total_expired - w.pending);
+    const r = s.starRedemption.parse((load('en/star-redemption') as { data: unknown }).data);
+    expect(r.coupon.code).toMatch(/^TB-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/);
+    const q = s.quote.parse((load('en/quote-coupon') as { data: unknown }).data);
+    expect(q.coupon?.issue).toBeNull();
+    expect(q.totals.total.amount).toBe(q.totals.subtotal.amount + q.totals.delivery_fee.amount - q.totals.stars_discount.amount);
+    expect(s.problem.parse(load('en/stars-problem')).code).toBe('STARS_INSUFFICIENT');
   });
 
   it('records a two-store checkout: vendor delivery with a fee and free pickup, totals adding up', () => {

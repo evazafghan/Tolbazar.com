@@ -127,8 +127,67 @@ class FakeBackend {
     return t;
   }
 
+  // Stars (loyalty points)
+  /// The next redemption fails: a problem code (409), or NETWORK for no response at all.
+  final redeemErrors = <String>[];
+  final redeemKeys = <String>[];
+  bool redeemed = false;
+
+  /// A coupon issue to report on the quote (e.g. COUPON_MIN_ORDER).
+  String? couponIssue;
+
+  Map<String, dynamic> _quote(Map<String, dynamic> body) {
+    if (body['coupon'] == null) return fixture('en', 'quote');
+    final q = fixture('en', 'quote-coupon');
+    final data = q['data'] as Map<String, dynamic>;
+    final coupon = data['coupon'] as Map<String, dynamic>;
+    coupon['uuid'] = body['coupon'];
+    if (couponIssue != null) {
+      final plain = fixture('en', 'quote')['data'] as Map<String, dynamic>;
+      data
+        ..['totals'] = plain['totals']
+        ..['groups'] = plain['groups']
+        ..['placeable'] = false
+        ..['issues'] = [couponIssue];
+      coupon
+        ..['issue'] = couponIssue
+        ..['discount'] = {
+          'amount': 0,
+          'currency': 'AFN',
+          'formatted': 'AFN\u00a00',
+        };
+    }
+    return q;
+  }
+
+  /// The recorded coupons; the one the recorded redemption issued appears once redeemed.
+  Map<String, dynamic> _coupons({required bool usable}) {
+    final issued =
+        ((fixture('en', 'star-redemption')['data']
+                as Map<String, dynamic>)['coupon']
+            as Map<String, dynamic>)['uuid'];
+    final list = [
+      for (final c in fixture('en', 'coupons')['data'] as List)
+        if (redeemed || (c as Map<String, dynamic>)['uuid'] != issued)
+          c as Map<String, dynamic>,
+    ];
+    return {
+      'data': usable
+          ? list.where((c) => c['status'] == 'issued').toList()
+          : list,
+    };
+  }
+
   late final client = MockClient((req) async {
     requests.add(req);
+    if (req.method == 'POST' &&
+        req.url.path.endsWith('/stars/redemptions') &&
+        redeemErrors.isNotEmpty &&
+        redeemErrors.first == 'NETWORK') {
+      redeemErrors.removeAt(0);
+      redeemKeys.add(req.headers['Idempotency-Key'] ?? '');
+      throw Exception('connection reset');
+    }
     if (req.method == 'POST' &&
         req.url.path.endsWith('/bids') &&
         bidErrors.isNotEmpty &&
@@ -211,6 +270,9 @@ class FakeBackend {
         return signedIn
             ? _json(fixture('en', 'wishlist'))
             : _json({'code': 'UNAUTHENTICATED', 'status': 401}, 401);
+    }
+    if (route == 'GET /stars/rewards') {
+      return _json(fixture(lang, 'star-rewards'));
     }
     if (route == 'GET /auctions') {
       final page = fixture('en', 'auctions');
@@ -295,6 +357,40 @@ class FakeBackend {
       return _json({'data': (_transactions(role)['data'] as List).first});
     }
     switch (route) {
+      case 'GET /me/stars':
+        final w = fixture('en', 'stars-wallet');
+        if (redeemed) {
+          final d = w['data'] as Map<String, dynamic>;
+          final cost =
+              (fixture('en', 'star-redemption')['data']
+                      as Map<String, dynamic>)['stars']
+                  as int;
+          d
+            ..['available'] = (d['available'] as int) - cost
+            ..['total_redeemed'] = (d['total_redeemed'] as int) + cost;
+        }
+        return _json(w);
+      case 'GET /me/stars/transactions':
+        final page = fixture('en', 'star-transactions');
+        if (req.url.queryParameters['cursor'] == null) {
+          (page['meta'] as Map<String, dynamic>)['next_cursor'] =
+              '01a25587-0000-7000-8000-00000000c0de';
+        } else {
+          page['data'] = (page['data'] as List).take(1).toList();
+        }
+        return _json(page);
+      case 'POST /me/stars/redemptions':
+        redeemKeys.add(req.headers['Idempotency-Key'] ?? '');
+        if (redeemErrors.isNotEmpty) {
+          final code = redeemErrors.removeAt(0);
+          return _json({'code': code, 'status': 409, 'title': code}, 409);
+        }
+        redeemed = true;
+        return _json(fixture('en', 'star-redemption'), 201);
+      case 'GET /me/coupons':
+        return _json(
+          _coupons(usable: req.url.queryParameters['status'] == 'usable'),
+        );
       case 'GET /me/addresses':
         return _json({'data': addresses});
       case 'POST /me/addresses':
@@ -316,7 +412,7 @@ class FakeBackend {
         addresses.add(a);
         return _json({'data': a}, 201);
       case 'POST /checkout/quote':
-        return _json(fixture('en', 'quote'));
+        return _json(_quote(jsonDecode(req.body) as Map<String, dynamic>));
       case 'POST /orders':
         if (placeError != null) {
           final code = placeError;

@@ -1,0 +1,42 @@
+{
+    "data": [
+        {
+            "uuid": "01a25587-7104-72a3-9c46-6755ab917802",
+            "code": "TB-KAGR-P3ZQ",
+            "name": "100 AFN off your order",
+            "value": {
+                "amount": 10000,
+                "currency": "AFN",
+                "formatted": "AFN 100"
+            },
+            "min_order": {
+                "amount": 50000,
+                "currency": "AFN",
+                "formatted": "AFN 500"
+            },
+            "stars_cost": 50,
+            "status": "issued",
+            "expires_at": "2027-01-07T12:01:09Z",
+            "used_at": null
+        },
+        {
+            "uuid": "01a25587-70f4-7893-ab24-89db3a1ee97c",
+            "code": "TB-VYES-DEV2",
+            "name": "100 AFN off your order",
+            "value": {
+                "amount": 10000,
+                "currency": "AFN",
+                "formatted": "AFN 100"
+            },
+            "min_order": {
+                "amount": 50000,
+                "currency": "AFN",
+                "formatted": "AFN 500"
+            },
+            "stars_cost": 50,
+            "status": "used",
+            "expires_at": "2027-01-07T12:01:09Z",
+            "used_at": "2026-12-08T12:01:09Z"
+        }
+    ]
+}

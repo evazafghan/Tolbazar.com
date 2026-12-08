@@ -1,4 +1,4 @@
-import { ApiError, type Address, type Province } from '@tolbazar/api-client';
+import { ApiError, type Address, type Coupon, type Province } from '@tolbazar/api-client';
 import { pickMessages } from '@tolbazar/i18n';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
@@ -19,8 +19,9 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
   const { api, token } = await sessionApi(locale);
   if (!token) redirect(href.signIn(locale, href.checkout(locale)));
   let addresses: Address[];
+  let coupons: Coupon[];
   try {
-    addresses = await api.addresses();
+    [addresses, coupons] = await Promise.all([api.addresses(), api.coupons('usable')]);
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) redirect(href.signIn(locale, href.checkout(locale)));
     throw e;
@@ -33,6 +34,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
         locale={locale}
         initialAddresses={addresses}
         provinces={provinces}
+        coupons={coupons}
         messages={pickMessages(locale, ['checkout', 'address', 'cart', 'error', 'common', 'auth'])}
       />
     </>

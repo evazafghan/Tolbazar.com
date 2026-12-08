@@ -15,6 +15,7 @@ use App\Modules\Inventory\Models\StoreProduct;
 use App\Modules\Inventory\Services\OfferEvents;
 use App\Modules\Inventory\Services\StockService;
 use App\Modules\Shared\Media\ImageProcessor;
+use App\Modules\Stars\Services\StarLedger;
 use App\Modules\Vendor\Models\Business;
 use App\Modules\Vendor\Models\BusinessMember;
 use App\Modules\Vendor\Models\Store;
@@ -30,8 +31,9 @@ use RuntimeException;
  *
  * Creates three approved vendors with four stores and ~20 products with generated
  * placeholder photos (flat colour cards, clearly not real product photos), plus one demo
- * auction seller with three auctions (two live, one scheduled), so the customer apps have
- * real API data to render. Refuses to run in production.
+ * auction seller with three auctions (two live, one scheduled), and demo Stars settings (rules,
+ * rewards and a customer holding Stars, +93799009002), so the customer apps have real API data
+ * to render. The Stars numbers are NOT the owner's reward economics. Refuses to run in production.
  *
  *   php artisan db:seed --class=DemoCatalogSeeder && php artisan outbox:dispatch
  */
@@ -110,6 +112,7 @@ class DemoCatalogSeeder extends Seeder
             });
         }
         $this->auctions($images);
+        $this->stars();
         $this->command?->info('Demo catalogue created. Run `php artisan outbox:dispatch` to index it.');
     }
 
@@ -145,6 +148,39 @@ class DemoCatalogSeeder extends Seeder
                 $stored = $images->store($this->placeholder($it['color']), 'auctions/'.$a->uuid);
                 (new AuctionImage($stored + ['auction_id' => $a->id, 'sort' => 1]))->save();
             }
+        });
+    }
+
+    /**
+     * DEMO DATA: Stars rules and rewards, proposed and approved by two placeholder users (no admin
+     * role, so nobody can sign in as them), and a customer with a DEMO award of 150 Stars.
+     */
+    private function stars(): void
+    {
+        DB::transaction(function () {
+            [$maker, $checker] = [User::query()->create(['phone' => '+93799009011', 'name' => 'DEMO Stars proposer']),
+                User::query()->create(['phone' => '+93799009012', 'name' => 'DEMO Stars approver'])];
+            $who = ['requested_by' => $maker->id, 'approved_by' => $checker->id, 'status' => 'active'];
+            foreach ([
+                ['trigger' => 'purchase_amount', 'config' => json_encode(['per_amount' => 10000, 'stars' => 1, 'min_amount' => 0]), 'expiry_days' => 365],
+                ['trigger' => 'first_order', 'stars_fixed' => 50, 'period' => 'once', 'expiry_days' => 365],
+                ['trigger' => 'registration', 'stars_fixed' => 20, 'period' => 'once', 'expiry_days' => 365],
+            ] as $rule) {
+                DB::table('star_rules')->insert($rule + $who + ['uuid' => (string) Str::uuid7(), 'note' => self::MARKER.': not the owner\'s rates', 'approved_at' => now()]);
+            }
+            foreach ([
+                ['name' => ['en' => 'Demo: 100 AFN off', 'ps' => 'ازمويښتي: ۱۰۰ افغانۍ کمښت', 'fa' => 'آزمایشی: ۱۰۰ افغانی تخفیف'], 'cost_stars' => 100, 'value_amount' => 10000, 'min_order_amount' => 50000, 'sort' => 1],
+                ['name' => ['en' => 'Demo: 300 AFN off', 'ps' => 'ازمويښتي: ۳۰۰ افغانۍ کمښت', 'fa' => 'آزمایشی: ۳۰۰ افغانی تخفیف'], 'cost_stars' => 250, 'value_amount' => 30000, 'min_order_amount' => 150000, 'sort' => 2],
+                ['name' => ['en' => 'Demo: 50 AFN off', 'ps' => 'ازمويښتي: ۵۰ افغانۍ کمښت', 'fa' => 'آزمایشی: ۵۰ افغانی تخفیف'], 'cost_stars' => 60, 'value_amount' => 5000, 'stock' => 0, 'sort' => 3],
+            ] as $reward) {
+                DB::table('star_reward_items')->insert(['name' => json_encode($reward['name']), 'valid_days' => 30,
+                    'description' => json_encode(['en' => self::MARKER, 'ps' => 'ازمويښتي معلومات', 'fa' => 'دادهٔ آزمایشی'])]
+                    + $reward + $who + ['uuid' => (string) Str::uuid7()]);
+            }
+            $customer = User::query()->create(['phone' => '+93799009002', 'name' => 'DEMO Stars customer']);
+            $customer->assignRole('customer');
+            app(StarLedger::class)->credit($customer->id, 'admin_award', 150, 'demo:award:'.$customer->uuid, 0, null,
+                ['note' => self::MARKER, 'created_by' => $checker->id]);
         });
     }
 

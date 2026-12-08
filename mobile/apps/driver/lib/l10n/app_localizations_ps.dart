@@ -303,6 +303,32 @@ class AppLocalizationsPs extends AppLocalizations {
       'دا انځور ډېر کوچنی یا ډېر لوی دی.';
 
   @override
+  String get error_STARS_INSUFFICIENT => 'تاسو د دې لپاره کافي ستوري نه لرئ.';
+
+  @override
+  String get error_STARS_WALLET_FROZEN =>
+      'ستاسو ستوري درول شوي دي. مهرباني وکړئ له ملاتړ سره اړیکه ونیسئ.';
+
+  @override
+  String get error_REWARD_NOT_FOUND => 'دا انعام نور شتون نه لري.';
+
+  @override
+  String get error_REWARD_OUT_OF_STOCK => 'دا انعام خلاص شوی دی.';
+
+  @override
+  String get error_COUPON_NOT_FOUND => 'دا کوپون ونه موندل شو.';
+
+  @override
+  String get error_COUPON_USED => 'دا کوپون مخکې کارول شوی دی.';
+
+  @override
+  String get error_COUPON_EXPIRED => 'د دې کوپون موده تېره شوې ده.';
+
+  @override
+  String get error_COUPON_MIN_ORDER =>
+      'ستاسو فرمایش د دې کوپون له لږترلږه اندازې کم دی.';
+
+  @override
   String get driver_appName => 'ټول بازار چلوونکی';
 
   @override

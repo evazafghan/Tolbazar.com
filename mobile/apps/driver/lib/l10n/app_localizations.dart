@@ -622,6 +622,54 @@ abstract class AppLocalizations {
   /// **'That photo is too small or too large.'**
   String get error_IMAGE_DIMENSIONS_INVALID;
 
+  /// No description provided for @error_STARS_INSUFFICIENT.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have enough Stars for this.'**
+  String get error_STARS_INSUFFICIENT;
+
+  /// No description provided for @error_STARS_WALLET_FROZEN.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Stars are on hold. Please contact support.'**
+  String get error_STARS_WALLET_FROZEN;
+
+  /// No description provided for @error_REWARD_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This reward is no longer available.'**
+  String get error_REWARD_NOT_FOUND;
+
+  /// No description provided for @error_REWARD_OUT_OF_STOCK.
+  ///
+  /// In en, this message translates to:
+  /// **'This reward has run out.'**
+  String get error_REWARD_OUT_OF_STOCK;
+
+  /// No description provided for @error_COUPON_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon can\'t be found.'**
+  String get error_COUPON_NOT_FOUND;
+
+  /// No description provided for @error_COUPON_USED.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon has already been used.'**
+  String get error_COUPON_USED;
+
+  /// No description provided for @error_COUPON_EXPIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon has expired.'**
+  String get error_COUPON_EXPIRED;
+
+  /// No description provided for @error_COUPON_MIN_ORDER.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is below this coupon\'s minimum.'**
+  String get error_COUPON_MIN_ORDER;
+
   /// No description provided for @driver_appName.
   ///
   /// In en, this message translates to:

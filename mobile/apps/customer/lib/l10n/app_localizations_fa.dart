@@ -55,6 +55,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get nav_auctions => 'مزایده‌ها';
 
   @override
+  String get nav_stars => 'ستاره‌ها';
+
+  @override
   String get common_seeAll => 'دیدن همه';
 
   @override
@@ -550,6 +553,31 @@ class AppLocalizationsFa extends AppLocalizations {
       'این عکس خیلی کوچک یا خیلی بزرگ است.';
 
   @override
+  String get error_STARS_INSUFFICIENT => 'ستاره‌های کافی برای این کار ندارید.';
+
+  @override
+  String get error_STARS_WALLET_FROZEN =>
+      'ستاره‌های شما متوقف شده‌اند. لطفاً با پشتیبانی تماس بگیرید.';
+
+  @override
+  String get error_REWARD_NOT_FOUND => 'این جایزه دیگر در دسترس نیست.';
+
+  @override
+  String get error_REWARD_OUT_OF_STOCK => 'این جایزه تمام شده است.';
+
+  @override
+  String get error_COUPON_NOT_FOUND => 'این کوپن پیدا نشد.';
+
+  @override
+  String get error_COUPON_USED => 'این کوپن قبلاً استفاده شده است.';
+
+  @override
+  String get error_COUPON_EXPIRED => 'مدت این کوپن تمام شده است.';
+
+  @override
+  String get error_COUPON_MIN_ORDER => 'سفارش شما کمتر از حداقل این کوپن است.';
+
+  @override
   String get checkout_title => 'تکمیل خرید';
 
   @override
@@ -660,6 +688,24 @@ class AppLocalizationsFa extends AppLocalizations {
   String get checkout_issue_CART_EMPTY => 'سبد شما خالی است.';
 
   @override
+  String get checkout_issue_COUPON_NOT_FOUND => 'این کوپن پیدا نشد.';
+
+  @override
+  String get checkout_issue_COUPON_USED => 'این کوپن قبلاً استفاده شده است.';
+
+  @override
+  String get checkout_issue_COUPON_EXPIRED => 'مدت این کوپن تمام شده است.';
+
+  @override
+  String get checkout_issue_COUPON_CURRENCY =>
+      'این کوپن برای این سفارش قابل استفاده نیست.';
+
+  @override
+  String checkout_issue_COUPON_MIN_ORDER(String amount) {
+    return 'برای استفاده از این کوپن کالای بیشتری اضافه کنید (حداقل $amount).';
+  }
+
+  @override
   String get checkout_fixInCart => 'تغییر سبد';
 
   @override
@@ -701,6 +747,20 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get checkout_expired => 'وقت تکمیل خرید تمام شد، پس آن را تازه کردیم.';
+
+  @override
+  String get checkout_coupon => 'کوپن ستاره';
+
+  @override
+  String get checkout_noCoupon => 'بدون کوپن';
+
+  @override
+  String checkout_couponOption(String name, String amount) {
+    return '$name · $amount تخفیف';
+  }
+
+  @override
+  String get checkout_starsDiscount => 'کوپن ستاره';
 
   @override
   String get address_label => 'نام (مثلاً خانه)';
@@ -1430,6 +1490,155 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get auctions_sell_languageHint =>
       'به زبانی که استفاده می‌کنید بنویسید؛ دیگر خریداران آن را همان‌طور می‌بینند.';
+
+  @override
+  String get stars_title => 'ستاره‌های تول بازار';
+
+  @override
+  String get stars_subtitle =>
+      'وقتی سفارش‌تان تکمیل شود ستاره بگیرید و آن را با کوپن عوض کنید. ستاره‌ها امتیاز جایزه‌اند، نه نمرهٔ کالا.';
+
+  @override
+  String get stars_available => 'ستاره‌های موجود';
+
+  @override
+  String stars_starsCount(String n) {
+    return '$n ستاره';
+  }
+
+  @override
+  String stars_pending(String n) {
+    return '$n ستارهٔ دیگر در راه است';
+  }
+
+  @override
+  String get stars_pendingHint =>
+      'ستاره‌های سفارش‌های اخیر پس از چند روز قابل استفاده می‌شوند.';
+
+  @override
+  String stars_expiring(String n, String date) {
+    return '$n ستاره در $date منقضی می‌شود';
+  }
+
+  @override
+  String get stars_frozen =>
+      'ستاره‌های شما متوقف شده‌اند. لطفاً با پشتیبانی تماس بگیرید.';
+
+  @override
+  String get stars_earned => 'به دست آمده';
+
+  @override
+  String get stars_redeemed => 'استفاده شده';
+
+  @override
+  String get stars_expired => 'منقضی شده';
+
+  @override
+  String get stars_rewards => 'جایزه‌ها';
+
+  @override
+  String get stars_rewardsEmpty => 'هنوز جایزه‌ای نیست. بعداً سر بزنید.';
+
+  @override
+  String stars_worth(String amount) {
+    return '$amount تخفیف روی سفارش';
+  }
+
+  @override
+  String stars_minOrder(String amount) {
+    return 'برای سفارش‌های $amount یا بیشتر';
+  }
+
+  @override
+  String stars_validDays(String n) {
+    return 'پس از تبدیل، $n روز اعتبار دارد';
+  }
+
+  @override
+  String get stars_redeem => 'تبدیل کنید';
+
+  @override
+  String get stars_redeeming => 'در حال تبدیل…';
+
+  @override
+  String stars_needMore(String n) {
+    return '$n ستارهٔ دیگر لازم است';
+  }
+
+  @override
+  String get stars_outOfStock => 'تمام شد';
+
+  @override
+  String get stars_redeemed_ok =>
+      'انجام شد! کوپن شما آماده است. هنگام پرداخت آن را انتخاب کنید.';
+
+  @override
+  String get stars_coupons => 'کوپن‌های من';
+
+  @override
+  String get stars_couponsEmpty =>
+      'هنوز کوپنی ندارید. ستاره‌ها را با کوپن عوض کنید.';
+
+  @override
+  String get stars_couponStatus_issued => 'آمادهٔ استفاده';
+
+  @override
+  String get stars_couponStatus_used => 'استفاده شده';
+
+  @override
+  String get stars_couponStatus_expired => 'منقضی شده';
+
+  @override
+  String stars_useBy(String date) {
+    return 'تا $date استفاده کنید';
+  }
+
+  @override
+  String stars_usedOn(String date) {
+    return 'در $date استفاده شد';
+  }
+
+  @override
+  String get stars_history => 'تاریخچه';
+
+  @override
+  String get stars_historyEmpty =>
+      'هنوز ستاره‌ای ندارید. وقتی سفارشی تکمیل شود ستاره می‌گیرید.';
+
+  @override
+  String get stars_more => 'بیشتر';
+
+  @override
+  String get stars_type_earn => 'از یک سفارش';
+
+  @override
+  String get stars_type_redeem => 'با کوپن عوض شد';
+
+  @override
+  String get stars_type_expire => 'منقضی شد';
+
+  @override
+  String get stars_type_admin_award => 'افزوده توسط تول بازار';
+
+  @override
+  String get stars_type_admin_deduction => 'کسر شده توسط تول بازار';
+
+  @override
+  String get stars_type_refund_reversal => 'سفارش بازپرداخت شد';
+
+  @override
+  String get stars_type_promo_bonus => 'جایزهٔ کمپاین';
+
+  @override
+  String stars_usableFrom(String date) {
+    return 'قابل استفاده از $date';
+  }
+
+  @override
+  String get stars_cancelled => 'لغو شد';
+
+  @override
+  String get stars_code => 'کد کوپن';
 
   @override
   String search_results(int count, String countText) {

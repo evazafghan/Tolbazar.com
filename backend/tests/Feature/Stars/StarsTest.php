@@ -424,3 +424,43 @@ it('keeps rules, campaigns and rewards to approved proposals by a second admin',
     $this->getJson('/api/v1/me/stars', bearer($t))->assertOk()->assertJsonPath('data.available', 35);
     expect((int) DB::table('star_campaigns')->where('uuid', $campaign)->value('spent_stars'))->toBe(15);
 });
+
+it('records the customer Stars responses for the web and app contracts', function () {
+    [$a, $b] = starAdmins();
+    $en = ['Accept-Language' => 'en'];
+    starRule($a, $b, ['trigger' => 'purchase_amount', 'per_amount' => 10000, 'stars_per_amount' => 1, 'expiry_days' => 365]);
+    starRule($a, $b, ['trigger' => 'first_order', 'stars_fixed' => 25, 'expiry_days' => 365]);
+    $reward = starReward($a, $b, ['name' => ['ps' => 'د ۱۰۰ افغانیو کوپون', 'en' => '100 AFN off your order'],
+        'description' => ['en' => 'Use it on any order of 500 AFN or more.'], 'min_order_amount' => 50000, 'sort' => 1]);
+    starReward($a, $b, ['name' => ['en' => '500 AFN off your order'], 'cost_stars' => 400, 'value_amount' => 50000, 'sort' => 2]);
+    starReward($a, $b, ['name' => ['en' => 'Free delivery voucher'], 'cost_stars' => 30, 'value_amount' => 5000, 'stock' => 0, 'sort' => 3]);
+    $shop = makeShop(price: 60000);
+    [$u, $t] = makeCustomer();
+    starAward($a, $b, $u, 150);
+    $first = $this->postJson('/api/v1/me/stars/redemptions', ['reward' => $reward], bearer($t) + idem() + $en)->assertCreated();
+    $second = $this->postJson('/api/v1/me/stars/redemptions', ['reward' => $reward], bearer($t) + idem() + $en)->assertCreated();
+    $problem = $this->postJson('/api/v1/me/stars/redemptions', ['reward' => DB::table('star_reward_items')->where('cost_stars', 400)->value('uuid')],
+        bearer($t) + idem() + $en)->assertStatus(409)->assertJsonPath('code', 'STARS_INSUFFICIENT');
+
+    // The first coupon pays part of a first order: 600 − 100 AFN paid → 5 Stars, plus 25 for the first order.
+    addToCart($t, $shop['offer'], 1);
+    $quote = $this->postJson('/api/v1/checkout/quote', ['coupon' => $first->json('data.coupon.uuid')], bearer($t) + $en)->assertOk()
+        ->assertJsonPath('data.placeable', true)->assertJsonPath('data.totals.stars_discount.amount', 10000);
+    starsPickupOrder($shop, $t, 0, $first->json('data.coupon.uuid'));
+    starsCompleteDue();
+    DB::update("UPDATE star_lots SET expires_at = clock_timestamp() + interval '12 days' WHERE user_id = ? AND expires_at IS NOT NULL", [$u->id]);
+
+    $wallet = $this->getJson('/api/v1/me/stars', bearer($t) + $en)->assertOk()
+        ->assertJsonPath('data.available', 80)->assertJsonPath('data.expiring_soon.stars', 30);
+    $history = $this->getJson('/api/v1/me/stars/transactions', bearer($t) + $en)->assertOk()->assertJsonCount(5, 'data');
+    $rewards = $this->getJson('/api/v1/stars/rewards', $en)->assertOk()->assertJsonCount(3, 'data');
+    $coupons = $this->getJson('/api/v1/me/coupons', bearer($t) + $en)->assertOk()->assertJsonCount(2, 'data');
+
+    recordFixture('stars-wallet', $wallet);
+    recordFixture('star-transactions', $history);
+    recordFixture('star-rewards', $rewards);
+    recordFixture('star-redemption', $second);
+    recordFixture('coupons', $coupons);
+    recordFixture('quote-coupon', $quote);
+    recordFixture('stars-problem', $problem);
+});

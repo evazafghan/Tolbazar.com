@@ -1,6 +1,6 @@
 'use client';
 
-import type { Address, FulfillmentMethod, Order, Province, Quote, QuoteGroup } from '@tolbazar/api-client';
+import type { Address, Coupon, FulfillmentMethod, Order, Province, Quote, QuoteGroup } from '@tolbazar/api-client';
 import { createTranslator, formatNumber, type Locale, type Messages } from '@tolbazar/i18n/core';
 import { EmptyState, ErrorState, ProductCardSkeleton, StatusBadge, buttonClass } from '@tolbazar/ui';
 import { ShoppingCart } from 'lucide-react';
@@ -15,6 +15,7 @@ type T = ReturnType<typeof createTranslator>;
 
 /** Errors after which the quote is stale: re-price and let the customer look again. */
 const REQUOTE = new Set(['QUOTE_EXPIRED', 'PRICE_CHANGED', 'STOCK_CHANGED', 'QUOTE_ALREADY_PLACED', 'QUOTE_NOT_FOUND', 'QUOTE_NOT_PLACEABLE']);
+const COUPON_ISSUES = new Set(['COUPON_NOT_FOUND', 'COUPON_USED', 'COUPON_EXPIRED', 'COUPON_CURRENCY', 'COUPON_MIN_ORDER']);
 
 export function etaText(t: T, locale: Locale, eta: { min: number; max: number } | null): string | null {
   if (!eta) return null;
@@ -29,11 +30,14 @@ export function CheckoutView({
   locale,
   initialAddresses,
   provinces,
+  coupons,
   messages,
 }: {
   locale: Locale;
   initialAddresses: Address[];
   provinces: Province[];
+  /** The customer's usable Stars coupons. */
+  coupons: Coupon[];
   messages: CheckoutMessages;
 }) {
   const t = createTranslator(locale, messages);
@@ -43,6 +47,7 @@ export function CheckoutView({
     (initialAddresses.find((a) => a.is_default) ?? initialAddresses[0])?.uuid ?? null,
   );
   const [choices, setChoices] = useState<Record<string, FulfillmentMethod>>({});
+  const [couponId, setCouponId] = useState<string | null>(null);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'empty' | 'failed'>('loading');
   const [notice, setNotice] = useState<string | null>(null);
@@ -57,13 +62,13 @@ export function CheckoutView({
   );
 
   const requote = useCallback(
-    async (addr: string | null, picks: Record<string, FulfillmentMethod>) => {
+    async (addr: string | null, picks: Record<string, FulfillmentMethod>, coupon: string | null) => {
       const mine = ++seq.current;
       setState((s) => (s === 'ready' ? s : 'loading'));
       try {
         const { data } = await bffFetch<{ data: Quote }>(locale, 'checkout/quote', {
           method: 'POST',
-          body: JSON.stringify({ address_id: addr, fulfillment: Object.entries(picks).map(([store, method]) => ({ store, method })) }),
+          body: JSON.stringify({ address_id: addr, fulfillment: Object.entries(picks).map(([store, method]) => ({ store, method })), coupon }),
         });
         if (mine !== seq.current) return; // a newer request is on its way
         setQuote(data);
@@ -78,15 +83,15 @@ export function CheckoutView({
     [locale, router],
   );
 
-  useEffect(() => void requote(addressId, choices), [requote, addressId, choices]);
+  useEffect(() => void requote(addressId, choices, couponId), [requote, addressId, choices, couponId]);
 
   // Re-price shortly before the quote expires so "Place order" never uses a stale one.
   useEffect(() => {
     if (!quote) return;
     const ms = new Date(quote.expires_at).getTime() - Date.now() - 30_000;
-    const id = window.setTimeout(() => void requote(addressId, choices), Math.max(ms, 5_000));
+    const id = window.setTimeout(() => void requote(addressId, choices, couponId), Math.max(ms, 5_000));
     return () => window.clearTimeout(id);
-  }, [quote, requote, addressId, choices]);
+  }, [quote, requote, addressId, choices, couponId]);
 
   function chooseAddress(uuid: string | null) {
     setNotice(null);
@@ -110,7 +115,7 @@ export function CheckoutView({
     } catch (e) {
       const code = isBffError(e) ? e.problem.code : undefined;
       setNotice(code && REQUOTE.has(code) ? t('checkout.changed') : errorText(code));
-      if (code && REQUOTE.has(code)) void requote(addressId, choices);
+      if (code && REQUOTE.has(code)) void requote(addressId, choices, couponId);
       setPlacing(false);
     }
   }
@@ -121,7 +126,7 @@ export function CheckoutView({
         title={t('error.title')}
         hint={t('error.generic')}
         action={
-          <button type="button" className={buttonClass('secondary')} onClick={() => void requote(addressId, choices)}>
+          <button type="button" className={buttonClass('secondary')} onClick={() => void requote(addressId, choices, couponId)}>
             {t('common.retry')}
           </button>
         }
@@ -211,6 +216,43 @@ export function CheckoutView({
           />
         ))}
 
+        {coupons.length > 0 || quote.coupon ? (
+          <fieldset className="grid gap-1 rounded-lg bg-surface p-4 shadow-card" data-testid="checkout-coupons">
+            <legend className="float-start mb-2 w-full text-md font-bold">{t('checkout.coupon')}</legend>
+            {[null, ...coupons].map((c) => (
+              <label key={c?.uuid ?? 'none'} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md p-2 hover:bg-primary-soft">
+                <input
+                  type="radio"
+                  name="coupon"
+                  className="mt-1 size-5 accent-primary-dark"
+                  checked={couponId === (c?.uuid ?? null)}
+                  onChange={() => {
+                    setNotice(null);
+                    setCouponId(c?.uuid ?? null);
+                  }}
+                />
+                {c ? (
+                  <span className="grid">
+                    <span className="font-medium">{t('checkout.couponOption', { name: c.name ?? c.code, amount: c.value.formatted })}</span>
+                    <bdi dir="ltr" className="justify-self-start text-sm text-text-muted-strong">
+                      {c.code}
+                    </bdi>
+                  </span>
+                ) : (
+                  <span>{t('checkout.noCoupon')}</span>
+                )}
+              </label>
+            ))}
+            {quote.coupon?.issue ? (
+              <p role="alert" className="text-sm text-danger">
+                {t(`checkout.issue.${quote.coupon.issue}`, {
+                  amount: coupons.find((c) => c.uuid === quote.coupon?.uuid)?.min_order.formatted ?? '',
+                })}
+              </p>
+            ) : null}
+          </fieldset>
+        ) : null}
+
         <label className="grid gap-1 rounded-lg bg-surface p-4 shadow-card">
           <span className="font-medium">{t('checkout.note')}</span>
           <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={2} className="rounded-md border border-border p-2" />
@@ -223,6 +265,15 @@ export function CheckoutView({
           label={t('checkout.deliveryFee')}
           value={quote.totals.delivery_fee.amount === 0 ? t('checkout.free') : quote.totals.delivery_fee.formatted}
         />
+        {quote.totals.stars_discount.amount > 0 ? (
+          <div className="flex items-center justify-between" data-testid="checkout-stars-discount">
+            <span>{t('checkout.starsDiscount')}</span>
+            <span className="font-medium">
+              <bdi dir="ltr">−</bdi>
+              {quote.totals.stars_discount.formatted}
+            </span>
+          </div>
+        ) : null}
         <div className="flex items-center justify-between border-t border-border pt-3 text-lg">
           <span className="font-bold">{t('checkout.total')}</span>
           <span data-testid="checkout-total" className="font-bold">
@@ -237,7 +288,7 @@ export function CheckoutView({
           <span className="text-sm">{t('checkout.cod')}</span>
           <span className="text-sm text-text-muted-strong">{t('checkout.codHint')}</span>
         </div>
-        {!quote.placeable && quote.issues.includes('CART_EMPTY') === false ? (
+        {!quote.placeable && !quote.issues.includes('CART_EMPTY') && quote.issues.some((i) => !COUPON_ISSUES.has(i)) ? (
           <Link href={`/${locale}/cart`} className="text-sm text-primary-dark underline">
             {t('checkout.fixInCart')}
           </Link>

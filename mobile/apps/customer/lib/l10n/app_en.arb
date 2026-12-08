@@ -15,6 +15,7 @@
   "nav_search": "Search",
   "nav_orders": "Orders",
   "nav_auctions": "Auctions",
+  "nav_stars": "Stars",
   "common_seeAll": "See all",
   "common_retry": "Try again",
   "common_loading": "Loading…",
@@ -261,6 +262,14 @@
   "error_IMAGE_TYPE_NOT_ALLOWED": "Use a JPEG, PNG or WebP photo.",
   "error_IMAGE_UNREADABLE": "That photo could not be read. Try another one.",
   "error_IMAGE_DIMENSIONS_INVALID": "That photo is too small or too large.",
+  "error_STARS_INSUFFICIENT": "You don't have enough Stars for this.",
+  "error_STARS_WALLET_FROZEN": "Your Stars are on hold. Please contact support.",
+  "error_REWARD_NOT_FOUND": "This reward is no longer available.",
+  "error_REWARD_OUT_OF_STOCK": "This reward has run out.",
+  "error_COUPON_NOT_FOUND": "This coupon can't be found.",
+  "error_COUPON_USED": "This coupon has already been used.",
+  "error_COUPON_EXPIRED": "This coupon has expired.",
+  "error_COUPON_MIN_ORDER": "Your order is below this coupon's minimum.",
   "checkout_title": "Checkout",
   "checkout_deliverTo": "Delivery address",
   "checkout_noAddress": "No address: I'll pick up",
@@ -345,6 +354,18 @@
   },
   "checkout_issue_CURRENCY_MISMATCH": "This order can't be priced right now.",
   "checkout_issue_CART_EMPTY": "Your cart is empty.",
+  "checkout_issue_COUPON_NOT_FOUND": "This coupon can't be found.",
+  "checkout_issue_COUPON_USED": "This coupon has already been used.",
+  "checkout_issue_COUPON_EXPIRED": "This coupon has expired.",
+  "checkout_issue_COUPON_CURRENCY": "This coupon can't be used for this order.",
+  "checkout_issue_COUPON_MIN_ORDER": "Add more items to use this coupon (minimum {amount}).",
+  "@checkout_issue_COUPON_MIN_ORDER": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "checkout_fixInCart": "Change your cart",
   "checkout_subtotal": "Items",
   "checkout_deliveryFee": "Delivery",
@@ -365,6 +386,20 @@
   "checkout_placing": "Placing your order…",
   "checkout_changed": "Prices or stock changed. Please check your order again.",
   "checkout_expired": "Your checkout timed out, so we refreshed it.",
+  "checkout_coupon": "Stars coupon",
+  "checkout_noCoupon": "No coupon",
+  "checkout_couponOption": "{name} · {amount} off",
+  "@checkout_couponOption": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkout_starsDiscount": "Stars coupon",
   "address_label": "Label (e.g. Home)",
   "address_recipientName": "Recipient name",
   "address_recipientPhone": "Recipient mobile number",
@@ -791,6 +826,120 @@
   },
   "auctions_sell_viewPublic": "View the public page",
   "auctions_sell_languageHint": "Write in the language you are using; buyers in other languages see it as written.",
+  "stars_title": "TolBazar Stars",
+  "stars_subtitle": "Earn Stars when your orders are completed and swap them for coupons. Stars are reward points, not product ratings.",
+  "stars_available": "Available Stars",
+  "stars_starsCount": "{n} Stars",
+  "@stars_starsCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "stars_pending": "{n} more on the way",
+  "@stars_pending": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "stars_pendingHint": "Stars from recent orders become usable after a few days.",
+  "stars_expiring": "{n} Stars expire on {date}",
+  "@stars_expiring": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stars_frozen": "Your Stars are on hold. Please contact support.",
+  "stars_earned": "Earned",
+  "stars_redeemed": "Used",
+  "stars_expired": "Expired",
+  "stars_rewards": "Rewards",
+  "stars_rewardsEmpty": "No rewards yet. Check back soon.",
+  "stars_worth": "{amount} off your order",
+  "@stars_worth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stars_minOrder": "On orders of {amount} or more",
+  "@stars_minOrder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stars_validDays": "Valid for {n} days after you redeem it",
+  "@stars_validDays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "stars_redeem": "Redeem",
+  "stars_redeeming": "Redeeming…",
+  "stars_needMore": "{n} more Stars needed",
+  "@stars_needMore": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "stars_outOfStock": "All gone",
+  "stars_redeemed_ok": "Done! Your coupon is ready. Choose it at checkout.",
+  "stars_coupons": "My coupons",
+  "stars_couponsEmpty": "No coupons yet. Redeem Stars for one.",
+  "stars_couponStatus_issued": "Ready to use",
+  "stars_couponStatus_used": "Used",
+  "stars_couponStatus_expired": "Expired",
+  "stars_useBy": "Use by {date}",
+  "@stars_useBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stars_usedOn": "Used on {date}",
+  "@stars_usedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stars_history": "History",
+  "stars_historyEmpty": "No Stars yet. You earn them when an order is completed.",
+  "stars_more": "Show more",
+  "stars_type_earn": "Earned from an order",
+  "stars_type_redeem": "Swapped for a coupon",
+  "stars_type_expire": "Expired",
+  "stars_type_admin_award": "Added by TolBazar",
+  "stars_type_admin_deduction": "Removed by TolBazar",
+  "stars_type_refund_reversal": "Order refunded",
+  "stars_type_promo_bonus": "Campaign bonus",
+  "stars_usableFrom": "Usable from {date}",
+  "@stars_usableFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stars_cancelled": "Cancelled",
+  "stars_code": "Coupon code",
   "search_results": "{count, plural, one{{countText} product} other{{countText} products}}",
   "@search_results": {
     "placeholders": {

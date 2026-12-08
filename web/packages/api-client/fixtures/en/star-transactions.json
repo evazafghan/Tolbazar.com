@@ -1,0 +1,72 @@
+{
+    "data": [
+        {
+            "uuid": "01a25587-720a-7189-aeca-6711ce59cd0a",
+            "type": "earn",
+            "stars": 25,
+            "status": "available",
+            "available_at": "2026-12-08T12:01:09Z",
+            "source": {
+                "type": "vendor_order",
+                "uuid": "01a25587-7170-75ca-ac55-9ce63ce7da18"
+            },
+            "note": null,
+            "created_at": "2026-12-08T12:01:09Z"
+        },
+        {
+            "uuid": "01a25587-7206-7231-8f82-d0d556767824",
+            "type": "earn",
+            "stars": 5,
+            "status": "available",
+            "available_at": "2026-12-08T12:01:09Z",
+            "source": {
+                "type": "vendor_order",
+                "uuid": "01a25587-7170-75ca-ac55-9ce63ce7da18"
+            },
+            "note": null,
+            "created_at": "2026-12-08T12:01:09Z"
+        },
+        {
+            "uuid": "01a25587-7105-7c45-bb80-84ac92a9f8ba",
+            "type": "redeem",
+            "stars": -50,
+            "status": "available",
+            "available_at": null,
+            "source": {
+                "type": "coupon",
+                "uuid": "01a25587-7104-72a3-9c46-6755ab917802"
+            },
+            "note": null,
+            "created_at": "2026-12-08T12:01:09Z"
+        },
+        {
+            "uuid": "01a25587-70f6-7d16-b40c-a230d8785da9",
+            "type": "redeem",
+            "stars": -50,
+            "status": "available",
+            "available_at": null,
+            "source": {
+                "type": "coupon",
+                "uuid": "01a25587-70f4-7893-ab24-89db3a1ee97c"
+            },
+            "note": null,
+            "created_at": "2026-12-08T12:01:09Z"
+        },
+        {
+            "uuid": "01a25587-70e3-7624-b933-5597996ec314",
+            "type": "admin_award",
+            "stars": 150,
+            "status": "available",
+            "available_at": "2026-12-08T12:01:09Z",
+            "source": {
+                "type": "star_adjustment",
+                "uuid": "01a25587-70d6-747e-b7e7-36cc81940fd3"
+            },
+            "note": "Goodwill for a late delivery",
+            "created_at": "2026-12-08T12:01:09Z"
+        }
+    ],
+    "meta": {
+        "next_cursor": null
+    }
+}

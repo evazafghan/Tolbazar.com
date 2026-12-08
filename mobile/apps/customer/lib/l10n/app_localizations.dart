@@ -190,6 +190,12 @@ abstract class AppLocalizations {
   /// **'Auctions'**
   String get nav_auctions;
 
+  /// No description provided for @nav_stars.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars'**
+  String get nav_stars;
+
   /// No description provided for @common_seeAll.
   ///
   /// In en, this message translates to:
@@ -1060,6 +1066,54 @@ abstract class AppLocalizations {
   /// **'That photo is too small or too large.'**
   String get error_IMAGE_DIMENSIONS_INVALID;
 
+  /// No description provided for @error_STARS_INSUFFICIENT.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have enough Stars for this.'**
+  String get error_STARS_INSUFFICIENT;
+
+  /// No description provided for @error_STARS_WALLET_FROZEN.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Stars are on hold. Please contact support.'**
+  String get error_STARS_WALLET_FROZEN;
+
+  /// No description provided for @error_REWARD_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This reward is no longer available.'**
+  String get error_REWARD_NOT_FOUND;
+
+  /// No description provided for @error_REWARD_OUT_OF_STOCK.
+  ///
+  /// In en, this message translates to:
+  /// **'This reward has run out.'**
+  String get error_REWARD_OUT_OF_STOCK;
+
+  /// No description provided for @error_COUPON_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon can\'t be found.'**
+  String get error_COUPON_NOT_FOUND;
+
+  /// No description provided for @error_COUPON_USED.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon has already been used.'**
+  String get error_COUPON_USED;
+
+  /// No description provided for @error_COUPON_EXPIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon has expired.'**
+  String get error_COUPON_EXPIRED;
+
+  /// No description provided for @error_COUPON_MIN_ORDER.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is below this coupon\'s minimum.'**
+  String get error_COUPON_MIN_ORDER;
+
   /// No description provided for @checkout_title.
   ///
   /// In en, this message translates to:
@@ -1234,6 +1288,36 @@ abstract class AppLocalizations {
   /// **'Your cart is empty.'**
   String get checkout_issue_CART_EMPTY;
 
+  /// No description provided for @checkout_issue_COUPON_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon can\'t be found.'**
+  String get checkout_issue_COUPON_NOT_FOUND;
+
+  /// No description provided for @checkout_issue_COUPON_USED.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon has already been used.'**
+  String get checkout_issue_COUPON_USED;
+
+  /// No description provided for @checkout_issue_COUPON_EXPIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon has expired.'**
+  String get checkout_issue_COUPON_EXPIRED;
+
+  /// No description provided for @checkout_issue_COUPON_CURRENCY.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon can\'t be used for this order.'**
+  String get checkout_issue_COUPON_CURRENCY;
+
+  /// No description provided for @checkout_issue_COUPON_MIN_ORDER.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more items to use this coupon (minimum {amount}).'**
+  String checkout_issue_COUPON_MIN_ORDER(String amount);
+
   /// No description provided for @checkout_fixInCart.
   ///
   /// In en, this message translates to:
@@ -1311,6 +1395,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your checkout timed out, so we refreshed it.'**
   String get checkout_expired;
+
+  /// No description provided for @checkout_coupon.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars coupon'**
+  String get checkout_coupon;
+
+  /// No description provided for @checkout_noCoupon.
+  ///
+  /// In en, this message translates to:
+  /// **'No coupon'**
+  String get checkout_noCoupon;
+
+  /// No description provided for @checkout_couponOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {amount} off'**
+  String checkout_couponOption(String name, String amount);
+
+  /// No description provided for @checkout_starsDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars coupon'**
+  String get checkout_starsDiscount;
 
   /// No description provided for @address_label.
   ///
@@ -2619,6 +2727,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write in the language you are using; buyers in other languages see it as written.'**
   String get auctions_sell_languageHint;
+
+  /// No description provided for @stars_title.
+  ///
+  /// In en, this message translates to:
+  /// **'TolBazar Stars'**
+  String get stars_title;
+
+  /// No description provided for @stars_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earn Stars when your orders are completed and swap them for coupons. Stars are reward points, not product ratings.'**
+  String get stars_subtitle;
+
+  /// No description provided for @stars_available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available Stars'**
+  String get stars_available;
+
+  /// No description provided for @stars_starsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} Stars'**
+  String stars_starsCount(String n);
+
+  /// No description provided for @stars_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} more on the way'**
+  String stars_pending(String n);
+
+  /// No description provided for @stars_pendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars from recent orders become usable after a few days.'**
+  String get stars_pendingHint;
+
+  /// No description provided for @stars_expiring.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} Stars expire on {date}'**
+  String stars_expiring(String n, String date);
+
+  /// No description provided for @stars_frozen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Stars are on hold. Please contact support.'**
+  String get stars_frozen;
+
+  /// No description provided for @stars_earned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned'**
+  String get stars_earned;
+
+  /// No description provided for @stars_redeemed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get stars_redeemed;
+
+  /// No description provided for @stars_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get stars_expired;
+
+  /// No description provided for @stars_rewards.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewards'**
+  String get stars_rewards;
+
+  /// No description provided for @stars_rewardsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No rewards yet. Check back soon.'**
+  String get stars_rewardsEmpty;
+
+  /// No description provided for @stars_worth.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} off your order'**
+  String stars_worth(String amount);
+
+  /// No description provided for @stars_minOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'On orders of {amount} or more'**
+  String stars_minOrder(String amount);
+
+  /// No description provided for @stars_validDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid for {n} days after you redeem it'**
+  String stars_validDays(String n);
+
+  /// No description provided for @stars_redeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem'**
+  String get stars_redeem;
+
+  /// No description provided for @stars_redeeming.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeeming…'**
+  String get stars_redeeming;
+
+  /// No description provided for @stars_needMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} more Stars needed'**
+  String stars_needMore(String n);
+
+  /// No description provided for @stars_outOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'All gone'**
+  String get stars_outOfStock;
+
+  /// No description provided for @stars_redeemed_ok.
+  ///
+  /// In en, this message translates to:
+  /// **'Done! Your coupon is ready. Choose it at checkout.'**
+  String get stars_redeemed_ok;
+
+  /// No description provided for @stars_coupons.
+  ///
+  /// In en, this message translates to:
+  /// **'My coupons'**
+  String get stars_coupons;
+
+  /// No description provided for @stars_couponsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No coupons yet. Redeem Stars for one.'**
+  String get stars_couponsEmpty;
+
+  /// No description provided for @stars_couponStatus_issued.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to use'**
+  String get stars_couponStatus_issued;
+
+  /// No description provided for @stars_couponStatus_used.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get stars_couponStatus_used;
+
+  /// No description provided for @stars_couponStatus_expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get stars_couponStatus_expired;
+
+  /// No description provided for @stars_useBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Use by {date}'**
+  String stars_useBy(String date);
+
+  /// No description provided for @stars_usedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Used on {date}'**
+  String stars_usedOn(String date);
+
+  /// No description provided for @stars_history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get stars_history;
+
+  /// No description provided for @stars_historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No Stars yet. You earn them when an order is completed.'**
+  String get stars_historyEmpty;
+
+  /// No description provided for @stars_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get stars_more;
+
+  /// No description provided for @stars_type_earn.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned from an order'**
+  String get stars_type_earn;
+
+  /// No description provided for @stars_type_redeem.
+  ///
+  /// In en, this message translates to:
+  /// **'Swapped for a coupon'**
+  String get stars_type_redeem;
+
+  /// No description provided for @stars_type_expire.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get stars_type_expire;
+
+  /// No description provided for @stars_type_admin_award.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by TolBazar'**
+  String get stars_type_admin_award;
+
+  /// No description provided for @stars_type_admin_deduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed by TolBazar'**
+  String get stars_type_admin_deduction;
+
+  /// No description provided for @stars_type_refund_reversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Order refunded'**
+  String get stars_type_refund_reversal;
+
+  /// No description provided for @stars_type_promo_bonus.
+  ///
+  /// In en, this message translates to:
+  /// **'Campaign bonus'**
+  String get stars_type_promo_bonus;
+
+  /// No description provided for @stars_usableFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Usable from {date}'**
+  String stars_usableFrom(String date);
+
+  /// No description provided for @stars_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get stars_cancelled;
+
+  /// No description provided for @stars_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon code'**
+  String get stars_code;
 
   /// No description provided for @search_results.
   ///
