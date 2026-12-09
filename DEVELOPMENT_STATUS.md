@@ -1,7 +1,8 @@
 # TolBazar — Development Status
 
-**Last updated:** 2026-12-08
-**Current phase:** Phase 12, Ratings & verticals: **IN PROGRESS** (started 2026-12-08; ratings and verticals built and tested; awaiting owner review; §P12). Design: `RATING_SYSTEM.md`.
+**Last updated:** 2026-12-09
+**Current phase:** Phase 13, Admin dashboard & analytics: **IN PROGRESS** (started 2026-12-09; §P13). Design: `ADMIN_DASHBOARD.md`.
+**Phase 12:** Ratings & verticals: **APPROVED** 2026-12-09 (§P12); classifieds, enquiry-only policy and native-speaker review stay open
 **Phase 11:** Stars & rewards: **APPROVED** 2026-12-08 (§P11; PR #5); reward economics and native-speaker review stay open
 **Phase 10:** C2C auctions (cash only): **APPROVED** 2026-12-08 (§P10); auction commission rate and native-speaker review stay open
 **Phase 9:** Payments & finance (cash only): **APPROVED** 2026-12-07 (§P9; PR #4 merged); pilot commission rates and the refund threshold stay open
@@ -33,6 +34,17 @@
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
 
+## P13. Phase 13 progress report: Admin dashboard & analytics
+
+**Status: started 2026-12-09** after the owner approved Phase 12 ("Continue"). Design: `ADMIN_DASHBOARD.md` (admin
+web app over the admin API built in earlier phases; new users, orders, audit log, dashboard and reports endpoints).
+
+| Part | Status |
+|---|---|
+| Design `ADMIN_DASHBOARD.md` | ✅ written |
+| Admin backend: `/admin/me`, dashboard, sales and finance reports, users, orders, audit log; new permissions | ⏳ |
+| Admin web app `web/apps/admin` | ⏳ |
+
 ## P12. Phase 12 progress report: Ratings & verticals
 
 **Status: started 2026-12-08** after the owner approved Phase 11. Design: `RATING_SYSTEM.md` (feedback ratings of
@@ -54,6 +66,8 @@ vehicles and handicrafts verticals). Ratings are **not** Stars: separate module,
 2. **Enquiry-only policy**: real estate and vehicle products cannot be bought through the cart and TolBazar takes no commission on enquiries (config `tolbazar.verticals.enquiry_only`). Confirm, or choose a listing fee.
 3. **Native-speaker review** of the Pashto and Dari ratings and verticals text.
 4. Moderation screens for ratings come with the admin panel; the admin API exists.
+
+**Approved 2026-12-09** (owner: "Continue"), with items 1–3 left open.
 
 ## P11. Phase 11 progress report: Stars & rewards
 

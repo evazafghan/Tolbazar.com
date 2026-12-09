@@ -61,5 +61,6 @@
 | 10 | AUCTION_ENGINE |
 | 11 | STARS_ENGINE |
 | 12 | RATING_SYSTEM |
+| 13 | ADMIN_DASHBOARD |
 
 These engine documents are written when their phase starts, expanding the corresponding sections of `SYSTEM_ARCHITECTURE.md` §9.
