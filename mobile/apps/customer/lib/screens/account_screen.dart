@@ -6,6 +6,7 @@ import '../widgets/scope.dart';
 import 'auctions_screen.dart';
 import 'my_auctions_screen.dart';
 import 'orders_screen.dart';
+import 'ratings_screen.dart';
 import 'signin_screen.dart';
 import 'stars_screen.dart';
 
@@ -52,6 +53,15 @@ class AccountScreen extends StatelessWidget {
               subtitle: Text(l.stars_subtitle),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => StarsScreen.open(context),
+            ),
+            ListTile(
+              key: const Key('account-ratings'),
+              contentPadding: EdgeInsetsDirectional.zero,
+              leading: const Icon(Icons.star_outline),
+              title: Text(l.nav_ratings),
+              subtitle: Text(l.ratings_subtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => RatingsScreen.open(context),
             ),
             const SizedBox(height: TbSpace.s2),
             OutlinedButton(

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tolbazar_customer/api/models.dart';
+import 'package:tolbazar_customer/api/rating_models.dart';
 
 import 'support/fake_backend.dart';
 
@@ -57,6 +58,28 @@ void main() {
       OtpRequested.fromJson(fixture('en', 'otp-requested')['data'] as Json)
           .resendAfter,
       60,
+    );
+  });
+
+  test('rating fixtures parse (feedback, not Stars)', () {
+    final open = [
+      for (final o in fixture('en', 'rating-opportunities')['data'] as List)
+        RatingOpportunity.fromJson(o as Json),
+    ];
+    expect(open.map((o) => o.subject), ['store', 'driver']);
+    expect(open.last.driverName, 'Wahid');
+    final mine = MyRatingPage.fromJson(fixture('en', 'my-ratings'));
+    expect(mine.data.first.topicSubject, 'driver');
+    expect(mine.data.last.reply, isNotNull);
+    expect(mine.data.last.scores['quality'], 5);
+    final page = StoreRatingPage.fromJson(fixture('en', 'store-ratings'));
+    expect(page.summary.average, 4);
+    expect(page.summary.distribution[4], 1);
+    expect(page.summary.categories, hasLength(4));
+    expect(page.data.single.raterName, 'Ahmad K.');
+    expect(
+      MyRating.fromJson(fixture('en', 'rating')['data'] as Json).canEdit,
+      isTrue,
     );
   });
 

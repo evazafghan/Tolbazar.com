@@ -329,6 +329,36 @@ class AppLocalizationsPs extends AppLocalizations {
       'ستاسو فرمایش د دې کوپون له لږترلږه اندازې کم دی.';
 
   @override
+  String get error_RATING_NOT_ELIGIBLE =>
+      'تاسو دا یوازې د فرمایش له بشپړېدو وروسته (یا د رسوونکي لپاره د سپارلو وروسته) درجه بندي کولی شئ.';
+
+  @override
+  String get error_RATING_WINDOW_CLOSED =>
+      'د دې فرمایش د درجه بندۍ وخت تېر شوی.';
+
+  @override
+  String get error_RATING_EXISTS =>
+      'تاسو دا مخکې درجه بندي کړی. کولی شئ خپله درجه بندي بدله کړئ.';
+
+  @override
+  String get error_RATING_NOT_EDITABLE => 'دا درجه بندي نور نه بدلېږي.';
+
+  @override
+  String get error_RATING_OWN_STORE =>
+      'تاسو هغه پلورنځی نشئ درجه بندي کولی چې پکې کار کوئ.';
+
+  @override
+  String get error_RATING_COMMENT_CONTACT =>
+      'مهرباني وکړئ د تلیفون شمېرې، لینکونه او برېښنالیکونه لرې کړئ.';
+
+  @override
+  String get error_RATING_CATEGORY_UNKNOWN =>
+      'د درجه بندۍ یوه موضوع سمه نه ده.';
+
+  @override
+  String get error_RATING_REPORTED => 'تاسو دا درجه بندي مخکې راپور کړې.';
+
+  @override
   String get driver_appName => 'ټول بازار چلوونکی';
 
   @override

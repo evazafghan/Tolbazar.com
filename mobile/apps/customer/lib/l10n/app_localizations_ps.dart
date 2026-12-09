@@ -58,6 +58,9 @@ class AppLocalizationsPs extends AppLocalizations {
   String get nav_stars => 'ستوري';
 
   @override
+  String get nav_ratings => 'درجه بندۍ';
+
+  @override
   String get common_seeAll => 'ټول وګورئ';
 
   @override
@@ -572,6 +575,36 @@ class AppLocalizationsPs extends AppLocalizations {
   @override
   String get error_COUPON_MIN_ORDER =>
       'ستاسو فرمایش د دې کوپون له لږترلږه اندازې کم دی.';
+
+  @override
+  String get error_RATING_NOT_ELIGIBLE =>
+      'تاسو دا یوازې د فرمایش له بشپړېدو وروسته (یا د رسوونکي لپاره د سپارلو وروسته) درجه بندي کولی شئ.';
+
+  @override
+  String get error_RATING_WINDOW_CLOSED =>
+      'د دې فرمایش د درجه بندۍ وخت تېر شوی.';
+
+  @override
+  String get error_RATING_EXISTS =>
+      'تاسو دا مخکې درجه بندي کړی. کولی شئ خپله درجه بندي بدله کړئ.';
+
+  @override
+  String get error_RATING_NOT_EDITABLE => 'دا درجه بندي نور نه بدلېږي.';
+
+  @override
+  String get error_RATING_OWN_STORE =>
+      'تاسو هغه پلورنځی نشئ درجه بندي کولی چې پکې کار کوئ.';
+
+  @override
+  String get error_RATING_COMMENT_CONTACT =>
+      'مهرباني وکړئ د تلیفون شمېرې، لینکونه او برېښنالیکونه لرې کړئ.';
+
+  @override
+  String get error_RATING_CATEGORY_UNKNOWN =>
+      'د درجه بندۍ یوه موضوع سمه نه ده.';
+
+  @override
+  String get error_RATING_REPORTED => 'تاسو دا درجه بندي مخکې راپور کړې.';
 
   @override
   String get checkout_title => 'د پیرود بشپړول';
@@ -1633,6 +1666,183 @@ class AppLocalizationsPs extends AppLocalizations {
 
   @override
   String get stars_code => 'د کوپون کوډ';
+
+  @override
+  String get ratings_title => 'ستاسو درجه بندۍ';
+
+  @override
+  String get ratings_subtitle =>
+      'نورو ته ووایاست چې پلورنځي او رسوونکي څنګه کار وکړ. درجه بندي نظر دی، ستوري نه دي.';
+
+  @override
+  String get ratings_toRate => 'ستاسو درجه بندۍ ته انتظار';
+
+  @override
+  String get ratings_toRateEmpty =>
+      'اوس د درجه بندۍ لپاره څه نشته. پلورنځی هغه وخت درجه بندي کولی شئ چې فرمایش مو بشپړ شي، او رسوونکی وروسته له دې چې وسپارل شي.';
+
+  @override
+  String get ratings_yours => 'هغه درجه بندۍ چې تاسو ورکړې';
+
+  @override
+  String get ratings_yoursEmpty => 'تاسو تر اوسه هیڅ درجه بندي نه ده کړې.';
+
+  @override
+  String ratings_rateStore(String store) {
+    return '$store درجه بندي کړئ';
+  }
+
+  @override
+  String ratings_rateDriver(String name) {
+    return 'خپل رسوونکی $name درجه بندي کړئ';
+  }
+
+  @override
+  String get ratings_rateDriverNoName => 'خپل رسوونکی درجه بندي کړئ';
+
+  @override
+  String ratings_order(String number) {
+    return 'فرمایش $number';
+  }
+
+  @override
+  String ratings_rateBy(String date) {
+    return 'تر $date پورې درجه بندي کړئ';
+  }
+
+  @override
+  String get ratings_overall => 'ستاسو درجه';
+
+  @override
+  String ratings_outOf(String n) {
+    return 'له ۵ څخه $n';
+  }
+
+  @override
+  String get ratings_choose => 'له ۱ تر ۵ یو وټاکئ';
+
+  @override
+  String get ratings_details => 'نور جزئیات (اختیاري)';
+
+  @override
+  String get ratings_topic_quality => 'کیفیت';
+
+  @override
+  String get ratings_topic_communication => 'اړیکه';
+
+  @override
+  String get ratings_topic_packaging => 'بسته بندي';
+
+  @override
+  String get ratings_topic_preparation => 'د چمتو کولو وخت';
+
+  @override
+  String get ratings_topic_speed => 'چټکتیا';
+
+  @override
+  String get ratings_topic_behavior => 'چلند';
+
+  @override
+  String get ratings_topic_handling => 'د توکو ساتنه';
+
+  @override
+  String get ratings_comment => 'نظر (اختیاري)';
+
+  @override
+  String get ratings_commentHint => 'د تلیفون شمېرې یا لینکونه مه لیکئ.';
+
+  @override
+  String get ratings_submit => 'درجه بندي ولېږئ';
+
+  @override
+  String get ratings_saving => 'لېږل کېږي…';
+
+  @override
+  String get ratings_saved => 'د درجه بندۍ مننه.';
+
+  @override
+  String get ratings_edit => 'بدلول';
+
+  @override
+  String get ratings_save => 'بدلونونه خوندي کړئ';
+
+  @override
+  String get ratings_cancel => 'لغوه';
+
+  @override
+  String ratings_editableUntil(String date) {
+    return 'تر $date پورې یې بدلولی شئ.';
+  }
+
+  @override
+  String get ratings_status_published => 'خپره شوې';
+
+  @override
+  String get ratings_status_pending_moderation => 'ټول بازار یې ګوري';
+
+  @override
+  String get ratings_status_hidden => 'ټول بازار پټه کړې';
+
+  @override
+  String get ratings_status_removed => 'ټول بازار لرې کړې';
+
+  @override
+  String get ratings_storeReply => 'د پلورنځي ځواب';
+
+  @override
+  String get ratings_subjectStore => 'پلورنځی';
+
+  @override
+  String get ratings_subjectDriver => 'رسوونکی';
+
+  @override
+  String ratings_summary(String average) {
+    return 'له ۵ څخه $average';
+  }
+
+  @override
+  String ratings_count(String n) {
+    return '$n درجه بندۍ';
+  }
+
+  @override
+  String get ratings_none => 'تر اوسه درجه بندي نشته.';
+
+  @override
+  String get ratings_section => 'د پېرودونکو درجه بندۍ';
+
+  @override
+  String get ratings_customer => 'پېرودونکی';
+
+  @override
+  String get ratings_edited => 'بدل شوی';
+
+  @override
+  String get ratings_more => 'نور وښایاست';
+
+  @override
+  String get ratings_report => 'راپور';
+
+  @override
+  String get ratings_reportTitle => 'ولې دا درجه بندي راپوروئ؟';
+
+  @override
+  String get ratings_reported => 'مننه. ټول بازار به یې وګوري.';
+
+  @override
+  String get ratings_reason_spam => 'سپام یا اعلان';
+
+  @override
+  String get ratings_reason_abusive => 'بې ادبه یا ناوړه';
+
+  @override
+  String get ratings_reason_personal_info => 'شخصي معلومات لري';
+
+  @override
+  String get ratings_reason_fake => 'ریښتینی پېرودونکی نه دی';
+
+  @override
+  String get ratings_reason_other => 'بل څه';
 
   @override
   String search_results(int count, String countText) {

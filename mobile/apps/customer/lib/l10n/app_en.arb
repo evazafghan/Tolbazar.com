@@ -16,6 +16,7 @@
   "nav_orders": "Orders",
   "nav_auctions": "Auctions",
   "nav_stars": "Stars",
+  "nav_ratings": "Ratings",
   "common_seeAll": "See all",
   "common_retry": "Try again",
   "common_loading": "Loading…",
@@ -270,6 +271,14 @@
   "error_COUPON_USED": "This coupon has already been used.",
   "error_COUPON_EXPIRED": "This coupon has expired.",
   "error_COUPON_MIN_ORDER": "Your order is below this coupon's minimum.",
+  "error_RATING_NOT_ELIGIBLE": "You can rate this only after the order is completed (or delivered, for the courier).",
+  "error_RATING_WINDOW_CLOSED": "The time to rate this order has passed.",
+  "error_RATING_EXISTS": "You have already rated this. You can change your rating instead.",
+  "error_RATING_NOT_EDITABLE": "This rating can no longer be changed.",
+  "error_RATING_OWN_STORE": "You cannot rate a store you work for.",
+  "error_RATING_COMMENT_CONTACT": "Please remove phone numbers, links and e-mail addresses.",
+  "error_RATING_CATEGORY_UNKNOWN": "One of the rating topics is not valid.",
+  "error_RATING_REPORTED": "You have already reported this rating.",
   "checkout_title": "Checkout",
   "checkout_deliverTo": "Delivery address",
   "checkout_noAddress": "No address: I'll pick up",
@@ -940,6 +949,115 @@
   },
   "stars_cancelled": "Cancelled",
   "stars_code": "Coupon code",
+  "ratings_title": "Your ratings",
+  "ratings_subtitle": "Tell others how the store and the courier did. Ratings are feedback, not Stars.",
+  "ratings_toRate": "Waiting for your rating",
+  "ratings_toRateEmpty": "Nothing to rate right now. You can rate a store when your order is completed, and the courier once it is delivered.",
+  "ratings_yours": "Ratings you gave",
+  "ratings_yoursEmpty": "You have not rated anything yet.",
+  "ratings_rateStore": "Rate {store}",
+  "@ratings_rateStore": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "ratings_rateDriver": "Rate your courier {name}",
+  "@ratings_rateDriver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ratings_rateDriverNoName": "Rate your courier",
+  "ratings_order": "Order {number}",
+  "@ratings_order": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "ratings_rateBy": "Rate by {date}",
+  "@ratings_rateBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ratings_overall": "Your rating",
+  "ratings_outOf": "{n} out of 5",
+  "@ratings_outOf": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "ratings_choose": "Choose 1 to 5",
+  "ratings_details": "More detail (optional)",
+  "ratings_topic_quality": "Quality",
+  "ratings_topic_communication": "Communication",
+  "ratings_topic_packaging": "Packaging",
+  "ratings_topic_preparation": "Preparation time",
+  "ratings_topic_speed": "Speed",
+  "ratings_topic_behavior": "Behaviour",
+  "ratings_topic_handling": "Care of the goods",
+  "ratings_comment": "Comment (optional)",
+  "ratings_commentHint": "Do not include phone numbers or links.",
+  "ratings_submit": "Send rating",
+  "ratings_saving": "Sending…",
+  "ratings_saved": "Thank you for your rating.",
+  "ratings_edit": "Change",
+  "ratings_save": "Save changes",
+  "ratings_cancel": "Cancel",
+  "ratings_editableUntil": "You can change it until {date}.",
+  "@ratings_editableUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ratings_status_published": "Published",
+  "ratings_status_pending_moderation": "Being checked by TolBazar",
+  "ratings_status_hidden": "Hidden by TolBazar",
+  "ratings_status_removed": "Removed by TolBazar",
+  "ratings_storeReply": "Reply from the store",
+  "ratings_subjectStore": "Store",
+  "ratings_subjectDriver": "Courier",
+  "ratings_summary": "{average} out of 5",
+  "@ratings_summary": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      }
+    }
+  },
+  "ratings_count": "{n} ratings",
+  "@ratings_count": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "ratings_none": "No ratings yet.",
+  "ratings_section": "Customer ratings",
+  "ratings_customer": "Customer",
+  "ratings_edited": "edited",
+  "ratings_more": "Show more",
+  "ratings_report": "Report",
+  "ratings_reportTitle": "Why are you reporting this rating?",
+  "ratings_reported": "Thank you. TolBazar will check it.",
+  "ratings_reason_spam": "Spam or advertising",
+  "ratings_reason_abusive": "Rude or abusive",
+  "ratings_reason_personal_info": "Shares personal details",
+  "ratings_reason_fake": "Not a real customer",
+  "ratings_reason_other": "Something else",
   "search_results": "{count, plural, one{{countText} product} other{{countText} products}}",
   "@search_results": {
     "placeholders": {

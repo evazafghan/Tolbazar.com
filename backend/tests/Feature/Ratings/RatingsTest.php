@@ -379,3 +379,32 @@ it('keeps Ratings and Stars independent (rule 6)', function () {
     expect($scan('Ratings', '/Modules\\\\Stars\\\\|star_(?:transactions|lots|rules|reward|wallet)|customer_star_wallets|coupons/'))->toBe([])
         ->and($scan('Stars', '/Modules\\\\Ratings\\\\|rating_(?:categories|scores|responses|reports|moderation)|table\(\'ratings\'\)|FROM ratings/'))->toBe([]);
 });
+
+it('records the customer rating responses for the web and app contracts', function () {
+    [$shop, $t, $vo, , $driver] = ratingDeliveredOrder();
+    $customer = DB::table('vendor_orders as v')->join('orders as o', 'o.id', '=', 'v.order_id')->where('v.uuid', $vo['uuid'])->value('o.user_id');
+    DB::table('users')->where('id', $customer)->update(['name' => 'Ahmad Karimi']);
+    $en = ['Accept-Language' => 'en'];
+    ratingCompleteDue();
+
+    $opps = $this->getJson('/api/v1/me/rating-opportunities', bearer($t) + $en)->assertOk();
+    expect(array_column($opps->json('data'), 'subject'))->toBe(['store', 'driver']);
+    $rating = $this->postJson('/api/v1/ratings', ['vendor_order' => $vo['uuid'], 'subject' => 'store', 'overall' => 4,
+        'scores' => ['quality' => 5, 'communication' => 4, 'packaging' => 4, 'preparation' => 3],
+        'comment' => 'Genuine product, but it took a while to prepare.'], bearer($t) + $en)->assertCreated();
+    $problem = $this->postJson('/api/v1/ratings', ['vendor_order' => $vo['uuid'], 'subject' => 'store', 'overall' => 4], bearer($t) + $en)
+        ->assertStatus(409);
+    $this->postJson("/api/v1/vendor/businesses/{$shop['business']->uuid}/ratings/{$rating->json('data.uuid')}/response",
+        ['body' => 'Thank you! We are adding staff for busy hours.'], bearer($shop['token']))->assertCreated();
+    $this->postJson('/api/v1/ratings', ['vendor_order' => $vo['uuid'], 'subject' => 'driver', 'overall' => 5,
+        'scores' => ['speed' => 5, 'behavior' => 5]], bearer($t) + $en)->assertCreated();
+    $mine = $this->getJson('/api/v1/me/ratings', bearer($t) + $en)->assertOk();
+    $public = $this->getJson("/api/v1/stores/{$shop['store']->slug}/ratings", $en)->assertOk();
+    expect($public->json('data.0.rater.name'))->toBe('Ahmad K.')->and($mine->json('data'))->toHaveCount(2);
+
+    recordFixture('rating-opportunities', $opps);
+    recordFixture('rating', $rating);
+    recordFixture('my-ratings', $mine);
+    recordFixture('store-ratings', $public);
+    recordFixture('rating-problem', $problem);
+});

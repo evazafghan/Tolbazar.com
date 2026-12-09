@@ -83,6 +83,24 @@ describe('recorded API responses match the client contracts', () => {
     expect(s.problem.parse(load('en/stars-problem')).code).toBe('STARS_INSUFFICIENT');
   });
 
+  it('records ratings: opportunities, a store rating with its reply, the public summary adding up', () => {
+    const opps = z.array(s.ratingOpportunity).parse((load('en/rating-opportunities') as { data: unknown }).data);
+    expect(opps.map((o) => o.subject)).toEqual(['store', 'driver']);
+    expect(opps[1]?.driver?.name).toBe('Wahid');
+    const r = s.myRating.parse((load('en/rating') as { data: unknown }).data);
+    expect(r.status).toBe('published');
+    expect(r.can_edit).toBe(true);
+    const mine = s.myRatingPage.parse(load('en/my-ratings'));
+    expect(mine.data.map((m) => m.subject.type).sort()).toEqual(['driver', 'store']);
+    const page = s.storeRatingPage.parse(load('en/store-ratings'));
+    const d = page.meta.summary.distribution;
+    expect(d['1'] + d['2'] + d['3'] + d['4'] + d['5']).toBe(page.meta.summary.count);
+    expect(page.data[0]?.rater.name).toBe('Ahmad K.');
+    expect(page.data[0]?.response?.body).toBeTruthy();
+    expect(JSON.stringify(page)).not.toMatch(/\+93|phone/);
+    expect(s.problem.parse(load('en/rating-problem')).code).toBe('RATING_EXISTS');
+  });
+
   it('records a two-store checkout: vendor delivery with a fee and free pickup, totals adding up', () => {
     const q = s.quote.parse((load('en/quote') as { data: unknown }).data);
     expect(q.placeable).toBe(true);

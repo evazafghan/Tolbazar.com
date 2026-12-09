@@ -38,6 +38,9 @@ export default async function AccountPage({ params }: { params: Promise<{ locale
       <Link href={href.stars(locale)} className={buttonClass('secondary', 'md', 'justify-self-start')} data-testid="account-stars">
         {t('stars.title')}
       </Link>
+      <Link href={href.ratings(locale)} className={buttonClass('secondary', 'md', 'justify-self-start')} data-testid="account-ratings">
+        {t('nav.ratings')}
+      </Link>
       <Link href={href.myAuctions(locale)} className={buttonClass('secondary', 'md', 'justify-self-start')}>
         {t('auctions.my.title')}
       </Link>

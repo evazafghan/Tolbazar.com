@@ -594,6 +594,51 @@ export type Session = z.infer<typeof session>;
 export type Problem = z.infer<typeof problem>;
 export type Province = z.infer<typeof province>;
 export type Address = z.infer<typeof address>;
+// Ratings: 1–5 feedback on stores and drivers (RATING_SYSTEM.md). Not Stars.
+export const ratingSubject = z.enum(['store', 'driver']);
+const score = z.number().int().min(1).max(5);
+export const ratingOpportunity = z.strictObject({
+  subject: ratingSubject,
+  vendor_order: z.strictObject({ uuid, number: z.string() }),
+  store: z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() }).nullable(),
+  driver: z.strictObject({ name: z.string().nullable() }).nullable(),
+  rate_by: isoDate,
+});
+/** A published rating as everyone sees it (the rater as "First L."). */
+export const publicRating = z.strictObject({
+  uuid,
+  overall: score,
+  scores: z.record(z.string(), score),
+  comment: z.string().nullable(),
+  rater: z.strictObject({ name: z.string().nullable() }),
+  edited: z.boolean(),
+  created_at: isoDate,
+  response: z.strictObject({ body: z.string(), created_at: isoDate }).nullable(),
+});
+export const ratingStatus = z.enum(['published', 'pending_moderation', 'hidden', 'removed']);
+/** The customer's own rating. */
+export const myRating = publicRating.extend({
+  subject: z.strictObject({
+    type: z.enum(['store', 'driver', 'vendor_driver']),
+    store: z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() }).nullable(),
+  }),
+  context: z.strictObject({ type: z.enum(['vendor_order', 'delivery_job']), uuid }),
+  status: ratingStatus,
+  editable_until: isoDate,
+  can_edit: z.boolean(),
+});
+export const myRatingPage = z.strictObject({ data: z.array(myRating), meta: z.strictObject({ next_cursor: uuid.nullable() }) });
+export const ratingSummary = z.strictObject({
+  average: z.number().nullable(),
+  count: z.number().int(),
+  distribution: z.strictObject({ '5': z.number().int(), '4': z.number().int(), '3': z.number().int(), '2': z.number().int(), '1': z.number().int() }),
+  categories: z.array(z.strictObject({ code: z.string(), name: z.string().nullable(), average: z.number(), count: z.number().int() })),
+});
+export const storeRatingPage = z.strictObject({
+  data: z.array(publicRating),
+  meta: z.strictObject({ next_cursor: uuid.nullable(), summary: ratingSummary }),
+});
+
 export type FulfillmentMethod = z.infer<typeof fulfillmentMethod>;
 export type Quote = z.infer<typeof quote>;
 export type QuoteGroup = Quote['groups'][number];
@@ -624,3 +669,10 @@ export type StarReward = z.infer<typeof starReward>;
 export type Coupon = z.infer<typeof coupon>;
 export type StarRedemption = z.infer<typeof starRedemption>;
 export type CouponIssue = z.infer<typeof couponIssue>;
+export type RatingSubject = z.infer<typeof ratingSubject>;
+export type RatingOpportunity = z.infer<typeof ratingOpportunity>;
+export type PublicRating = z.infer<typeof publicRating>;
+export type MyRating = z.infer<typeof myRating>;
+export type MyRatingPage = z.infer<typeof myRatingPage>;
+export type RatingSummary = z.infer<typeof ratingSummary>;
+export type StoreRatingPage = z.infer<typeof storeRatingPage>;

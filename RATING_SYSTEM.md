@@ -142,6 +142,12 @@ window, other people's orders; duplicates; edit window; contact details refused;
 link; reports auto-hold; moderation log append-only; aggregates and Bayesian score; replies scoped to the business
 (cross-business 404); public view never shows held, hidden or removed ratings or rater phones.
 
+Screens (as built): website `web/apps/customer/e2e/ratings.spec.ts` (empty states, account link, store section,
+sign-in redirect) and the BFF validator unit test; app `mobile/apps/customer/test/ratings_test.dart` (rate with
+topics and comment, refused comment, edit pre-filled, store summary and report, Pashto at 320 px). Rating itself in
+the browser needs a store order completed 72 h after hand-over, so the full flow is covered by the API tests and the
+app widget tests against recorded responses.
+
 ---
 
 # Part B. Verticals: real estate, vehicles, handicrafts

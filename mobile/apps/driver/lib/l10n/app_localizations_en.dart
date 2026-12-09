@@ -337,6 +337,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your order is below this coupon\'s minimum.';
 
   @override
+  String get error_RATING_NOT_ELIGIBLE =>
+      'You can rate this only after the order is completed (or delivered, for the courier).';
+
+  @override
+  String get error_RATING_WINDOW_CLOSED =>
+      'The time to rate this order has passed.';
+
+  @override
+  String get error_RATING_EXISTS =>
+      'You have already rated this. You can change your rating instead.';
+
+  @override
+  String get error_RATING_NOT_EDITABLE =>
+      'This rating can no longer be changed.';
+
+  @override
+  String get error_RATING_OWN_STORE => 'You cannot rate a store you work for.';
+
+  @override
+  String get error_RATING_COMMENT_CONTACT =>
+      'Please remove phone numbers, links and e-mail addresses.';
+
+  @override
+  String get error_RATING_CATEGORY_UNKNOWN =>
+      'One of the rating topics is not valid.';
+
+  @override
+  String get error_RATING_REPORTED => 'You have already reported this rating.';
+
+  @override
   String get driver_appName => 'TolBazar Driver';
 
   @override

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import 'auction_models.dart';
+import 'rating_models.dart';
 import 'stars_models.dart';
 import 'models.dart';
 
@@ -413,6 +414,73 @@ class ApiClient {
             as List)
       Coupon.fromJson(c as Json),
   ];
+
+  // Ratings (feedback, not Stars; signed in except a store's public ratings)
+
+  Future<List<RatingOpportunity>> ratingOpportunities() async => [
+    for (final o
+        in (await _data('GET', '/me/rating-opportunities'))['data'] as List)
+      RatingOpportunity.fromJson(o as Json),
+  ];
+
+  Future<MyRatingPage> myRatings({String? cursor}) async =>
+      MyRatingPage.fromJson(
+        await _data('GET', '/me/ratings', query: {'cursor': cursor}),
+      );
+
+  /// Rates [subject] (store or driver) of [vendorOrder]: [overall] 1–5, optional topic
+  /// [scores] and [comment].
+  Future<MyRating> rate({
+    required String vendorOrder,
+    required RatingSubject subject,
+    required int overall,
+    Map<String, int> scores = const {},
+    String? comment,
+  }) async => MyRating.fromJson(
+    (await _data(
+          'POST',
+          '/ratings',
+          body: {
+            'vendor_order': vendorOrder,
+            'subject': subject,
+            'overall': overall,
+            'scores': scores,
+            'comment': comment,
+          },
+        ))['data']
+        as Json,
+  );
+
+  /// Changes the customer's own rating while it may still be edited.
+  Future<MyRating> editRating(
+    String rating, {
+    required int overall,
+    Map<String, int> scores = const {},
+    String? comment,
+  }) async => MyRating.fromJson(
+    (await _data(
+          'PATCH',
+          '/ratings/${_seg(rating)}',
+          body: {'overall': overall, 'scores': scores, 'comment': comment},
+        ))['data']
+        as Json,
+  );
+
+  /// Reports a published rating to TolBazar's moderators.
+  Future<void> reportRating(String rating, String reason) => _data(
+    'POST',
+    '/ratings/${_seg(rating)}/report',
+    body: {'reason': reason},
+  );
+
+  Future<StoreRatingPage> storeRatings(String slug, {String? cursor}) async =>
+      StoreRatingPage.fromJson(
+        await _data(
+          'GET',
+          '/stores/${_seg(slug)}/ratings',
+          query: {'cursor': cursor},
+        ),
+      );
 
   // Auctions (signed in)
 

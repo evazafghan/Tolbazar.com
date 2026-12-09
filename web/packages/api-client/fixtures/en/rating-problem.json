@@ -1,0 +1,8 @@
+{
+    "type": "https://api.tolbazar.com/problems/rating-exists",
+    "title": "You have already rated this. You can change your rating instead.",
+    "status": 409,
+    "code": "RATING_EXISTS",
+    "rating": "01a25888-9779-73d2-801c-78dd542361fb",
+    "trace_id": "01a25888-9785-77d7-b767-5a4c87d13dab"
+}

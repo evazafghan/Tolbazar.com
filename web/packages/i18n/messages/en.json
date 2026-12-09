@@ -19,7 +19,8 @@
     "search": "Search",
     "orders": "Orders",
     "auctions": "Auctions",
-    "stars": "Stars"
+    "stars": "Stars",
+    "ratings": "Ratings"
   },
   "common": {
     "seeAll": "See all",
@@ -206,7 +207,15 @@
     "COUPON_NOT_FOUND": "This coupon can't be found.",
     "COUPON_USED": "This coupon has already been used.",
     "COUPON_EXPIRED": "This coupon has expired.",
-    "COUPON_MIN_ORDER": "Your order is below this coupon's minimum."
+    "COUPON_MIN_ORDER": "Your order is below this coupon's minimum.",
+    "RATING_NOT_ELIGIBLE": "You can rate this only after the order is completed (or delivered, for the courier).",
+    "RATING_WINDOW_CLOSED": "The time to rate this order has passed.",
+    "RATING_EXISTS": "You have already rated this. You can change your rating instead.",
+    "RATING_NOT_EDITABLE": "This rating can no longer be changed.",
+    "RATING_OWN_STORE": "You cannot rate a store you work for.",
+    "RATING_COMMENT_CONTACT": "Please remove phone numbers, links and e-mail addresses.",
+    "RATING_CATEGORY_UNKNOWN": "One of the rating topics is not valid.",
+    "RATING_REPORTED": "You have already reported this rating."
   },
   "checkout": {
     "title": "Checkout",
@@ -662,5 +671,66 @@
     "usableFrom": "Usable from {date}",
     "cancelled": "Cancelled",
     "code": "Coupon code"
+  },
+  "ratings": {
+    "title": "Your ratings",
+    "subtitle": "Tell others how the store and the courier did. Ratings are feedback, not Stars.",
+    "toRate": "Waiting for your rating",
+    "toRateEmpty": "Nothing to rate right now. You can rate a store when your order is completed, and the courier once it is delivered.",
+    "yours": "Ratings you gave",
+    "yoursEmpty": "You have not rated anything yet.",
+    "rateStore": "Rate {store}",
+    "rateDriver": "Rate your courier {name}",
+    "rateDriverNoName": "Rate your courier",
+    "order": "Order {number}",
+    "rateBy": "Rate by {date}",
+    "overall": "Your rating",
+    "outOf": "{n} out of 5",
+    "choose": "Choose 1 to 5",
+    "details": "More detail (optional)",
+    "topic": {
+      "quality": "Quality",
+      "communication": "Communication",
+      "packaging": "Packaging",
+      "preparation": "Preparation time",
+      "speed": "Speed",
+      "behavior": "Behaviour",
+      "handling": "Care of the goods"
+    },
+    "comment": "Comment (optional)",
+    "commentHint": "Do not include phone numbers or links.",
+    "submit": "Send rating",
+    "saving": "Sending…",
+    "saved": "Thank you for your rating.",
+    "edit": "Change",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "editableUntil": "You can change it until {date}.",
+    "status": {
+      "published": "Published",
+      "pending_moderation": "Being checked by TolBazar",
+      "hidden": "Hidden by TolBazar",
+      "removed": "Removed by TolBazar"
+    },
+    "storeReply": "Reply from the store",
+    "subjectStore": "Store",
+    "subjectDriver": "Courier",
+    "summary": "{average} out of 5",
+    "count": "{n} ratings",
+    "none": "No ratings yet.",
+    "section": "Customer ratings",
+    "customer": "Customer",
+    "edited": "edited",
+    "more": "Show more",
+    "report": "Report",
+    "reportTitle": "Why are you reporting this rating?",
+    "reported": "Thank you. TolBazar will check it.",
+    "reason": {
+      "spam": "Spam or advertising",
+      "abusive": "Rude or abusive",
+      "personal_info": "Shares personal details",
+      "fake": "Not a real customer",
+      "other": "Something else"
+    }
   }
 }

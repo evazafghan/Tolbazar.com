@@ -58,6 +58,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get nav_stars => 'ستاره‌ها';
 
   @override
+  String get nav_ratings => 'امتیازها';
+
+  @override
   String get common_seeAll => 'دیدن همه';
 
   @override
@@ -576,6 +579,36 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get error_COUPON_MIN_ORDER => 'سفارش شما کمتر از حداقل این کوپن است.';
+
+  @override
+  String get error_RATING_NOT_ELIGIBLE =>
+      'شما فقط پس از تکمیل سفارش (یا برای پیک، پس از تحویل) می‌توانید امتیاز دهید.';
+
+  @override
+  String get error_RATING_WINDOW_CLOSED =>
+      'زمان امتیازدهی به این سفارش گذشته است.';
+
+  @override
+  String get error_RATING_EXISTS =>
+      'شما قبلاً امتیاز داده‌اید. می‌توانید امتیاز خود را تغییر دهید.';
+
+  @override
+  String get error_RATING_NOT_EDITABLE => 'این امتیاز دیگر قابل تغییر نیست.';
+
+  @override
+  String get error_RATING_OWN_STORE =>
+      'شما نمی‌توانید به فروشگاهی که در آن کار می‌کنید امتیاز دهید.';
+
+  @override
+  String get error_RATING_COMMENT_CONTACT =>
+      'لطفاً شماره تلفن، لینک و ایمیل را حذف کنید.';
+
+  @override
+  String get error_RATING_CATEGORY_UNKNOWN =>
+      'یکی از موضوعات امتیاز معتبر نیست.';
+
+  @override
+  String get error_RATING_REPORTED => 'شما قبلاً این امتیاز را گزارش داده‌اید.';
 
   @override
   String get checkout_title => 'تکمیل خرید';
@@ -1639,6 +1672,183 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get stars_code => 'کد کوپن';
+
+  @override
+  String get ratings_title => 'امتیازهای شما';
+
+  @override
+  String get ratings_subtitle =>
+      'به دیگران بگویید فروشگاه و پیک چطور کار کردند. امتیاز نظر است، ستاره (جایزه) نیست.';
+
+  @override
+  String get ratings_toRate => 'در انتظار امتیاز شما';
+
+  @override
+  String get ratings_toRateEmpty =>
+      'فعلاً چیزی برای امتیازدهی نیست. پس از تکمیل سفارش می‌توانید به فروشگاه، و پس از تحویل به پیک امتیاز دهید.';
+
+  @override
+  String get ratings_yours => 'امتیازهایی که داده‌اید';
+
+  @override
+  String get ratings_yoursEmpty => 'هنوز به چیزی امتیاز نداده‌اید.';
+
+  @override
+  String ratings_rateStore(String store) {
+    return 'به $store امتیاز دهید';
+  }
+
+  @override
+  String ratings_rateDriver(String name) {
+    return 'به پیک خود $name امتیاز دهید';
+  }
+
+  @override
+  String get ratings_rateDriverNoName => 'به پیک خود امتیاز دهید';
+
+  @override
+  String ratings_order(String number) {
+    return 'سفارش $number';
+  }
+
+  @override
+  String ratings_rateBy(String date) {
+    return 'تا $date امتیاز دهید';
+  }
+
+  @override
+  String get ratings_overall => 'امتیاز شما';
+
+  @override
+  String ratings_outOf(String n) {
+    return '$n از ۵';
+  }
+
+  @override
+  String get ratings_choose => 'از ۱ تا ۵ انتخاب کنید';
+
+  @override
+  String get ratings_details => 'جزئیات بیشتر (اختیاری)';
+
+  @override
+  String get ratings_topic_quality => 'کیفیت';
+
+  @override
+  String get ratings_topic_communication => 'ارتباط';
+
+  @override
+  String get ratings_topic_packaging => 'بسته‌بندی';
+
+  @override
+  String get ratings_topic_preparation => 'زمان آماده‌سازی';
+
+  @override
+  String get ratings_topic_speed => 'سرعت';
+
+  @override
+  String get ratings_topic_behavior => 'رفتار';
+
+  @override
+  String get ratings_topic_handling => 'نگهداری اجناس';
+
+  @override
+  String get ratings_comment => 'نظر (اختیاری)';
+
+  @override
+  String get ratings_commentHint => 'شماره تلفن یا لینک ننویسید.';
+
+  @override
+  String get ratings_submit => 'ارسال امتیاز';
+
+  @override
+  String get ratings_saving => 'در حال ارسال…';
+
+  @override
+  String get ratings_saved => 'از امتیاز شما سپاسگزاریم.';
+
+  @override
+  String get ratings_edit => 'تغییر';
+
+  @override
+  String get ratings_save => 'ذخیره تغییرات';
+
+  @override
+  String get ratings_cancel => 'لغو';
+
+  @override
+  String ratings_editableUntil(String date) {
+    return 'تا $date می‌توانید آن را تغییر دهید.';
+  }
+
+  @override
+  String get ratings_status_published => 'منتشر شده';
+
+  @override
+  String get ratings_status_pending_moderation => 'در حال بررسی توسط تول‌بازار';
+
+  @override
+  String get ratings_status_hidden => 'پنهان‌شده توسط تول‌بازار';
+
+  @override
+  String get ratings_status_removed => 'حذف‌شده توسط تول‌بازار';
+
+  @override
+  String get ratings_storeReply => 'پاسخ فروشگاه';
+
+  @override
+  String get ratings_subjectStore => 'فروشگاه';
+
+  @override
+  String get ratings_subjectDriver => 'پیک';
+
+  @override
+  String ratings_summary(String average) {
+    return '$average از ۵';
+  }
+
+  @override
+  String ratings_count(String n) {
+    return '$n امتیاز';
+  }
+
+  @override
+  String get ratings_none => 'هنوز امتیازی نیست.';
+
+  @override
+  String get ratings_section => 'امتیاز مشتریان';
+
+  @override
+  String get ratings_customer => 'مشتری';
+
+  @override
+  String get ratings_edited => 'ویرایش‌شده';
+
+  @override
+  String get ratings_more => 'نمایش بیشتر';
+
+  @override
+  String get ratings_report => 'گزارش';
+
+  @override
+  String get ratings_reportTitle => 'چرا این امتیاز را گزارش می‌دهید؟';
+
+  @override
+  String get ratings_reported => 'سپاس. تول‌بازار آن را بررسی می‌کند.';
+
+  @override
+  String get ratings_reason_spam => 'هرزنامه یا تبلیغ';
+
+  @override
+  String get ratings_reason_abusive => 'بی‌ادبانه یا توهین‌آمیز';
+
+  @override
+  String get ratings_reason_personal_info => 'اطلاعات شخصی دارد';
+
+  @override
+  String get ratings_reason_fake => 'مشتری واقعی نیست';
+
+  @override
+  String get ratings_reason_other => 'دلیل دیگر';
 
   @override
   String search_results(int count, String countText) {

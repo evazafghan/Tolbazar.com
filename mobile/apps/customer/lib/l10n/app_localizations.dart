@@ -196,6 +196,12 @@ abstract class AppLocalizations {
   /// **'Stars'**
   String get nav_stars;
 
+  /// No description provided for @nav_ratings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings'**
+  String get nav_ratings;
+
   /// No description provided for @common_seeAll.
   ///
   /// In en, this message translates to:
@@ -1113,6 +1119,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your order is below this coupon\'s minimum.'**
   String get error_COUPON_MIN_ORDER;
+
+  /// No description provided for @error_RATING_NOT_ELIGIBLE.
+  ///
+  /// In en, this message translates to:
+  /// **'You can rate this only after the order is completed (or delivered, for the courier).'**
+  String get error_RATING_NOT_ELIGIBLE;
+
+  /// No description provided for @error_RATING_WINDOW_CLOSED.
+  ///
+  /// In en, this message translates to:
+  /// **'The time to rate this order has passed.'**
+  String get error_RATING_WINDOW_CLOSED;
+
+  /// No description provided for @error_RATING_EXISTS.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already rated this. You can change your rating instead.'**
+  String get error_RATING_EXISTS;
+
+  /// No description provided for @error_RATING_NOT_EDITABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'This rating can no longer be changed.'**
+  String get error_RATING_NOT_EDITABLE;
+
+  /// No description provided for @error_RATING_OWN_STORE.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot rate a store you work for.'**
+  String get error_RATING_OWN_STORE;
+
+  /// No description provided for @error_RATING_COMMENT_CONTACT.
+  ///
+  /// In en, this message translates to:
+  /// **'Please remove phone numbers, links and e-mail addresses.'**
+  String get error_RATING_COMMENT_CONTACT;
+
+  /// No description provided for @error_RATING_CATEGORY_UNKNOWN.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the rating topics is not valid.'**
+  String get error_RATING_CATEGORY_UNKNOWN;
+
+  /// No description provided for @error_RATING_REPORTED.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already reported this rating.'**
+  String get error_RATING_REPORTED;
 
   /// No description provided for @checkout_title.
   ///
@@ -2973,6 +3027,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Coupon code'**
   String get stars_code;
+
+  /// No description provided for @ratings_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ratings'**
+  String get ratings_title;
+
+  /// No description provided for @ratings_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell others how the store and the courier did. Ratings are feedback, not Stars.'**
+  String get ratings_subtitle;
+
+  /// No description provided for @ratings_toRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your rating'**
+  String get ratings_toRate;
+
+  /// No description provided for @ratings_toRateEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to rate right now. You can rate a store when your order is completed, and the courier once it is delivered.'**
+  String get ratings_toRateEmpty;
+
+  /// No description provided for @ratings_yours.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings you gave'**
+  String get ratings_yours;
+
+  /// No description provided for @ratings_yoursEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not rated anything yet.'**
+  String get ratings_yoursEmpty;
+
+  /// No description provided for @ratings_rateStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate {store}'**
+  String ratings_rateStore(String store);
+
+  /// No description provided for @ratings_rateDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate your courier {name}'**
+  String ratings_rateDriver(String name);
+
+  /// No description provided for @ratings_rateDriverNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate your courier'**
+  String get ratings_rateDriverNoName;
+
+  /// No description provided for @ratings_order.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {number}'**
+  String ratings_order(String number);
+
+  /// No description provided for @ratings_rateBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate by {date}'**
+  String ratings_rateBy(String date);
+
+  /// No description provided for @ratings_overall.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rating'**
+  String get ratings_overall;
+
+  /// No description provided for @ratings_outOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} out of 5'**
+  String ratings_outOf(String n);
+
+  /// No description provided for @ratings_choose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose 1 to 5'**
+  String get ratings_choose;
+
+  /// No description provided for @ratings_details.
+  ///
+  /// In en, this message translates to:
+  /// **'More detail (optional)'**
+  String get ratings_details;
+
+  /// No description provided for @ratings_topic_quality.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get ratings_topic_quality;
+
+  /// No description provided for @ratings_topic_communication.
+  ///
+  /// In en, this message translates to:
+  /// **'Communication'**
+  String get ratings_topic_communication;
+
+  /// No description provided for @ratings_topic_packaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Packaging'**
+  String get ratings_topic_packaging;
+
+  /// No description provided for @ratings_topic_preparation.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation time'**
+  String get ratings_topic_preparation;
+
+  /// No description provided for @ratings_topic_speed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get ratings_topic_speed;
+
+  /// No description provided for @ratings_topic_behavior.
+  ///
+  /// In en, this message translates to:
+  /// **'Behaviour'**
+  String get ratings_topic_behavior;
+
+  /// No description provided for @ratings_topic_handling.
+  ///
+  /// In en, this message translates to:
+  /// **'Care of the goods'**
+  String get ratings_topic_handling;
+
+  /// No description provided for @ratings_comment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment (optional)'**
+  String get ratings_comment;
+
+  /// No description provided for @ratings_commentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not include phone numbers or links.'**
+  String get ratings_commentHint;
+
+  /// No description provided for @ratings_submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send rating'**
+  String get ratings_submit;
+
+  /// No description provided for @ratings_saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get ratings_saving;
+
+  /// No description provided for @ratings_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your rating.'**
+  String get ratings_saved;
+
+  /// No description provided for @ratings_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get ratings_edit;
+
+  /// No description provided for @ratings_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get ratings_save;
+
+  /// No description provided for @ratings_cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get ratings_cancel;
+
+  /// No description provided for @ratings_editableUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it until {date}.'**
+  String ratings_editableUntil(String date);
+
+  /// No description provided for @ratings_status_published.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get ratings_status_published;
+
+  /// No description provided for @ratings_status_pending_moderation.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked by TolBazar'**
+  String get ratings_status_pending_moderation;
+
+  /// No description provided for @ratings_status_hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden by TolBazar'**
+  String get ratings_status_hidden;
+
+  /// No description provided for @ratings_status_removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed by TolBazar'**
+  String get ratings_status_removed;
+
+  /// No description provided for @ratings_storeReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply from the store'**
+  String get ratings_storeReply;
+
+  /// No description provided for @ratings_subjectStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Store'**
+  String get ratings_subjectStore;
+
+  /// No description provided for @ratings_subjectDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Courier'**
+  String get ratings_subjectDriver;
+
+  /// No description provided for @ratings_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{average} out of 5'**
+  String ratings_summary(String average);
+
+  /// No description provided for @ratings_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} ratings'**
+  String ratings_count(String n);
+
+  /// No description provided for @ratings_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet.'**
+  String get ratings_none;
+
+  /// No description provided for @ratings_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer ratings'**
+  String get ratings_section;
+
+  /// No description provided for @ratings_customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get ratings_customer;
+
+  /// No description provided for @ratings_edited.
+  ///
+  /// In en, this message translates to:
+  /// **'edited'**
+  String get ratings_edited;
+
+  /// No description provided for @ratings_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get ratings_more;
+
+  /// No description provided for @ratings_report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get ratings_report;
+
+  /// No description provided for @ratings_reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you reporting this rating?'**
+  String get ratings_reportTitle;
+
+  /// No description provided for @ratings_reported.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. TolBazar will check it.'**
+  String get ratings_reported;
+
+  /// No description provided for @ratings_reason_spam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or advertising'**
+  String get ratings_reason_spam;
+
+  /// No description provided for @ratings_reason_abusive.
+  ///
+  /// In en, this message translates to:
+  /// **'Rude or abusive'**
+  String get ratings_reason_abusive;
+
+  /// No description provided for @ratings_reason_personal_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares personal details'**
+  String get ratings_reason_personal_info;
+
+  /// No description provided for @ratings_reason_fake.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a real customer'**
+  String get ratings_reason_fake;
+
+  /// No description provided for @ratings_reason_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get ratings_reason_other;
 
   /// No description provided for @search_results.
   ///

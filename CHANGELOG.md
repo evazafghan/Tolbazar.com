@@ -10,6 +10,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Contracts `Orders\RatableOrders`, `Delivery\DriverRatings`, `Vendor\StoreRatings`; vendor abilities `ratings.view`, `ratings.respond`; admin permission `ratings.moderate`.
 - Dispatch orders drivers by the Bayesian rating score instead of the raw average.
 - Tests: scenarios 18 and 19 (303 backend tests).
+- Customer website: `/ratings` page (rate a store or courier with 1–5, topic scores and a comment; edit within the window; status of each rating and the store's reply), account link, store-page ratings section with summary, score distribution, topic averages, replies, report and paging; 2 browser tests.
+- Customer app: ratings screen with a rating sheet (rate and edit), account entry, store-page ratings section with report; 5 widget tests.
+- API client: typed ratings methods and zod contracts checked against responses recorded by the backend tests; ps/fa/en ratings text.
 
 ### Added — Phase 11 (Stars & rewards)
 - Stars module (loyalty points; separate from ratings): cached wallet, append-only ledger with lots consumed first-to-expire, lot consumptions, pending Stars, expiry, frozen wallets, nightly reconciliation (`stars:release-pending`, `stars:expire`, `stars:reconcile`).

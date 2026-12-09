@@ -670,6 +670,54 @@ abstract class AppLocalizations {
   /// **'Your order is below this coupon\'s minimum.'**
   String get error_COUPON_MIN_ORDER;
 
+  /// No description provided for @error_RATING_NOT_ELIGIBLE.
+  ///
+  /// In en, this message translates to:
+  /// **'You can rate this only after the order is completed (or delivered, for the courier).'**
+  String get error_RATING_NOT_ELIGIBLE;
+
+  /// No description provided for @error_RATING_WINDOW_CLOSED.
+  ///
+  /// In en, this message translates to:
+  /// **'The time to rate this order has passed.'**
+  String get error_RATING_WINDOW_CLOSED;
+
+  /// No description provided for @error_RATING_EXISTS.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already rated this. You can change your rating instead.'**
+  String get error_RATING_EXISTS;
+
+  /// No description provided for @error_RATING_NOT_EDITABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'This rating can no longer be changed.'**
+  String get error_RATING_NOT_EDITABLE;
+
+  /// No description provided for @error_RATING_OWN_STORE.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot rate a store you work for.'**
+  String get error_RATING_OWN_STORE;
+
+  /// No description provided for @error_RATING_COMMENT_CONTACT.
+  ///
+  /// In en, this message translates to:
+  /// **'Please remove phone numbers, links and e-mail addresses.'**
+  String get error_RATING_COMMENT_CONTACT;
+
+  /// No description provided for @error_RATING_CATEGORY_UNKNOWN.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the rating topics is not valid.'**
+  String get error_RATING_CATEGORY_UNKNOWN;
+
+  /// No description provided for @error_RATING_REPORTED.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already reported this rating.'**
+  String get error_RATING_REPORTED;
+
   /// No description provided for @driver_appName.
   ///
   /// In en, this message translates to:

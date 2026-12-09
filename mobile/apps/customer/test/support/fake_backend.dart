@@ -131,6 +131,16 @@ class FakeBackend {
   /// The next redemption fails: a problem code (409), or NETWORK for no response at all.
   final redeemErrors = <String>[];
   final redeemKeys = <String>[];
+
+  /// Ratings: bodies sent to POST /ratings and PATCH /ratings/{uuid}, reports, and
+  /// codes to refuse the next rating with (e.g. RATING_COMMENT_CONTACT).
+  final ratingBodies = <Map<String, dynamic>>[];
+  final ratingEdits = <Map<String, dynamic>>[];
+  final ratingReports = <String>[];
+  final ratingErrors = <String>[];
+
+  /// "vendorOrder/subject" already rated in this run.
+  final rated = <String>{};
   bool redeemed = false;
 
   /// A coupon issue to report on the quote (e.g. COUPON_MIN_ORDER).
@@ -317,6 +327,19 @@ class FakeBackend {
         RegExp(r'^/stores/[^/]+/products$').hasMatch(path)) {
       return _json(fixture(lang, 'store-products'));
     }
+    if (req.method == 'GET' &&
+        RegExp(r'^/stores/[^/]+/ratings$').hasMatch(path)) {
+      return _json(fixture('en', 'store-ratings'));
+    }
+    if (req.method == 'POST' &&
+        RegExp(r'^/ratings/[^/]+/report$').hasMatch(path)) {
+      ratingReports.add(
+        (jsonDecode(req.body) as Map<String, dynamic>)['reason'] as String,
+      );
+      return _json({
+        'data': {'reported': true},
+      }, 201);
+    }
     if (req.method == 'GET' && path.startsWith('/stores/')) {
       return _json(fixture(lang, 'store'));
     }
@@ -356,7 +379,36 @@ class FakeBackend {
           : 'buyer';
       return _json({'data': (_transactions(role)['data'] as List).first});
     }
+    if (route == 'POST /ratings' ||
+        (req.method == 'PATCH' && path.startsWith('/ratings/'))) {
+      final b = jsonDecode(req.body) as Map<String, dynamic>;
+      if (ratingErrors.isNotEmpty) {
+        final code = ratingErrors.removeAt(0);
+        return _json({'code': code, 'status': 422, 'title': code}, 422);
+      }
+      final r = fixture('en', 'rating');
+      (r['data'] as Map<String, dynamic>)['overall'] = b['overall'];
+      if (req.method == 'PATCH') {
+        ratingEdits.add(b);
+        return _json(r);
+      }
+      ratingBodies.add(b);
+      rated.add('${b['vendor_order']}/${b['subject']}');
+      return _json(r, 201);
+    }
     switch (route) {
+      case 'GET /me/rating-opportunities':
+        final o = fixture('en', 'rating-opportunities');
+        o['data'] = [
+          for (final x in o['data'] as List)
+            if (!rated.contains(
+              '${((x as Map<String, dynamic>)['vendor_order'] as Map)['uuid']}/${x['subject']}',
+            ))
+              x,
+        ];
+        return _json(o);
+      case 'GET /me/ratings':
+        return _json(fixture('en', 'my-ratings'));
       case 'GET /me/stars':
         final w = fixture('en', 'stars-wallet');
         if (redeemed) {

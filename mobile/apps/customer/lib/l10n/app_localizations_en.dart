@@ -58,6 +58,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_stars => 'Stars';
 
   @override
+  String get nav_ratings => 'Ratings';
+
+  @override
   String get common_seeAll => 'See all';
 
   @override
@@ -581,6 +584,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get error_COUPON_MIN_ORDER =>
       'Your order is below this coupon\'s minimum.';
+
+  @override
+  String get error_RATING_NOT_ELIGIBLE =>
+      'You can rate this only after the order is completed (or delivered, for the courier).';
+
+  @override
+  String get error_RATING_WINDOW_CLOSED =>
+      'The time to rate this order has passed.';
+
+  @override
+  String get error_RATING_EXISTS =>
+      'You have already rated this. You can change your rating instead.';
+
+  @override
+  String get error_RATING_NOT_EDITABLE =>
+      'This rating can no longer be changed.';
+
+  @override
+  String get error_RATING_OWN_STORE => 'You cannot rate a store you work for.';
+
+  @override
+  String get error_RATING_COMMENT_CONTACT =>
+      'Please remove phone numbers, links and e-mail addresses.';
+
+  @override
+  String get error_RATING_CATEGORY_UNKNOWN =>
+      'One of the rating topics is not valid.';
+
+  @override
+  String get error_RATING_REPORTED => 'You have already reported this rating.';
 
   @override
   String get checkout_title => 'Checkout';
@@ -1641,6 +1674,183 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stars_code => 'Coupon code';
+
+  @override
+  String get ratings_title => 'Your ratings';
+
+  @override
+  String get ratings_subtitle =>
+      'Tell others how the store and the courier did. Ratings are feedback, not Stars.';
+
+  @override
+  String get ratings_toRate => 'Waiting for your rating';
+
+  @override
+  String get ratings_toRateEmpty =>
+      'Nothing to rate right now. You can rate a store when your order is completed, and the courier once it is delivered.';
+
+  @override
+  String get ratings_yours => 'Ratings you gave';
+
+  @override
+  String get ratings_yoursEmpty => 'You have not rated anything yet.';
+
+  @override
+  String ratings_rateStore(String store) {
+    return 'Rate $store';
+  }
+
+  @override
+  String ratings_rateDriver(String name) {
+    return 'Rate your courier $name';
+  }
+
+  @override
+  String get ratings_rateDriverNoName => 'Rate your courier';
+
+  @override
+  String ratings_order(String number) {
+    return 'Order $number';
+  }
+
+  @override
+  String ratings_rateBy(String date) {
+    return 'Rate by $date';
+  }
+
+  @override
+  String get ratings_overall => 'Your rating';
+
+  @override
+  String ratings_outOf(String n) {
+    return '$n out of 5';
+  }
+
+  @override
+  String get ratings_choose => 'Choose 1 to 5';
+
+  @override
+  String get ratings_details => 'More detail (optional)';
+
+  @override
+  String get ratings_topic_quality => 'Quality';
+
+  @override
+  String get ratings_topic_communication => 'Communication';
+
+  @override
+  String get ratings_topic_packaging => 'Packaging';
+
+  @override
+  String get ratings_topic_preparation => 'Preparation time';
+
+  @override
+  String get ratings_topic_speed => 'Speed';
+
+  @override
+  String get ratings_topic_behavior => 'Behaviour';
+
+  @override
+  String get ratings_topic_handling => 'Care of the goods';
+
+  @override
+  String get ratings_comment => 'Comment (optional)';
+
+  @override
+  String get ratings_commentHint => 'Do not include phone numbers or links.';
+
+  @override
+  String get ratings_submit => 'Send rating';
+
+  @override
+  String get ratings_saving => 'Sending…';
+
+  @override
+  String get ratings_saved => 'Thank you for your rating.';
+
+  @override
+  String get ratings_edit => 'Change';
+
+  @override
+  String get ratings_save => 'Save changes';
+
+  @override
+  String get ratings_cancel => 'Cancel';
+
+  @override
+  String ratings_editableUntil(String date) {
+    return 'You can change it until $date.';
+  }
+
+  @override
+  String get ratings_status_published => 'Published';
+
+  @override
+  String get ratings_status_pending_moderation => 'Being checked by TolBazar';
+
+  @override
+  String get ratings_status_hidden => 'Hidden by TolBazar';
+
+  @override
+  String get ratings_status_removed => 'Removed by TolBazar';
+
+  @override
+  String get ratings_storeReply => 'Reply from the store';
+
+  @override
+  String get ratings_subjectStore => 'Store';
+
+  @override
+  String get ratings_subjectDriver => 'Courier';
+
+  @override
+  String ratings_summary(String average) {
+    return '$average out of 5';
+  }
+
+  @override
+  String ratings_count(String n) {
+    return '$n ratings';
+  }
+
+  @override
+  String get ratings_none => 'No ratings yet.';
+
+  @override
+  String get ratings_section => 'Customer ratings';
+
+  @override
+  String get ratings_customer => 'Customer';
+
+  @override
+  String get ratings_edited => 'edited';
+
+  @override
+  String get ratings_more => 'Show more';
+
+  @override
+  String get ratings_report => 'Report';
+
+  @override
+  String get ratings_reportTitle => 'Why are you reporting this rating?';
+
+  @override
+  String get ratings_reported => 'Thank you. TolBazar will check it.';
+
+  @override
+  String get ratings_reason_spam => 'Spam or advertising';
+
+  @override
+  String get ratings_reason_abusive => 'Rude or abusive';
+
+  @override
+  String get ratings_reason_personal_info => 'Shares personal details';
+
+  @override
+  String get ratings_reason_fake => 'Not a real customer';
+
+  @override
+  String get ratings_reason_other => 'Something else';
 
   @override
   String search_results(int count, String countText) {

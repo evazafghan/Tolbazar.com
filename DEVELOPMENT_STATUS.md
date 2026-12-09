@@ -1,7 +1,7 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-08
-**Current phase:** Phase 12, Ratings & verticals: **IN PROGRESS** (started 2026-12-08; ratings backend built and tested, ratings screens next; §P12). Design: `RATING_SYSTEM.md`.
+**Current phase:** Phase 12, Ratings & verticals: **IN PROGRESS** (started 2026-12-08; ratings backend and screens built and tested, verticals next; §P12). Design: `RATING_SYSTEM.md`.
 **Phase 11:** Stars & rewards: **APPROVED** 2026-12-08 (§P11; PR #5); reward economics and native-speaker review stay open
 **Phase 10:** C2C auctions (cash only): **APPROVED** 2026-12-08 (§P10); auction commission rate and native-speaker review stay open
 **Phase 9:** Payments & finance (cash only): **APPROVED** 2026-12-07 (§P9; PR #4 merged); pilot commission rates and the refund threshold stay open
@@ -43,7 +43,10 @@ vehicles and handicrafts verticals). Ratings are **not** Stars: separate module,
 |---|---|
 | Design `RATING_SYSTEM.md` | ✅ written |
 | Ratings backend: schema with database guards, eligibility through Orders and Delivery contracts, rate a store and the driver separately, edit window, contact details refused, held-for-moderation signals, reports, store replies, moderation with an append-only log, average + Bayesian score on stores and drivers, nightly `ratings:recompute` | ✅ 9 tests (scenarios 18, 19); backend 303 tests: 302 passed, 1 skipped |
-| Ratings screens: website and app | ⏳ next |
+| Ratings screens, website: `/ratings` (what to rate, with a 1–5 form, topic scores and comment; ratings given with status, store reply and edit within the window), account link, store-page ratings section (summary, score bars, topic averages, ratings with replies, report, more) | ✅ 2 browser tests (empty states and sign-in; rating itself needs a completed order 72 h after hand-over, covered by the API tests) + BFF validator unit test |
+| Ratings screens, app: ratings screen with a rating sheet (rate and edit), account entry, store-page ratings section with report | ✅ 5 widget tests + fixture parsing |
+| API client: typed ratings methods and zod contracts checked against responses recorded by the backend tests; ps/fa/en ratings text | ✅ |
+| Verticals: real estate, vehicles, handicrafts (`RATING_SYSTEM.md` Part B) | ⏳ next |
 | Verticals: real estate, vehicles, handicrafts details on products and auctions | ⏳ |
 
 ## P11. Phase 11 progress report: Stars & rewards

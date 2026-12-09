@@ -125,3 +125,17 @@ describe('auction helpers', async () => {
     expect(safeNext('/en/auctions/0193?x=1', 'en')).toBe('/en/auctions/0193?x=1');
   });
 });
+
+describe('ratingBody', () => {
+  it('keeps a valid rating and refuses scores outside 1–5', async () => {
+    const { ratingBody } = await import('../src/app/bff/ratings/body');
+    expect(ratingBody({ overall: 4, scores: { quality: 5 }, comment: 'Good' })).toEqual({ overall: 4, scores: { quality: 5 }, comment: 'Good' });
+    expect(ratingBody({ comment: null })).toEqual({ comment: null });
+    expect(ratingBody({ overall: 6 })).toBeNull();
+    expect(ratingBody({ overall: 3.5 })).toBeNull();
+    expect(ratingBody({ scores: { quality: 0 } })).toBeNull();
+    expect(ratingBody({ scores: { 'Bad Key': 3 } })).toBeNull();
+    expect(ratingBody({ scores: [5] })).toBeNull();
+    expect(ratingBody({ comment: 'x'.repeat(1001) })).toBeNull();
+  });
+});

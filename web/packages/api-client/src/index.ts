@@ -32,6 +32,11 @@ import type {
   Tracking,
   User,
   WishlistItem,
+  MyRating,
+  MyRatingPage,
+  RatingOpportunity,
+  RatingSubject,
+  StoreRatingPage,
 } from './schemas';
 
 export type * from './schemas';
@@ -98,6 +103,16 @@ export interface NewAddress {
   address_line?: string | null;
   location: { lat: number; lng: number };
   is_default?: boolean;
+}
+
+/** A new rating (RATING_SYSTEM.md §A8): the store of a completed store order, or whoever delivered it. */
+export interface RatingInput {
+  vendor_order: string;
+  subject: RatingSubject;
+  overall: number;
+  /** Topic code => 1–5 (store: quality, communication, packaging, preparation; driver: speed, behavior, handling, communication). */
+  scores?: Record<string, number>;
+  comment?: string | null;
 }
 
 export interface QuoteInput {
@@ -287,6 +302,16 @@ export function createApi(opts: ApiOptions) {
     redeemReward: (reward: string, idempotencyKey: string) =>
       call<{ data: StarRedemption }>('POST', path('/me/stars/redemptions'), { reward }, { 'Idempotency-Key': idempotencyKey }).then((r) => r.data),
     coupons: (status: 'usable' | 'all' = 'all') => call<{ data: Coupon[] }>('GET', path('/me/coupons') + qs({ status })).then((r) => r.data),
+
+    // Ratings (feedback on stores and drivers; not Stars)
+    ratingOpportunities: () => call<{ data: RatingOpportunity[] }>('GET', path('/me/rating-opportunities')).then((r) => r.data),
+    myRatings: (cursor?: string) => call<MyRatingPage>('GET', path('/me/ratings') + qs({ cursor })),
+    rate: (input: RatingInput) => call<{ data: MyRating }>('POST', path('/ratings'), input).then((r) => r.data),
+    editRating: (rating: string, input: Partial<Omit<RatingInput, 'vendor_order' | 'subject'>>) =>
+      call<{ data: MyRating }>('PATCH', path('/ratings/{rating}', rating), input).then((r) => r.data),
+    reportRating: (rating: string, reason: 'spam' | 'abusive' | 'personal_info' | 'fake' | 'other', note?: string) =>
+      call<{ data: { reported: boolean } }>('POST', path('/ratings/{rating}/report', rating), { reason, note }).then((r) => r.data),
+    storeRatings: (slug: string, cursor?: string) => call<StoreRatingPage>('GET', path('/stores/{slug}/ratings', slug) + qs({ cursor })),
 
     // Auth
     requestOtp: (phone: string) =>

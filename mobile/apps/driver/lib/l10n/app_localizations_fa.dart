@@ -331,6 +331,36 @@ class AppLocalizationsFa extends AppLocalizations {
   String get error_COUPON_MIN_ORDER => 'سفارش شما کمتر از حداقل این کوپن است.';
 
   @override
+  String get error_RATING_NOT_ELIGIBLE =>
+      'شما فقط پس از تکمیل سفارش (یا برای پیک، پس از تحویل) می‌توانید امتیاز دهید.';
+
+  @override
+  String get error_RATING_WINDOW_CLOSED =>
+      'زمان امتیازدهی به این سفارش گذشته است.';
+
+  @override
+  String get error_RATING_EXISTS =>
+      'شما قبلاً امتیاز داده‌اید. می‌توانید امتیاز خود را تغییر دهید.';
+
+  @override
+  String get error_RATING_NOT_EDITABLE => 'این امتیاز دیگر قابل تغییر نیست.';
+
+  @override
+  String get error_RATING_OWN_STORE =>
+      'شما نمی‌توانید به فروشگاهی که در آن کار می‌کنید امتیاز دهید.';
+
+  @override
+  String get error_RATING_COMMENT_CONTACT =>
+      'لطفاً شماره تلفن، لینک و ایمیل را حذف کنید.';
+
+  @override
+  String get error_RATING_CATEGORY_UNKNOWN =>
+      'یکی از موضوعات امتیاز معتبر نیست.';
+
+  @override
+  String get error_RATING_REPORTED => 'شما قبلاً این امتیاز را گزارش داده‌اید.';
+
+  @override
   String get driver_appName => 'راننده تول بازار';
 
   @override
