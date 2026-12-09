@@ -230,7 +230,9 @@ it('scenario 7: only eligible drivers are offered a job, nearest first, in growi
     $this->artisan('delivery:dispatch')->assertSuccessful();
     $job = DB::table('delivery_jobs')->where('id', $job->id)->first();
     expect($job->escalated_at)->not->toBeNull()->and($job->status)->toBe('offering');
-    $queue = $this->getJson('/api/v1/admin/delivery-jobs?escalated=1', bearer(adminToken()))->assertOk()->json('data');
+    $res = $this->getJson('/api/v1/admin/delivery-jobs?escalated=1', bearer(adminToken()))->assertOk();
+    recordFixture('admin-delivery-jobs', $res);
+    $queue = $res->json('data');
     expect(collect($queue)->pluck('uuid')->all())->toContain($job->uuid);
 
     // Admin assigns the far driver; a late accept by anyone else is 409 OFFER_TAKEN.

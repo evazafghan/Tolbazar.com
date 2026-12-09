@@ -23,7 +23,9 @@ it('a customer applies to drive, is reviewed by TolBazar, and can then use the d
 
     $admin = adminToken();
     $this->getJson('/api/v1/admin/drivers', bearer($t))->assertStatus(403);
-    $list = $this->getJson('/api/v1/admin/drivers?status=pending', bearer($admin))->assertOk()->json('data');
+    $res = $this->getJson('/api/v1/admin/drivers?status=pending', bearer($admin))->assertOk();
+    recordFixture('admin-drivers', $res);
+    $list = $res->json('data');
     expect($list)->toHaveCount(1)->and($list[0]['user']['phone'])->toBe($user->phone)->and($list[0]['documents'][0]['type'])->toBe('licence');
     $doc = $list[0]['documents'][0]['uuid'];
     $this->get("/api/v1/admin/drivers/{$app['uuid']}/documents/$doc/file", bearer($admin))->assertOk()->assertHeader('Cache-Control', 'no-store, private');

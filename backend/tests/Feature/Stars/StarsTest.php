@@ -167,6 +167,7 @@ it('scenario 15: admins award and deduct Stars with a second approver; everythin
     [$u, $t] = makeCustomer();
     $adj = $this->postJson('/api/v1/admin/stars/adjustments', ['customer' => $u->uuid, 'direction' => 'award', 'stars' => 120,
         'reason' => 'Goodwill for a late delivery'], $a)->assertCreated()->assertJsonPath('data.status', 'pending')->json('data.uuid');
+    recordFixture('admin-stars-adjustments', $this->getJson('/api/v1/admin/stars/adjustments', $a)->assertOk()->assertJsonPath('data.0.uuid', $adj));
     $this->postJson("/api/v1/admin/stars/adjustments/$adj/approve", [], $a)->assertStatus(409)->assertJsonPath('code', 'SECOND_APPROVER_REQUIRED');
     $this->getJson('/api/v1/me/stars', bearer($t))->assertOk()->assertJsonPath('data.available', 0);
     $this->postJson("/api/v1/admin/stars/adjustments/$adj/approve", [], $b)->assertOk()->assertJsonPath('data.status', 'approved');
@@ -407,12 +408,15 @@ it('keeps rules, campaigns and rewards to approved proposals by a second admin',
     $campaign = $this->postJson('/api/v1/admin/stars/campaigns', ['name' => ['en' => 'Eid double Stars'], 'rules' => [$rule],
         'multiplier_bps' => 20000, 'starts_at' => now()->subMinute()->toIso8601String(), 'ends_at' => now()->addDays(3)->toIso8601String(),
         'budget_stars' => 15], $a)->assertCreated()->json('data.uuid');
+    recordFixture('admin-stars-campaigns', $this->getJson('/api/v1/admin/stars/campaigns', $a)->assertOk()->assertJsonPath('data.0.uuid', $campaign));
+    recordFixture('admin-stars-rules', $this->getJson('/api/v1/admin/stars/rules', $a)->assertOk());
     $this->postJson("/api/v1/admin/stars/campaigns/$campaign/approve", [], $a)->assertStatus(409);
     $this->postJson("/api/v1/admin/stars/campaigns/$campaign/approve", [], $b)->assertOk();
 
     $reward = $this->postJson('/api/v1/admin/stars/rewards', ['name' => ['en' => 'Pending reward'], 'cost_stars' => 1,
         'value_amount' => 1000, 'valid_days' => 7], $a)->assertCreated()->json('data.uuid');
     $this->getJson('/api/v1/stars/rewards')->assertOk()->assertJsonCount(0, 'data'); // not approved yet
+    recordFixture('admin-stars-rewards', $this->getJson('/api/v1/admin/stars/rewards', $a)->assertOk());
     $this->postJson("/api/v1/admin/stars/rewards/$reward/reject", ['reason' => 'Value too high'], $b)->assertOk();
 
     // The campaign doubles purchase Stars until its budget is spent.

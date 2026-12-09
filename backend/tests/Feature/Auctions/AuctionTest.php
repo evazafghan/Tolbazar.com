@@ -83,7 +83,7 @@ it('scenario 10: a customer lists an auction that goes live after moderation', f
     $this->postJson("/api/v1/admin/auctions/$uuid/approve", [], $seller)->assertForbidden();
     $this->postJson("/api/v1/admin/auctions/$uuid/approve", [], bearer(adminToken('admin_finance')))->assertForbidden();
     $mod = bearer(adminToken('admin_moderator'));
-    $this->getJson('/api/v1/admin/auctions', $mod)->assertOk()->assertJsonPath('data.0.uuid', $uuid);
+    recordFixture('admin-auctions', $this->getJson('/api/v1/admin/auctions', $mod)->assertOk()->assertJsonPath('data.0.uuid', $uuid));
     $this->postJson("/api/v1/admin/auctions/$uuid/approve", [], $mod)->assertOk()->assertJsonPath('data.status', 'live');
 
     // Public: listed, reserve amount hidden.
@@ -304,7 +304,7 @@ it('handles no-shows and disputes', function () {
     $this->postJson("/api/v1/me/auction-transactions/$ty/dispute", ['reason' => 'not_as_described', 'description' => 'Screen is cracked, not shown in photos'], $b1)
         ->assertOk()->assertJsonPath('data.status', 'disputed')->assertJsonPath('data.dispute.status', 'open');
     $mod = bearer(adminToken('admin_moderator'));
-    $this->getJson('/api/v1/admin/auction-disputes', $mod)->assertOk()->assertJsonPath('data.0.uuid', $ty)->assertJsonPath('data.0.buyer.phone', fn ($p) => $p !== null);
+    recordFixture('admin-auction-disputes', $this->getJson('/api/v1/admin/auction-disputes', $mod)->assertOk()->assertJsonPath('data.0.uuid', $ty)->assertJsonPath('data.0.buyer.phone', fn ($p) => $p !== null));
     $this->postJson("/api/v1/admin/auction-disputes/$ty/resolve", ['outcome' => 'buyer', 'resolution' => 'Item returned to the seller'], $mod)
         ->assertOk()->assertJsonPath('data.status', 'refunded')->assertJsonPath('data.dispute.status', 'resolved_buyer');
     $this->postJson("/api/v1/admin/auction-disputes/$ty/resolve", ['outcome' => 'seller', 'resolution' => 'Again'], $mod)->assertStatus(409);

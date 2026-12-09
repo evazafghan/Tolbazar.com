@@ -1,0 +1,68 @@
+{
+    "data": [
+        {
+            "uuid": "01a258ef-84fb-7968-a86a-fae003f0776d",
+            "number": "AU-261209-9STWJJ",
+            "status": "pending_review",
+            "title": "Used phone",
+            "condition": "used",
+            "category": {
+                "uuid": "01a258ef-830a-7a39-a40a-dd5fad52d78a",
+                "slug": "electronics",
+                "name": "Electronics",
+                "vertical": "general"
+            },
+            "province": {
+                "code": "AF-KAB",
+                "name": "Kabul"
+            },
+            "seller": {
+                "uuid": "01a258ef-84c9-7839-a6de-0055b8391364",
+                "display_name": "Karim Shop"
+            },
+            "starting_price": {
+                "amount": 100000,
+                "currency": "AFN",
+                "formatted": "AFN 1,000"
+            },
+            "current_price": null,
+            "minimum_bid": null,
+            "min_increment": {
+                "amount": 5000,
+                "currency": "AFN",
+                "formatted": "AFN 50"
+            },
+            "bid_count": 0,
+            "reserve": {
+                "has_reserve": true,
+                "met": false
+            },
+            "starts_at": "2026-12-09T03:53:41Z",
+            "ends_at": "2026-12-10T03:53:41Z",
+            "extensions_used": 0,
+            "fulfillment": {
+                "pickup": true,
+                "seller_delivery": false
+            },
+            "images": [
+                {
+                    "uuid": "01a258ef-859f-78c4-87c7-1abf8f99f96a",
+                    "width": 800,
+                    "height": 600,
+                    "sort": 1,
+                    "urls": {
+                        "lg": {
+                            "webp": "http://localhost:8000/storage/media/auctions/01a258ef-84fb-7968-a86a-fae003f0776d/01a258ef-8548-7770-bbba-56cd427223a9/lg.webp"
+                        },
+                        "md": {
+                            "webp": "http://localhost:8000/storage/media/auctions/01a258ef-84fb-7968-a86a-fae003f0776d/01a258ef-8548-7770-bbba-56cd427223a9/md.webp"
+                        },
+                        "sm": {
+                            "webp": "http://localhost:8000/storage/media/auctions/01a258ef-84fb-7968-a86a-fae003f0776d/01a258ef-8548-7770-bbba-56cd427223a9/sm.webp"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

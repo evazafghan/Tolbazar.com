@@ -1,0 +1,35 @@
+{
+    "data": [
+        {
+            "uuid": "01a258ef-c649-713f-ada4-5307fffbbd14",
+            "overall": 1,
+            "scores": {},
+            "comment": "Rude staff",
+            "rater": {
+                "name": "Pattie J.",
+                "uuid": "01a258ef-c51c-74b4-8f58-9c2805675fd7"
+            },
+            "edited": false,
+            "created_at": "2026-12-09T03:53:58Z",
+            "response": null,
+            "subject": {
+                "type": "store",
+                "store": {
+                    "uuid": "01a258ef-c4fe-7e51-b279-2850d8308ce3",
+                    "slug": "store-w5tvsnta",
+                    "name": "Kabul Store"
+                }
+            },
+            "context": {
+                "type": "vendor_order",
+                "uuid": "01a258ef-c57e-7dca-840e-d6747b90b71f"
+            },
+            "status": "pending_moderation",
+            "fraud_reasons": [],
+            "open_reports": 3
+        }
+    ],
+    "meta": {
+        "next_cursor": null
+    }
+}

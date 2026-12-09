@@ -1,0 +1,38 @@
+{
+    "data": [
+        {
+            "uuid": "01a258ef-af3a-7974-9c86-00b446f3b80e",
+            "type": "cod_driver",
+            "period": "2026-12-09",
+            "status": "open",
+            "expected": {
+                "amount": 57880,
+                "currency": "AFN",
+                "formatted": "AFN 578.80"
+            },
+            "actual": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "difference": {
+                "amount": -57880,
+                "currency": "AFN",
+                "formatted": "-AFN 578.80"
+            },
+            "details": {
+                "jobs": 1,
+                "mismatches": [
+                    {
+                        "posted": 0,
+                        "expected": 57880,
+                        "job_uuid": "01a258ef-aeb8-78ac-b169-5b88ec1f0a9f"
+                    }
+                ]
+            },
+            "notes": null,
+            "resolved_at": null,
+            "created_at": "2026-12-09T03:53:52Z"
+        }
+    ]
+}

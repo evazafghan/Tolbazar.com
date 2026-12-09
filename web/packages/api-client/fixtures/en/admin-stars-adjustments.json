@@ -1,0 +1,15 @@
+{
+    "data": [
+        {
+            "uuid": "01a258ef-d353-7035-9ca8-58e48a95b984",
+            "customer": "01a258ef-d33b-77ca-b3ba-e5793cd8023e",
+            "direction": "award",
+            "stars": 120,
+            "reason": "Goodwill for a late delivery",
+            "status": "pending",
+            "decision_note": null,
+            "decided_at": null,
+            "created_at": "2026-12-09T03:54:01Z"
+        }
+    ]
+}

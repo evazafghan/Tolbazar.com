@@ -1,0 +1,25 @@
+{
+    "data": [
+        {
+            "uuid": "01a258ef-df27-7374-9063-56e3a215a740",
+            "trigger": "purchase_amount",
+            "config": {
+                "stars": 1,
+                "min_amount": 0,
+                "per_amount": 10000
+            },
+            "stars_fixed": null,
+            "pending_days": 0,
+            "expiry_days": null,
+            "per_user_cap": null,
+            "period": "lifetime",
+            "priority": 0,
+            "valid_from": "2026-12-09T03:54:04Z",
+            "valid_to": null,
+            "status": "active",
+            "note": "Pilot rule",
+            "approved_at": "2026-12-09T03:54:04Z",
+            "created_at": "2026-12-09T03:54:04Z"
+        }
+    ]
+}

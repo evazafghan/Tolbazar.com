@@ -1,0 +1,26 @@
+{
+    "data": [
+        {
+            "uuid": "01a258ef-df77-7974-b1dc-0a67e2b4a0c8",
+            "type": "coupon",
+            "name": "Pending reward",
+            "description": null,
+            "cost_stars": 1,
+            "value": {
+                "amount": 1000,
+                "currency": "AFN",
+                "formatted": "AFN 10"
+            },
+            "min_order": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "valid_days": 7,
+            "in_stock": true,
+            "status": "pending",
+            "stock": null,
+            "sort": 0
+        }
+    ]
+}

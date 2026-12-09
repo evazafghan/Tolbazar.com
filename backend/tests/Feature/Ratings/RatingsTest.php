@@ -269,7 +269,9 @@ it('reports hold a rating; moderators publish, hide, restore and remove it, with
     // Only moderators; a reason is required.
     $this->getJson('/api/v1/admin/ratings?reported=1', bearer(adminToken('admin_finance')))->assertStatus(403);
     $mod = adminToken('admin_moderator');
-    $list = $this->getJson('/api/v1/admin/ratings?reported=1', bearer($mod))->assertOk()->json('data');
+    $res = $this->getJson('/api/v1/admin/ratings?reported=1', bearer($mod))->assertOk();
+    recordFixture('admin-ratings', $res);
+    $list = $res->json('data');
     expect($list)->toHaveCount(1)->and($list[0]['open_reports'])->toBe(3)->and($list[0]['rater']['uuid'])->not->toBeNull();
     $this->postJson("/api/v1/admin/ratings/$uuid/publish", [], bearer($mod))->assertStatus(422);
     $this->postJson("/api/v1/admin/ratings/$uuid/restore", ['reason' => 'x'], bearer($mod))->assertStatus(409)->assertJsonPath('code', 'RATING_STATUS_CONFLICT');
