@@ -3,12 +3,22 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import * as s from '../src/schemas';
+import * as a from '../src/admin';
 
 const dir = resolve(__dirname, '../fixtures');
 const load = (name: string) => JSON.parse(readFileSync(resolve(dir, `${name}.json`), 'utf8')) as unknown;
 const data = <T extends z.ZodType>(schema: T) => z.strictObject({ data: schema });
 
 const contracts: Record<string, z.ZodType> = {
+  'admin-me': data(a.adminMe),
+  'admin-dashboard': data(a.adminDashboard),
+  'admin-sales-report': data(a.salesReport),
+  'admin-finance-report': data(a.financeReport),
+  'admin-users': a.adminUserPage,
+  'admin-user': data(a.adminUser),
+  'admin-orders': a.adminOrderPage,
+  'admin-order': data(a.adminOrder),
+  'admin-audit-logs': a.auditPage,
   products: s.listingPage,
   'store-products': s.listingPage,
   categories: data(z.array(s.category)),

@@ -41,12 +41,14 @@ import type {
 } from './schemas';
 
 export type * from './schemas';
+export { createAdminApi, type AdminApi } from './admin';
+export type * from './admin';
 export type { paths };
 
 /** Every route path the client calls must exist in the generated OpenAPI spec. */
 type ApiPath = keyof paths;
 type Fill<P extends string> = P extends `${infer A}{${string}}${infer B}` ? `${A}${string}${Fill<B>}` : P;
-function path<P extends ApiPath>(template: P, ...params: string[]): Fill<P> {
+export function path<P extends ApiPath>(template: P, ...params: string[]): Fill<P> {
   let i = 0;
   return template.replace(/\{[^}]+\}/g, () => encodeURIComponent(params[i++] ?? '')) as Fill<P>;
 }
@@ -175,7 +177,8 @@ export interface ApiOptions {
   init?: RequestInit & Record<string, unknown>;
 }
 
-export function createApi(opts: ApiOptions) {
+/** Request core shared by the customer and admin clients: JSON in and out, RFC 9457 errors as ApiError. */
+export function createCaller(opts: ApiOptions) {
   const doFetch = opts.fetch ?? fetch;
   const base = opts.baseUrl.replace(/\/$/, '');
 
@@ -206,15 +209,34 @@ export function createApi(opts: ApiOptions) {
     return json as T;
   }
 
-  const qs = (query: object = {}) => {
-    const sp = new URLSearchParams();
-    for (const [k, v] of Object.entries(query)) {
-      if (v === undefined || v === null || v === '') continue;
-      sp.set(k, typeof v === 'boolean' ? (v ? '1' : '0') : String(v));
+  /** Raw text (e.g. CSV) with the same headers and error handling. */
+  async function text(url: string): Promise<{ body: string; type: string | null; disposition: string | null }> {
+    const headers: Record<string, string> = { Accept: 'text/csv, application/json', 'Accept-Language': opts.locale };
+    if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
+    const res = await doFetch(`${base}${url}`, { ...opts.init, method: 'GET', headers });
+    if (!res.ok) {
+      const p = (await res.json().catch(() => null)) as Partial<Problem> | null;
+      throw new ApiError(res.status, { type: 'about:blank', title: res.statusText, status: res.status, code: p?.code ?? `HTTP_${res.status}`, ...p } as Problem);
     }
-    const s = sp.toString();
-    return s ? `?${s}` : '';
-  };
+    return { body: await res.text(), type: res.headers.get('content-type'), disposition: res.headers.get('content-disposition') };
+  }
+
+  return { call, text, qs };
+}
+
+/** Query string from an object: empty values are skipped, booleans become 1/0. */
+export function qs(query: object = {}): string {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(query)) {
+    if (v === undefined || v === null || v === '') continue;
+    sp.set(k, typeof v === 'boolean' ? (v ? '1' : '0') : String(v));
+  }
+  const s = sp.toString();
+  return s ? `?${s}` : '';
+}
+
+export function createApi(opts: ApiOptions) {
+  const { call } = createCaller(opts);
 
   return {
     // Browse (public)

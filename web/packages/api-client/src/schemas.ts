@@ -11,8 +11,8 @@
  */
 import { z } from 'zod';
 
-const uuid = z.string().uuid();
-const isoDate = z.string().datetime({ offset: true });
+export const uuid = z.string().uuid();
+export const isoDate = z.string().datetime({ offset: true });
 
 export const money = z.strictObject({ amount: z.number().int(), currency: z.string().length(3), formatted: z.string() });
 const imageFormats = z.strictObject({ webp: z.string().url(), avif: z.string().url().optional() });
@@ -257,7 +257,7 @@ export const address = z.strictObject({
   updated_at: isoDate.nullable(),
 });
 
-const storeRef = z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() });
+export const storeRef = z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() });
 const eta = z.strictObject({ min: z.number().int(), max: z.number().int() }).nullable();
 export const fulfillmentMethod = z.enum(['vendor_delivery', 'platform_delivery', 'pickup']);
 /** Why a Stars coupon cannot be used (STARS_ENGINE.md §5). */
@@ -272,7 +272,7 @@ export const quoteGroupIssue = z.enum([
   'BELOW_MIN_ORDER',
   'CURRENCY_MISMATCH',
 ]);
-const totals = z.strictObject({ subtotal: money, delivery_fee: money, discount: money, stars_discount: money, total: money });
+export const totals = z.strictObject({ subtotal: money, delivery_fee: money, discount: money, stars_discount: money, total: money });
 
 export const quote = z.strictObject({
   quote_id: uuid,
