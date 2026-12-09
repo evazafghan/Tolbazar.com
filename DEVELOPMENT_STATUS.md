@@ -1,7 +1,7 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-08
-**Current phase:** Phase 12, Ratings & verticals: **IN PROGRESS** (started 2026-12-08; design written, ratings backend next; §P12). Design: `RATING_SYSTEM.md`.
+**Current phase:** Phase 12, Ratings & verticals: **IN PROGRESS** (started 2026-12-08; ratings backend built and tested, ratings screens next; §P12). Design: `RATING_SYSTEM.md`.
 **Phase 11:** Stars & rewards: **APPROVED** 2026-12-08 (§P11; PR #5); reward economics and native-speaker review stay open
 **Phase 10:** C2C auctions (cash only): **APPROVED** 2026-12-08 (§P10); auction commission rate and native-speaker review stay open
 **Phase 9:** Payments & finance (cash only): **APPROVED** 2026-12-07 (§P9; PR #4 merged); pilot commission rates and the refund threshold stay open
@@ -42,8 +42,8 @@ vehicles and handicrafts verticals). Ratings are **not** Stars: separate module,
 | Part | Status |
 |---|---|
 | Design `RATING_SYSTEM.md` | ✅ written |
-| Ratings backend: schema, eligibility, rate store and driver, edit window, replies, reports, moderation, aggregates | ⏳ next |
-| Ratings screens: website and app | ⏳ |
+| Ratings backend: schema with database guards, eligibility through Orders and Delivery contracts, rate a store and the driver separately, edit window, contact details refused, held-for-moderation signals, reports, store replies, moderation with an append-only log, average + Bayesian score on stores and drivers, nightly `ratings:recompute` | ✅ 9 tests (scenarios 18, 19); backend 303 tests: 302 passed, 1 skipped |
+| Ratings screens: website and app | ⏳ next |
 | Verticals: real estate, vehicles, handicrafts details on products and auctions | ⏳ |
 
 ## P11. Phase 11 progress report: Stars & rewards

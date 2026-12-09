@@ -5,7 +5,9 @@ namespace App\Modules\Delivery;
 use App\Modules\Delivery\Console\DispatchCommand;
 use App\Modules\Delivery\Console\EnsureLocationPartitionsCommand;
 use App\Modules\Delivery\Console\PruneLocationsCommand;
+use App\Modules\Delivery\Contracts\DriverRatings;
 use App\Modules\Delivery\Contracts\PlatformCouriers;
+use App\Modules\Delivery\Services\DbDriverRatings;
 use App\Modules\Delivery\Services\DbPlatformCouriers;
 use App\Modules\Delivery\Services\DeliveryJobs;
 use App\Modules\Delivery\Services\DriverLoginGuard;
@@ -24,6 +26,7 @@ final class DeliveryServiceProvider extends ServiceProvider
     {
         $this->app->tag([DriverLoginGuard::class], 'identity.login_guards');
         $this->app->scoped(PlatformCouriers::class, DbPlatformCouriers::class);
+        $this->app->bind(DriverRatings::class, DbDriverRatings::class);
         // Platform delivery is priced here, on top of the store's own options (DELIVERY_ENGINE.md §1).
         $this->app->extend(FulfillmentQuotes::class, fn (FulfillmentQuotes $inner, $app) => $app->make(PlatformDeliveryQuotes::class, ['inner' => $inner]));
     }

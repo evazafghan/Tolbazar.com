@@ -59,7 +59,8 @@ The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Sta
 | 15. Admin awards stars | 11 | `tests/Feature/Stars/StarsTest.php` ✅ (maker-checker, deduction above the balance refused, notes, audit, permissions) |
 | 16. Duplicate events → no duplicate stars | 11 | `tests/Feature/Stars/StarsTest.php` ✅ (the completion event delivered again and handled directly; the database refuses a repeated key and any edit or delete) |
 | 17. Customer redeems reward | 11 | `tests/Feature/Stars/StarsTest.php` ✅ (idempotent redemption, coupon at checkout, minimum order, used once, split across stores, returned on cancellation, expiry, finance entry, trial balance 0) and `tests/Concurrency/ConcurrentRedemptionTest.php` ✅ (two processes, Stars for one reward: one coupon); website `web/apps/customer/e2e/stars.spec.ts` ✅ (redeem, then use the coupon at checkout; Dari at 320 px); app `mobile/apps/customer/test/stars_test.dart` ✅ (same key on a retry, refusal, coupon at checkout and its issue) |
-| 18–19 | 12 | not yet implemented |
+| 18. Customer rates vendor | 12 | `tests/Feature/Ratings/RatingsTest.php` ✅ (only after completion and within the window, once, edit window, contact details refused, public view without phones, aggregates; held for moderation: new account with a comment, velocity, praise from a linked account; own store refused; reports, moderation log, replies scoped to the business) |
+| 19. Customer separately rates driver | 12 | `tests/Feature/Ratings/RatingsTest.php` ✅ (TolBazar driver after delivery, separate from the store rating, driver-only categories enforced by the database, driver summary; a store's own driver rated as a vendor driver) |
 
 Time in tests: auctions, commission rules and Stars decide due dates with the database clock (`clock_timestamp()`),
 which Laravel's `travel()` does not move. Their tests age the rows instead (for Stars, `starsAge()` in

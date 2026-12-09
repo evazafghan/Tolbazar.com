@@ -48,9 +48,10 @@ Categories (seeded, translated ps/fa/en):
 - New ratings are `published` at once, unless a signal holds them as `pending_moderation` (not public, counted nowhere):
   - the rater's account is younger than `ratings.new_account_days`, **and** the rating has a comment;
   - the rater has made more than `ratings.daily_limit` ratings in the last 24 h (velocity);
-  - the rater is linked to the store's business (`Identity\Contracts\AccountSignals::linkReasons` with any business
-    member) or is a member of that business (self-rating). A business member rating their own store is refused
-    outright (`RATING_OWN_STORE`).
+  - the rating is praise (overall ≥ 4) from an account linked to the store's business
+    (`Identity\Contracts\AccountSignals::linkReasons` with a business member: shared sign-in IP). Shared IPs are common
+    behind Afghan mobile carriers, so criticism from linked accounts is not held. A business member rating their own
+    store is refused outright (`RATING_OWN_STORE`), also for the store's own drivers.
   The reasons are stored in `fraud_reasons` for moderators; they are never shown to the rater.
 - **Reports**: any signed-in user, once per rating (`reason`: `spam`, `abusive`, `personal_info`, `fake`, `other`).
   When open reports reach `ratings.auto_hide_reports` a published rating moves to `pending_moderation`.
@@ -112,7 +113,7 @@ These are product settings, not money; the owner can change them per environment
 |---|---|---|---|
 | GET | `/me/rating-opportunities` | customer | Stores and drivers they can still rate (with the window end) |
 | GET | `/me/ratings` | customer | Their ratings, newest first |
-| POST | `/ratings` | customer | `subject {type, uuid}`, `context {type, uuid}`, `overall`, `scores{}`, `comment`. `Idempotency-Key` not needed: the unique key makes a repeat return `409 RATING_EXISTS` with the existing uuid |
+| POST | `/ratings` | customer | `vendor_order` (uuid), `subject` (`store` or `driver`: whoever delivered that store order), `overall`, `scores{}`, `comment`. `Idempotency-Key` not needed: the unique key makes a repeat return `409 RATING_EXISTS` with the existing uuid |
 | PATCH | `/ratings/{uuid}` | the rater | within the edit window |
 | POST | `/ratings/{uuid}/report` | signed in | once per user |
 | GET | `/stores/{slug}/ratings` | public | summary (avg, count, distribution 1–5, category averages) + cursor page of published ratings with replies |
@@ -120,7 +121,7 @@ These are product settings, not money; the owner can change them per environment
 | POST | `/vendor/businesses/{b}/ratings/{uuid}/response` | vendor (`ratings.respond`) | one public reply; other business → 404 |
 | GET | `/driver/ratings` | TolBazar driver | own summary |
 | GET | `/admin/ratings` | `ratings.moderate` | filter by status, reported, held |
-| POST | `/admin/ratings/{uuid}/{publish\|hide\|remove\|restore}` | `ratings.moderate` | reason required |
+| POST | `/admin/ratings/{uuid}/{publish\|hide\|remove\|restore\|hide_response}` | `ratings.moderate` | reason required |
 | POST | `/admin/ratings/{uuid}/reports/{resolve\|dismiss}` | `ratings.moderate` | |
 
 Errors: `RATING_NOT_ELIGIBLE` (403), `RATING_WINDOW_CLOSED` (409), `RATING_EXISTS` (409), `RATING_NOT_EDITABLE` (409),

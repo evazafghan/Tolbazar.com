@@ -343,14 +343,26 @@ transaction; it is returned to the customer only if every store order is cancell
 stays refused (`STARS_NOT_AVAILABLE`): Stars are spent on rewards, not at checkout.
 
 ### 3.9 Ratings (feedback)
+> **As built (Phase 12):** `RATING_SYSTEM.md` Part A. Ratings are 1–5 feedback, never Stars.
+
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET | `/me/rating-opportunities` | C | Eligible vendors/drivers to rate |
-| POST/PATCH | `/ratings[/{uuid}]` | C | Create / edit within window (`subject`, `context`, `overall`, `scores{}`, `comment`) |
-| GET | `/stores/{slug}/ratings`, `/drivers/{uuid}/rating-summary` | P | Public view |
-| POST | `/vendor/ratings/{uuid}/response` | V | Public reply (cannot edit or delete the rating) |
-| POST | `/ratings/{uuid}/report` | any | Report abuse |
-| POST | `/admin/ratings/{uuid}/{hide\|restore\|remove}` | A moderator | Moderation (logged) |
+| GET | `/me/rating-opportunities` | C | Stores (completed store orders) and drivers (delivered jobs) still to rate, with `rate_by` |
+| GET | `/me/ratings` | C | Own ratings, cursor pages; `can_edit`, `editable_until`, status |
+| POST | `/ratings` | C | `vendor_order` (uuid), `subject` (`store`\|`driver`), `overall` 1–5, `scores{code: 1–5}`, `comment` ≤ 1000. 201; `409 RATING_EXISTS` returns the existing `rating` |
+| PATCH | `/ratings/{uuid}` | the rater | `overall`, `scores`, `comment` within the edit window (`409 RATING_NOT_EDITABLE`) |
+| POST | `/ratings/{uuid}/report` | C | `reason` (`spam`, `abusive`, `personal_info`, `fake`, `other`), `note`; once per user |
+| GET | `/stores/{slug}/ratings` | P | Published ratings (rater as "First L."), replies; `meta.summary` = average, count, distribution, category averages |
+| GET | `/driver/ratings` | TolBazar driver | Own summary only |
+| GET | `/vendor/businesses/{b}/ratings` | V `ratings.view` | The business's store ratings (filter `store`); other business → 404 |
+| POST | `/vendor/businesses/{b}/ratings/{uuid}/response` | V `ratings.respond` | One public reply (`body`); never a change to the rating |
+| GET | `/admin/ratings` | A `ratings.moderate` | Filter `status`, `reported`; shows fraud reasons and open reports |
+| POST | `/admin/ratings/{uuid}/{publish\|hide\|restore\|remove\|hide_response}` | A `ratings.moderate` | `reason` required; logged (append-only) and audited |
+| POST | `/admin/ratings/{uuid}/reports/{resolve\|dismiss}` | A `ratings.moderate` | Close open reports |
+
+Errors: `RATING_NOT_ELIGIBLE` 403, `RATING_OWN_STORE` 403, `RATING_WINDOW_CLOSED` 409, `RATING_EXISTS` 409,
+`RATING_NOT_EDITABLE` 409, `RATING_REPORTED` 409, `RATING_RESPONSE_EXISTS` 409, `RATING_STATUS_CONFLICT` 409,
+`RATING_COMMENT_CONTACT` 422, `RATING_CATEGORY_UNKNOWN` 422. Someone else's order or rating is 404.
 
 ### 3.10 Specialized listings, support, notifications, admin
 - `/listings` (C2C classifieds) with `filter[vertical]=real_estate|vehicles|handicrafts`; vertical details are nested `property` / `vehicle` / `handicraft` objects.

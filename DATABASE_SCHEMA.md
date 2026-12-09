@@ -428,6 +428,14 @@ Maker-checker for admin awards and deductions.
 
 ## 11. Ratings (feedback) — *not Stars*
 
+> **As built (Phase 12):** migration `Ratings/Database/Migrations/2026_12_08_121000_create_rating_tables.php`
+> (`RATING_SYSTEM.md` §A7). Differences from the design below: categories use `subject_type` `store` / `driver`
+> (`driver` covers both driver kinds); `ratings` adds `context_uuid`, `business_id` (stores and vendor drivers, for
+> tenancy), `fraud_reasons`, and replaces `fraud_score`; context `delivery_job` replaces `delivery_assignment`.
+> Guards: ratings are never deleted and their identity never changes, a removed rating stays removed, sub-scores must
+> match the subject's categories, the moderation log is append-only. `stores`, `drivers` and `vendor_drivers` gain
+> `rating_score` (Bayesian), written only through `StoreRatings` / `DriverRatings`.
+
 ### rating_categories
 `id`, `subject_type` (C: `vendor, driver, product`), `code`, `name JSONB`, `sort`. Seeds:
 - vendor: `quality, communication, packaging, preparation, overall`

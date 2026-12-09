@@ -655,6 +655,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.ratings.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ratings/{rating}/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.ratings.moderate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ratings/{rating}/reports/{outcome}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.ratings.reports"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/refunds": {
         parameters: {
             query?: never;
@@ -2845,6 +2893,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/stores/{slug}/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public: a store's summary and published ratings, newest first */
+        get: operations["ratings.store"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/rating-opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ratings.opportunities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ratings.mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ratings.create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ratings/{rating}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ratings.update"];
+        trace?: never;
+    };
+    "/ratings/{rating}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ratings.report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A TolBazar driver's own summary (no individual comments or names) */
+        get: operations["driver.ratings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/sessions": {
         parameters: {
             query?: never;
@@ -3442,6 +3604,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["vendor.orders.reject-return"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/businesses/{business}/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vendor.ratings.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/businesses/{business}/ratings/{rating}/response": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["vendor.ratings.respond"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5931,6 +6125,153 @@ export interface operations {
                             notes: string;
                             resolved_at: string | null;
                             created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.ratings.index": {
+        parameters: {
+            query?: {
+                status?: "published" | "pending_moderation" | "hidden" | "removed";
+                reported?: boolean;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        })[];
+                        meta: {
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.ratings.moderate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rating: string;
+                action: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.ratings.reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rating: string;
+                outcome: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    reason?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            closed: number;
                         };
                     };
                 };
@@ -12770,6 +13111,370 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "ratings.store": {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        })[];
+                        meta: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "ratings.opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+        };
+    };
+    "ratings.mine": {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        })[];
+                        meta: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "ratings.create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    vendor_order: string;
+                    /** @enum {string} */
+                    subject: "store" | "driver";
+                    overall: number;
+                    scores?: number[] | null;
+                    comment?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "ratings.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rating: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    vendor_order?: string;
+                    /** @enum {string} */
+                    subject?: "store" | "driver";
+                    overall?: number;
+                    scores?: number[] | null;
+                    comment?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "ratings.report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rating: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    reason: "spam" | "abusive" | "personal_info" | "fake" | "other";
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            reported: boolean;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "driver.ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            average: number | null;
+                            count: number;
+                            distribution: string;
+                            categories: {
+                                code: string;
+                                name: string | null;
+                                average: number;
+                                count: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
     "me.sessions.index": {
         parameters: {
             query?: never;
@@ -14521,6 +15226,121 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vendor.ratings.index": {
+        parameters: {
+            query?: {
+                cursor?: string;
+                store?: string;
+            };
+            header?: never;
+            path: {
+                business: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        })[];
+                        meta: {
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vendor.ratings.respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business: string;
+                rating: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        };
                     };
                 };
             };

@@ -60,6 +60,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('stars:release-pending')->hourly()->withoutOverlapping();
         $schedule->command('stars:expire')->dailyAt('00:20')->timezone('Asia/Kabul')->withoutOverlapping();
         $schedule->command('stars:reconcile')->dailyAt('01:40')->timezone('Asia/Kabul');
+        // Ratings (Phase 12): rebuild every rating aggregate from scratch, so a lost recompute job heals.
+        $schedule->command('ratings:recompute')->dailyAt('02:10')->timezone('Asia/Kabul')->withoutOverlapping();
         $schedule->command('finance:reconcile')->dailyAt('01:15')->timezone('Asia/Kabul');
         // audit:partitions needs DDL rights (tolbazar_owner), so it runs in the deploy
         // migration step, not in the scheduler (which uses the DML-only tolbazar_app role).

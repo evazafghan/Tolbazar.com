@@ -9,6 +9,7 @@ use App\Modules\Geography\GeographyServiceProvider;
 use App\Modules\Identity\IdentityServiceProvider;
 use App\Modules\Inventory\InventoryServiceProvider;
 use App\Modules\Orders\OrdersServiceProvider;
+use App\Modules\Ratings\RatingsServiceProvider;
 use App\Modules\Search\SearchServiceProvider;
 use App\Modules\Shared\SharedServiceProvider;
 use App\Modules\Stars\StarsServiceProvider;
@@ -31,4 +32,5 @@ return [
     FinanceServiceProvider::class,
     AuctionsServiceProvider::class,
     StarsServiceProvider::class,
+    RatingsServiceProvider::class,
 ];

@@ -127,6 +127,20 @@ return [
         'page_size' => 30,
     ],
 
+    // Ratings (Phase 12, RATING_SYSTEM.md §A6): feedback settings, not money.
+    'ratings' => [
+        'window_days' => (int) env('RATING_WINDOW_DAYS', 30),
+        'edit_hours' => (int) env('RATING_EDIT_HOURS', 48),
+        'daily_limit' => (int) env('RATING_DAILY_LIMIT', 10),
+        'new_account_days' => (int) env('RATING_NEW_ACCOUNT_DAYS', 3),
+        'auto_hide_reports' => (int) env('RATING_AUTO_HIDE_REPORTS', 3),
+        'prior_weight' => (int) env('RATING_PRIOR_WEIGHT', 5),
+        // Mean used for the Bayesian score while a subject type has no published ratings yet.
+        'prior_mean' => 3.5,
+        'linked_lookback_days' => 30,
+        'page_size' => 20,
+    ],
+
     'orders' => [
         // A checkout quote can be placed for this long; after that the customer re-quotes.
         'quote_ttl_minutes' => (int) env('ORDER_QUOTE_TTL', 15),

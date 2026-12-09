@@ -39,6 +39,8 @@ flowchart BT
 
 > **As built (Phase 11):** Stars depends only on `Identity\Contracts\UserDirectory`. It consumes `orders.vendor_order_completed` (purchase and first-order Stars; the payload carries `customer_completed_orders` and `stars_discount`) and `identity.user_registered` (registration Stars) and never reads Orders tables. It exposes `Stars\Contracts\StarCoupons` (`quote`, `use`, `release`), which Orders calls at checkout, at placement and when every store order of an order is cancelled. Finance posts the coupon discount from `orders.vendor_order_completed`; it does not depend on Stars. Stars has no dependency on Ratings, and Ratings will have none on Stars.
 
+> **As built (Phase 12, ratings):** Ratings depends on `Orders\Contracts\RatableOrders` (the customer's store orders), `Delivery\Contracts\DriverRatings` (who delivered; driver aggregates), `Vendor\Contracts\StoreRatings` (business members; store aggregates), `Vendor\Contracts\VendorTenancy` and `Identity\Contracts\UserDirectory` / `AccountSignals`. Eligibility is read at rating time through these contracts; Ratings never reads or writes another module's tables. It emits `ratings.rating_published`. No Auctions dependency yet (auction-seller ratings are reserved). A test checks that Ratings and Stars never reference each other.
+
 ## Dependency table
 
 | Module | Depends on (hard) | Listens to events from (soft) | Publishes events consumed by |

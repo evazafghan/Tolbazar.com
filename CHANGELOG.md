@@ -6,6 +6,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Added — Phase 12 (Ratings & verticals)
 - Design `RATING_SYSTEM.md`: store and driver ratings from real completed orders, edit window, replies, reports, moderation, Bayesian aggregates; real estate, vehicles and handicrafts details.
+- Ratings module (feedback; separate from Stars): rate a store after completion and the driver after delivery, separately; sub-scores per topic; edit window; phone numbers and links refused; held for moderation on signals (new account with a comment, velocity, praise from a linked account); reports; one store reply; moderation (publish, hide, restore, remove) with an append-only log and audit; average, count and Bayesian score on stores and drivers; `ratings:recompute` nightly.
+- Contracts `Orders\RatableOrders`, `Delivery\DriverRatings`, `Vendor\StoreRatings`; vendor abilities `ratings.view`, `ratings.respond`; admin permission `ratings.moderate`.
+- Dispatch orders drivers by the Bayesian rating score instead of the raw average.
+- Tests: scenarios 18 and 19 (303 backend tests).
 
 ### Added — Phase 11 (Stars & rewards)
 - Stars module (loyalty points; separate from ratings): cached wallet, append-only ledger with lots consumed first-to-expire, lot consumptions, pending Stars, expiry, frozen wallets, nightly reconciliation (`stars:release-pending`, `stars:expire`, `stars:reconcile`).

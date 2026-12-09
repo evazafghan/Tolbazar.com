@@ -47,6 +47,9 @@ final class VendorAccess
         // Finance: the statement for owners and managers; asking for a payout is for the owner only.
         'finance.view' => ['owner', 'manager'],
         'finance.payouts' => ['owner'],
+        // Ratings: everyone sees the store's ratings; replying publicly is for owners and managers.
+        'ratings.view' => ['owner', 'manager', 'staff'],
+        'ratings.respond' => ['owner', 'manager'],
     ];
 
     /** @return array{0: Business, 1: BusinessMember} */
