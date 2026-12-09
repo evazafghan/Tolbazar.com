@@ -9,14 +9,15 @@ test('sign-in needs the password and the authenticator code; a wrong code is ref
   await pw.locator('input[name=login]').fill(staff('support'));
   await pw.locator('input[name=password]').fill('wrong-password');
   await pw.locator('button[type=submit]').click();
-  await expect(page.getByRole('alert')).toHaveText('The login or password is wrong.');
+  await expect(page.locator('main [role=alert]')).toHaveText('The login or password is wrong.');
+  await expect(pw.locator('input[name=login]')).toHaveValue(staff('support')); // kept; the password is not
 
   await pw.locator('input[name=password]').fill(STAFF_PASSWORD);
   await pw.locator('button[type=submit]').click();
   const code = page.getByTestId('signin-code');
   await code.locator('input[name=code]').fill(totp() === '000000' ? '111111' : '000000');
   await code.locator('button[type=submit]').click();
-  await expect(page.getByRole('alert')).toHaveText('The code is wrong.');
+  await expect(page.locator('main [role=alert]')).toHaveText('The code is wrong.');
 
   await code.locator('input[name=code]').fill(totp());
   await code.locator('button[type=submit]').click();
@@ -24,7 +25,8 @@ test('sign-in needs the password and the authenticator code; a wrong code is ref
   await expect(page.getByTestId('staff-identity')).toContainText('Support');
 
   // The token is only in an HttpOnly cookie.
-  const cookie = (await page.context().cookies()).find((c) => c.name === 'tb_admin');
+  // Production build: the __Host- prefix pins it to this host, Secure and path /.
+  const cookie = (await page.context().cookies()).find((c) => c.name === '__Host-tb_admin');
   expect(cookie?.httpOnly).toBe(true);
   expect(cookie?.sameSite).toBe('Strict');
   expect(await page.evaluate(() => document.cookie)).not.toContain('tb_admin');
@@ -44,7 +46,7 @@ test('navigation follows the role: a moderator sees moderation, not finance or u
 
   // Typing the address of a finance screen does not help: the API refuses and the page says so.
   await page.goto('/en/q/vendor-payouts');
-  await expect(page.getByRole('alert')).toHaveText('Your role cannot do this.');
+  await expect(page.locator('main [role=alert]')).toHaveText('Your role cannot do this.');
 });
 
 test('ops reviews a business from the dashboard queue and approves it', async ({ page }) => {
@@ -66,7 +68,7 @@ test('ops reviews a business from the dashboard queue and approves it', async ({
   await page.goto('/en/q/businesses?filter=approved');
   await expect(page.locator('tr', { hasText: 'Demo pending shop' })).toContainText('Approved');
 
-  // Logged, with who did it.
+  // The queue is empty now.
   await page.goto('/en');
   await expect(page.locator('[data-queue="businesses"]')).toHaveCount(0);
 });

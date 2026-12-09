@@ -26,7 +26,7 @@
 | Schema validation harness | ✅ 54/54 checks pass (see §4) |
 | Brand references stored in repo | ✅ `docs/brand/references/` |
 | Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders, Phase 8 delivery, Phase 9 finance (cash only), Phase 10 auctions (cash only); **281 tests, 280 pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P10, §P9, §P8, §P7, §P6, §P5, §P4, §P3). Not deployed |
-| Next.js apps | 🟡 customer website built and tested locally (Phase 6 browse and cart, Phase 7 checkout and orders, Phase 8 delivery tracking, Phase 10 auctions: browse, bid, sell, my auctions; see §P10, §P8, §P7, §P6); vendor/admin not started (Phase 13) |
+| Next.js apps | 🟡 customer website built and tested locally (Phase 6 browse and cart, Phase 7 checkout and orders, Phase 8 delivery tracking, Phase 10 auctions: browse, bid, sell, my auctions; see §P10, §P8, §P7, §P6); admin website built and tested locally (Phase 13, §P13); vendor website not started |
 | Flutter apps | 🟡 customer app (browse, cart, checkout, orders, delivery tracking, auctions: browse, bid, watch, after-sale steps), **Driver app** (Phase 8) and design-system package built and tested (see §P8, §P7, §P6); vendor app later (Phase 13). No store build yet (no signing keys) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
 | Namecheap VPS configured | ❌ **blocked: no access** |
@@ -42,8 +42,13 @@ web app over the admin API built in earlier phases; new users, orders, audit log
 | Part | Status |
 |---|---|
 | Design `ADMIN_DASHBOARD.md` | ✅ written |
-| Admin backend: `/admin/me`, dashboard, sales and finance reports, users, orders, audit log; new permissions | ⏳ |
-| Admin web app `web/apps/admin` | ⏳ |
+| Admin backend: `/admin/me`, dashboard (work queues registered by each module, KPIs), sales report (JSON and CSV) and finance report, users (search, suspend / reinstate, staff roles with self and last-super-admin guards), orders search and detail, audit log; new permissions | ✅ 7 tests (permission matrix per role, report figures, CSV, guards, audit records, demo staff sign-in); backend 316 tests: 315 passed, 1 skipped |
+| API client: typed admin methods and zod contracts checked against responses recorded by the backend tests (9 new fixtures), plus 17 recorded responses from the older admin list endpoints | ✅ api-client 65 tests |
+| Admin web app `web/apps/admin` (staff only, noindex, never cached): sign-in with password then authenticator code (token only in an HttpOnly, SameSite=Strict cookie, 30-minute idle expiry); navigation from the caller's permissions; dashboard (work queues linking to their screens, KPIs, 14-day sales chart); reports (sales by day / province / store / payment method, CSV download; finance summary); users (search, detail with sessions, suspend / reinstate with a reason, staff roles); orders (search, detail with store orders, commission and status history); audit log; review and approval screens for businesses, products, drivers, unassigned deliveries (assign a driver), auctions, auction disputes, ratings, refunds, vendor and driver payouts, commission rules, reconciliations, Stars rules, rewards, campaigns and adjustments, all driven by one registry that is checked against the OpenAPI spec and the recorded responses; ps / fa / en text | ✅ 15 unit tests; 6 browser tests against a real API (sign-in with TOTP and a wrong code, a moderator's navigation and a refused finance screen, a business approved from the dashboard queue, a customer suspended and reinstated, audit log and CSV download, Pashto / Dari on a phone without sideways scrolling) |
+
+### Not built yet in the admin web app (the API for each exists and is permission-tested)
+- Forms that **create** things: commission rules, Stars rules / rewards / campaigns / adjustments, delivery fee rules and zones, categories and their attributes, driver payouts, COD remittances, seller commission payments. Approving, rejecting and retiring them is built.
+- Viewing business and driver documents; the finance journal with reversal; flagged bids; Stars wallets (freeze / unfreeze) and the Stars reconciliation view.
 
 ## P12. Phase 12 progress report: Ratings & verticals
 

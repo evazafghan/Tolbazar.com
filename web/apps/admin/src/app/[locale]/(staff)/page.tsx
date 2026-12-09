@@ -74,6 +74,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
               locale={locale}
               caption={`${t('admin.dashboard.byDay')}: ${t('admin.dashboard.goods')}`}
               ordersLabel={t('admin.dashboard.storeOrders')}
+              empty={t('admin.reports.noData')}
               points={d.kpis.by_day.map((p) => ({ date: p.date, value: p.goods, orders: p.store_orders }))}
             />
             <p className="text-xs text-text-muted-strong">{t('admin.dashboard.timezone')}</p>

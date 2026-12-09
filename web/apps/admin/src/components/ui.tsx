@@ -59,7 +59,7 @@ export function Table({ head, children, caption }: { head: ReactNode[]; children
 export const td = 'px-2 py-2 align-top border-b border-border';
 export const inputClass = 'min-h-11 rounded-md border border-border bg-surface px-3 text-sm focus:outline-2 focus:outline-primary';
 
-/** Numbers, phones and IDs stay left-to-right inside RTL text. */
+/** Numbers, phones and IDs keep LTR direction inside RTL text. */
 export function Ltr({ children }: { children: ReactNode }) {
   return (
     <bdi dir="ltr" className="whitespace-nowrap">

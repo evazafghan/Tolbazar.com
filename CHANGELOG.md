@@ -4,6 +4,16 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 13 (Admin dashboard & analytics)
+- Admin API: `/admin/me`, `/admin/dashboard` (work queues registered by each module through `Shared\Admin\WorkQueues`; KPIs with `reports.view`), `/admin/reports/sales` (JSON or CSV) and `/admin/reports/finance`, `/admin/users` (search, suspend, reinstate, staff roles), `/admin/orders`, `/admin/audit-logs`. New permissions `dashboard.view`, `reports.view`, `users.manage`, `roles.manage`, `orders.view`, `audit.view`. New `Admin` module; sales figures through `Orders\Contracts\SalesAnalytics`, finance figures from the ledger through `Finance\Contracts\FinanceSummary`.
+- Admin web app `web/apps/admin`: two-step staff sign-in (password, then TOTP), permission-based navigation, dashboard with a 14-day sales chart, reports with CSV download, users, orders, audit log, and review / approval screens for the moderation, finance and Stars areas built in earlier phases.
+- `admin.*` messages in ps / fa / en (not included in the mobile ARB files).
+- `DemoStaffSeeder` (DEMO DATA, dev/test only, refuses production): one staff account per admin role with a public password and TOTP secret, for the admin end-to-end tests.
+- CI builds the admin app and runs its browser tests.
+
+### Fixed
+- Admin sign-in keeps the typed login after a wrong password (found by the browser tests).
+
 ### Added — Phase 12 (Ratings & verticals)
 - Design `RATING_SYSTEM.md`: store and driver ratings from real completed orders, edit window, replies, reports, moderation, Bayesian aggregates; real estate, vehicles and handicrafts details.
 - Ratings module (feedback; separate from Stars): rate a store after completion and the driver after delivery, separately; sub-scores per topic; edit window; phone numbers and links refused; held for moderation on signals (new account with a comment, velocity, praise from a linked account); reports; one store reply; moderation (publish, hide, restore, remove) with an append-only log and audit; average, count and Bayesian score on stores and drivers; `ratings:recompute` nightly.

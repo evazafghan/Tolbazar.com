@@ -72,7 +72,12 @@ export function ActionForm({
   if (!open) {
     return (
       <div className="grid gap-1">
-        <button type="button" onClick={() => setOpen(true)} className={buttonClass(tone, 'sm')} data-testid={testId}>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className={buttonClass(tone === 'danger' ? 'secondary' : tone, 'sm', tone === 'danger' ? 'border-danger text-danger' : undefined)}
+          data-testid={testId}
+        >
           {label}
         </button>
         {feedback}

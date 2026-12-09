@@ -64,7 +64,7 @@ flowchart BT
 | Verticals | none (database foreign keys to `provinces`) | none | none (Catalog, Auctions, Search use its `VerticalDetails` contract) |
 | Listings | Catalog, Identity | none | Search |
 | Support | Identity | none | Notifications |
-| Admin | all relevant modules | none | none |
+| Admin | contracts only: Orders (`SalesAnalytics`), Finance (`FinanceSummary`), Identity (`UserDirectory`), Shared (`WorkQueues`, filled by each module) | none | none |
 
 **Note on Stars:** per spec, Stars depends only on Identity plus *eligible business events*. It never queries Orders tables directly; it learns about purchases through the `VendorOrderCompleted` outbox event payload (amount, customer, order uuid). This keeps the loyalty engine independent.
 

@@ -3,8 +3,10 @@
 use App\Modules\Identity\Models\User;
 use App\Modules\Orders\Services\PickupCodes;
 use App\Modules\Shared\Admin\WorkQueues;
+use Database\Seeders\DemoStaffSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use PragmaRX\Google2FA\Google2FA;
 use Spatie\Permission\Models\Role;
 
 /*
@@ -275,20 +277,20 @@ it('shows the audit log to super admins without internal ids', function () {
 });
 
 it('seeds demo staff who can sign in to the admin site with password and TOTP (dev/test only)', function () {
-    $this->seed(\Database\Seeders\DemoStaffSeeder::class);
-    $this->seed(\Database\Seeders\DemoStaffSeeder::class); // idempotent
+    $this->seed(DemoStaffSeeder::class);
+    $this->seed(DemoStaffSeeder::class); // idempotent
 
     $challenge = $this->postJson('/api/v1/auth/password/login', ['login' => 'moderator@staff.demo.tolbazar.test',
-        'password' => \Database\Seeders\DemoStaffSeeder::PASSWORD, 'device' => ['app' => 'web_admin', 'platform' => 'web']])
+        'password' => DemoStaffSeeder::PASSWORD, 'device' => ['app' => 'web_admin', 'platform' => 'web']])
         ->assertOk()->assertJsonPath('data.method', 'totp')->json('data.challenge_id');
-    $code = app(\PragmaRX\Google2FA\Google2FA::class)->getCurrentOtp(\Database\Seeders\DemoStaffSeeder::TOTP_SECRET);
+    $code = app(Google2FA::class)->getCurrentOtp(DemoStaffSeeder::TOTP_SECRET);
     $token = $this->postJson('/api/v1/auth/two-factor/verify', ['challenge_id' => $challenge, 'code' => $code])->assertOk()->json('data.token');
 
     $this->getJson('/api/v1/admin/me', bearer($token))->assertOk()->assertJsonPath('data.roles', ['admin_moderator']);
     $this->getJson('/api/v1/admin/reports/finance', bearer($token))->assertForbidden();
-    expect(\App\Modules\Identity\Models\User::query()->where('email', 'like', '%@staff.demo.tolbazar.test')->count())->toBe(5)
-        ->and(\Illuminate\Support\Facades\DB::table('businesses')->where('status', 'pending_review')->count())->toBe(1);
+    expect(User::query()->where('email', 'like', '%@staff.demo.tolbazar.test')->count())->toBe(5)
+        ->and(DB::table('businesses')->where('status', 'pending_review')->count())->toBe(1);
 
     app()->detectEnvironment(fn () => 'production');
-    expect(fn () => $this->seed(\Database\Seeders\DemoStaffSeeder::class))->toThrow(RuntimeException::class);
+    expect(fn () => $this->seed(DemoStaffSeeder::class))->toThrow(RuntimeException::class);
 });

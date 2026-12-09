@@ -37,7 +37,8 @@ again (the UI is never the control).
 - **Session**: the token lives only in an HttpOnly, `SameSite=Strict` cookie on the admin site. Idle timeout 30
   minutes (`SECURITY_POLICY.md`): every request slides a 30-minute cookie; the API token itself lasts at most 12 h.
 - **Writes** are Next.js Server Actions (same-origin checked by Next) that call the API with the session token and
-  redirect back with a localized result. Every money, approval or role action asks for a reason where the API
+  show a localized result next to the action. The review screens of the older areas run only actions listed in one
+  registry (`src/lib/areas.ts`: path, body field, `Idempotency-Key`), so the browser can never choose an API path. Every money, approval or role action asks for a reason where the API
   requires one, and the API writes the audit record.
 - **Never cached**: every admin page renders per request (`no-store`); responses send `Cache-Control: no-store`
   and `X-Robots-Tag: noindex`.
@@ -108,3 +109,11 @@ Errors: `ADMIN_SELF_ACTION` 409 (own account), `LAST_SUPER_ADMIN` 409, `USER_STA
   orders; CSV output; audit records for suspend, reinstate and role changes.
 - Admin web: Playwright tests for sign-in with TOTP, navigation per role (a moderator sees no finance), dashboard,
   one approval flow end to end, user suspension, ps right to left without overflow.
+
+## 6. What is built (Phase 13)
+- Everything in §3, and the screens in §2 except: create forms (commission rules, Stars rules / rewards / campaigns /
+  adjustments, fee rules, zones, categories, driver payouts, COD remittances, seller commission payments), document
+  viewing for businesses and drivers, the finance journal with reversal, flagged bids, Stars wallets and Stars
+  reconciliation. Their APIs exist and are permission-tested; `DEVELOPMENT_STATUS.md` §P13 tracks them.
+- Browser tests sign in as DEMO staff accounts from `DemoStaffSeeder` (public password and TOTP secret, dev/test
+  only, refuses production) on a fresh `*_e2e` database (`web/apps/admin/e2e/backend.sh`).

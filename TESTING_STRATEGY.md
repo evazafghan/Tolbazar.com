@@ -96,6 +96,15 @@ pnpm e2e --trace off   # Playwright, Pixel 7: per-locale dir/lang, no horizontal
                        # auctions (Phase 10): guest browsing in Pashto sent to sign in to bid; bid, lead, history,
                        # My bids, watch (scenario 11); seller profile, draft, photo, send for review (scenario 10)
 ```
+Admin site (Phase 13):
+```bash
+cd web/apps/admin
+pnpm test                 # session cookie, proxy, navigation per permission, area registry vs OpenAPI spec and recorded responses, wording
+e2e/backend.sh &          # fresh *_e2e database + DemoCatalogSeeder + DemoStaffSeeder, API on :8002 (PostgreSQL search; no Meilisearch needed)
+pnpm e2e --trace off      # desktop + Pixel 7: sign-in with TOTP, role-based navigation, an approval, a suspension, audit log and CSV, ps/fa RTL
+```
+The admin browser tests change data (an approval, a suspension) and use each account's TOTP window once, so restart `e2e/backend.sh` before each run.
+
 `pnpm e2e` starts its own API through `e2e/backend.sh`, which **refuses any database whose name does not end in `_e2e`**, runs `migrate:fresh` plus the labelled `DemoCatalogSeeder` (DEMO DATA, refuses production) and serves on :8001 with the log SMS driver.
 
 **Visual baselines are rendered in CI.** Text anti-aliasing differs between machines (CPU-specific rendering paths, even with the same Chromium build), so a baseline made on a laptop fails on GitHub's runners. To refresh them, run the `web` workflow manually on the branch (Actions → web → Run workflow, "update snapshots"): its `snapshots` job re-renders them on a runner and commits them. Locally, `pnpm e2e` skips the pixel comparison; `E2E_VISUAL=1 pnpm e2e` compares against the CI baselines. A failed visual test in CI prints where the pixels changed and the page snapshot in the job log (`e2e/diff-report.mjs`).
@@ -111,6 +120,7 @@ The customer app's tests run the real app against a fake API serving the respons
 
 ## 5. Test-only code
 Fakes are allowed only behind a dev/test driver and must be labelled (CLAUDE.md rule 10). Current ones:
+- `DemoStaffSeeder` (DEMO DATA): staff accounts with a public password and TOTP secret for the admin browser tests; refuses production (tested).
 - the `array` SMS driver (tests) and the `log` SMS driver (local dev). Both **throw on boot when `APP_ENV=production`**, which is covered by a test.
 - `UserFactory` and the `makeBusiness()` / `addMember()` helpers in `tests/Pest.php` (tests only).
 - File uploads in tests use real temporary files (`realUpload()`), because `UploadedFile::fake()` reports a MIME type based on the file name and would hide content-sniffing bugs.

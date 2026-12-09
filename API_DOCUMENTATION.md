@@ -382,6 +382,7 @@ Errors: `OFFER_ENQUIRY_ONLY` 409 (cart), `AUCTION_DETAILS_REQUIRED` 422 (submit)
 - `/support/tickets[/{uuid}/messages]`, `/disputes`.
 - `/me/notifications`, `/me/notification-preferences`.
 - `/admin/*`: users, businesses (approve/suspend), drivers (approve), products (moderate), categories, orders, auctions (moderate), commission rules, delivery fee rules, settings, feature flags, audit log, reports. Every admin write is audited.
+- **Admin dashboard, reports, users, orders, audit log (implemented in Phase 13)**: endpoints, permissions and errors in `ADMIN_DASHBOARD.md` §3. Sign-in for the admin site: `POST /auth/password/login` with `device.app = web_admin`, then `POST /auth/two-factor/verify` with the TOTP code.
 
 ## 4. Authorization Model
 

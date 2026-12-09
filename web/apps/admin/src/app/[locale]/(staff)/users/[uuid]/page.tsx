@@ -6,7 +6,7 @@ import { Card, Ltr, PageHeader, Status } from '@/components/ui';
 import { can, currentStaff, load } from '@/lib/api';
 import { setUserRoles, suspendUser } from '@/lib/actions';
 import { dateTime } from '@/lib/format';
-import { label, routeT } from '@/lib/locale';
+import { href, label, routeT } from '@/lib/locale';
 
 const ADMIN_ROLES: AdminRole[] = ['admin_super', 'admin_ops', 'admin_finance', 'admin_support', 'admin_moderator'];
 
@@ -34,7 +34,13 @@ export default async function UserPage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <PageHeader title={`${user.name ?? user.email ?? user.uuid}${isMe ? ` (${t('admin.users.you')})` : ''}`} />
+      <PageHeader title={`${user.name ?? user.email ?? user.uuid}${isMe ? ` (${t('admin.users.you')})` : ''}`}>
+        {can(me.permissions, 'orders.view') ? (
+          <a href={href.orders(locale, { customer: user.uuid })} className="inline-flex min-h-11 items-center text-sm font-medium text-primary-dark underline" data-testid="user-orders">
+            {t('admin.nav.orders')}
+          </a>
+        ) : null}
+      </PageHeader>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <dl className="grid gap-2" data-testid="user-details">

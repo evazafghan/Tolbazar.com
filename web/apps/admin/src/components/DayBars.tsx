@@ -1,5 +1,5 @@
 import type { Locale } from '@tolbazar/i18n';
-import { day, money } from '@/lib/format';
+import { day, money, num } from '@/lib/format';
 
 export interface DayPoint {
   date: string;
@@ -11,7 +11,8 @@ export interface DayPoint {
  * One series of daily goods sold: thin bars in the brand colour from a shared baseline, rounded data ends, a 2px gap
  * between bars, and a hover/focus tooltip per bar. The same numbers are in the table beside it for screen readers.
  */
-export function DayBars({ points, locale, caption, ordersLabel }: { points: DayPoint[]; locale: Locale; caption: string; ordersLabel: string }) {
+export function DayBars({ points, locale, caption, ordersLabel, empty }: { points: DayPoint[]; locale: Locale; caption: string; ordersLabel: string; empty: string }) {
+  if (!points.some((p) => p.value.amount > 0 || p.orders > 0)) return <p className="py-6 text-center text-sm text-text-muted-strong">{empty}</p>;
   const max = Math.max(1, ...points.map((p) => p.value.amount));
   return (
     <figure className="grid gap-2">
@@ -25,7 +26,7 @@ export function DayBars({ points, locale, caption, ordersLabel }: { points: DayP
                 <span className="block font-medium">{day(p.date, locale)}</span>
                 <span className="block">{money(p.value, locale)}</span>
                 <span className="block text-text-muted-strong">
-                  {ordersLabel}: {p.orders}
+                  {ordersLabel}: {num(p.orders, locale)}
                 </span>
               </div>
             </div>
@@ -43,7 +44,7 @@ export function DayBars({ points, locale, caption, ordersLabel }: { points: DayP
             <tr key={p.date}>
               <th scope="row">{day(p.date, locale)}</th>
               <td>{money(p.value, locale)}</td>
-              <td>{p.orders}</td>
+              <td>{num(p.orders, locale)}</td>
             </tr>
           ))}
         </tbody>

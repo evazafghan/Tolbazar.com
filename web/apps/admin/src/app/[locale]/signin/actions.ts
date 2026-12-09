@@ -12,6 +12,8 @@ import { clearChallenge, clearSession, readChallenge, readToken, setChallenge, s
 export interface SignInState {
   step: 'password' | 'code';
   error?: string;
+  /** Echoed back so the form keeps it after a failed attempt (never the password). */
+  login?: string;
 }
 
 async function caller(locale: Locale) {
@@ -33,7 +35,7 @@ export async function passwordStep(_: SignInState, form: FormData): Promise<Sign
   const t = createTranslator(locale);
   const login = str(form.get('login'), 254);
   const password = typeof form.get('password') === 'string' ? (form.get('password') as string).slice(0, 200) : '';
-  if (!login || !password) return { step: 'password', error: problemMessage(t, 'INVALID_CREDENTIALS') };
+  if (!login || !password) return { step: 'password', login, error: problemMessage(t, 'INVALID_CREDENTIALS') };
   try {
     const { call } = await caller(locale);
     const res = await call<{ data: { challenge_id: string; method: string; expires_in: number } }>('POST', path('/auth/password/login'), {
@@ -44,7 +46,7 @@ export async function passwordStep(_: SignInState, form: FormData): Promise<Sign
     await setChallenge(res.data.challenge_id, res.data.expires_in);
     return { step: 'code' };
   } catch (e) {
-    return { step: 'password', error: problemMessage(t, e instanceof ApiError ? e.code : undefined) };
+    return { step: 'password', login, error: problemMessage(t, e instanceof ApiError ? e.code : undefined) };
   }
 }
 

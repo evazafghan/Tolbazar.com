@@ -20,12 +20,14 @@ const input = 'min-h-11 w-full rounded-md border border-border bg-surface px-3 t
 export function SignInForm({ locale, labels, initialStep }: { locale: string; labels: SignInLabels; initialStep: 'password' | 'code' }) {
   const [step, setStep] = useState<'password' | 'code'>(initialStep);
   const [error, setError] = useState<string | undefined>();
+  const [login, setLogin] = useState('');
   const wrap =
     (fn: (s: SignInState, f: FormData) => Promise<SignInState>) =>
     async (s: SignInState, f: FormData): Promise<SignInState> => {
       const next = await fn(s, f);
       setStep(next.step);
       setError(next.error);
+      if (next.login !== undefined) setLogin(next.login);
       return next;
     };
   const [, pwAction, pwPending] = useActionState(wrap(passwordStep), { step: 'password' });
@@ -43,7 +45,7 @@ export function SignInForm({ locale, labels, initialStep }: { locale: string; la
           <input type="hidden" name="locale" value={locale} />
           <label className="grid gap-1 text-sm font-medium">
             {labels.login}
-            <input name="login" required autoComplete="username" dir="ltr" className={input} />
+            <input name="login" required autoComplete="username" dir="ltr" defaultValue={login} key={login} className={input} />
           </label>
           <label className="grid gap-1 text-sm font-medium">
             {labels.password}
