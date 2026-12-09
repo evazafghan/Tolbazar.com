@@ -15,6 +15,7 @@ use App\Modules\Shared\Errors\ProblemException;
 use App\Modules\Shared\Media\ImageProcessor;
 use App\Modules\Shared\Support\Translations;
 use App\Modules\Shared\Validation\TranslatableText;
+use App\Modules\Verticals\Contracts\VerticalDetails;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ final class MyAuctionController
         private readonly GeoDirectory $geo,
         private readonly ImageProcessor $images,
         private readonly UserDirectory $users,
+        private readonly VerticalDetails $verticals,
     ) {}
 
     public function profile(Request $request): JsonResponse
@@ -82,7 +84,14 @@ final class MyAuctionController
 
     public function store(Request $request): JsonResponse
     {
-        $a = $this->workflow->create($this->me($request), $this->attributes($request, partial: false), $request->ip());
+        $attributes = $this->attributes($request, partial: false);
+        $details = $this->detailsInput($request, (int) $attributes['category_id']);
+        $a = DB::transaction(function () use ($request, $attributes, $details) {
+            $a = $this->workflow->create($this->me($request), $attributes, $request->ip());
+            $this->saveDetails($a, ...$details);
+
+            return $a;
+        });
 
         return response()->json(['data' => $this->present->auction($a->refresh(), $a->seller_id, detail: true)], 201);
     }
@@ -100,14 +109,26 @@ final class MyAuctionController
         if ($a->status !== 'draft') {
             throw ProblemException::make(409, 'AUCTION_STATUS_CONFLICT', ['status' => $a->status]);
         }
-        $a = $this->workflow->update($a, $this->attributes($request, partial: true, current: $a));
+        $attributes = $this->attributes($request, partial: true, current: $a);
+        $details = $this->detailsInput($request, (int) ($attributes['category_id'] ?? $a->category_id));
+        $a = DB::transaction(function () use ($a, $attributes, $details) {
+            $a = $this->workflow->update($a, $attributes);
+            $this->saveDetails($a, ...$details);
+
+            return $a;
+        });
 
         return response()->json(['data' => $this->present->auction($a->refresh(), $a->seller_id, detail: true)]);
     }
 
     public function submit(Request $request, string $auction): JsonResponse
     {
-        $a = $this->workflow->submit($this->mine($request, $auction));
+        $a = $this->mine($request, $auction);
+        $vertical = $this->catalog->categorySummary((int) $a->category_id)['vertical'] ?? null;
+        if ($this->verticals->needsDetails($vertical) && ! $this->verticals->has('auction', $a->id, $vertical)) {
+            throw ProblemException::make(422, 'AUCTION_DETAILS_REQUIRED', ['vertical' => $vertical]);
+        }
+        $a = $this->workflow->submit($a);
 
         return response()->json(['data' => $this->present->auction($a->refresh(), $a->seller_id, detail: true)]);
     }
@@ -233,6 +254,34 @@ final class MyAuctionController
         }
 
         return $out;
+    }
+
+    /**
+     * The category's vertical and validated `details` (null: not sent). Validated before anything
+     * is written. @return array{0: ?string, 1: ?array<string,mixed>}
+     */
+    private function detailsInput(Request $request, int $categoryId): array
+    {
+        $request->validate(['details' => ['sometimes', 'nullable', 'array']]);
+        $vertical = $this->catalog->categorySummary($categoryId)['vertical'] ?? null;
+        $input = $request->input('details');
+        if (! $this->verticals->needsDetails($vertical) || $input === null) {
+            return [$vertical, null];
+        }
+
+        return [$vertical, $this->verticals->validate($vertical, $input, 'auction')];
+    }
+
+    /** Real estate, vehicle or handicraft details (RATING_SYSTEM.md Part B); others are dropped. */
+    private function saveDetails(Auction $a, ?string $vertical, ?array $details): void
+    {
+        if (! $this->verticals->needsDetails($vertical)) {
+            $this->verticals->clear('auction', $a->id);
+        } elseif ($details !== null) {
+            $this->verticals->put('auction', $a->id, $vertical, $details);
+        } elseif (! $this->verticals->has('auction', $a->id, $vertical)) {
+            $this->verticals->clear('auction', $a->id);
+        }
     }
 
     private function mine(Request $request, string $uuid): Auction

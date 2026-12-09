@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Http\Resources;
 
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Shared\Support\Translations;
+use App\Modules\Verticals\Contracts\VerticalDetails;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -22,8 +23,10 @@ final class ProductResource extends JsonResource
             'description' => Translations::present($this->description, $request),
             'brand' => $this->brand,
             'condition' => $this->condition,
-            'category' => ['uuid' => $this->category->uuid, 'slug' => $this->category->slug, 'name' => Translations::resolve($this->category->name)],
+            'category' => ['uuid' => $this->category->uuid, 'slug' => $this->category->slug, 'name' => Translations::resolve($this->category->name), 'vertical' => $this->category->vertical],
             'attributes' => (object) ($this->getAttribute('attributes') ?? []),
+            // Vertical details as the business entered them (VIN included: own listing).
+            'details' => app(VerticalDetails::class)->present('product', [$this->id], private: true)[$this->id] ?? null,
             'status' => $this->status,
             'status_reason' => $this->status_reason,
             'has_variants' => $this->has_variants,

@@ -1479,6 +1479,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/products/{product}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How to reach the stores selling an enquiry-only product (real estate, vehicles): their
+         *     phone numbers, for signed-in customers only. 404 for products sold through the cart
+         */
+        get: operations["products.contact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vendor/businesses": {
         parameters: {
             query?: never;
@@ -3832,8 +3852,11 @@ export interface components {
                 uuid: string;
                 slug: string;
                 name: string | null;
+                vertical: string;
             };
             attributes: string;
+            /** @description Vertical details as the business entered them (VIN included: own listing). */
+            details: string | null;
             status: string;
             status_reason: string | null;
             has_variants: boolean;
@@ -4254,6 +4277,9 @@ export interface operations {
                                 extension_seconds: number;
                                 max_extensions: number;
                             };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
@@ -4353,6 +4379,9 @@ export interface operations {
                                 extension_seconds: number;
                                 max_extensions: number;
                             };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
@@ -4453,6 +4482,9 @@ export interface operations {
                                 extension_seconds: number;
                                 max_extensions: number;
                             };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
@@ -7260,6 +7292,16 @@ export interface operations {
                 province?: string;
                 seller?: string;
                 q?: string;
+                vertical?: "real_estate" | "vehicles" | "handicrafts";
+                make?: string;
+                year_min?: number;
+                year_max?: number;
+                fuel?: "petrol" | "diesel" | "hybrid" | "electric" | "lpg" | "cng";
+                transmission?: "manual" | "automatic";
+                purpose?: "sale" | "rent";
+                property_type?: "house" | "apartment" | "land" | "shop" | "office" | "other";
+                rooms_min?: number;
+                area_min?: number;
                 sort?: "ending_soon" | "newest" | "price_asc" | "price_desc" | "most_bids";
                 page?: number;
             };
@@ -7338,6 +7380,9 @@ export interface operations {
                                 extension_seconds: number;
                                 max_extensions: number;
                             };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
@@ -7450,6 +7495,9 @@ export interface operations {
                                 extension_seconds: number;
                                 max_extensions: number;
                             };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
@@ -8502,6 +8550,48 @@ export interface operations {
                             page: number;
                             per_page: number;
                             total: number;
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "products.contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            stores: {
+                                uuid: string;
+                                slug: string;
+                                name: string | null;
+                                phone: unknown;
+                            }[];
                         };
                     };
                 };
@@ -11754,6 +11844,9 @@ export interface operations {
                                 extension_seconds: number;
                                 max_extensions: number;
                             };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
@@ -11859,6 +11952,9 @@ export interface operations {
                                 extension_seconds: number;
                                 max_extensions: number;
                             };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
@@ -11952,6 +12048,9 @@ export interface operations {
                                 extension_seconds: number;
                                 max_extensions: number;
                             };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
@@ -12045,6 +12144,9 @@ export interface operations {
                                 extension_seconds: number;
                                 max_extensions: number;
                             };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
@@ -12144,6 +12246,9 @@ export interface operations {
                                 extension_seconds: number;
                                 max_extensions: number;
                             };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
@@ -12660,6 +12765,7 @@ export interface operations {
                     /** @enum {string} */
                     condition?: "new" | "used" | "refurbished";
                     attributes?: string[];
+                    details?: string[] | null;
                     variants?: {
                         sku?: string | null;
                         attributes?: string[];
@@ -12764,6 +12870,8 @@ export interface operations {
                     /** @enum {string} */
                     condition?: "new" | "used" | "refurbished";
                     attributes?: string[];
+                    /** @description Real estate, vehicle and handicraft details; checked against the category's vertical. */
+                    details?: string[] | null;
                 };
             };
         };

@@ -12,6 +12,7 @@ use App\Modules\Identity\Contracts\UserDirectory;
 use App\Modules\Shared\Media\ImageProcessor;
 use App\Modules\Shared\Support\MoneyPresenter;
 use App\Modules\Shared\Support\Translations;
+use App\Modules\Verticals\Contracts\VerticalDetails;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -32,6 +33,7 @@ final class AuctionPresenter
         private readonly ProductCatalog $catalog,
         private readonly GeoDirectory $geo,
         private readonly UserDirectory $users,
+        private readonly VerticalDetails $verticals,
     ) {}
 
     public static function iso(mixed $t): ?string
@@ -39,7 +41,7 @@ final class AuctionPresenter
         return $t === null ? null : CarbonImmutable::parse($t)->utc()->toIso8601ZuluString();
     }
 
-    public function auction(Auction $a, ?int $viewerId = null, bool $detail = false): array
+    public function auction(Auction $a, ?int $viewerId = null, bool $detail = false, bool $moderator = false): array
     {
         $isSeller = $viewerId !== null && $viewerId === (int) $a->seller_id;
         $leader = $a->current_winner_bid_id ? DB::table('auction_bids')->where('id', $a->current_winner_bid_id)->value('bidder_id') : null;
@@ -65,6 +67,8 @@ final class AuctionPresenter
             $out['description'] = Translations::present($a->description);
             $out['anti_sniping'] = ['window_seconds' => $a->snipe_window_seconds, 'extension_seconds' => $a->snipe_extension_seconds,
                 'max_extensions' => $a->max_extensions];
+            // Vehicle, property or handicraft details; the VIN only for the seller and moderators.
+            $out['details'] = $this->verticals->present('auction', [$a->id], private: $isSeller || $moderator)[$a->id] ?? null;
         }
         if ($viewerId !== null) {
             $out['viewer'] = [
@@ -194,7 +198,7 @@ final class AuctionPresenter
     {
         if (! array_key_exists($id, $this->categories)) {
             $c = $this->catalog->categorySummary($id);
-            $this->categories[$id] = $c ? ['uuid' => $c['uuid'], 'slug' => $c['slug'], 'name' => Translations::present($c['name'])] : null;
+            $this->categories[$id] = $c ? ['uuid' => $c['uuid'], 'slug' => $c['slug'], 'name' => Translations::present($c['name']), 'vertical' => $c['vertical']] : null;
         }
 
         return $this->categories[$id];

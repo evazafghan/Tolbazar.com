@@ -9,7 +9,8 @@
             "category": {
                 "uuid": "01a253ed-be3c-70f1-901c-76fcca25943f",
                 "slug": "electronics",
-                "name": "Electronics"
+                "name": "Electronics",
+                "vertical": "general"
             },
             "province": {
                 "code": "AF-KAB",

@@ -701,6 +701,13 @@
                                                         "max_extensions"
                                                     ]
                                                 },
+                                                "details": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "additionalProperties": {}
+                                                },
                                                 "viewer": {
                                                     "type": "object",
                                                     "properties": {
@@ -755,6 +762,7 @@
                                                 "images",
                                                 "description",
                                                 "anti_sniping",
+                                                "details",
                                                 "viewer",
                                                 "rejection_reason",
                                                 "submitted_at"
@@ -1086,6 +1094,13 @@
                                                         "max_extensions"
                                                     ]
                                                 },
+                                                "details": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "additionalProperties": {}
+                                                },
                                                 "viewer": {
                                                     "type": "object",
                                                     "properties": {
@@ -1140,6 +1155,7 @@
                                                 "images",
                                                 "description",
                                                 "anti_sniping",
+                                                "details",
                                                 "viewer",
                                                 "rejection_reason",
                                                 "submitted_at"
@@ -1474,6 +1490,13 @@
                                                         "max_extensions"
                                                     ]
                                                 },
+                                                "details": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "additionalProperties": {}
+                                                },
                                                 "viewer": {
                                                     "type": "object",
                                                     "properties": {
@@ -1528,6 +1551,7 @@
                                                 "images",
                                                 "description",
                                                 "anti_sniping",
+                                                "details",
                                                 "viewer",
                                                 "rejection_reason",
                                                 "submitted_at"
@@ -9612,6 +9636,115 @@
                         }
                     },
                     {
+                        "name": "vertical",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "real_estate",
+                                "vehicles",
+                                "handicrafts"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "make",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 40
+                        }
+                    },
+                    {
+                        "name": "year_min",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1950,
+                            "maximum": 2100
+                        }
+                    },
+                    {
+                        "name": "year_max",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1950,
+                            "maximum": 2100
+                        }
+                    },
+                    {
+                        "name": "fuel",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "petrol",
+                                "diesel",
+                                "hybrid",
+                                "electric",
+                                "lpg",
+                                "cng"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "transmission",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "manual",
+                                "automatic"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "purpose",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "sale",
+                                "rent"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "property_type",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "house",
+                                "apartment",
+                                "land",
+                                "shop",
+                                "office",
+                                "other"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "rooms_min",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100
+                        }
+                    },
+                    {
+                        "name": "area_min",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10000000
+                        }
+                    },
+                    {
                         "name": "sort",
                         "in": "query",
                         "schema": {
@@ -9916,6 +10049,13 @@
                                                             "max_extensions"
                                                         ]
                                                     },
+                                                    "details": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "additionalProperties": {}
+                                                    },
                                                     "viewer": {
                                                         "type": "object",
                                                         "properties": {
@@ -9970,6 +10110,7 @@
                                                     "images",
                                                     "description",
                                                     "anti_sniping",
+                                                    "details",
                                                     "viewer",
                                                     "rejection_reason",
                                                     "submitted_at"
@@ -10328,6 +10469,13 @@
                                                         "max_extensions"
                                                     ]
                                                 },
+                                                "details": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "additionalProperties": {}
+                                                },
                                                 "viewer": {
                                                     "type": "object",
                                                     "properties": {
@@ -10382,6 +10530,7 @@
                                                 "images",
                                                 "description",
                                                 "anti_sniping",
+                                                "details",
                                                 "viewer",
                                                 "rejection_reason",
                                                 "submitted_at"
@@ -13579,6 +13728,96 @@
                     }
                 },
                 "security": []
+            }
+        },
+        "/products/{product}/contact": {
+            "get": {
+                "operationId": "products.contact",
+                "summary": "How to reach the stores selling an enquiry-only product (real estate, vehicles): their\nphone numbers, for signed-in customers only. 404 for products sold through the cart",
+                "tags": [
+                    "Browse"
+                ],
+                "parameters": [
+                    {
+                        "name": "product",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "stores": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "uuid": {
+                                                                "type": "string"
+                                                            },
+                                                            "slug": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "phone": {}
+                                                        },
+                                                        "required": [
+                                                            "uuid",
+                                                            "slug",
+                                                            "name",
+                                                            "phone"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "stores"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/vendor/businesses": {
@@ -22630,6 +22869,13 @@
                                                         "max_extensions"
                                                     ]
                                                 },
+                                                "details": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "additionalProperties": {}
+                                                },
                                                 "viewer": {
                                                     "type": "object",
                                                     "properties": {
@@ -22684,6 +22930,7 @@
                                                 "images",
                                                 "description",
                                                 "anti_sniping",
+                                                "details",
                                                 "viewer",
                                                 "rejection_reason",
                                                 "submitted_at"
@@ -23014,6 +23261,13 @@
                                                         "max_extensions"
                                                     ]
                                                 },
+                                                "details": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "additionalProperties": {}
+                                                },
                                                 "viewer": {
                                                     "type": "object",
                                                     "properties": {
@@ -23068,6 +23322,7 @@
                                                 "images",
                                                 "description",
                                                 "anti_sniping",
+                                                "details",
                                                 "viewer",
                                                 "rejection_reason",
                                                 "submitted_at"
@@ -23377,6 +23632,13 @@
                                                         "max_extensions"
                                                     ]
                                                 },
+                                                "details": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "additionalProperties": {}
+                                                },
                                                 "viewer": {
                                                     "type": "object",
                                                     "properties": {
@@ -23431,6 +23693,7 @@
                                                 "images",
                                                 "description",
                                                 "anti_sniping",
+                                                "details",
                                                 "viewer",
                                                 "rejection_reason",
                                                 "submitted_at"
@@ -23742,6 +24005,13 @@
                                                         "max_extensions"
                                                     ]
                                                 },
+                                                "details": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "additionalProperties": {}
+                                                },
                                                 "viewer": {
                                                     "type": "object",
                                                     "properties": {
@@ -23796,6 +24066,7 @@
                                                 "images",
                                                 "description",
                                                 "anti_sniping",
+                                                "details",
                                                 "viewer",
                                                 "rejection_reason",
                                                 "submitted_at"
@@ -24125,6 +24396,13 @@
                                                         "max_extensions"
                                                     ]
                                                 },
+                                                "details": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "additionalProperties": {}
+                                                },
                                                 "viewer": {
                                                     "type": "object",
                                                     "properties": {
@@ -24179,6 +24457,7 @@
                                                 "images",
                                                 "description",
                                                 "anti_sniping",
+                                                "details",
                                                 "viewer",
                                                 "rejection_reason",
                                                 "submitted_at"
@@ -25429,6 +25708,15 @@
                                             "type": "string"
                                         }
                                     },
+                                    "details": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
                                     "variants": {
                                         "type": "array",
                                         "items": {
@@ -25636,6 +25924,16 @@
                                     },
                                     "attributes": {
                                         "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "details": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "description": "Real estate, vehicle and handicraft details; checked against the category's vertical.",
                                         "items": {
                                             "type": "string"
                                         }
@@ -33736,16 +34034,27 @@
                                     "string",
                                     "null"
                                 ]
+                            },
+                            "vertical": {
+                                "type": "string"
                             }
                         },
                         "required": [
                             "uuid",
                             "slug",
-                            "name"
+                            "name",
+                            "vertical"
                         ]
                     },
                     "attributes": {
                         "type": "string"
+                    },
+                    "details": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Vertical details as the business entered them (VIN included: own listing)."
                     },
                     "status": {
                         "type": "string"
@@ -33799,6 +34108,7 @@
                     "condition",
                     "category",
                     "attributes",
+                    "details",
                     "status",
                     "status_reason",
                     "has_variants",

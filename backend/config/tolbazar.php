@@ -128,6 +128,12 @@ return [
     ],
 
     // Ratings (Phase 12, RATING_SYSTEM.md §A6): feedback settings, not money.
+    // Real estate, vehicles, handicrafts (RATING_SYSTEM.md Part B). Store products of these
+    // verticals cannot be added to the cart: customers contact the store (no commission in v1).
+    'verticals' => [
+        'enquiry_only' => ['real_estate', 'vehicles'],
+    ],
+
     'ratings' => [
         'window_days' => (int) env('RATING_WINDOW_DAYS', 30),
         'edit_hours' => (int) env('RATING_EDIT_HOURS', 48),

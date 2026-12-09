@@ -1,0 +1,73 @@
+{
+    "data": {
+        "uuid": "01a2589d-892a-781c-9df6-8e4015055daf",
+        "name": "Car",
+        "description": null,
+        "brand": "Acme",
+        "condition": "new",
+        "category": {
+            "uuid": "01a2589d-8574-7828-97e6-f0977d0e6e61",
+            "slug": "vehicles",
+            "name": "Vehicles",
+            "vertical": "vehicles"
+        },
+        "breadcrumb": [
+            {
+                "slug": "vehicles",
+                "name": "Vehicles"
+            }
+        ],
+        "attributes": [],
+        "variants": [
+            {
+                "uuid": "01a2589d-892b-79a1-8f87-2f11d08d6c3c",
+                "sku": "SKU-SWOFWY",
+                "attributes": {},
+                "barcode": null,
+                "weight_grams": null,
+                "is_default": true,
+                "is_active": true
+            }
+        ],
+        "images": [],
+        "details": {
+            "vertical": "vehicles",
+            "make": "Toyota",
+            "model": "Corolla",
+            "year": 2015,
+            "mileage_km": 120000,
+            "fuel": "petrol",
+            "transmission": "automatic",
+            "plate_province": "AF-KAB",
+            "customs_cleared": true
+        },
+        "enquiry_only": true,
+        "offers": [
+            {
+                "offer_uuid": "01a2589d-8935-7b47-9d86-62511daf461e",
+                "variant": {
+                    "uuid": "01a2589d-892b-79a1-8f87-2f11d08d6c3c",
+                    "attributes": {}
+                },
+                "store": {
+                    "uuid": "01a2589d-88fe-71db-be92-42bf46ce9bee",
+                    "slug": "store-gmnngzt0",
+                    "name": "Kabul Store",
+                    "province_code": "AF-KAB"
+                },
+                "price": {
+                    "current": {
+                        "amount": 50000,
+                        "currency": "AFN",
+                        "formatted": "AFN 500"
+                    },
+                    "compare_at": null,
+                    "discount_ends_at": null
+                },
+                "in_stock": true,
+                "low_stock": false,
+                "max_per_order": null
+            }
+        ]
+    }
+}

@@ -30,6 +30,8 @@ final readonly class OfferListing
         public array $variantAttributes = [],
         public ?string $productUuid = null,
         public ?string $variantUuid = null,
+        /** Real estate and vehicles: customers contact the store; never in a cart or an order. */
+        public bool $enquiryOnly = false,
     ) {}
 
     /** Vendor discount per unit. */

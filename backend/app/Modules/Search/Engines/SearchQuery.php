@@ -2,6 +2,8 @@
 
 namespace App\Modules\Search\Engines;
 
+use App\Modules\Verticals\Contracts\VerticalFilter;
+
 final readonly class SearchQuery
 {
     /**
@@ -19,5 +21,7 @@ final readonly class SearchQuery
         public string $sort = 'relevance',
         public int $page = 1,
         public int $perPage = 24,
+        /** Real estate / vehicle filters (RATING_SYSTEM.md Part B) */
+        public ?VerticalFilter $vertical = null,
     ) {}
 }

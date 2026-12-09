@@ -12,6 +12,8 @@ use App\Modules\Identity\Contracts\AccountSignals;
 use App\Modules\Identity\Contracts\UserDirectory;
 use App\Modules\Shared\Errors\ProblemException;
 use App\Modules\Shared\Support\MoneyPresenter;
+use App\Modules\Verticals\Contracts\VerticalDetails;
+use App\Modules\Verticals\Contracts\VerticalFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +36,7 @@ final class AuctionController
         private readonly GeoDirectory $geo,
         private readonly UserDirectory $users,
         private readonly AccountSignals $signals,
+        private readonly VerticalDetails $verticals,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -44,12 +47,18 @@ final class AuctionController
             'province' => ['sometimes', 'string', 'max:10'],
             'seller' => ['sometimes', 'uuid'],
             'q' => ['sometimes', 'string', 'min:2', 'max:80'],
+            // Vehicle and property filters (RATING_SYSTEM.md Part B): vertical, make, year_min, …
+            ...VerticalFilter::rules(),
             'sort' => ['sometimes', Rule::in(['ending_soon', 'newest', 'price_asc', 'price_desc', 'most_bids'])],
             'page' => ['sometimes', 'integer', 'min:1', 'max:500'],
         ]);
         $status = $data['status'] ?? 'live';
         $q = Auction::query()->with('images')
             ->whereIn('status', $status === 'ended' ? ['won', 'unsold'] : [$status]);
+        $verticalIds = $this->verticals->matching('auction', VerticalFilter::from($data));
+        if ($verticalIds !== null) {
+            $q->whereIn('id', $verticalIds);
+        }
         if (isset($data['category'])) {
             $id = $this->catalog->activeCategoryIdBySlug($data['category']);
             $q->whereIn('category_id', $id ? $this->catalog->categoryWithDescendants($id) : [0]);

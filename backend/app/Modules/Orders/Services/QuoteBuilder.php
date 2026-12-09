@@ -38,7 +38,8 @@ final class QuoteBuilder
         foreach ($lines as $l) {
             $o = $offers[$l['offer_id']] ?? null;
             $issue = match (true) {
-                $o === null || ! $o->visible => 'UNAVAILABLE',
+                // Enquiry-only listings (real estate, vehicles) are never ordered, even if already in a cart.
+                $o === null || ! $o->visible || $o->enquiryOnly => 'UNAVAILABLE',
                 $o->maxPerOrder !== null && $l['qty'] > $o->maxPerOrder => 'QUANTITY_LIMIT',
                 $o->available !== null && $l['qty'] > $o->available => 'INSUFFICIENT_STOCK',
                 default => null,

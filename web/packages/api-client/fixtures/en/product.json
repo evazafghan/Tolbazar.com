@@ -8,7 +8,8 @@
     "category": {
       "uuid": "01a23a45-668b-7028-9408-a4fc8aab9393",
       "slug": "grocery",
-      "name": "Supermarkets & Grocery"
+      "name": "Supermarkets & Grocery",
+      "vertical": "grocery"
     },
     "breadcrumb": [
       {
@@ -79,6 +80,8 @@
         "low_stock": false,
         "max_per_order": null
       }
-    ]
+    ],
+    "details": null,
+    "enquiry_only": false
   }
 }

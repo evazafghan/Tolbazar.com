@@ -54,6 +54,10 @@ final class DatabaseEngine implements SearchEngine
         if ($q->inStock !== null) {
             $where[] = $q->inStock ? 'in_stock' : 'NOT in_stock';
         }
+        foreach (VerticalConditions::of($q->vertical) as [, $column, $op, $value]) {
+            $where[] = "$column $op ?";
+            $bind[] = $value;
+        }
         $order = match ($q->sort) {
             'price_asc' => 'price_amount ASC, offer_id',
             'price_desc' => 'price_amount DESC, offer_id',

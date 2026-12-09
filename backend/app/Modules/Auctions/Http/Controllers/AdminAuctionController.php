@@ -41,7 +41,7 @@ final class AdminAuctionController
     {
         $a = $this->find($auction);
 
-        return response()->json(['data' => $this->present->auction($a, detail: true) + [
+        return response()->json(['data' => $this->present->auction($a, detail: true, moderator: true) + [
             'reserve_price' => MoneyPresenter::present($a->reserve_price_amount, $a->currency),
             'bids' => $this->present->bids($a, null, moderator: true),
         ]]);
@@ -124,7 +124,7 @@ final class AdminAuctionController
 
     private function auctionJson(Auction $a): JsonResponse
     {
-        return response()->json(['data' => $this->present->auction($a->load('images'), detail: true)]);
+        return response()->json(['data' => $this->present->auction($a->load('images'), detail: true, moderator: true)]);
     }
 
     private function find(string $uuid): Auction

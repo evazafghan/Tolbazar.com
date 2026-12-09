@@ -26,6 +26,7 @@ import type {
   ListingPage,
   OtpRequested,
   Problem,
+  ProductContact,
   ProductDetail,
   Session,
   Store,
@@ -51,7 +52,21 @@ function path<P extends ApiPath>(template: P, ...params: string[]): Fill<P> {
 }
 
 /** Mirrors the validator in Search\Http\Controllers\BrowseController::search (not in the spec). */
-export interface ProductQuery {
+/** Vertical filters (RATING_SYSTEM.md Part B); mirrors Verticals\Contracts\VerticalFilter::rules. */
+export interface VerticalQuery {
+  vertical?: 'real_estate' | 'vehicles' | 'handicrafts';
+  make?: string;
+  year_min?: number;
+  year_max?: number;
+  fuel?: 'petrol' | 'diesel' | 'hybrid' | 'electric' | 'lpg' | 'cng';
+  transmission?: 'manual' | 'automatic';
+  purpose?: 'sale' | 'rent';
+  property_type?: 'house' | 'apartment' | 'land' | 'shop' | 'office' | 'other';
+  rooms_min?: number;
+  area_min?: number;
+}
+
+export interface ProductQuery extends VerticalQuery {
   q?: string;
   category?: string;
   province?: string;
@@ -65,7 +80,7 @@ export interface ProductQuery {
 }
 
 /** Mirrors the validator in Auctions\Http\Controllers\AuctionController::index. */
-export interface AuctionQuery {
+export interface AuctionQuery extends VerticalQuery {
   status?: 'live' | 'scheduled' | 'ended';
   category?: string;
   province?: string;
@@ -206,6 +221,9 @@ export function createApi(opts: ApiOptions) {
     categories: () => call<{ data: Category[] }>('GET', path('/categories')).then((r) => r.data),
     products: (query: ProductQuery = {}) => call<ListingPage>('GET', path('/products') + qs(query)),
     product: (uuid: string) => call<{ data: ProductDetail }>('GET', path('/products/{product}', uuid)).then((r) => r.data),
+    /** Store phones for an enquiry-only product (real estate, vehicles); signed in. */
+    productContact: (uuid: string) =>
+      call<{ data: ProductContact }>('GET', path('/products/{product}/contact', uuid)).then((r) => r.data),
     store: (slug: string) => call<{ data: Store }>('GET', path('/stores/{slug}', slug)).then((r) => r.data),
     storeProducts: (slug: string, query: ProductQuery = {}) =>
       call<ListingPage>('GET', path('/stores/{slug}/products', slug) + qs(query)),

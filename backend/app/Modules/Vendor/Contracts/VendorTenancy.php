@@ -29,6 +29,9 @@ interface VendorTenancy
     /** Internal id of a business by public uuid, any status (null if it does not exist). */
     public function businessIdByUuid(string $uuid): ?int;
 
+    /** Public phone numbers of stores (E.164), for enquiry-only listings. @param list<int> $storeIds @return array<int,string> */
+    public function storePhones(array $storeIds): array;
+
     /** A store customers may see: store active and business approved. */
     public function publicStoreBySlug(string $slug): ?TenantStore;
 }

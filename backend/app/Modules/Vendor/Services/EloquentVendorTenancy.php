@@ -42,6 +42,11 @@ final class EloquentVendorTenancy implements VendorTenancy
         return Store::query()->whereIn('id', $storeIds)->get()->mapWithKeys(fn (Store $s) => [$s->id => $this->map($s)])->all();
     }
 
+    public function storePhones(array $storeIds): array
+    {
+        return $storeIds === [] ? [] : Store::query()->whereIn('id', $storeIds)->pluck('phone', 'id')->all();
+    }
+
     public function businessSummary(int $businessId): ?array
     {
         $b = Business::query()->find($businessId);

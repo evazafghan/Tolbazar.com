@@ -14,6 +14,7 @@ use App\Modules\Search\SearchServiceProvider;
 use App\Modules\Shared\SharedServiceProvider;
 use App\Modules\Stars\StarsServiceProvider;
 use App\Modules\Vendor\VendorServiceProvider;
+use App\Modules\Verticals\VerticalsServiceProvider;
 use App\Providers\AppServiceProvider;
 
 return [
@@ -33,4 +34,5 @@ return [
     AuctionsServiceProvider::class,
     StarsServiceProvider::class,
     RatingsServiceProvider::class,
+    VerticalsServiceProvider::class,
 ];

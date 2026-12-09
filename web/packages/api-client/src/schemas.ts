@@ -43,13 +43,53 @@ export const listingPage = z.strictObject({
   meta: z.strictObject({ page: z.number().int(), per_page: z.number().int(), total: z.number().int() }),
 });
 
+// Verticals (RATING_SYSTEM.md Part B): structured details of real estate, vehicles and handicrafts.
+export const vertical = z.enum(['general', 'real_estate', 'vehicles', 'handicrafts', 'food', 'grocery']);
+const categoryRef = z.strictObject({ uuid, slug: z.string(), name: z.string().nullable(), vertical });
+export const propertyDetails = z.strictObject({
+  vertical: z.literal('real_estate'),
+  purpose: z.enum(['sale', 'rent']),
+  property_type: z.enum(['house', 'apartment', 'land', 'shop', 'office', 'other']),
+  area_m2: z.number().int(),
+  rooms: z.number().int().nullable(),
+  floor: z.number().int().nullable(),
+  has_deed: z.boolean(),
+  deed_type: z.enum(['sharia', 'customary', 'other']).nullable(),
+  features: z.array(z.string()),
+});
+export const vehicleDetails = z.strictObject({
+  vertical: z.literal('vehicles'),
+  make: z.string(),
+  model: z.string(),
+  year: z.number().int(),
+  mileage_km: z.number().int().nullable(),
+  fuel: z.enum(['petrol', 'diesel', 'hybrid', 'electric', 'lpg', 'cng']),
+  transmission: z.enum(['manual', 'automatic']),
+  plate_province: z.string().nullable(),
+  customs_cleared: z.boolean(),
+  /** Only for the seller and moderators. */
+  vin: z.string().nullable().optional(),
+});
+export const handicraftDetails = z.strictObject({
+  vertical: z.literal('handicrafts'),
+  origin_province: z.string().nullable(),
+  artisan_name: z.string().nullable(),
+  materials: z.array(z.string()),
+  technique: z.string().nullable(),
+  handmade: z.literal(true),
+});
+export const verticalDetails = z.discriminatedUnion('vertical', [propertyDetails, vehicleDetails, handicraftDetails]);
+export const productContact = z.strictObject({
+  stores: z.array(z.strictObject({ uuid, slug: z.string(), name: z.string().nullable(), phone: z.string().nullable() })),
+});
+
 export const productDetail = z.strictObject({
   uuid,
   name: z.string().nullable(),
   description: z.string().nullable(),
   brand: z.string().nullable(),
   condition,
-  category: z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() }),
+  category: categoryRef,
   breadcrumb: z.array(z.strictObject({ slug: z.string(), name: z.string().nullable() })),
   attributes: z.array(
     z.strictObject({
@@ -89,6 +129,10 @@ export const productDetail = z.strictObject({
       urls: imageSet,
     }),
   ),
+  /** Vertical details (never the VIN); null for other categories. */
+  details: verticalDetails.nullable(),
+  /** Real estate and vehicles: no cart; customers ask for the store's phone (productContact). */
+  enquiry_only: z.boolean(),
   offers: z.array(listing.omit({ product: true })),
 });
 
@@ -417,7 +461,7 @@ const auctionFields = {
   status: auctionStatus,
   title: z.string().nullable(),
   condition,
-  category: z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() }).nullable(),
+  category: categoryRef.nullable(),
   province: province.nullable(),
   seller: z.strictObject({ uuid, display_name: z.string() }).nullable(),
   starting_price: money,
@@ -444,6 +488,7 @@ export const auctionDetail = z.strictObject({
   ...auctionFields,
   description: z.string().nullable(),
   anti_sniping: z.strictObject({ window_seconds: z.number().int(), extension_seconds: z.number().int(), max_extensions: z.number().int() }),
+  details: verticalDetails.nullable(),
 });
 export const auctionPage = z.strictObject({
   data: z.array(auctionSummary),
@@ -669,6 +714,12 @@ export type StarReward = z.infer<typeof starReward>;
 export type Coupon = z.infer<typeof coupon>;
 export type StarRedemption = z.infer<typeof starRedemption>;
 export type CouponIssue = z.infer<typeof couponIssue>;
+export type Vertical = z.infer<typeof vertical>;
+export type VerticalDetails = z.infer<typeof verticalDetails>;
+export type PropertyDetails = z.infer<typeof propertyDetails>;
+export type VehicleDetails = z.infer<typeof vehicleDetails>;
+export type HandicraftDetails = z.infer<typeof handicraftDetails>;
+export type ProductContact = z.infer<typeof productContact>;
 export type RatingSubject = z.infer<typeof ratingSubject>;
 export type RatingOpportunity = z.infer<typeof ratingOpportunity>;
 export type PublicRating = z.infer<typeof publicRating>;

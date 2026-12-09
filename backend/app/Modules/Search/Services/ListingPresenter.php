@@ -8,6 +8,7 @@ use App\Modules\Search\Contracts\OfferListings;
 use App\Modules\Shared\Media\ImageProcessor;
 use App\Modules\Shared\Support\MoneyPresenter;
 use App\Modules\Shared\Support\Translations;
+use App\Modules\Verticals\Contracts\VerticalDetails;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -17,7 +18,7 @@ use Illuminate\Support\Str;
  */
 final class ListingPresenter implements OfferListings
 {
-    public function __construct(private readonly OfferPricing $pricing) {}
+    public function __construct(private readonly OfferPricing $pricing, private readonly VerticalDetails $verticals) {}
 
     /** @param list<string> $offerUuids @return list<array<string,mixed>> */
     public function listings(array $offerUuids): array
@@ -71,6 +72,7 @@ final class ListingPresenter implements OfferListings
                 variantAttributes: json_decode($r->variant_attributes, true) ?: [],
                 productUuid: $r->product_uuid,
                 variantUuid: $r->variant_uuid,
+                enquiryOnly: $this->verticals->enquiryOnly($r->category_vertical ?? null),
             );
         }
 
