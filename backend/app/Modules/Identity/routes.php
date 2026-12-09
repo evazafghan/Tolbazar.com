@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Identity\Http\Controllers\AddressController;
+use App\Modules\Identity\Http\Controllers\AdminUserController;
 use App\Modules\Identity\Http\Controllers\AuthController;
 use App\Modules\Identity\Http\Controllers\MeController;
 use App\Modules\Identity\Http\Controllers\PushTokenController;
@@ -38,4 +39,16 @@ Route::middleware(['authenticated', 'abilities:customer:*'])->group(function () 
     Route::get('me/addresses/{address}', [AddressController::class, 'show'])->name('me.addresses.show');
     Route::patch('me/addresses/{address}', [AddressController::class, 'update'])->name('me.addresses.update');
     Route::delete('me/addresses/{address}', [AddressController::class, 'destroy'])->name('me.addresses.destroy');
+});
+
+// Staff (ADMIN_DASHBOARD.md §3).
+Route::middleware(['authenticated', 'abilities:admin:*'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('me', [AdminUserController::class, 'me'])->middleware('permission:dashboard.view')->name('me');
+    Route::middleware('permission:users.manage')->prefix('users')->name('users.')->group(function () {
+        Route::get('/', [AdminUserController::class, 'index'])->name('index');
+        Route::get('{user}', [AdminUserController::class, 'show'])->name('show');
+        Route::post('{user}/suspend', [AdminUserController::class, 'suspend'])->name('suspend');
+        Route::post('{user}/reinstate', [AdminUserController::class, 'reinstate'])->name('reinstate');
+    });
+    Route::put('users/{user}/roles', [AdminUserController::class, 'roles'])->middleware('permission:roles.manage')->name('users.roles');
 });

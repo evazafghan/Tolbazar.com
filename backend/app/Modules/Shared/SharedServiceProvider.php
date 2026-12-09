@@ -2,6 +2,7 @@
 
 namespace App\Modules\Shared;
 
+use App\Modules\Shared\Admin\WorkQueues;
 use App\Modules\Shared\Console\DispatchOutboxCommand;
 use App\Modules\Shared\Console\EnsureAuditPartitionsCommand;
 use App\Modules\Shared\Console\PruneIdempotencyKeysCommand;
@@ -14,6 +15,7 @@ final class SharedServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SmsSender::class, fn ($app) => SmsManager::make($app));
+        $this->app->singleton(WorkQueues::class);
     }
 
     public function boot(): void

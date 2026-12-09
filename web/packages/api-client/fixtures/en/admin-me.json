@@ -1,0 +1,33 @@
+{
+    "data": {
+        "uuid": "01a258ea-eabb-7fb6-8df6-42c748dd9eb9",
+        "name": "Staff admin_super",
+        "phone": "+93700000000",
+        "email": null,
+        "locale": "ps-AF",
+        "roles": [
+            "admin_super"
+        ],
+        "permissions": [
+            "auctions.moderate",
+            "audit.view",
+            "businesses.review",
+            "categories.manage",
+            "dashboard.view",
+            "delivery.dispatch",
+            "delivery.rules",
+            "drivers.review",
+            "finance.operate",
+            "finance.rules",
+            "finance.view",
+            "orders.view",
+            "products.review",
+            "ratings.moderate",
+            "refunds.approve",
+            "reports.view",
+            "roles.manage",
+            "stars.manage",
+            "users.manage"
+        ]
+    }
+}

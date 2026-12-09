@@ -49,8 +49,8 @@ again (the UI is never the control).
 |---|---|---|
 | Dashboard | KPI tiles (today and 7 days: orders, goods sold, new customers), open work queues with counts, 14-day sales chart | `/admin/dashboard` (`dashboard.view`; KPIs need `reports.view`) |
 | Reports | Sales by day / province / store / payment method for a date range, CSV download; finance summary | `/admin/reports/sales` (`reports.view`), `/admin/reports/finance` (`finance.view`) |
-| Users | Search by phone / name / role; detail with roles, status, sessions, order count; suspend / reinstate (signs out every device); change admin roles (super only, never own) | `/admin/users` (`users.manage`, `roles.manage`) |
-| Orders | Search by number, status, store, dates; detail with store orders, items, delivery, refunds | `/admin/orders` (`orders.view`) |
+| Users | Search by phone / name / email / role / status; detail with roles, status, sessions and a link to their orders; suspend / reinstate (signs out every device); change admin roles (super only, never own) | `/admin/users` (`users.manage`, `roles.manage`) |
+| Orders | Search by number or phone, status, dates; detail with store orders, items, history, refunds | `/admin/orders` (`orders.view`) |
 | Businesses | Review queue, documents, approve / reject / suspend / reinstate | existing (`businesses.review`) |
 | Products | Review queue, approve / reject | existing (`products.review`) |
 | Categories | Tree, create / edit | existing (`categories.manage`) |
@@ -72,13 +72,13 @@ again (the UI is never the control).
 | GET | `/admin/reports/sales` | `reports.view` | `from`, `to` (Kabul dates, ≤ 366 days); totals, `by_day`, `by_province`, `top_stores`, `by_payment_method`; `format=csv` |
 | GET | `/admin/reports/finance` | `finance.view` | commission earned, delivery fees, refunds paid, Stars discounts, COD held by drivers, vendor payable, pending payouts |
 | GET | `/admin/users` | `users.manage` | `q` (phone / name / email), `role`, `status`, cursor pages |
-| GET | `/admin/users/{uuid}` | `users.manage` | roles, status, active sessions, order count, Stars frozen flag |
-| POST | `/admin/users/{uuid}/suspend` | `users.manage` | `reason`; revokes all sessions; admins cannot suspend themselves or a super admin unless super |
+| GET | `/admin/users/{uuid}` | `users.manage` | roles, status, two-factor, active sessions (the admin app links to the user's orders) |
+| POST | `/admin/users/{uuid}/suspend` | `users.manage` | `reason`; revokes all sessions; nobody acts on their own account; only a super admin acts on staff accounts (`FORBIDDEN`) |
 | POST | `/admin/users/{uuid}/reinstate` | `users.manage` | `reason` |
-| PUT | `/admin/users/{uuid}/roles` | `roles.manage` | `roles[]` (admin roles only), `reason`; not on own account; the last super admin cannot lose the role |
-| GET | `/admin/orders` | `orders.view` | `q` (order number / phone), `status`, `store`, `from`, `to`, cursor pages |
-| GET | `/admin/orders/{uuid}` | `orders.view` | order with store orders, items, status history, refunds |
-| GET | `/admin/audit-logs` | `audit.view` | `actor` (uuid), `action` (prefix), `from`, `to`, cursor pages; `before`/`after` shown as stored |
+| PUT | `/admin/users/{uuid}/roles` | `roles.manage` | `roles[]` (admin roles only; other roles kept), `reason`; not on own account; the last active super admin keeps the role; losing every admin role ends admin sessions |
+| GET | `/admin/orders` | `orders.view` | `q` (order number or customer phone), `customer` (uuid), `status`, `from`, `to` (Kabul dates), cursor pages |
+| GET | `/admin/orders/{uuid}` | `orders.view` | order with customer, address, store orders, items, commission, status history with actor and reason, refunds; never pickup codes |
+| GET | `/admin/audit-logs` | `audit.view` | `actor` (uuid), `action` (prefix, e.g. `admin.`), `subject_type` (e.g. `user`), `from`, `to`, cursor pages; `before`/`after` as stored (secrets were redacted on write); no internal ids |
 
 Errors: `ADMIN_SELF_ACTION` 409 (own account), `LAST_SUPER_ADMIN` 409, `USER_STATUS_CONFLICT` 409,
 `REPORT_RANGE_TOO_LONG` 422. Unknown uuids are 404.
@@ -94,8 +94,12 @@ Errors: `ADMIN_SELF_ACTION` 409 (own account), `LAST_SUPER_ADMIN` 409, `USER_STA
 
 - `Admin` module (new): dashboard, reports, audit log. It depends only on contracts:
   `Orders\Contracts\SalesAnalytics`, `Finance\Contracts\FinanceSummary`, `Identity\Contracts\UserDirectory`
-  (customer counts), and the work-queue registry `Shared\Admin\WorkQueue` (each module tags its queues; the
-  Admin module never queries another module's tables).
+  (customer counts), `Vendor\Contracts\VendorTenancy` and `Geography\Contracts\GeoDirectory` (names), and the
+  work-queue registry `Shared\Admin\WorkQueues`: each module registers the queues it owns with a permission and a
+  count of its own rows, so the Admin module never queries another module's tables.
+- Work queues: `businesses`, `products`, `drivers`, `delivery_escalated`, `auctions`, `auction_disputes`,
+  `ratings_held`, `rating_reports`, `refunds`, `vendor_payouts`, `driver_payouts`, `commission_rules`,
+  `finance_reconciliations`, `stars_approvals`, `stars_reconciliation`.
 - Users admin lives in `Identity`; orders admin in `Orders`.
 
 ## 5. Tests

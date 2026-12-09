@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Orders\Http\Controllers\AdminOrderController;
 use App\Modules\Orders\Http\Controllers\AdminRefundController;
 use App\Modules\Orders\Http\Controllers\CheckoutController;
 use App\Modules\Orders\Http\Controllers\OrderController;
@@ -37,4 +38,10 @@ Route::middleware(['authenticated', 'abilities:admin:*', 'permission:refunds.app
     Route::post('{refund}/approve', [AdminRefundController::class, 'approve'])->middleware('idempotent')->name('approve');
     Route::post('{refund}/pay', [AdminRefundController::class, 'pay'])->middleware('idempotent')->name('pay');
     Route::post('{refund}/reject', [AdminRefundController::class, 'reject'])->name('reject');
+});
+
+// Admin: orders, read only (ADMIN_DASHBOARD.md §3).
+Route::middleware(['authenticated', 'abilities:admin:*', 'permission:orders.view'])->prefix('admin/orders')->name('admin.orders.')->group(function () {
+    Route::get('/', [AdminOrderController::class, 'index'])->name('index');
+    Route::get('{order}', [AdminOrderController::class, 'show'])->name('show');
 });

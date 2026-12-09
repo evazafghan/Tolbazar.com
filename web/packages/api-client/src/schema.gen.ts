@@ -655,6 +655,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.orders.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders/{order}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.orders.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/ratings": {
         parameters: {
             query?: never;
@@ -1073,6 +1105,105 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in admin with roles and permissions (the admin app builds its navigation from them) */
+        get: operations["admin.me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.users.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{user}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.users.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{user}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suspends the account and signs it out everywhere */
+        post: operations["admin.users.suspend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{user}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.users.reinstate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{user}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replaces the user's admin roles (permission roles.manage). Other roles are kept */
+        put: operations["admin.users.roles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/delivery-zones": {
         parameters: {
             query?: never;
@@ -1309,6 +1440,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["auctions.transactions.dispute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.audit-logs"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1932,6 +2079,22 @@ export interface paths {
         put?: never;
         /** Ends an active rule now. One admin is enough: it can only stop a rate, never raise one */
         post: operations["admin.finance.rules.retire"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.dashboard"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3019,6 +3182,38 @@ export interface paths {
         };
         /** A TolBazar driver's own summary (no individual comments or names) */
         get: operations["driver.ratings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.reports.sales"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/finance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.reports.finance"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4167,7 +4362,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        }[];
                     };
                 };
             };
@@ -4591,7 +4859,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            /** @enum {string|null} */
+                            role: "buyer" | "seller" | null;
+                            status: string;
+                            auction: {
+                                uuid: string;
+                                number: string;
+                                title: string | {
+                                    [key: string]: string;
+                                } | null;
+                                image: {
+                                    uuid: string;
+                                    width: number;
+                                    height: number;
+                                    sort: number;
+                                    urls: unknown[];
+                                } | null;
+                                fulfillment: {
+                                    pickup: boolean;
+                                    seller_delivery: boolean;
+                                };
+                            };
+                            price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            /** @constant */
+                            payment: "cash_at_handover";
+                            payment_due_at: string | null;
+                            fulfillment_method: string | null;
+                            handed_over_at: string | null;
+                            completed_at: string | null;
+                            /** @description Contact details only for the two parties (AUCTION_ENGINE.md §6). */
+                            counterparty: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            dispute: {
+                                uuid: string;
+                                status: string;
+                                reason: string;
+                                description: string;
+                                resolution: string | null;
+                                resolved_at: string | null;
+                            } | null;
+                            created_at: string | null;
+                            commission: {
+                                bps: number;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            buyer: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            seller: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                        }[];
                     };
                 };
             };
@@ -4745,7 +5077,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            zone: {
+                                uuid: string;
+                                name: {
+                                    [key: string]: string;
+                                };
+                            } | null;
+                            base: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            per_km: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            max: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            surge_bps: number;
+                            platform_commission_bps: number;
+                            priority: number;
+                            is_active: boolean;
+                            valid_from: string;
+                            valid_to: string | null;
+                        }[];
                     };
                 };
             };
@@ -4901,7 +5267,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        }[];
                     };
                 };
             };
@@ -5058,7 +5483,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -5109,7 +5541,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -5160,7 +5599,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -5211,7 +5657,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -5262,7 +5715,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -6164,6 +6624,62 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "admin.orders.index": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                customer?: string;
+                status?: "pending_payment" | "in_progress" | "partially_completed" | "completed" | "cancelled";
+                from?: string;
+                to?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[][];
+                        meta: {
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.orders.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+        };
+    };
     "admin.ratings.index": {
         parameters: {
             query?: {
@@ -6328,7 +6844,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            status: string;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            method: string;
+                            reason: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                fulfillment_method: string;
+                            } | null;
+                            awaiting_second_approval: boolean;
+                            rejection_reason: string | null;
+                            payment_reference: string | null;
+                            approved_at: string | null;
+                            paid_at: string | null;
+                            created_at: string;
+                        }[];
                     };
                 };
             };
@@ -7199,6 +7736,199 @@ export interface operations {
             };
         };
     };
+    "admin.me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            name: string | null;
+                            phone: string | null;
+                            email: string | null;
+                            locale: string;
+                            roles: {
+                                relations: [
+                                    "roles"
+                                ];
+                            }[];
+                            permissions: unknown[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.users.index": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                role?: "customer" | "admin_ops" | "admin_finance" | "admin_support" | "admin_moderator";
+                status?: "active" | "suspended" | "banned" | "pending_deletion";
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            name: string | null;
+                            phone: string | null;
+                            email: string | null;
+                            locale: string;
+                            status: string;
+                            roles: {
+                                relations: [
+                                    "roles"
+                                ];
+                            }[];
+                            phone_verified: boolean;
+                            last_login_at: string | null;
+                            created_at: string;
+                        }[];
+                        meta: {
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.users.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+        };
+    };
+    "admin.users.suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.users.reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.users.roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    roles: ("admin_super" | "admin_ops" | "admin_finance" | "admin_support" | "admin_moderator")[];
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "admin.zones.index": {
         parameters: {
             query?: never;
@@ -7660,7 +8390,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        }[];
                     };
                 };
             };
@@ -7721,7 +8524,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: unknown[][];
                     };
                 };
             };
@@ -7744,7 +8547,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            /** @enum {string|null} */
+                            role: "buyer" | "seller" | null;
+                            status: string;
+                            auction: {
+                                uuid: string;
+                                number: string;
+                                title: string | {
+                                    [key: string]: string;
+                                } | null;
+                                image: {
+                                    uuid: string;
+                                    width: number;
+                                    height: number;
+                                    sort: number;
+                                    urls: unknown[];
+                                } | null;
+                                fulfillment: {
+                                    pickup: boolean;
+                                    seller_delivery: boolean;
+                                };
+                            };
+                            price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            /** @constant */
+                            payment: "cash_at_handover";
+                            payment_due_at: string | null;
+                            fulfillment_method: string | null;
+                            handed_over_at: string | null;
+                            completed_at: string | null;
+                            /** @description Contact details only for the two parties (AUCTION_ENGINE.md §6). */
+                            counterparty: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            dispute: {
+                                uuid: string;
+                                status: string;
+                                reason: string;
+                                description: string;
+                                resolution: string | null;
+                                resolved_at: string | null;
+                            } | null;
+                            created_at: string | null;
+                            commission: {
+                                bps: number;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            buyer: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            seller: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                        }[];
                     };
                 };
             };
@@ -8196,6 +9063,48 @@ export interface operations {
                                 name: string | null;
                                 phone: string | null;
                             } | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.audit-logs": {
+        parameters: {
+            query?: {
+                actor?: string;
+                action?: string;
+                subject_type?: string;
+                from?: string;
+                to?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            action: string;
+                            actor: string | null;
+                            actor_role: string;
+                            subject_type: string | null;
+                            before: unknown;
+                            after: unknown;
+                            ip: string;
+                            at: string;
+                        }[];
+                        meta: {
+                            next_cursor: string | null;
                         };
                     };
                 };
@@ -9991,6 +10900,51 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "admin.dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            queues: unknown[];
+                            kpis: {
+                                today: {
+                                    store_orders: number;
+                                    goods: {
+                                        amount: number;
+                                        currency: string;
+                                        formatted: string;
+                                    } | null;
+                                    new_customers: number;
+                                };
+                                last_7_days: {
+                                    store_orders: number;
+                                    goods: {
+                                        amount: number;
+                                        currency: string;
+                                        formatted: string;
+                                    } | null;
+                                    new_customers: number;
+                                };
+                                by_day: unknown[];
+                            };
+                            timezone: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
     "vendor.discounts.index": {
         parameters: {
             query?: never;
@@ -10008,7 +10962,22 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            name: string | {
+                                [key: string]: string;
+                            } | null;
+                            scope: string;
+                            scope_uuid: string | null;
+                            type: string;
+                            value: number;
+                            currency: string;
+                            starts_at: string;
+                            ends_at: string | null;
+                            max_uses: number | null;
+                            uses_count: number;
+                            is_active: boolean;
+                        }[];
                     };
                 };
             };
@@ -10501,7 +11470,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        }[];
                     };
                 };
             };
@@ -11175,7 +12203,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -11226,7 +12261,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -11759,7 +12801,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        }[];
                     };
                 };
             };
@@ -13583,6 +14698,111 @@ export interface operations {
             };
         };
     };
+    "admin.reports.sales": {
+        parameters: {
+            query?: {
+                format?: "json" | "csv";
+                top?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            from: string;
+                            to: string;
+                            timezone: string;
+                            currency: string;
+                            totals: unknown[];
+                            by_day: unknown[];
+                            by_province: unknown[];
+                            top_stores: unknown[];
+                            by_payment_method: unknown[];
+                        };
+                    };
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.reports.finance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            from: string;
+                            to: string;
+                            timezone: string;
+                            currency: string;
+                            period: unknown[];
+                            balances: unknown[];
+                            pending: {
+                                vendor_payouts: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                                vendor_payouts_count: number;
+                                driver_payouts: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                                driver_payouts_count: number;
+                                open_reconciliations: number;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "me.sessions.index": {
         parameters: {
             query?: never;
@@ -14469,7 +15689,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            name: string;
+                            phone: string | null;
+                            vehicle_type: string;
+                            status: string;
+                            last_location_at: string | null;
+                            active_jobs: number;
+                        }[];
                     };
                 };
             };
@@ -14578,7 +15806,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        }[];
                     };
                 };
             };

@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Admin\AdminServiceProvider;
 use App\Modules\Auctions\AuctionsServiceProvider;
 use App\Modules\Cart\CartServiceProvider;
 use App\Modules\Catalog\CatalogServiceProvider;
@@ -35,4 +36,5 @@ return [
     StarsServiceProvider::class,
     RatingsServiceProvider::class,
     VerticalsServiceProvider::class,
+    AdminServiceProvider::class,
 ];

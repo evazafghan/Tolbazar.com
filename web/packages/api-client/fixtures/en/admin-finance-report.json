@@ -1,0 +1,83 @@
+{
+    "data": {
+        "from": "2026-11-10",
+        "to": "2026-12-09",
+        "timezone": "Asia/Kabul",
+        "currency": "AFN",
+        "period": {
+            "commission": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "stars_promotions": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "refunded_delivery_fees": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "entries": {}
+        },
+        "balances": {
+            "cash": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "cod_held_by_drivers": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "vendor_payable": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "vendor_receivable": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "driver_payable": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "customer_refund_payable": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "seller_commission_receivable": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "orders_in_progress": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            }
+        },
+        "pending": {
+            "vendor_payouts": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "vendor_payouts_count": 0,
+            "driver_payouts": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "driver_payouts_count": 0,
+            "open_reconciliations": 0
+        }
+    }
+}

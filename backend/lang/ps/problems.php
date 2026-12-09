@@ -165,4 +165,8 @@ return [
     'RATING_REPORTED' => 'تاسو دا درجه بندي مخکې راپور کړې.',
     'RATING_RESPONSE_EXISTS' => 'دې درجه بندۍ ته مخکې ځواب ورکړل شوی.',
     'RATING_STATUS_CONFLICT' => 'د درجه بندۍ په اوسني حالت کې دا ممکن نه دی.',
+    'ADMIN_SELF_ACTION' => 'تاسو دا کار په خپل حساب نه شئ کولی.',
+    'LAST_SUPER_ADMIN' => 'لږ تر لږه یو فعال لوی مدیر باید پاتې شي.',
+    'USER_STATUS_CONFLICT' => 'د حساب په اوسني حالت کې دا ممکن نه دی.',
+    'REPORT_RANGE_TOO_LONG' => 'لنډه موده وټاکئ.',
 ];

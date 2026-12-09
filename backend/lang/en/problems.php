@@ -165,4 +165,8 @@ return [
     'RATING_REPORTED' => 'You have already reported this rating.',
     'RATING_RESPONSE_EXISTS' => 'This rating already has a reply.',
     'RATING_STATUS_CONFLICT' => 'This is not possible in the rating\'s current status.',
+    'ADMIN_SELF_ACTION' => 'You cannot do this to your own account.',
+    'LAST_SUPER_ADMIN' => 'At least one active super admin must remain.',
+    'USER_STATUS_CONFLICT' => 'This is not possible in the account\'s current status.',
+    'REPORT_RANGE_TOO_LONG' => 'Choose a shorter date range.',
 ];

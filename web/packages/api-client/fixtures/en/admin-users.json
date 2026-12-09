@@ -1,0 +1,49 @@
+{
+    "data": [
+        {
+            "uuid": "01a258ea-ef36-75fb-b8cf-7ccc6fba0f7a",
+            "name": "Staff admin_finance",
+            "phone": "+93700000000",
+            "email": null,
+            "locale": "ps-AF",
+            "status": "active",
+            "roles": [
+                "admin_finance"
+            ],
+            "phone_verified": true,
+            "last_login_at": "2026-12-09T03:48:41Z",
+            "created_at": "2026-12-09T03:48:41Z"
+        },
+        {
+            "uuid": "01a258ea-ef2b-7a41-b4ac-58b65c7b9eda",
+            "name": "Staff admin_super",
+            "phone": "+93700000000",
+            "email": null,
+            "locale": "ps-AF",
+            "status": "active",
+            "roles": [
+                "admin_super"
+            ],
+            "phone_verified": true,
+            "last_login_at": "2026-12-09T03:48:41Z",
+            "created_at": "2026-12-09T03:48:41Z"
+        },
+        {
+            "uuid": "01a258ea-ef21-70ac-9966-63ac5608b9e4",
+            "name": "Staff admin_ops",
+            "phone": "+93700000000",
+            "email": null,
+            "locale": "ps-AF",
+            "status": "active",
+            "roles": [
+                "admin_ops"
+            ],
+            "phone_verified": true,
+            "last_login_at": "2026-12-09T03:48:41Z",
+            "created_at": "2026-12-09T03:48:41Z"
+        }
+    ],
+    "meta": {
+        "next_cursor": "eyJpZCI6MTcsIl9wb2ludHNUb05leHRJdGVtcyI6dHJ1ZX0"
+    }
+}

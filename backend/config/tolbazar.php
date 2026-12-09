@@ -13,6 +13,14 @@ return [
         'default' => 'ps-AF',
     ],
 
+    // Calendar days in reports and admin date filters (times are stored UTC).
+    'display_timezone' => 'Asia/Kabul',
+
+    'admin' => [
+        // Longest date range a sales report may cover (ADMIN_DASHBOARD.md §3).
+        'report_max_days' => 366,
+    ],
+
     'problem_base_uri' => env('PROBLEM_BASE_URI', 'https://api.tolbazar.com/problems/'),
 
     'phone' => [

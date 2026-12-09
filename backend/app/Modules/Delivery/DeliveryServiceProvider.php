@@ -13,9 +13,11 @@ use App\Modules\Delivery\Services\DeliveryJobs;
 use App\Modules\Delivery\Services\DriverLoginGuard;
 use App\Modules\Delivery\Services\PlatformDeliveryQuotes;
 use App\Modules\Orders\Contracts\VendorOrderFulfilment;
+use App\Modules\Shared\Admin\WorkQueues;
 use App\Modules\Shared\Outbox\IdempotentConsumer;
 use App\Modules\Shared\Outbox\OutboxMessage;
 use App\Modules\Vendor\Contracts\FulfillmentQuotes;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -33,6 +35,12 @@ final class DeliveryServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Admin work queues this module owns (ADMIN_DASHBOARD.md §4).
+        $this->app->afterResolving(WorkQueues::class, function (WorkQueues $q) {
+            $q->register('drivers', 'drivers.review', fn () => DB::table('drivers')->where('status', 'pending')->count());
+            $q->register('delivery_escalated', 'delivery.dispatch', fn () => DB::table('delivery_jobs')->where('mode', 'platform')->where('status', 'offering')->whereNotNull('escalated_at')->count());
+        });
+
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
         Route::middleware('api')->prefix('api/v1')->group(__DIR__.'/routes.php');
         if ($this->app->runningInConsole()) {

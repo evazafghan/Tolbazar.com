@@ -61,4 +61,9 @@ final class EloquentUserDirectory implements UserDirectory
     {
         return new UserSummary($u->id, $u->uuid, $u->name, $u->phone, $u->password !== null, $u->isActive(), $u->phone_verified_at !== null);
     }
+
+    public function countCustomersCreated(\DateTimeInterface $from, \DateTimeInterface $to): int
+    {
+        return User::role('customer')->where('created_at', '>=', $from)->where('created_at', '<', $to)->count();
+    }
 }

@@ -20,4 +20,7 @@ interface UserDirectory
      * (used for invitations; the person verifies the phone when they first sign in).
      */
     public function findOrCreateByPhone(string $phone): UserSummary;
+
+    /** Customer accounts created in [from, to) (admin dashboard). */
+    public function countCustomersCreated(\DateTimeInterface $from, \DateTimeInterface $to): int;
 }
