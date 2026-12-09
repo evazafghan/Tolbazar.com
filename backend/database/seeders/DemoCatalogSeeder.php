@@ -20,6 +20,7 @@ use App\Modules\Vendor\Models\Business;
 use App\Modules\Vendor\Models\BusinessMember;
 use App\Modules\Vendor\Models\Store;
 use App\Modules\Vendor\Models\VendorDeliverySetting;
+use App\Modules\Verticals\Contracts\VerticalDetails;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -77,13 +78,19 @@ class DemoCatalogSeeder extends Seeder
                     $stores[] = $store;
                 }
 
-                foreach ($vendor['products'] as $j => [$category, $name, $price, $qty, $color]) {
+                foreach ($vendor['products'] as $j => [$category, $name, $price, $qty, $color, $details]) {
                     $p = new Product(['name' => $name, 'condition' => 'new', 'brand' => $vendor['en'],
                         'description' => ['en' => 'Demo product for development.', 'ps' => 'د پراختیا لپاره ازمويښتي توکی.', 'fa' => 'محصول آزمایشی برای توسعه.']]);
                     $p->business_id = $b->id;
                     $p->category_id = DB::table('categories')->where('slug', $category)->value('id');
                     $p->slug = 'demo-'.$b->id.'-'.$j;
-                    $p->forceFill(['status' => 'approved', 'approved_at' => now()])->save();
+                    // Vertical demos are dated a month back so the newest-first lists stay as they were.
+                    $p->forceFill(['status' => 'approved', 'approved_at' => $details ? now()->subDays(30) : now()])->save();
+                    if ($details) {
+                        $vertical = (string) DB::table('categories')->where('id', $p->category_id)->value('vertical');
+                        $verticals = app(VerticalDetails::class);
+                        $verticals->put('product', $p->id, $vertical, $verticals->validate($vertical, $details, 'product'));
+                    }
                     $v = new ProductVariant(['sku' => 'DEMO-'.$b->id.'-'.$j, 'is_default' => true]);
                     $v->product_id = $p->id;
                     $v->save();
@@ -197,8 +204,14 @@ class DemoCatalogSeeder extends Seeder
         return new UploadedFile($path, 'demo.png', 'image/png', null, true);
     }
 
-    /** @return list<array<string, mixed>> */
+    /** @return list<array<string, mixed>> products as [category, name, price, qty, colour, vertical details|null] */
     private function vendors(): array
+    {
+        return array_map(fn (array $v) => ['products' => array_map(fn (array $p) => $p + [5 => null], $v['products'])] + $v, $this->vendorList());
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function vendorList(): array
     {
         $n = fn (string $ps, string $fa, string $en) => ['ps' => $ps, 'fa' => $fa, 'en' => $en];
 
@@ -224,8 +237,10 @@ class DemoCatalogSeeder extends Seeder
                     ['attrs' => ['name' => $n('هرات بازار', 'بازار هرات', 'Herat Bazaar'), 'slug' => 'herat-bazaar', 'province_id' => DB::table('provinces')->where('code', 'AF-HER')->value('id') ?? 1], 'address' => 'Chahar Suq', 'point' => [34.343, 62.199]],
                 ],
                 'products' => [
-                    ['handicrafts', $n('لاسي اوبدل شوې غالۍ', 'قالی دستباف', 'Hand-woven rug'), 4500000, 2, '#8C3B2E'],
-                    ['handicrafts', $n('د هرات شین شیشه', 'شیشه آبی هرات', 'Herat blue glass vase'), 380000, 6, '#2F7FC1'],
+                    ['handicrafts', $n('لاسي اوبدل شوې غالۍ', 'قالی دستباف', 'Hand-woven rug'), 4500000, 2, '#8C3B2E',
+                        ['origin_province' => 'AF-HER', 'materials' => ['wool', 'natural dyes'], 'technique' => 'hand-knotted', 'handmade' => true]],
+                    ['handicrafts', $n('د هرات شین شیشه', 'شیشه آبی هرات', 'Herat blue glass vase'), 380000, 6, '#2F7FC1',
+                        ['origin_province' => 'AF-HER', 'materials' => ['glass'], 'technique' => 'mouth-blown', 'handmade' => true]],
                     ['fashion', $n('ګنډل شوې خولۍ', 'کلاه دوخت‌دوزی', 'Embroidered cap'), 65000, 25, '#23978E'],
                     ['fashion', $n('افغاني چپن', 'چپن افغانی', 'Afghan chapan coat'), 520000, 4, '#147D76'],
                     ['home-furniture', $n('لرګین ګوډر', 'جعبه چوبی', 'Carved wooden box'), 175000, 9, '#9A6B3F'],
@@ -243,6 +258,21 @@ class DemoCatalogSeeder extends Seeder
                     ['grocery', $n('زعفران', 'زعفران', 'Herat saffron 5g'), 120000, 18, '#D64545'],
                     ['grocery', $n('بادام', 'بادام', 'Almonds 1kg'), 60000, 0, '#B08050'],
                     ['health-beauty', $n('د زیتون صابون', 'صابون زیتون', 'Olive oil soap'), 8000, 200, '#8BAA4F'],
+                ],
+            ],
+            [
+                // DEMO DATA: vehicles and property are enquiry-only (no cart); the store's phone is shown instead.
+                'en' => 'Kabul Motors', 'name' => $n('کابل موټرز', 'کابل موترز', 'Kabul Motors'),
+                'stores' => [
+                    ['attrs' => ['name' => $n('کابل موټرز', 'کابل موترز', 'Kabul Motors'), 'slug' => 'kabul-motors', 'province_id' => 1], 'address' => 'Kote Sangi', 'point' => [34.50, 69.12]],
+                ],
+                'products' => [
+                    ['vehicles', $n('ټویوټا کرولا ۲۰۱۵', 'تویوتا کرولا ۲۰۱۵', 'Toyota Corolla 2015'), 85000000, 1, '#6E6E6E',
+                        ['make' => 'Toyota', 'model' => 'Corolla', 'year' => 2015, 'mileage_km' => 120000, 'fuel' => 'petrol', 'transmission' => 'automatic',
+                            'plate_province' => 'AF-KAB', 'customs_cleared' => true, 'vin' => null]],
+                    ['real-estate', $n('په کارته چار کې د کرایې اپارتمان', 'آپارتمان کرایی در کارته چهار', 'Flat for rent in Karte Char'), 5000000, 1, '#9A6B3F',
+                        ['purpose' => 'rent', 'property_type' => 'apartment', 'area_m2' => 120, 'rooms' => 3, 'floor' => 2, 'has_deed' => true,
+                            'deed_type' => 'sharia', 'features' => ['water', 'electricity', 'solar']]],
                 ],
             ],
         ];

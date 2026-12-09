@@ -2,6 +2,10 @@
 // (web/packages/api-client/src/schemas.ts); the tests parse the same responses recorded
 // from the real API (web/packages/api-client/fixtures), so both clients agree.
 
+import 'vertical_models.dart';
+
+export 'vertical_models.dart';
+
 typedef Json = Map<String, dynamic>;
 
 /// Money as the API sends it: integer minor units, currency and a localized string.
@@ -178,6 +182,8 @@ class ProductDetail {
     required this.categoryName,
     required this.images,
     required this.offers,
+    this.details,
+    this.enquiryOnly = false,
   });
   factory ProductDetail.fromJson(Json j) => ProductDetail(
     uuid: j['uuid'] as String,
@@ -190,6 +196,8 @@ class ProductDetail {
       for (final i in j['images'] as List) ProductImage.fromJson(i as Json),
     ],
     offers: [for (final o in j['offers'] as List) Offer.fromJson(o as Json)],
+    details: VerticalDetails.maybe(j['details']),
+    enquiryOnly: j['enquiry_only'] as bool? ?? false,
   );
   final String uuid;
   final String? name;
@@ -201,6 +209,12 @@ class ProductDetail {
 
   /// Cheapest in-stock offer first (API order).
   final List<Offer> offers;
+
+  /// Real estate, vehicle or handicraft details, when the category has a vertical.
+  final VerticalDetails? details;
+
+  /// Bought by contacting the store: no cart (config `tolbazar.verticals.enquiry_only`).
+  final bool enquiryOnly;
 }
 
 class Category {

@@ -172,3 +172,38 @@ Decisions taken (from `DATABASE_SCHEMA.md` §13 recommendations, recorded here f
 
 Filters: `filter[vertical]`, and per vertical `filter[make]`, `filter[year_min]`, `filter[purpose]`,
 `filter[rooms_min]`, `filter[area_min]`, `filter[province]` on product and auction search.
+
+## B1. As built (Phase 12)
+
+- **Module** `Verticals` with the contract `Verticals\Contracts\VerticalDetails` (validate, save, clear, present,
+  filter) and the value object `VerticalFilter`. Catalog and Auctions use only the contract.
+- **Tables** `property_details`, `vehicle_details`, `handicraft_details` with `product_id` *or* `auction_id`
+  (exactly one, `CHECK num_nonnulls(...) = 1`, unique, `ON DELETE CASCADE`) instead of a polymorphic
+  `listable_type`, so the database keeps the foreign keys. Database CHECKs: a property auction must be for sale, a deed
+  type needs `has_deed`, handicrafts must be handmade, VIN format; provinces reference `provinces(code)`.
+- **Location** is not a detail column: it comes from the parent (store province for products, auction province).
+- **Writing**: `details` object on vendor product create/update and on seller auction create/update, validated per
+  the category's vertical (errors under `details.*`). A change to the details of an approved product sends it back to
+  review. Submitting without required details: product `409 PRODUCT_NOT_READY` (`missing: vertical_details`), auction
+  `422 AUCTION_DETAILS_REQUIRED`. Handicraft details are optional.
+- **Reading**: `category.vertical` and `details` on product and auction detail responses; public product responses
+  also carry `enquiry_only`. The VIN is returned only to the seller (vendor product, own auction) and to moderators.
+- **Enquiry only** (config `tolbazar.verticals.enquiry_only`, default `real_estate`, `vehicles`): `PUT /cart/items`
+  refuses with `409 OFFER_ENQUIRY_ONLY`, guest-cart merge skips such lines, checkout quotes mark them unavailable.
+  `GET /products/{uuid}/contact` (signed in, 30 per hour) returns the phone numbers of the stores offering the
+  product; any other product is 404.
+- **Filters** are plain query parameters (not `filter[...]`) on `GET /products` and `GET /auctions`:
+  `vertical`, vehicles `make`, `year_min`, `year_max`, `fuel`, `transmission`; real estate `purpose`,
+  `property_type`, `rooms_min`, `area_min`. Province uses the existing `province` parameter. The `search_offers`
+  view and the Meilisearch documents carry the vertical columns; the database, Meilisearch and test engines apply the
+  same rules.
+- **Screens**: website and app show a details card on product and auction pages and, for enquiry-only products, a
+  "Show the store phone number" button instead of Add to cart (sign-in first). The website's search page shows
+  vehicle or property filters when the chosen category has that vertical. The app shows the phone number as
+  selectable text (no dialer plugin yet).
+- **Demo data** (labelled DEMO, demo seeder only): store "Kabul Motors" with a 2015 Toyota Corolla and a flat for rent
+  in Karte Char; handicraft details on the Herat rug and the glass vase.
+- **Tests**: `backend/tests/Feature/Verticals/VerticalsTest.php` (5 tests: vendor flow with cross-business 404s,
+  enquiry-only cart refusal and contact, filters on the database and test engines, auctions with VIN privacy, database
+  guards); `web/apps/customer/e2e/verticals.spec.ts` (3 tests); `mobile/apps/customer/test/verticals_test.dart`
+  (4 tests) and fixture parsing.

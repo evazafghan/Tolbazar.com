@@ -61,6 +61,7 @@ flowchart BT
 | Auctions | Identity, Notifications, Payments, Delivery | Payments | Finance, Ratings, Notifications |
 | Stars | Identity | Orders (`VendorOrderCompleted`, `RefundCompleted`), Identity (`UserRegistered`) | Notifications |
 | Ratings | Orders, Delivery, Auctions (eligibility contracts) | Orders, Delivery, Auctions | Notifications |
+| Verticals | none (database foreign keys to `provinces`) | none | none (Catalog, Auctions, Search use its `VerticalDetails` contract) |
 | Listings | Catalog, Identity | none | Search |
 | Support | Identity | none | Notifications |
 | Admin | all relevant modules | none | none |

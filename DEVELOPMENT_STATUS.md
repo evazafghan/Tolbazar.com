@@ -1,7 +1,7 @@
 # TolBazar — Development Status
 
 **Last updated:** 2026-12-08
-**Current phase:** Phase 12, Ratings & verticals: **IN PROGRESS** (started 2026-12-08; ratings backend and screens built and tested, verticals next; §P12). Design: `RATING_SYSTEM.md`.
+**Current phase:** Phase 12, Ratings & verticals: **IN PROGRESS** (started 2026-12-08; ratings and verticals built and tested; awaiting owner review; §P12). Design: `RATING_SYSTEM.md`.
 **Phase 11:** Stars & rewards: **APPROVED** 2026-12-08 (§P11; PR #5); reward economics and native-speaker review stay open
 **Phase 10:** C2C auctions (cash only): **APPROVED** 2026-12-08 (§P10); auction commission rate and native-speaker review stay open
 **Phase 9:** Payments & finance (cash only): **APPROVED** 2026-12-07 (§P9; PR #4 merged); pilot commission rates and the refund threshold stay open
@@ -46,8 +46,14 @@ vehicles and handicrafts verticals). Ratings are **not** Stars: separate module,
 | Ratings screens, website: `/ratings` (what to rate, with a 1–5 form, topic scores and comment; ratings given with status, store reply and edit within the window), account link, store-page ratings section (summary, score bars, topic averages, ratings with replies, report, more) | ✅ 2 browser tests (empty states and sign-in; rating itself needs a completed order 72 h after hand-over, covered by the API tests) + BFF validator unit test |
 | Ratings screens, app: ratings screen with a rating sheet (rate and edit), account entry, store-page ratings section with report | ✅ 5 widget tests + fixture parsing |
 | API client: typed ratings methods and zod contracts checked against responses recorded by the backend tests; ps/fa/en ratings text | ✅ |
-| Verticals: real estate, vehicles, handicrafts (`RATING_SYSTEM.md` Part B) | ⏳ next |
-| Verticals: real estate, vehicles, handicrafts details on products and auctions | ⏳ |
+| Verticals backend (`RATING_SYSTEM.md` B1): `Verticals` module and contract, property / vehicle / handicraft details on products and auctions with database guards, validation per category vertical, VIN private, enquiry-only real estate and vehicles (cart refusal, store phone after sign-in), filters on all three search engines | ✅ 5 tests; backend 309 tests: 308 passed, 1 skipped |
+| Verticals screens: details card on product and auction pages (website and app), contact button instead of Add to cart, vehicle / property filters on the website search page; ps/fa/en text; DEMO store "Kabul Motors" | ✅ 3 browser tests (full run 28/28), 4 widget tests + fixture parsing (app 57/57, driver app 15/15), 56 contract tests |
+
+### Still open (owner decisions)
+1. **Classifieds**: non-auction C2C listings (`listings`) are not built; customers sell vehicles and property by auction. Wanted?
+2. **Enquiry-only policy**: real estate and vehicle products cannot be bought through the cart and TolBazar takes no commission on enquiries (config `tolbazar.verticals.enquiry_only`). Confirm, or choose a listing fee.
+3. **Native-speaker review** of the Pashto and Dari ratings and verticals text.
+4. Moderation screens for ratings come with the admin panel; the admin API exists.
 
 ## P11. Phase 11 progress report: Stars & rewards
 

@@ -148,6 +148,15 @@ class ApiClient {
     (await _data('GET', '/products/${_seg(uuid)}'))['data'] as Json,
   );
 
+  /// Store phone numbers for an enquiry-only product (signed in).
+  Future<List<StoreContact>> productContact(String uuid) async {
+    final d =
+        (await _data('GET', '/products/${_seg(uuid)}/contact'))['data'] as Json;
+    return [
+      for (final s in d['stores'] as List) StoreContact.fromJson(s as Json),
+    ];
+  }
+
   Future<Store> store(String slug) async => Store.fromJson(
     (await _data('GET', '/stores/${_seg(slug)}'))['data'] as Json,
   );

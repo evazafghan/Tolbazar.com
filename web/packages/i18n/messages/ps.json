@@ -215,7 +215,9 @@
     "RATING_OWN_STORE": "تاسو هغه پلورنځی نشئ درجه بندي کولی چې پکې کار کوئ.",
     "RATING_COMMENT_CONTACT": "مهرباني وکړئ د تلیفون شمېرې، لینکونه او برېښنالیکونه لرې کړئ.",
     "RATING_CATEGORY_UNKNOWN": "د درجه بندۍ یوه موضوع سمه نه ده.",
-    "RATING_REPORTED": "تاسو دا درجه بندي مخکې راپور کړې."
+    "RATING_REPORTED": "تاسو دا درجه بندي مخکې راپور کړې.",
+    "OFFER_ENQUIRY_ONLY": "دا توکی د اړیکې له لارې پلورل کېږي: له پلورنځي سره اړیکه ونیسئ.",
+    "AUCTION_DETAILS_REQUIRED": "هغه جزئیات ورزیات کړئ چې دا کټګوري یې غواړي (لکه د موټر د جوړېدو کال یا د ملکیت مساحت)."
   },
   "checkout": {
     "title": "د پیرود بشپړول",
@@ -732,5 +734,91 @@
       "fake": "ریښتینی پېرودونکی نه دی",
       "other": "بل څه"
     }
+  },
+  "vertical": {
+    "title": {
+      "real_estate": "د ملکیت جزئیات",
+      "vehicles": "د موټر جزئیات",
+      "handicrafts": "د لاسي صنایعو جزئیات"
+    },
+    "purpose": "د",
+    "purposeValue": {
+      "sale": "پلور",
+      "rent": "کرایې"
+    },
+    "propertyType": "ډول",
+    "propertyTypeValue": {
+      "house": "کور",
+      "apartment": "اپارتمان",
+      "land": "ځمکه",
+      "shop": "دوکان",
+      "office": "دفتر",
+      "other": "نور"
+    },
+    "area": "مساحت",
+    "areaValue": "{area} متر مربع",
+    "rooms": "کوټې",
+    "floor": "پوړ",
+    "deed": "قباله",
+    "deedValue": {
+      "sharia": "شرعي قباله",
+      "customary": "عرفي قباله",
+      "other": "بل سند"
+    },
+    "noDeed": "قباله نه لري",
+    "features": "اسانتیاوې",
+    "feature": {
+      "water": "اوبه",
+      "electricity": "برېښنا",
+      "solar": "لمریزه برېښنا",
+      "generator": "جنراتور",
+      "well": "څاه",
+      "parking": "پارکینګ",
+      "garden": "باغچه",
+      "furnished": "فرنیچر لري",
+      "heating": "تودوخه",
+      "basement": "تهکوی",
+      "balcony": "بالکون",
+      "security": "ساتونکی / امنیت"
+    },
+    "make": "جوړونکې کمپنۍ",
+    "model": "ماډل",
+    "year": "د جوړېدو کال",
+    "mileage": "کیلومتر تګ",
+    "mileageValue": "{km} کیلومتره",
+    "fuel": "تېل",
+    "fuelValue": {
+      "petrol": "پطرول",
+      "diesel": "ډیزل",
+      "hybrid": "هایبرېډ",
+      "electric": "برېښنایي",
+      "lpg": "مایع ګاز",
+      "cng": "طبیعي ګاز"
+    },
+    "transmission": "ګیربکس",
+    "transmissionValue": {
+      "manual": "لاسي",
+      "automatic": "اتومات"
+    },
+    "plate": "د نمبر پلېټ ولایت",
+    "customs": "ګمرک شوی",
+    "yes": "هو",
+    "no": "نه",
+    "origin": "جوړ شوی په",
+    "artisan": "صنعتګر",
+    "materials": "مواد",
+    "technique": "د جوړولو لاره",
+    "handmade": "لاسي جوړ",
+    "enquiry": "د اړیکې له لارې پلورل کېږي: د اخیستلو لپاره له پلورنځي سره اړیکه ونیسئ.",
+    "contact": "د پلورنځي د تلیفون شمېره وښایاست",
+    "contactLoading": "بارېږي…",
+    "call": "{store} ته زنګ ووهئ",
+    "noPhone": "دې پلورنځي د تلیفون شمېره نه ده ورکړې.",
+    "filters": "فلټرونه",
+    "yearMin": "کال له",
+    "yearMax": "کال تر",
+    "roomsMin": "کوټې (لږ تر لږه)",
+    "areaMin": "مساحت له (متر مربع)",
+    "any": "ټول"
   }
 }

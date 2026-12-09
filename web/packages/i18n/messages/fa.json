@@ -215,7 +215,9 @@
     "RATING_OWN_STORE": "شما نمی‌توانید به فروشگاهی که در آن کار می‌کنید امتیاز دهید.",
     "RATING_COMMENT_CONTACT": "لطفاً شماره تلفن، لینک و ایمیل را حذف کنید.",
     "RATING_CATEGORY_UNKNOWN": "یکی از موضوعات امتیاز معتبر نیست.",
-    "RATING_REPORTED": "شما قبلاً این امتیاز را گزارش داده‌اید."
+    "RATING_REPORTED": "شما قبلاً این امتیاز را گزارش داده‌اید.",
+    "OFFER_ENQUIRY_ONLY": "این کالا از راه تماس فروخته می‌شود: با فروشگاه تماس بگیرید.",
+    "AUCTION_DETAILS_REQUIRED": "جزئیاتی را که این دسته‌بندی لازم دارد اضافه کنید (مثلاً سال ساخت موتر یا مساحت ملک)."
   },
   "checkout": {
     "title": "تکمیل خرید",
@@ -732,5 +734,91 @@
       "fake": "مشتری واقعی نیست",
       "other": "دلیل دیگر"
     }
+  },
+  "vertical": {
+    "title": {
+      "real_estate": "جزئیات ملک",
+      "vehicles": "جزئیات موتر",
+      "handicrafts": "جزئیات صنایع دستی"
+    },
+    "purpose": "برای",
+    "purposeValue": {
+      "sale": "فروش",
+      "rent": "کرایه"
+    },
+    "propertyType": "نوع",
+    "propertyTypeValue": {
+      "house": "خانه",
+      "apartment": "آپارتمان",
+      "land": "زمین",
+      "shop": "دکان",
+      "office": "دفتر",
+      "other": "سایر"
+    },
+    "area": "مساحت",
+    "areaValue": "{area} متر مربع",
+    "rooms": "اتاق‌ها",
+    "floor": "منزل",
+    "deed": "قباله",
+    "deedValue": {
+      "sharia": "قباله شرعی",
+      "customary": "قباله عرفی",
+      "other": "سند دیگر"
+    },
+    "noDeed": "بدون قباله",
+    "features": "امکانات",
+    "feature": {
+      "water": "آب",
+      "electricity": "برق",
+      "solar": "برق آفتابی",
+      "generator": "جنراتور",
+      "well": "چاه",
+      "parking": "پارکینگ",
+      "garden": "باغچه",
+      "furnished": "مبله",
+      "heating": "گرمایش",
+      "basement": "تهکاوی",
+      "balcony": "بالکن",
+      "security": "محافظ / امنیت"
+    },
+    "make": "کمپنی سازنده",
+    "model": "مدل",
+    "year": "سال ساخت",
+    "mileage": "کیلومتر کارکرد",
+    "mileageValue": "{km} کیلومتر",
+    "fuel": "سوخت",
+    "fuelValue": {
+      "petrol": "پطرول",
+      "diesel": "دیزل",
+      "hybrid": "هایبرید",
+      "electric": "برقی",
+      "lpg": "گاز مایع",
+      "cng": "گاز طبیعی"
+    },
+    "transmission": "گیربکس",
+    "transmissionValue": {
+      "manual": "دستی",
+      "automatic": "اتومات"
+    },
+    "plate": "نمبر پلیت ولایت",
+    "customs": "گمرک شده",
+    "yes": "بلی",
+    "no": "نخیر",
+    "origin": "ساخت",
+    "artisan": "صنعتگر",
+    "materials": "مواد",
+    "technique": "روش ساخت",
+    "handmade": "دست‌ساز",
+    "enquiry": "از راه تماس فروخته می‌شود: برای خرید با فروشگاه تماس بگیرید.",
+    "contact": "نمایش شماره تلفن فروشگاه",
+    "contactLoading": "در حال بارگذاری…",
+    "call": "تماس با {store}",
+    "noPhone": "این فروشگاه شماره تلفن ثبت نکرده است.",
+    "filters": "فلترها",
+    "yearMin": "سال از",
+    "yearMax": "سال تا",
+    "roomsMin": "اتاق (دست‌کم)",
+    "areaMin": "مساحت از (متر مربع)",
+    "any": "همه"
   }
 }

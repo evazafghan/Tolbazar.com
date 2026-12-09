@@ -611,6 +611,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get error_RATING_REPORTED => 'شما قبلاً این امتیاز را گزارش داده‌اید.';
 
   @override
+  String get error_OFFER_ENQUIRY_ONLY =>
+      'این کالا از راه تماس فروخته می‌شود: با فروشگاه تماس بگیرید.';
+
+  @override
+  String get error_AUCTION_DETAILS_REQUIRED =>
+      'جزئیاتی را که این دسته‌بندی لازم دارد اضافه کنید (مثلاً سال ساخت موتر یا مساحت ملک).';
+
+  @override
   String get checkout_title => 'تکمیل خرید';
 
   @override
@@ -1849,6 +1857,223 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get ratings_reason_other => 'دلیل دیگر';
+
+  @override
+  String get vertical_title_real_estate => 'جزئیات ملک';
+
+  @override
+  String get vertical_title_vehicles => 'جزئیات موتر';
+
+  @override
+  String get vertical_title_handicrafts => 'جزئیات صنایع دستی';
+
+  @override
+  String get vertical_purpose => 'برای';
+
+  @override
+  String get vertical_purposeValue_sale => 'فروش';
+
+  @override
+  String get vertical_purposeValue_rent => 'کرایه';
+
+  @override
+  String get vertical_propertyType => 'نوع';
+
+  @override
+  String get vertical_propertyTypeValue_house => 'خانه';
+
+  @override
+  String get vertical_propertyTypeValue_apartment => 'آپارتمان';
+
+  @override
+  String get vertical_propertyTypeValue_land => 'زمین';
+
+  @override
+  String get vertical_propertyTypeValue_shop => 'دکان';
+
+  @override
+  String get vertical_propertyTypeValue_office => 'دفتر';
+
+  @override
+  String get vertical_propertyTypeValue_other => 'سایر';
+
+  @override
+  String get vertical_area => 'مساحت';
+
+  @override
+  String vertical_areaValue(String area) {
+    return '$area متر مربع';
+  }
+
+  @override
+  String get vertical_rooms => 'اتاق‌ها';
+
+  @override
+  String get vertical_floor => 'منزل';
+
+  @override
+  String get vertical_deed => 'قباله';
+
+  @override
+  String get vertical_deedValue_sharia => 'قباله شرعی';
+
+  @override
+  String get vertical_deedValue_customary => 'قباله عرفی';
+
+  @override
+  String get vertical_deedValue_other => 'سند دیگر';
+
+  @override
+  String get vertical_noDeed => 'بدون قباله';
+
+  @override
+  String get vertical_features => 'امکانات';
+
+  @override
+  String get vertical_feature_water => 'آب';
+
+  @override
+  String get vertical_feature_electricity => 'برق';
+
+  @override
+  String get vertical_feature_solar => 'برق آفتابی';
+
+  @override
+  String get vertical_feature_generator => 'جنراتور';
+
+  @override
+  String get vertical_feature_well => 'چاه';
+
+  @override
+  String get vertical_feature_parking => 'پارکینگ';
+
+  @override
+  String get vertical_feature_garden => 'باغچه';
+
+  @override
+  String get vertical_feature_furnished => 'مبله';
+
+  @override
+  String get vertical_feature_heating => 'گرمایش';
+
+  @override
+  String get vertical_feature_basement => 'تهکاوی';
+
+  @override
+  String get vertical_feature_balcony => 'بالکن';
+
+  @override
+  String get vertical_feature_security => 'محافظ / امنیت';
+
+  @override
+  String get vertical_make => 'کمپنی سازنده';
+
+  @override
+  String get vertical_model => 'مدل';
+
+  @override
+  String get vertical_year => 'سال ساخت';
+
+  @override
+  String get vertical_mileage => 'کیلومتر کارکرد';
+
+  @override
+  String vertical_mileageValue(String km) {
+    return '$km کیلومتر';
+  }
+
+  @override
+  String get vertical_fuel => 'سوخت';
+
+  @override
+  String get vertical_fuelValue_petrol => 'پطرول';
+
+  @override
+  String get vertical_fuelValue_diesel => 'دیزل';
+
+  @override
+  String get vertical_fuelValue_hybrid => 'هایبرید';
+
+  @override
+  String get vertical_fuelValue_electric => 'برقی';
+
+  @override
+  String get vertical_fuelValue_lpg => 'گاز مایع';
+
+  @override
+  String get vertical_fuelValue_cng => 'گاز طبیعی';
+
+  @override
+  String get vertical_transmission => 'گیربکس';
+
+  @override
+  String get vertical_transmissionValue_manual => 'دستی';
+
+  @override
+  String get vertical_transmissionValue_automatic => 'اتومات';
+
+  @override
+  String get vertical_plate => 'نمبر پلیت ولایت';
+
+  @override
+  String get vertical_customs => 'گمرک شده';
+
+  @override
+  String get vertical_yes => 'بلی';
+
+  @override
+  String get vertical_no => 'نخیر';
+
+  @override
+  String get vertical_origin => 'ساخت';
+
+  @override
+  String get vertical_artisan => 'صنعتگر';
+
+  @override
+  String get vertical_materials => 'مواد';
+
+  @override
+  String get vertical_technique => 'روش ساخت';
+
+  @override
+  String get vertical_handmade => 'دست‌ساز';
+
+  @override
+  String get vertical_enquiry =>
+      'از راه تماس فروخته می‌شود: برای خرید با فروشگاه تماس بگیرید.';
+
+  @override
+  String get vertical_contact => 'نمایش شماره تلفن فروشگاه';
+
+  @override
+  String get vertical_contactLoading => 'در حال بارگذاری…';
+
+  @override
+  String vertical_call(String store) {
+    return 'تماس با $store';
+  }
+
+  @override
+  String get vertical_noPhone => 'این فروشگاه شماره تلفن ثبت نکرده است.';
+
+  @override
+  String get vertical_filters => 'فلترها';
+
+  @override
+  String get vertical_yearMin => 'سال از';
+
+  @override
+  String get vertical_yearMax => 'سال تا';
+
+  @override
+  String get vertical_roomsMin => 'اتاق (دست‌کم)';
+
+  @override
+  String get vertical_areaMin => 'مساحت از (متر مربع)';
+
+  @override
+  String get vertical_any => 'همه';
 
   @override
   String search_results(int count, String countText) {

@@ -215,7 +215,9 @@
     "RATING_OWN_STORE": "You cannot rate a store you work for.",
     "RATING_COMMENT_CONTACT": "Please remove phone numbers, links and e-mail addresses.",
     "RATING_CATEGORY_UNKNOWN": "One of the rating topics is not valid.",
-    "RATING_REPORTED": "You have already reported this rating."
+    "RATING_REPORTED": "You have already reported this rating.",
+    "OFFER_ENQUIRY_ONLY": "This item is sold by enquiry: contact the store.",
+    "AUCTION_DETAILS_REQUIRED": "Add the details this category needs (for example the year of a vehicle or the area of a property)."
   },
   "checkout": {
     "title": "Checkout",
@@ -732,5 +734,91 @@
       "fake": "Not a real customer",
       "other": "Something else"
     }
+  },
+  "vertical": {
+    "title": {
+      "real_estate": "Property details",
+      "vehicles": "Vehicle details",
+      "handicrafts": "Handicraft details"
+    },
+    "purpose": "For",
+    "purposeValue": {
+      "sale": "Sale",
+      "rent": "Rent"
+    },
+    "propertyType": "Type",
+    "propertyTypeValue": {
+      "house": "House",
+      "apartment": "Apartment",
+      "land": "Land",
+      "shop": "Shop",
+      "office": "Office",
+      "other": "Other"
+    },
+    "area": "Area",
+    "areaValue": "{area} m²",
+    "rooms": "Rooms",
+    "floor": "Floor",
+    "deed": "Title deed",
+    "deedValue": {
+      "sharia": "Sharia deed (qabala)",
+      "customary": "Customary deed",
+      "other": "Other deed"
+    },
+    "noDeed": "No deed",
+    "features": "Features",
+    "feature": {
+      "water": "Water",
+      "electricity": "Electricity",
+      "solar": "Solar power",
+      "generator": "Generator",
+      "well": "Well",
+      "parking": "Parking",
+      "garden": "Garden",
+      "furnished": "Furnished",
+      "heating": "Heating",
+      "basement": "Basement",
+      "balcony": "Balcony",
+      "security": "Guard / security"
+    },
+    "make": "Make",
+    "model": "Model",
+    "year": "Year",
+    "mileage": "Mileage",
+    "mileageValue": "{km} km",
+    "fuel": "Fuel",
+    "fuelValue": {
+      "petrol": "Petrol",
+      "diesel": "Diesel",
+      "hybrid": "Hybrid",
+      "electric": "Electric",
+      "lpg": "LPG",
+      "cng": "CNG"
+    },
+    "transmission": "Gearbox",
+    "transmissionValue": {
+      "manual": "Manual",
+      "automatic": "Automatic"
+    },
+    "plate": "Plate province",
+    "customs": "Customs cleared",
+    "yes": "Yes",
+    "no": "No",
+    "origin": "Made in",
+    "artisan": "Artisan",
+    "materials": "Materials",
+    "technique": "Technique",
+    "handmade": "Made by hand",
+    "enquiry": "Sold by enquiry: contact the store to buy.",
+    "contact": "Show the store phone number",
+    "contactLoading": "Loading…",
+    "call": "Call {store}",
+    "noPhone": "This store has no phone number listed.",
+    "filters": "Filters",
+    "yearMin": "Year from",
+    "yearMax": "Year to",
+    "roomsMin": "Rooms (at least)",
+    "areaMin": "Area from (m²)",
+    "any": "Any"
   }
 }

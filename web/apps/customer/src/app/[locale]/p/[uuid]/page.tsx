@@ -1,5 +1,5 @@
 import { ApiError } from '@tolbazar/api-client';
-import { createTranslator, formatDate, type Locale } from '@tolbazar/i18n';
+import { createTranslator, formatDate, pickMessages, type Locale } from '@tolbazar/i18n';
 import { PriceText, ProductImage, StatusBadge } from '@tolbazar/ui';
 import { Store } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -7,6 +7,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { AddToCart } from '@/components/AddToCart';
+import { ContactStore } from '@/components/ContactStore';
+import { VerticalDetailsCard } from '@/components/VerticalDetailsCard';
 import { WishlistButton } from '@/components/WishlistButton';
 import { catalogApi } from '@/lib/api';
 import { href, routeT } from '@/lib/locale';
@@ -53,6 +55,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   const p = await load(locale, uuid);
   const [best, ...others] = p.offers;
   const labels = { add: t('product.addToCart'), added: t('product.added'), outOfStock: t('product.outOfStock'), errors: errorLabels(t), generic: t('error.generic') };
+  const contact = p.enquiry_only ? pickMessages(locale, ['vertical', 'error']) : null;
   const wish = { save: t('product.save'), saved: t('product.saved'), remove: t('wishlist.remove') };
 
   return (
@@ -102,7 +105,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 {t('product.soldBy', { store: best.store.name ?? '' })}
               </Link>
             </p>
-            {!best.in_stock ? (
+            {contact ? null : !best.in_stock ? (
               <StatusBadge tone="danger">{t('product.outOfStock')}</StatusBadge>
             ) : best.low_stock ? (
               <StatusBadge tone="pending">{t('product.lowStock')}</StatusBadge>
@@ -110,7 +113,11 @@ export default async function ProductPage({ params }: { params: Params }) {
               <StatusBadge tone="success">{t('product.inStock')}</StatusBadge>
             )}
             {best.max_per_order ? <p className="text-sm text-text-muted-strong">{t('product.maxPerOrder', { max: best.max_per_order })}</p> : null}
-            <AddToCart locale={locale} offer={best.offer_uuid} inStock={best.in_stock} labels={labels} />
+            {contact ? (
+              <ContactStore locale={locale} product={p.uuid} messages={contact} />
+            ) : (
+              <AddToCart locale={locale} offer={best.offer_uuid} inStock={best.in_stock} labels={labels} />
+            )}
             <WishlistButton locale={locale} offer={best.offer_uuid} labels={wish} />
           </section>
         ) : (
@@ -131,12 +138,14 @@ export default async function ProductPage({ params }: { params: Params }) {
                     </Link>
                     <PriceText current={o.price.current} compareAt={o.price.compare_at} discountLabel={(percent) => t('product.discount', { percent })} />
                   </div>
-                  <AddToCart locale={locale} offer={o.offer_uuid} inStock={o.in_stock} labels={labels} />
+                  {contact ? null : <AddToCart locale={locale} offer={o.offer_uuid} inStock={o.in_stock} labels={labels} />}
                 </li>
               ))}
             </ul>
           </section>
         ) : null}
+
+        {p.details ? <VerticalDetailsCard details={p.details} locale={locale} t={t} /> : null}
 
         {p.description ? (
           <section aria-labelledby="h-desc" className="grid gap-1">

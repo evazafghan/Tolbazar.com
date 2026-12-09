@@ -359,6 +359,14 @@ class AppLocalizationsPs extends AppLocalizations {
   String get error_RATING_REPORTED => 'تاسو دا درجه بندي مخکې راپور کړې.';
 
   @override
+  String get error_OFFER_ENQUIRY_ONLY =>
+      'دا توکی د اړیکې له لارې پلورل کېږي: له پلورنځي سره اړیکه ونیسئ.';
+
+  @override
+  String get error_AUCTION_DETAILS_REQUIRED =>
+      'هغه جزئیات ورزیات کړئ چې دا کټګوري یې غواړي (لکه د موټر د جوړېدو کال یا د ملکیت مساحت).';
+
+  @override
   String get driver_appName => 'ټول بازار چلوونکی';
 
   @override

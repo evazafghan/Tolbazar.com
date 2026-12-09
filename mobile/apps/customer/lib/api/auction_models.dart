@@ -86,6 +86,7 @@ class Auction {
     this.antiSnipingWindow,
     this.antiSnipingExtension,
     this.myHighestBid,
+    this.details,
   });
 
   factory Auction.fromJson(Json j) {
@@ -123,6 +124,7 @@ class Auction {
       antiSnipingWindow: anti?['window_seconds'] as int?,
       antiSnipingExtension: anti?['extension_seconds'] as int?,
       myHighestBid: Money.maybe(j['my_highest_bid']),
+      details: VerticalDetails.maybe(j['details']),
     );
   }
 
@@ -155,6 +157,9 @@ class Auction {
 
   // Detail only.
   final String? description;
+
+  /// Vertical details (opened auctions only).
+  final VerticalDetails? details;
   final int? antiSnipingWindow;
   final int? antiSnipingExtension;
 

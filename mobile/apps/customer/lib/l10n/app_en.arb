@@ -279,6 +279,8 @@
   "error_RATING_COMMENT_CONTACT": "Please remove phone numbers, links and e-mail addresses.",
   "error_RATING_CATEGORY_UNKNOWN": "One of the rating topics is not valid.",
   "error_RATING_REPORTED": "You have already reported this rating.",
+  "error_OFFER_ENQUIRY_ONLY": "This item is sold by enquiry: contact the store.",
+  "error_AUCTION_DETAILS_REQUIRED": "Add the details this category needs (for example the year of a vehicle or the area of a property).",
   "checkout_title": "Checkout",
   "checkout_deliverTo": "Delivery address",
   "checkout_noAddress": "No address: I'll pick up",
@@ -1058,6 +1060,97 @@
   "ratings_reason_personal_info": "Shares personal details",
   "ratings_reason_fake": "Not a real customer",
   "ratings_reason_other": "Something else",
+  "vertical_title_real_estate": "Property details",
+  "vertical_title_vehicles": "Vehicle details",
+  "vertical_title_handicrafts": "Handicraft details",
+  "vertical_purpose": "For",
+  "vertical_purposeValue_sale": "Sale",
+  "vertical_purposeValue_rent": "Rent",
+  "vertical_propertyType": "Type",
+  "vertical_propertyTypeValue_house": "House",
+  "vertical_propertyTypeValue_apartment": "Apartment",
+  "vertical_propertyTypeValue_land": "Land",
+  "vertical_propertyTypeValue_shop": "Shop",
+  "vertical_propertyTypeValue_office": "Office",
+  "vertical_propertyTypeValue_other": "Other",
+  "vertical_area": "Area",
+  "vertical_areaValue": "{area} m²",
+  "@vertical_areaValue": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "vertical_rooms": "Rooms",
+  "vertical_floor": "Floor",
+  "vertical_deed": "Title deed",
+  "vertical_deedValue_sharia": "Sharia deed (qabala)",
+  "vertical_deedValue_customary": "Customary deed",
+  "vertical_deedValue_other": "Other deed",
+  "vertical_noDeed": "No deed",
+  "vertical_features": "Features",
+  "vertical_feature_water": "Water",
+  "vertical_feature_electricity": "Electricity",
+  "vertical_feature_solar": "Solar power",
+  "vertical_feature_generator": "Generator",
+  "vertical_feature_well": "Well",
+  "vertical_feature_parking": "Parking",
+  "vertical_feature_garden": "Garden",
+  "vertical_feature_furnished": "Furnished",
+  "vertical_feature_heating": "Heating",
+  "vertical_feature_basement": "Basement",
+  "vertical_feature_balcony": "Balcony",
+  "vertical_feature_security": "Guard / security",
+  "vertical_make": "Make",
+  "vertical_model": "Model",
+  "vertical_year": "Year",
+  "vertical_mileage": "Mileage",
+  "vertical_mileageValue": "{km} km",
+  "@vertical_mileageValue": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "vertical_fuel": "Fuel",
+  "vertical_fuelValue_petrol": "Petrol",
+  "vertical_fuelValue_diesel": "Diesel",
+  "vertical_fuelValue_hybrid": "Hybrid",
+  "vertical_fuelValue_electric": "Electric",
+  "vertical_fuelValue_lpg": "LPG",
+  "vertical_fuelValue_cng": "CNG",
+  "vertical_transmission": "Gearbox",
+  "vertical_transmissionValue_manual": "Manual",
+  "vertical_transmissionValue_automatic": "Automatic",
+  "vertical_plate": "Plate province",
+  "vertical_customs": "Customs cleared",
+  "vertical_yes": "Yes",
+  "vertical_no": "No",
+  "vertical_origin": "Made in",
+  "vertical_artisan": "Artisan",
+  "vertical_materials": "Materials",
+  "vertical_technique": "Technique",
+  "vertical_handmade": "Made by hand",
+  "vertical_enquiry": "Sold by enquiry: contact the store to buy.",
+  "vertical_contact": "Show the store phone number",
+  "vertical_contactLoading": "Loading…",
+  "vertical_call": "Call {store}",
+  "@vertical_call": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "vertical_noPhone": "This store has no phone number listed.",
+  "vertical_filters": "Filters",
+  "vertical_yearMin": "Year from",
+  "vertical_yearMax": "Year to",
+  "vertical_roomsMin": "Rooms (at least)",
+  "vertical_areaMin": "Area from (m²)",
+  "vertical_any": "Any",
   "search_results": "{count, plural, one{{countText} product} other{{countText} products}}",
   "@search_results": {
     "placeholders": {

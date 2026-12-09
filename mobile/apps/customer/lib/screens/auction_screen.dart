@@ -8,6 +8,7 @@ import '../api/api_client.dart';
 import '../api/auction_models.dart';
 import '../widgets/auction_widgets.dart';
 import '../widgets/scope.dart';
+import '../widgets/vertical_details.dart';
 import 'my_auctions_screen.dart';
 import 'seller_screen.dart';
 import 'signin_screen.dart';
@@ -275,6 +276,7 @@ class _AuctionScreenState extends State<AuctionScreen> {
           SectionHeader(title: l.product_description),
           Text(a.description!, style: t.bodyMedium),
         ],
+        if (a.details != null) VerticalDetailsCard(details: a.details!),
         const SizedBox(height: TbSpace.s3),
         _Detail(
           label: l.auctions_sell_condition,

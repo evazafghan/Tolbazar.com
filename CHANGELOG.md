@@ -13,6 +13,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Customer website: `/ratings` page (rate a store or courier with 1–5, topic scores and a comment; edit within the window; status of each rating and the store's reply), account link, store-page ratings section with summary, score distribution, topic averages, replies, report and paging; 2 browser tests.
 - Customer app: ratings screen with a rating sheet (rate and edit), account entry, store-page ratings section with report; 5 widget tests.
 - API client: typed ratings methods and zod contracts checked against responses recorded by the backend tests; ps/fa/en ratings text.
+- Verticals module: real estate, vehicle and handicraft details on products and auctions (`property_details`, `vehicle_details`, `handicraft_details`, database guards), validated per category vertical; VIN only for the seller and moderators; contract `Verticals\VerticalDetails`.
+- Enquiry-only real estate and vehicle products: `409 OFFER_ENQUIRY_ONLY` from the cart, unavailable in quotes, `GET /products/{uuid}/contact` returns the store phone after sign-in; auctions need details before submission (`AUCTION_DETAILS_REQUIRED`).
+- Search filters `vertical`, `make`, `year_min`, `year_max`, `fuel`, `transmission`, `purpose`, `property_type`, `rooms_min`, `area_min` on products and auctions (database, Meilisearch and test engines).
+- Website and app: details card on product and auction pages, contact button instead of Add to cart; website search shows vehicle and property filters. DEMO store "Kabul Motors" and handicraft details in the demo seeder. Tests: 5 backend, 3 browser, 4 widget.
 
 ### Added — Phase 11 (Stars & rewards)
 - Stars module (loyalty points; separate from ratings): cached wallet, append-only ledger with lots consumed first-to-expire, lot consumptions, pending Stars, expiry, frozen wallets, nightly reconciliation (`stars:release-pending`, `stars:expire`, `stars:reconcile`).

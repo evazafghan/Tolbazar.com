@@ -364,8 +364,21 @@ Errors: `RATING_NOT_ELIGIBLE` 403, `RATING_OWN_STORE` 403, `RATING_WINDOW_CLOSED
 `RATING_NOT_EDITABLE` 409, `RATING_REPORTED` 409, `RATING_RESPONSE_EXISTS` 409, `RATING_STATUS_CONFLICT` 409,
 `RATING_COMMENT_CONTACT` 422, `RATING_CATEGORY_UNKNOWN` 422. Someone else's order or rating is 404.
 
-### 3.10 Specialized listings, support, notifications, admin
-- `/listings` (C2C classifieds) with `filter[vertical]=real_estate|vehicles|handicrafts`; vertical details are nested `property` / `vehicle` / `handicraft` objects.
+### 3.10 Verticals (real estate, vehicles, handicrafts)
+> **As built (Phase 12):** `RATING_SYSTEM.md` B1. Details are a `details` object (with `vertical`) on product and
+> auction create/update and on detail responses; `category.vertical` tells which vertical applies.
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/products`, `/auctions` | P | Filters `vertical`, `make`, `year_min`, `year_max`, `fuel`, `transmission`, `purpose`, `property_type`, `rooms_min`, `area_min` |
+| GET | `/products/{uuid}` | P | `details`, `enquiry_only` (VIN never public) |
+| GET | `/products/{uuid}/contact` | C | Enquiry-only products only (else 404): `stores[{uuid, slug, name, phone}]`; 30 per hour |
+
+Errors: `OFFER_ENQUIRY_ONLY` 409 (cart), `AUCTION_DETAILS_REQUIRED` 422 (submit), `PRODUCT_NOT_READY` 409 with
+`vertical_details` in `missing`; invalid details are 422 under `details.*`.
+
+### 3.11 Specialized listings, support, notifications, admin
+- `/listings` (C2C classifieds) **not built** (Phase 12 decision; owner review).
 - `/support/tickets[/{uuid}/messages]`, `/disputes`.
 - `/me/notifications`, `/me/notification-preferences`.
 - `/admin/*`: users, businesses (approve/suspend), drivers (approve), products (moderate), categories, orders, auctions (moderate), commission rules, delivery fee rules, settings, feature flags, audit log, reports. Every admin write is audited.

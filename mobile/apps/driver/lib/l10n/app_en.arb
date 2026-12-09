@@ -134,6 +134,8 @@
   "error_RATING_COMMENT_CONTACT": "Please remove phone numbers, links and e-mail addresses.",
   "error_RATING_CATEGORY_UNKNOWN": "One of the rating topics is not valid.",
   "error_RATING_REPORTED": "You have already reported this rating.",
+  "error_OFFER_ENQUIRY_ONLY": "This item is sold by enquiry: contact the store.",
+  "error_AUCTION_DETAILS_REQUIRED": "Add the details this category needs (for example the year of a vehicle or the area of a property).",
   "driver_appName": "TolBazar Driver",
   "driver_signInIntro": "For TolBazar drivers and store drivers. Sign in with your mobile number.",
   "driver_notApproved": "This number is not an approved driver yet. Apply to drive in the TolBazar app, or ask your store to add you.",

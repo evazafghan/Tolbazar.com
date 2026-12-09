@@ -6,6 +6,7 @@ import '../api/models.dart';
 import '../widgets/async_view.dart';
 import '../widgets/listing_grid.dart';
 import '../widgets/scope.dart';
+import '../widgets/vertical_details.dart';
 import 'signin_screen.dart';
 import 'store_screen.dart';
 
@@ -145,49 +146,54 @@ class _ProductBodyState extends State<_ProductBody> {
               key: const Key('sale-ends'),
               style: t.bodySmall?.copyWith(color: TbColors.textMutedStrong),
             ),
-          const SizedBox(height: TbSpace.s2),
-          StatusBadge(
-            label: !o.inStock
-                ? l.product_outOfStock
-                : (o.lowStock ? l.product_lowStock : l.product_inStock),
-            tone: !o.inStock
-                ? TbTone.danger
-                : (o.lowStock ? TbTone.pending : TbTone.success),
-          ),
-          if (o.maxPerOrder != null)
-            Text(
-              l.product_maxPerOrder(context.digits(o.maxPerOrder!)),
-              style: t.bodySmall,
+          if (p.enquiryOnly) ...[
+            const SizedBox(height: TbSpace.s3),
+            ContactStore(productUuid: p.uuid),
+          ] else ...[
+            const SizedBox(height: TbSpace.s2),
+            StatusBadge(
+              label: !o.inStock
+                  ? l.product_outOfStock
+                  : (o.lowStock ? l.product_lowStock : l.product_inStock),
+              tone: !o.inStock
+                  ? TbTone.danger
+                  : (o.lowStock ? TbTone.pending : TbTone.success),
             ),
-          const SizedBox(height: TbSpace.s3),
-          Row(
-            children: [
-              QuantityStepper(
-                value: _qty.clamp(1, max),
-                max: max,
-                enabled: o.inStock && !_busy,
-                onChanged: (v) => setState(() => _qty = v),
-                increaseLabel: l.cart_increase,
-                decreaseLabel: l.cart_decrease,
-                display: context.digits,
+            if (o.maxPerOrder != null)
+              Text(
+                l.product_maxPerOrder(context.digits(o.maxPerOrder!)),
+                style: t.bodySmall,
               ),
-              const SizedBox(width: TbSpace.s2),
-              IconButton(
-                tooltip: _saved ? l.product_saved : l.product_save,
-                onPressed: _toggleSave,
-                icon: Icon(
-                  _saved ? Icons.favorite : Icons.favorite_border,
-                  color: TbColors.primaryDark,
+            const SizedBox(height: TbSpace.s3),
+            Row(
+              children: [
+                QuantityStepper(
+                  value: _qty.clamp(1, max),
+                  max: max,
+                  enabled: o.inStock && !_busy,
+                  onChanged: (v) => setState(() => _qty = v),
+                  increaseLabel: l.cart_increase,
+                  decreaseLabel: l.cart_decrease,
+                  display: context.digits,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: TbSpace.s2),
-          FilledButton.icon(
-            onPressed: o.inStock && !_busy ? _addToCart : null,
-            icon: const Icon(Icons.add_shopping_cart),
-            label: Text(l.product_addToCart),
-          ),
+                const SizedBox(width: TbSpace.s2),
+                IconButton(
+                  tooltip: _saved ? l.product_saved : l.product_save,
+                  onPressed: _toggleSave,
+                  icon: Icon(
+                    _saved ? Icons.favorite : Icons.favorite_border,
+                    color: TbColors.primaryDark,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: TbSpace.s2),
+            FilledButton.icon(
+              onPressed: o.inStock && !_busy ? _addToCart : null,
+              icon: const Icon(Icons.add_shopping_cart),
+              label: Text(l.product_addToCart),
+            ),
+          ],
         ],
         if (p.offers.isNotEmpty) ...[
           SectionHeader(
@@ -228,6 +234,7 @@ class _ProductBodyState extends State<_ProductBody> {
             ),
           ),
         ],
+        if (p.details != null) VerticalDetailsCard(details: p.details!),
         if (p.description != null && p.description!.isNotEmpty) ...[
           SectionHeader(title: l.product_description),
           Text(p.description!, style: t.bodyMedium),

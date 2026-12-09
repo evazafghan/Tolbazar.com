@@ -361,6 +361,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get error_RATING_REPORTED => 'شما قبلاً این امتیاز را گزارش داده‌اید.';
 
   @override
+  String get error_OFFER_ENQUIRY_ONLY =>
+      'این کالا از راه تماس فروخته می‌شود: با فروشگاه تماس بگیرید.';
+
+  @override
+  String get error_AUCTION_DETAILS_REQUIRED =>
+      'جزئیاتی را که این دسته‌بندی لازم دارد اضافه کنید (مثلاً سال ساخت موتر یا مساحت ملک).';
+
+  @override
   String get driver_appName => 'راننده تول بازار';
 
   @override

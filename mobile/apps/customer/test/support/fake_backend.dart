@@ -23,6 +23,10 @@ class FakeBackend {
   final requests = <http.Request>[];
   bool cartHasItems = false;
 
+  /// Recorded product and auction detail responses to serve (e.g. `product-vehicle`).
+  String productFixture = 'product';
+  String auctionFixture = 'auction';
+
   /// Replaces the recorded cart (e.g. to test a store's minimum order).
   Map<String, dynamic> Function(Map<String, dynamic> cart)? editCart;
 
@@ -72,7 +76,7 @@ class FakeBackend {
 
   Map<String, dynamic> _auction({required bool signedIn}) {
     final a = Map<String, dynamic>.from(
-      fixture('en', 'auction')['data'] as Map<String, dynamic>,
+      fixture('en', auctionFixture)['data'] as Map<String, dynamic>,
     );
     if (leading) {
       final placed =
@@ -83,7 +87,7 @@ class FakeBackend {
     }
     if (!signedIn) {
       a.remove('viewer');
-    } else {
+    } else if (a['viewer'] != null) {
       a['viewer'] = {
         ...a['viewer'] as Map<String, dynamic>,
         'is_leading': leading,
@@ -320,8 +324,14 @@ class FakeBackend {
         },
       }, 201);
     }
+    if (req.method == 'GET' &&
+        RegExp(r'^/products/[^/]+/contact$').hasMatch(path)) {
+      return signedIn
+          ? _json(fixture('en', 'product-contact'))
+          : _json({'code': 'UNAUTHENTICATED', 'status': 401}, 401);
+    }
     if (req.method == 'GET' && path.startsWith('/products/')) {
-      return _json(fixture(lang, 'product'));
+      return _json(fixture(lang, productFixture));
     }
     if (req.method == 'GET' &&
         RegExp(r'^/stores/[^/]+/products$').hasMatch(path)) {

@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BidPanel } from '@/components/BidPanel';
+import { VerticalDetailsCard } from '@/components/VerticalDetailsCard';
 import { sessionApi } from '@/lib/api';
 import { auctionTone } from '@/lib/auctions';
 import { href, routeT } from '@/lib/locale';
@@ -74,6 +75,7 @@ export default async function AuctionPage({ params }: { params: Params }) {
             <h2 className="text-md font-bold">{t('product.description')}</h2>
             <p className="whitespace-pre-line">{a.description}</p>
           </section>
+          {a.details ? <VerticalDetailsCard details={a.details} locale={locale} t={t} /> : null}
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg bg-surface p-4 text-sm shadow-card">
             {a.seller ? (
               <>

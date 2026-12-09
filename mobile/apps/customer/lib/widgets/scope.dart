@@ -37,6 +37,8 @@ extension TbContext on BuildContext {
     return switch (error.code) {
       'NETWORK' => l.error_offline,
       'OFFER_UNAVAILABLE' => l.error_OFFER_UNAVAILABLE,
+      'OFFER_ENQUIRY_ONLY' => l.error_OFFER_ENQUIRY_ONLY,
+      'AUCTION_DETAILS_REQUIRED' => l.error_AUCTION_DETAILS_REQUIRED,
       'INSUFFICIENT_STOCK' => l.error_INSUFFICIENT_STOCK,
       'QUANTITY_LIMIT' => l.error_QUANTITY_LIMIT,
       'CART_FULL' => l.error_CART_FULL,

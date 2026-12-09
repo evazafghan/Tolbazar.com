@@ -367,6 +367,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_RATING_REPORTED => 'You have already reported this rating.';
 
   @override
+  String get error_OFFER_ENQUIRY_ONLY =>
+      'This item is sold by enquiry: contact the store.';
+
+  @override
+  String get error_AUCTION_DETAILS_REQUIRED =>
+      'Add the details this category needs (for example the year of a vehicle or the area of a property).';
+
+  @override
   String get driver_appName => 'TolBazar Driver';
 
   @override

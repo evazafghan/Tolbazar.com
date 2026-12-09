@@ -718,6 +718,18 @@ abstract class AppLocalizations {
   /// **'You have already reported this rating.'**
   String get error_RATING_REPORTED;
 
+  /// No description provided for @error_OFFER_ENQUIRY_ONLY.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is sold by enquiry: contact the store.'**
+  String get error_OFFER_ENQUIRY_ONLY;
+
+  /// No description provided for @error_AUCTION_DETAILS_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the details this category needs (for example the year of a vehicle or the area of a property).'**
+  String get error_AUCTION_DETAILS_REQUIRED;
+
   /// No description provided for @driver_appName.
   ///
   /// In en, this message translates to:

@@ -616,6 +616,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get error_RATING_REPORTED => 'You have already reported this rating.';
 
   @override
+  String get error_OFFER_ENQUIRY_ONLY =>
+      'This item is sold by enquiry: contact the store.';
+
+  @override
+  String get error_AUCTION_DETAILS_REQUIRED =>
+      'Add the details this category needs (for example the year of a vehicle or the area of a property).';
+
+  @override
   String get checkout_title => 'Checkout';
 
   @override
@@ -1851,6 +1859,222 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ratings_reason_other => 'Something else';
+
+  @override
+  String get vertical_title_real_estate => 'Property details';
+
+  @override
+  String get vertical_title_vehicles => 'Vehicle details';
+
+  @override
+  String get vertical_title_handicrafts => 'Handicraft details';
+
+  @override
+  String get vertical_purpose => 'For';
+
+  @override
+  String get vertical_purposeValue_sale => 'Sale';
+
+  @override
+  String get vertical_purposeValue_rent => 'Rent';
+
+  @override
+  String get vertical_propertyType => 'Type';
+
+  @override
+  String get vertical_propertyTypeValue_house => 'House';
+
+  @override
+  String get vertical_propertyTypeValue_apartment => 'Apartment';
+
+  @override
+  String get vertical_propertyTypeValue_land => 'Land';
+
+  @override
+  String get vertical_propertyTypeValue_shop => 'Shop';
+
+  @override
+  String get vertical_propertyTypeValue_office => 'Office';
+
+  @override
+  String get vertical_propertyTypeValue_other => 'Other';
+
+  @override
+  String get vertical_area => 'Area';
+
+  @override
+  String vertical_areaValue(String area) {
+    return '$area m²';
+  }
+
+  @override
+  String get vertical_rooms => 'Rooms';
+
+  @override
+  String get vertical_floor => 'Floor';
+
+  @override
+  String get vertical_deed => 'Title deed';
+
+  @override
+  String get vertical_deedValue_sharia => 'Sharia deed (qabala)';
+
+  @override
+  String get vertical_deedValue_customary => 'Customary deed';
+
+  @override
+  String get vertical_deedValue_other => 'Other deed';
+
+  @override
+  String get vertical_noDeed => 'No deed';
+
+  @override
+  String get vertical_features => 'Features';
+
+  @override
+  String get vertical_feature_water => 'Water';
+
+  @override
+  String get vertical_feature_electricity => 'Electricity';
+
+  @override
+  String get vertical_feature_solar => 'Solar power';
+
+  @override
+  String get vertical_feature_generator => 'Generator';
+
+  @override
+  String get vertical_feature_well => 'Well';
+
+  @override
+  String get vertical_feature_parking => 'Parking';
+
+  @override
+  String get vertical_feature_garden => 'Garden';
+
+  @override
+  String get vertical_feature_furnished => 'Furnished';
+
+  @override
+  String get vertical_feature_heating => 'Heating';
+
+  @override
+  String get vertical_feature_basement => 'Basement';
+
+  @override
+  String get vertical_feature_balcony => 'Balcony';
+
+  @override
+  String get vertical_feature_security => 'Guard / security';
+
+  @override
+  String get vertical_make => 'Make';
+
+  @override
+  String get vertical_model => 'Model';
+
+  @override
+  String get vertical_year => 'Year';
+
+  @override
+  String get vertical_mileage => 'Mileage';
+
+  @override
+  String vertical_mileageValue(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get vertical_fuel => 'Fuel';
+
+  @override
+  String get vertical_fuelValue_petrol => 'Petrol';
+
+  @override
+  String get vertical_fuelValue_diesel => 'Diesel';
+
+  @override
+  String get vertical_fuelValue_hybrid => 'Hybrid';
+
+  @override
+  String get vertical_fuelValue_electric => 'Electric';
+
+  @override
+  String get vertical_fuelValue_lpg => 'LPG';
+
+  @override
+  String get vertical_fuelValue_cng => 'CNG';
+
+  @override
+  String get vertical_transmission => 'Gearbox';
+
+  @override
+  String get vertical_transmissionValue_manual => 'Manual';
+
+  @override
+  String get vertical_transmissionValue_automatic => 'Automatic';
+
+  @override
+  String get vertical_plate => 'Plate province';
+
+  @override
+  String get vertical_customs => 'Customs cleared';
+
+  @override
+  String get vertical_yes => 'Yes';
+
+  @override
+  String get vertical_no => 'No';
+
+  @override
+  String get vertical_origin => 'Made in';
+
+  @override
+  String get vertical_artisan => 'Artisan';
+
+  @override
+  String get vertical_materials => 'Materials';
+
+  @override
+  String get vertical_technique => 'Technique';
+
+  @override
+  String get vertical_handmade => 'Made by hand';
+
+  @override
+  String get vertical_enquiry => 'Sold by enquiry: contact the store to buy.';
+
+  @override
+  String get vertical_contact => 'Show the store phone number';
+
+  @override
+  String get vertical_contactLoading => 'Loading…';
+
+  @override
+  String vertical_call(String store) {
+    return 'Call $store';
+  }
+
+  @override
+  String get vertical_noPhone => 'This store has no phone number listed.';
+
+  @override
+  String get vertical_filters => 'Filters';
+
+  @override
+  String get vertical_yearMin => 'Year from';
+
+  @override
+  String get vertical_yearMax => 'Year to';
+
+  @override
+  String get vertical_roomsMin => 'Rooms (at least)';
+
+  @override
+  String get vertical_areaMin => 'Area from (m²)';
+
+  @override
+  String get vertical_any => 'Any';
 
   @override
   String search_results(int count, String countText) {

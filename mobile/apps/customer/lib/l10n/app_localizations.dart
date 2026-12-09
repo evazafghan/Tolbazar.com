@@ -1168,6 +1168,18 @@ abstract class AppLocalizations {
   /// **'You have already reported this rating.'**
   String get error_RATING_REPORTED;
 
+  /// No description provided for @error_OFFER_ENQUIRY_ONLY.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is sold by enquiry: contact the store.'**
+  String get error_OFFER_ENQUIRY_ONLY;
+
+  /// No description provided for @error_AUCTION_DETAILS_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the details this category needs (for example the year of a vehicle or the area of a property).'**
+  String get error_AUCTION_DETAILS_REQUIRED;
+
   /// No description provided for @checkout_title.
   ///
   /// In en, this message translates to:
@@ -3345,6 +3357,426 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something else'**
   String get ratings_reason_other;
+
+  /// No description provided for @vertical_title_real_estate.
+  ///
+  /// In en, this message translates to:
+  /// **'Property details'**
+  String get vertical_title_real_estate;
+
+  /// No description provided for @vertical_title_vehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle details'**
+  String get vertical_title_vehicles;
+
+  /// No description provided for @vertical_title_handicrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Handicraft details'**
+  String get vertical_title_handicrafts;
+
+  /// No description provided for @vertical_purpose.
+  ///
+  /// In en, this message translates to:
+  /// **'For'**
+  String get vertical_purpose;
+
+  /// No description provided for @vertical_purposeValue_sale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get vertical_purposeValue_sale;
+
+  /// No description provided for @vertical_purposeValue_rent.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get vertical_purposeValue_rent;
+
+  /// No description provided for @vertical_propertyType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get vertical_propertyType;
+
+  /// No description provided for @vertical_propertyTypeValue_house.
+  ///
+  /// In en, this message translates to:
+  /// **'House'**
+  String get vertical_propertyTypeValue_house;
+
+  /// No description provided for @vertical_propertyTypeValue_apartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Apartment'**
+  String get vertical_propertyTypeValue_apartment;
+
+  /// No description provided for @vertical_propertyTypeValue_land.
+  ///
+  /// In en, this message translates to:
+  /// **'Land'**
+  String get vertical_propertyTypeValue_land;
+
+  /// No description provided for @vertical_propertyTypeValue_shop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get vertical_propertyTypeValue_shop;
+
+  /// No description provided for @vertical_propertyTypeValue_office.
+  ///
+  /// In en, this message translates to:
+  /// **'Office'**
+  String get vertical_propertyTypeValue_office;
+
+  /// No description provided for @vertical_propertyTypeValue_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get vertical_propertyTypeValue_other;
+
+  /// No description provided for @vertical_area.
+  ///
+  /// In en, this message translates to:
+  /// **'Area'**
+  String get vertical_area;
+
+  /// No description provided for @vertical_areaValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{area} m²'**
+  String vertical_areaValue(String area);
+
+  /// No description provided for @vertical_rooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms'**
+  String get vertical_rooms;
+
+  /// No description provided for @vertical_floor.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor'**
+  String get vertical_floor;
+
+  /// No description provided for @vertical_deed.
+  ///
+  /// In en, this message translates to:
+  /// **'Title deed'**
+  String get vertical_deed;
+
+  /// No description provided for @vertical_deedValue_sharia.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharia deed (qabala)'**
+  String get vertical_deedValue_sharia;
+
+  /// No description provided for @vertical_deedValue_customary.
+  ///
+  /// In en, this message translates to:
+  /// **'Customary deed'**
+  String get vertical_deedValue_customary;
+
+  /// No description provided for @vertical_deedValue_other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other deed'**
+  String get vertical_deedValue_other;
+
+  /// No description provided for @vertical_noDeed.
+  ///
+  /// In en, this message translates to:
+  /// **'No deed'**
+  String get vertical_noDeed;
+
+  /// No description provided for @vertical_features.
+  ///
+  /// In en, this message translates to:
+  /// **'Features'**
+  String get vertical_features;
+
+  /// No description provided for @vertical_feature_water.
+  ///
+  /// In en, this message translates to:
+  /// **'Water'**
+  String get vertical_feature_water;
+
+  /// No description provided for @vertical_feature_electricity.
+  ///
+  /// In en, this message translates to:
+  /// **'Electricity'**
+  String get vertical_feature_electricity;
+
+  /// No description provided for @vertical_feature_solar.
+  ///
+  /// In en, this message translates to:
+  /// **'Solar power'**
+  String get vertical_feature_solar;
+
+  /// No description provided for @vertical_feature_generator.
+  ///
+  /// In en, this message translates to:
+  /// **'Generator'**
+  String get vertical_feature_generator;
+
+  /// No description provided for @vertical_feature_well.
+  ///
+  /// In en, this message translates to:
+  /// **'Well'**
+  String get vertical_feature_well;
+
+  /// No description provided for @vertical_feature_parking.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking'**
+  String get vertical_feature_parking;
+
+  /// No description provided for @vertical_feature_garden.
+  ///
+  /// In en, this message translates to:
+  /// **'Garden'**
+  String get vertical_feature_garden;
+
+  /// No description provided for @vertical_feature_furnished.
+  ///
+  /// In en, this message translates to:
+  /// **'Furnished'**
+  String get vertical_feature_furnished;
+
+  /// No description provided for @vertical_feature_heating.
+  ///
+  /// In en, this message translates to:
+  /// **'Heating'**
+  String get vertical_feature_heating;
+
+  /// No description provided for @vertical_feature_basement.
+  ///
+  /// In en, this message translates to:
+  /// **'Basement'**
+  String get vertical_feature_basement;
+
+  /// No description provided for @vertical_feature_balcony.
+  ///
+  /// In en, this message translates to:
+  /// **'Balcony'**
+  String get vertical_feature_balcony;
+
+  /// No description provided for @vertical_feature_security.
+  ///
+  /// In en, this message translates to:
+  /// **'Guard / security'**
+  String get vertical_feature_security;
+
+  /// No description provided for @vertical_make.
+  ///
+  /// In en, this message translates to:
+  /// **'Make'**
+  String get vertical_make;
+
+  /// No description provided for @vertical_model.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get vertical_model;
+
+  /// No description provided for @vertical_year.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get vertical_year;
+
+  /// No description provided for @vertical_mileage.
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage'**
+  String get vertical_mileage;
+
+  /// No description provided for @vertical_mileageValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String vertical_mileageValue(String km);
+
+  /// No description provided for @vertical_fuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get vertical_fuel;
+
+  /// No description provided for @vertical_fuelValue_petrol.
+  ///
+  /// In en, this message translates to:
+  /// **'Petrol'**
+  String get vertical_fuelValue_petrol;
+
+  /// No description provided for @vertical_fuelValue_diesel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diesel'**
+  String get vertical_fuelValue_diesel;
+
+  /// No description provided for @vertical_fuelValue_hybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get vertical_fuelValue_hybrid;
+
+  /// No description provided for @vertical_fuelValue_electric.
+  ///
+  /// In en, this message translates to:
+  /// **'Electric'**
+  String get vertical_fuelValue_electric;
+
+  /// No description provided for @vertical_fuelValue_lpg.
+  ///
+  /// In en, this message translates to:
+  /// **'LPG'**
+  String get vertical_fuelValue_lpg;
+
+  /// No description provided for @vertical_fuelValue_cng.
+  ///
+  /// In en, this message translates to:
+  /// **'CNG'**
+  String get vertical_fuelValue_cng;
+
+  /// No description provided for @vertical_transmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Gearbox'**
+  String get vertical_transmission;
+
+  /// No description provided for @vertical_transmissionValue_manual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get vertical_transmissionValue_manual;
+
+  /// No description provided for @vertical_transmissionValue_automatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get vertical_transmissionValue_automatic;
+
+  /// No description provided for @vertical_plate.
+  ///
+  /// In en, this message translates to:
+  /// **'Plate province'**
+  String get vertical_plate;
+
+  /// No description provided for @vertical_customs.
+  ///
+  /// In en, this message translates to:
+  /// **'Customs cleared'**
+  String get vertical_customs;
+
+  /// No description provided for @vertical_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get vertical_yes;
+
+  /// No description provided for @vertical_no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get vertical_no;
+
+  /// No description provided for @vertical_origin.
+  ///
+  /// In en, this message translates to:
+  /// **'Made in'**
+  String get vertical_origin;
+
+  /// No description provided for @vertical_artisan.
+  ///
+  /// In en, this message translates to:
+  /// **'Artisan'**
+  String get vertical_artisan;
+
+  /// No description provided for @vertical_materials.
+  ///
+  /// In en, this message translates to:
+  /// **'Materials'**
+  String get vertical_materials;
+
+  /// No description provided for @vertical_technique.
+  ///
+  /// In en, this message translates to:
+  /// **'Technique'**
+  String get vertical_technique;
+
+  /// No description provided for @vertical_handmade.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by hand'**
+  String get vertical_handmade;
+
+  /// No description provided for @vertical_enquiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold by enquiry: contact the store to buy.'**
+  String get vertical_enquiry;
+
+  /// No description provided for @vertical_contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the store phone number'**
+  String get vertical_contact;
+
+  /// No description provided for @vertical_contactLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get vertical_contactLoading;
+
+  /// No description provided for @vertical_call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {store}'**
+  String vertical_call(String store);
+
+  /// No description provided for @vertical_noPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This store has no phone number listed.'**
+  String get vertical_noPhone;
+
+  /// No description provided for @vertical_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get vertical_filters;
+
+  /// No description provided for @vertical_yearMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Year from'**
+  String get vertical_yearMin;
+
+  /// No description provided for @vertical_yearMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Year to'**
+  String get vertical_yearMax;
+
+  /// No description provided for @vertical_roomsMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms (at least)'**
+  String get vertical_roomsMin;
+
+  /// No description provided for @vertical_areaMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Area from (m²)'**
+  String get vertical_areaMin;
+
+  /// No description provided for @vertical_any.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get vertical_any;
 
   /// No description provided for @search_results.
   ///
