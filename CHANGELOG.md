@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+- Phase 13 approved by the owner on 2026-12-10; Phase 14 (Testing & security) started.
+
 ### Added — Phase 13 (Admin dashboard & analytics)
 - Admin API: `/admin/me`, `/admin/dashboard` (work queues registered by each module through `Shared\Admin\WorkQueues`; KPIs with `reports.view`), `/admin/reports/sales` (JSON or CSV) and `/admin/reports/finance`, `/admin/users` (search, suspend, reinstate, staff roles), `/admin/orders`, `/admin/audit-logs`. New permissions `dashboard.view`, `reports.view`, `users.manage`, `roles.manage`, `orders.view`, `audit.view`. New `Admin` module; sales figures through `Orders\Contracts\SalesAnalytics`, finance figures from the ledger through `Finance\Contracts\FinanceSummary`.
 - Admin web app `web/apps/admin`: two-step staff sign-in (password, then TOTP), permission-based navigation, dashboard with a 14-day sales chart, reports with CSV download, users, orders, audit log, and review / approval screens for the moderation, finance and Stars areas built in earlier phases.

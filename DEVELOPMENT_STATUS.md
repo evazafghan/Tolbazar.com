@@ -1,7 +1,8 @@
 # TolBazar — Development Status
 
-**Last updated:** 2026-12-09
-**Current phase:** Phase 13, Admin dashboard & analytics: **IN PROGRESS** (started 2026-12-09; §P13). Design: `ADMIN_DASHBOARD.md`.
+**Last updated:** 2026-12-10
+**Current phase:** Phase 14, Testing & security: **IN PROGRESS** (started 2026-12-10; §P14).
+**Phase 13:** Admin dashboard & analytics: **APPROVED** 2026-12-10 (§P13; owner: "Approved"); editing existing categories / attributes / zone areas, a zone map and journal search stay listed as not built
 **Phase 12:** Ratings & verticals: **APPROVED** 2026-12-09 (§P12); classifieds, enquiry-only policy and native-speaker review stay open
 **Phase 11:** Stars & rewards: **APPROVED** 2026-12-08 (§P11; PR #5); reward economics and native-speaker review stay open
 **Phase 10:** C2C auctions (cash only): **APPROVED** 2026-12-08 (§P10); auction commission rate and native-speaker review stay open
@@ -34,7 +35,23 @@
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
 
+## P14. Phase 14 progress report: Testing & security
+
+**Status: started 2026-12-10** after the owner approved Phase 13 ("Approved"). Exit criterion (`DEVELOPMENT_ROADMAP.md`):
+all 22 mandatory scenarios green in CI, and a load-test report.
+
+| Part | Status |
+|---|---|
+| Scenario traceability: every mandatory scenario test tagged with its number; CI runs each of the 22 groups and fails if one is missing or red; report as a CI artifact | ⏳ next |
+| Full regression in CI: backend, customer and admin browser tests, Flutter | ✅ already in CI (backend, web, mobile workflows) |
+| OWASP ZAP baseline scan of the customer and admin websites in CI (passive, against the CI stack) | ⏳ planned |
+| k6 load tests for checkout, search and bidding, run against the CI stack; the report says the numbers are from a CI runner, not the production VPS | ⏳ planned |
+| Flutter integration tests (customer and driver apps against a real API) | ⏳ planned |
+| Backup-recovery drill | 🟡 restore test exists and passed locally in Phase 2; the drill on the real server is **blocked** until a VPS and backup storage exist |
+
 ## P13. Phase 13 progress report: Admin dashboard & analytics
+
+**Approved 2026-12-10** (owner: "Approved").
 
 **Status: started 2026-12-09** after the owner approved Phase 12 ("Continue"). Design: `ADMIN_DASHBOARD.md` (admin
 web app over the admin API built in earlier phases; new users, orders, audit log, dashboard and reports endpoints).
