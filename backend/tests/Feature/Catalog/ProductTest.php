@@ -97,7 +97,7 @@ it('scenario 4: a vendor adds a product, it is approved, stocked and found by cu
         ->assertJsonCount(1, 'data.offers')
         ->assertJsonPath('data.offers.0.store.slug', $store->slug);
     expect($page->json('data.offers.0'))->not->toHaveKey('on_hand');
-});
+})->group('scenario-4');
 
 it('sends an approved product back to review when its content changes, and hides it meanwhile', function () {
     [$b, , $token] = makeBusiness('approved');

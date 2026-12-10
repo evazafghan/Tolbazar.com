@@ -64,7 +64,7 @@ it('a rejected applicant may apply again; customer and vendor tokens cannot use 
 
     $this->getJson('/api/v1/driver/me', bearer($t))->assertStatus(403)->assertJsonPath('code', 'TOKEN_ABILITY_MISSING');
     $this->getJson('/api/v1/driver/jobs')->assertStatus(401);
-});
+})->group('scenario-22');
 
 it('admins manage zones and fee rules; only permitted roles', function () {
     $admin = adminToken();

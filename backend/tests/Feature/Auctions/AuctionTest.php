@@ -97,7 +97,7 @@ it('scenario 10: a customer lists an auction that goes live after moderation', f
     $this->postJson("/api/v1/me/auctions/$r/submit", [], $seller)->assertOk();
     $this->postJson("/api/v1/admin/auctions/$r/reject", ['reason' => 'Photo does not show the item'], $mod)->assertOk()->assertJsonPath('data.status', 'rejected');
     $this->getJson("/api/v1/auctions/$r")->assertNotFound();
-});
+})->group('scenario-10');
 
 it('requires a seller profile and a verified phone to sell', function () {
     [, $t] = makeCustomer();
@@ -151,7 +151,7 @@ it('scenario 11: another customer bids; bids follow the rules and bidders stay m
     $this->deleteJson("/api/v1/me/watchlist/auctions/$uuid", [], $b2)->assertNoContent();
     $this->getJson('/api/v1/me/watchlist/auctions', $b2)->assertOk()->assertJsonCount(0, 'data');
     expect($sellerUser->id)->not->toBe($u1->id);
-});
+})->group('scenario-11');
 
 it('extends the end of an auction for a bid in the anti-sniping window, up to the limit', function () {
     [, $seller] = auctionSeller();
@@ -218,7 +218,7 @@ it('scenario 13: closes with the right winner, or unsold below the reserve or wi
 
     // Ended auctions are public under status=ended.
     $this->getJson('/api/v1/auctions?status=ended')->assertOk()->assertJsonPath('meta.total', 3);
-});
+})->group('scenario-13');
 
 it('only cancels an auction without bids', function () {
     [, $seller] = auctionSeller();

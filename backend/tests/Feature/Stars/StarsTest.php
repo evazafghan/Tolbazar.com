@@ -135,7 +135,7 @@ it('scenario 14: an eligible purchase earns Stars by the approved rule, only onc
     starsPickupOrder($cheap, $t2, 1);
     starsCompleteDue();
     $this->getJson('/api/v1/me/stars', bearer($t2))->assertOk()->assertJsonPath('data.available', 38);
-});
+})->group('scenario-14');
 
 it('holds Stars as pending for the rule\'s days, then releases them; expired lots are removed', function () {
     [$a, $b] = starAdmins();
@@ -196,7 +196,7 @@ it('scenario 15: admins award and deduct Stars with a second approver; everythin
     $this->getJson('/api/v1/admin/stars/rules', bearer($t))->assertForbidden();
     $this->getJson('/api/v1/admin/stars/rules', bearer(adminToken('admin_support')))->assertForbidden();
     $this->getJson('/api/v1/admin/stars/rules', bearer(adminToken('admin_moderator')))->assertForbidden();
-});
+})->group('scenario-15');
 
 it('scenario 16: duplicate events and replays add no Stars', function () {
     [$a, $b] = starAdmins();
@@ -229,7 +229,7 @@ it('scenario 16: duplicate events and replays add no Stars', function () {
         ->toThrow(QueryException::class);
     expect(fn () => DB::transaction(fn () => DB::table('star_transactions')->where('id', $tx->id)->delete()))
         ->toThrow(QueryException::class);
-});
+})->group('scenario-16');
 
 it('awards registration Stars once per new customer', function () {
     [$a, $b] = starAdmins();
@@ -301,7 +301,7 @@ it('scenario 17: a customer redeems a reward for a coupon and uses it at checkou
         ->and(starsLedgerBalance("vendor:$biz:payable"))->toBe(10000)
         ->and(DB::table('journal_entries')->where('source_uuid', $vo)->where('entry_type', 'stars_discount')->count())->toBe(1)
         ->and((int) DB::selectOne('SELECT coalesce(sum(balance), 0) AS s FROM account_balances')->s)->toBe(0);
-});
+})->group('scenario-17');
 
 it('applies a coupon across stores by goods share, never to delivery, and returns it when the order is cancelled', function () {
     [$a, $b] = starAdmins();

@@ -142,7 +142,7 @@ it('scenario 6: three stores, three ways — TolBazar driver, the store\'s own d
         expect(voStatus($vo['uuid']))->toBe('completed');
     }
     expect(DB::table('orders')->where('uuid', $order['uuid'])->value('status'))->toBe('completed');
-});
+})->group('scenario-6');
 
 it('scenario 9: a pickup order is handed over only with the customer\'s code', function () {
     [$customer, $t] = makeCustomer();
@@ -160,7 +160,7 @@ it('scenario 9: a pickup order is handed over only with the customer\'s code', f
     $this->postJson($url, ['code' => $code], bearer($c['token']))->assertOk()->assertJsonPath('data.status', 'picked_up');
     expect(DB::table('vendor_orders')->where('uuid', $vo['uuid'])->value('handed_over_at'))->not->toBeNull()
         ->and(DB::table('inventories')->where('store_product_id', $c['offer']->id)->value('on_hand'))->toBe(8);
-});
+})->group('scenario-9');
 
 it('scenario 7: only eligible drivers are offered a job, nearest first, in growing waves; first accept wins', function () {
     kabulZone();
@@ -241,7 +241,7 @@ it('scenario 7: only eligible drivers are offered a job, nearest first, in growi
     $this->getJson("/api/v1/driver/jobs/{$job->uuid}", bearer($far))->assertOk();
     $this->getJson("/api/v1/driver/jobs/{$job->uuid}", bearer($near))->assertNotFound();
     expect(DB::table('audit_logs')->where('action', 'delivery.job_assigned_by_admin')->exists())->toBeTrue();
-});
+})->group('scenario-7');
 
 it('does not offer platform delivery outside zones, without an address, or without a fee rule', function () {
     [$customer, $t] = makeCustomer();

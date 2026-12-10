@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 14 (Testing & security)
+- Each mandatory scenario test is tagged `scenario-N` (Pest group). `backend/scripts/scenarios.sh` runs the 22 groups and fails when one is empty, red or skipped; CI runs it, puts the table in the job summary and uploads it as the `scenario-report` artifact.
+
 ### Changed
 - Phase 13 approved by the owner on 2026-12-10; Phase 14 (Testing & security) started.
 

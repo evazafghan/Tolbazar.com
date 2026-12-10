@@ -186,7 +186,7 @@ it('scenario 20: a TolBazar-delivered cash order posts balanced entries from del
         DB::table('journal_lines')->insert(['journal_entry_id' => $id, 'ledger_account_id' => $account, 'debit_amount' => 100, 'credit_amount' => 0]);
         DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
     }))->toThrow(QueryException::class, 'unbalanced');
-});
+})->group('scenario-20');
 
 it('records a cash mismatch for finance staff to resolve', function () {
     [$a] = financeAdmins();
@@ -262,7 +262,7 @@ it('scenario 21: a returned TolBazar delivery is refunded with two approvals, an
     // Every decision left an audit record.
     expect(DB::table('audit_logs')->pluck('action')->all())->toContain(
         'orders.refund_first_approval', 'orders.refund_approved', 'orders.refund_paid', 'finance.cod_remitted', 'finance.entry_reversed');
-});
+})->group('scenario-21');
 
 it('charges commission to a store that took the cash itself and nets it from its payout', function () {
     [$a, $b] = financeAdmins();
@@ -371,4 +371,4 @@ it('keeps finance to finance staff and each business to its own statement', func
     $this->postJson($vf($mine).'/payouts', ['amount' => 1], bearer($manager) + idem())->assertForbidden();
     $this->postJson($vf($mine).'/payouts', ['amount' => 1], bearer($mine['token']) + idem())
         ->assertStatus(422)->assertJsonPath('code', 'AMOUNT_EXCEEDS_BALANCE')->assertJsonPath('available', 0);
-});
+})->group('scenario-22');

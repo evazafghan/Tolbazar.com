@@ -42,7 +42,7 @@ all 22 mandatory scenarios green in CI, and a load-test report.
 
 | Part | Status |
 |---|---|
-| Scenario traceability: every mandatory scenario test tagged with its number; CI runs each of the 22 groups and fails if one is missing or red; report as a CI artifact | ⏳ next |
+| Scenario traceability: every mandatory scenario test tagged with its number; CI runs each of the 22 groups and fails if one is missing or red; report as a CI artifact | ✅ 34 tests tagged across 18 files; `backend/scripts/scenarios.sh` run locally: all 22 groups green (scenario 22: 68 tests with datasets). CI step and `scenario-report` artifact added |
 | Full regression in CI: backend, customer and admin browser tests, Flutter | ✅ already in CI (backend, web, mobile workflows) |
 | OWASP ZAP baseline scan of the customer and admin websites in CI (passive, against the CI stack) | ⏳ planned |
 | k6 load tests for checkout, search and bidding, run against the CI stack; the report says the numbers are from a CI runner, not the production VPS | ⏳ planned |

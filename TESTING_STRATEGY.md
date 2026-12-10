@@ -29,6 +29,12 @@
 ## 3. Acceptance scenarios
 The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Status:
 
+Each scenario's backend test is tagged with a Pest group, `->group('scenario-N')` (scenario 22 covers the
+authorization and cross-business 404 tests of every module). `backend/scripts/scenarios.sh [report.md]` runs the 22
+groups one by one and fails if a group has no tests, or any test fails or is skipped; it writes a markdown table
+(default `backend/storage/logs/scenarios.md`). CI runs it after the full suite, adds the table to the job summary and
+keeps it as the `scenario-report` artifact for 90 days. When you add a test that proves a scenario, tag it.
+
 | Scenario | Phase | Test |
 |---|---|---|
 | 1. Register + verify phone | 3 | `tests/Feature/Identity/OtpRegistrationTest.php` ✅ |
@@ -77,6 +83,8 @@ docker exec tolbazar-dev-postgres-1 psql -U postgres -c "CREATE DATABASE tolbaza
 docker exec tolbazar-dev-postgres-1 psql -U postgres -d tolbazar_test -c "CREATE EXTENSION postgis; CREATE EXTENSION citext; CREATE EXTENSION pgcrypto; CREATE EXTENSION btree_gist"
 cd backend && php artisan test                    # Unit, Feature, Arch and Concurrency suites; or --filter=Otp
 vendor/bin/pint --test                            # code style
+scripts/scenarios.sh                              # the 22 mandatory scenarios, one group each; report in storage/logs/scenarios.md
+php artisan test --group=scenario-12              # a single scenario
 php artisan scramble:export                       # regenerate openapi/openapi.json after API changes
 ```
 

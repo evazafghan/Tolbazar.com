@@ -73,7 +73,7 @@ it('allows each admin endpoint only to the roles that hold its permission', func
     $u = User::factory()->withRole('admin_super')->create();
     $this->getJson('/api/v1/admin/dashboard', bearer(tokenFor($u, 'customer')))->assertForbidden();
     $this->putJson("/api/v1/admin/users/{$someone->uuid}/roles", ['roles' => [], 'reason' => 'checking'], bearer($tokens['admin_ops']))->assertForbidden();
-});
+})->group('scenario-22');
 
 it('shows the signed-in admin with roles and permissions, and only their own queues', function () {
     [, $mod] = adminUser('admin_moderator');

@@ -63,7 +63,7 @@ it('takes a vendor from sign-up to approval (scenario 2)', function () {
     $this->getJson("/api/v1/vendor/businesses/$b", $h)->assertJsonPath('data.status', 'approved')->assertJsonPath('data.approved_at', fn ($v) => $v !== null);
     expect(DB::table('outbox_events')->where('event', 'vendor.business_approved')->where('aggregate_id', $b)->count())->toBe(1)
         ->and(DB::table('audit_logs')->where('action', 'admin.vendor.business_approved')->count())->toBe(1);
-});
+})->group('scenario-2');
 
 it('rejects with a reason, lets the owner fix and resubmit', function () {
     [$b, , $t] = makeBusiness('draft');

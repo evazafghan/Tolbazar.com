@@ -24,7 +24,7 @@ it('returns 404 on every business-scoped endpoint for another vendor', function 
 
     $this->json($method, "/api/v1/vendor/businesses/$path", $body, bearer($this->tokenB))
         ->assertStatus(404)->assertJsonPath('code', 'NOT_FOUND');
-})->with([
+})->group('scenario-22')->with([
     ['GET', '{b}'], ['PATCH', '{b}', ['address_text' => 'x']], ['POST', '{b}/submit'],
     ['GET', '{b}/documents'], ['POST', '{b}/documents', ['type' => 'other']], ['GET', '{b}/documents/{d}/file'],
     ['GET', '{b}/members'], ['POST', '{b}/members', ['phone' => '0711111111', 'role' => 'staff']],
@@ -66,7 +66,7 @@ it('blocks other apps, guests and pending members from vendor endpoints', functi
     $invited = User::factory()->create();
     BusinessMember::query()->create(['business_id' => $this->a->id, 'user_id' => $invited->id, 'role' => 'staff', 'status' => 'invited']);
     $this->getJson("/api/v1/vendor/businesses/{$this->a->uuid}", bearer(tokenFor($invited, 'vendor', 'otp')))->assertNotFound();
-});
+})->group('scenario-22');
 
 it('applies role permissions inside a business', function () {
     [, , $staffToken] = addMember($this->a, 'staff');
