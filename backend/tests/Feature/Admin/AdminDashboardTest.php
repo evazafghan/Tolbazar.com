@@ -5,6 +5,7 @@ use App\Modules\Orders\Services\PickupCodes;
 use App\Modules\Shared\Admin\WorkQueues;
 use Database\Seeders\DemoStaffSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
 use Spatie\Permission\Models\Role;
@@ -277,6 +278,7 @@ it('shows the audit log to super admins without internal ids', function () {
 });
 
 it('seeds demo staff who can sign in to the admin site with password and TOTP (dev/test only)', function () {
+    Storage::fake((string) config('filesystems.documents_disk', 'documents'));
     $this->seed(DemoStaffSeeder::class);
     $this->seed(DemoStaffSeeder::class); // idempotent
 
@@ -290,6 +292,15 @@ it('seeds demo staff who can sign in to the admin site with password and TOTP (d
     $this->getJson('/api/v1/admin/reports/finance', bearer($token))->assertForbidden();
     expect(User::query()->where('email', 'like', '%@staff.demo.tolbazar.test')->count())->toBe(5)
         ->and(DB::table('businesses')->where('status', 'pending_review')->count())->toBe(1);
+
+    // The pending business has one DEMO licence that a reviewer can open.
+    $ops = bearer(adminToken('admin_ops'));
+    $business = DB::table('businesses')->where('status', 'pending_review')->value('uuid');
+    $doc = $this->getJson("/api/v1/admin/businesses/$business", $ops)->assertOk()->assertJsonCount(1, 'data.documents')
+        ->assertJsonPath('data.documents.0.status', 'pending')->json('data.documents.0.uuid');
+    $file = $this->get("/api/v1/admin/businesses/$business/documents/$doc/file", $ops)->assertOk();
+    expect($file->headers->get('content-type'))->toStartWith('application/pdf')
+        ->and($file->streamedContent())->toStartWith('%PDF-1.4');
 
     app()->detectEnvironment(fn () => 'production');
     expect(fn () => $this->seed(DemoStaffSeeder::class))->toThrow(RuntimeException::class);

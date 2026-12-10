@@ -187,8 +187,8 @@ it('scenario 15: admins award and deduct Stars with a second approver; everythin
     $this->postJson("/api/v1/admin/stars/adjustments/$ded/approve", [], $b)->assertOk();
     $this->getJson('/api/v1/me/stars', bearer($t))->assertOk()->assertJsonPath('data.available', 100);
 
-    $this->getJson("/api/v1/admin/stars/wallets/{$u->uuid}", $a)->assertOk()
-        ->assertJsonPath('data.wallet.available', 100)->assertJsonCount(2, 'data.transactions');
+    recordFixture('admin-stars-wallet', $this->getJson("/api/v1/admin/stars/wallets/{$u->uuid}", $a)->assertOk()
+        ->assertJsonPath('data.wallet.available', 100)->assertJsonCount(2, 'data.transactions'));
     expect(DB::table('audit_logs')->pluck('action')->all())->toContain(
         'stars.adjustment_requested', 'stars.adjustment_approved', 'stars.adjustment_rejected');
 
@@ -390,7 +390,9 @@ it('reconciles cached wallets against the ledger and reports differences', funct
 
     DB::table('customer_star_wallets')->where('user_id', $u->id)->update(['available' => 41]); // TEST ONLY: drift
     $this->artisan('stars:reconcile')->assertSuccessful();
-    $issues = collect($this->getJson('/api/v1/admin/stars/reconciliation', $a)->assertOk()->json('data'))->keyBy('kind');
+    $res = $this->getJson('/api/v1/admin/stars/reconciliation', $a)->assertOk();
+    recordFixture('admin-stars-reconciliation', $res);
+    $issues = collect($res->json('data'))->keyBy('kind');
     expect($issues['available'])->toMatchArray(['customer' => $u->uuid, 'expected' => 40, 'actual' => 41])
         ->and($issues['lots'])->toMatchArray(['expected' => 41, 'actual' => 40]);
 });

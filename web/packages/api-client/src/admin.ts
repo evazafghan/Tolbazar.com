@@ -221,7 +221,7 @@ export interface AuditQuery extends DateRange {
 }
 
 export function createAdminApi(opts: ApiOptions) {
-  const { call, text } = createCaller(opts);
+  const { call, text, file } = createCaller(opts);
   const data = <T>(p: Promise<{ data: T }>) => p.then((r) => r.data);
 
   return {
@@ -245,6 +245,9 @@ export function createAdminApi(opts: ApiOptions) {
      * Older admin areas (moderation, finance, Stars, delivery, catalog: ADMIN_DASHBOARD.md §2) through one typed
      * door: the path must exist in the OpenAPI spec.
      */
+    businessDocument: (business: string, document: string) =>
+      file(path('/admin/businesses/{business}/documents/{document}/file', business, document)),
+    driverDocument: (driver: string, document: string) => file(path('/admin/drivers/{driver}/documents/{document}/file', driver, document)),
     get: <T = unknown>(url: string) => call<T>('GET', url),
     post: <T = unknown>(url: string, body: unknown = {}, headers: Record<string, string> = {}) => call<T>('POST', url, body, headers),
     put: <T = unknown>(url: string, body: unknown = {}) => call<T>('PUT', url, body),

@@ -4,7 +4,8 @@ import { ApiError, type AdminRole } from '@tolbazar/api-client';
 import { createTranslator, isLocale, type Locale } from '@tolbazar/i18n';
 import type { ActionResult } from '@/components/ActionForm';
 import { adminApi } from './api';
-import { actionPath, findAction, type FieldName } from './areas';
+import { actionPath, findAction, findArea, type FieldName } from './areas';
+import { buildBody, type FormField } from './forms';
 import { problemMessage } from './locale';
 
 const ROLES: readonly AdminRole[] = ['admin_super', 'admin_ops', 'admin_finance', 'admin_support', 'admin_moderator'];
@@ -26,7 +27,12 @@ async function attempt(locale: Locale, fn: () => Promise<unknown>): Promise<Acti
     await fn();
     return { ok: true, message: t('admin.area.done') };
   } catch (e) {
-    if (e instanceof ApiError) return { ok: false, error: problemMessage(t, e.code) };
+    if (e instanceof ApiError) {
+      // A validation problem names its fields; the form marks the first one.
+      const errors = (e.problem as { errors?: Record<string, unknown> }).errors;
+      const field = errors && typeof errors === 'object' ? Object.keys(errors)[0]?.split('.')[0] : undefined;
+      return { ok: false, error: problemMessage(t, e.code), field };
+    }
     console.error('admin action failed', e);
     return { ok: false, error: t('error.generic') };
   }
@@ -38,19 +44,85 @@ async function attempt(locale: Locale, fn: () => Promise<unknown>): Promise<Acti
  */
 export async function runAreaAction(_: ActionResult, form: FormData): Promise<ActionResult> {
   const locale = localeOf(form);
-  const found = findAction(text(form, 'area', 40), text(form, 'action', 40));
-  const id = text(form, 'id', 36);
+  const found = findAction(text(form, '_area', 40), text(form, '_action', 40));
+  const id = text(form, '_id', 36);
   if (!found || !UUID.test(id)) return { ok: false, error: createTranslator(locale)('error.generic') };
   const { action } = found;
-  const body: Record<string, string> = { ...action.extra };
+  const key = text(form, 'idempotency_key', 64);
+  const headers: Record<string, string> = action.idempotent && UUID.test(key) ? { 'Idempotency-Key': key } : {};
+  if (action.form) {
+    const built = fromForm(locale, action.form, form, action.extra);
+    if (!built.ok) return built.result;
+    return attempt(locale, async () => (await adminApi(locale)).post(actionPath(action, id), built.body, headers));
+  }
+  const body: Record<string, string | boolean> = { ...action.extra };
   if (action.field) {
     const value = text(form, action.field, LIMITS[action.field]);
     if (action.required && !value) return { ok: false, error: problemMessage(createTranslator(locale), 'VALIDATION_FAILED') };
     if (value) body[action.field] = value;
   }
+  return attempt(locale, async () => {
+    const api = await adminApi(locale);
+    return action.method === 'PATCH' ? api.patch(actionPath(action, id), body) : api.post(actionPath(action, id), body, headers);
+  });
+}
+
+function fromForm(
+  locale: Locale,
+  fields: readonly FormField[],
+  form: FormData,
+  extra: Record<string, unknown> = {},
+): { ok: true; body: Record<string, unknown> } | { ok: false; result: ActionResult } {
+  const built = buildBody(fields, (name) => text(form, name, 20000), extra);
+  if (built.ok) return built;
+  const t = createTranslator(locale);
+  return { ok: false, result: { ok: false, error: problemMessage(t, 'VALIDATION_FAILED'), field: built.field } };
+}
+
+/**
+ * Runs an area's create form. As with row actions, the path and fields come only from the registry; the form
+ * supplies values. The Idempotency-Key is made in the browser per attempt, so a double submit posts once.
+ */
+export async function runAreaCreate(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const locale = localeOf(form);
+  const create = findArea(text(form, '_area', 40))?.create;
+  if (!create) return { ok: false, error: createTranslator(locale)('error.generic') };
+  const built = fromForm(locale, create.fields, form);
+  if (!built.ok) return built.result;
   const key = text(form, 'idempotency_key', 64);
-  const headers: Record<string, string> = action.idempotent && UUID.test(key) ? { 'Idempotency-Key': key } : {};
-  return attempt(locale, async () => (await adminApi(locale)).post(actionPath(action, id), body, headers));
+  if (create.idempotent && !UUID.test(key)) return { ok: false, error: createTranslator(locale)('error.generic') };
+  const headers: Record<string, string> = create.idempotent ? { 'Idempotency-Key': key } : {};
+  return attempt(locale, async () => (await adminApi(locale)).post(create.path, built.body, headers));
+}
+
+/** Approves or rejects one business or driver document (businesses.review / drivers.review, checked by the API). */
+export async function reviewDocument(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const locale = localeOf(form);
+  const kind = text(form, 'kind', 10);
+  const owner = text(form, 'owner', 36);
+  const doc = text(form, 'doc', 36);
+  const status = text(form, 'status', 10);
+  if ((kind !== 'business' && kind !== 'driver') || !UUID.test(owner) || !UUID.test(doc) || (status !== 'approved' && status !== 'rejected')) {
+    return { ok: false, error: createTranslator(locale)('error.generic') };
+  }
+  const notes = text(form, 'notes', 1000);
+  if (kind === 'business' && status === 'rejected' && !notes) {
+    return { ok: false, error: problemMessage(createTranslator(locale), 'VALIDATION_FAILED'), field: 'notes' };
+  }
+  const path = kind === 'business' ? `/admin/businesses/${owner}/documents/${doc}/review` : `/admin/drivers/${owner}/documents/${doc}/review`;
+  const body = kind === 'business' ? { status, ...(notes ? { notes } : {}) } : { status };
+  return attempt(locale, async () => (await adminApi(locale)).post(path, body));
+}
+
+/** Freezes (with a reason) or unfreezes a customer's Stars wallet (stars.manage). */
+export async function walletAction(_: ActionResult, form: FormData): Promise<ActionResult> {
+  const locale = localeOf(form);
+  const customer = text(form, 'customer', 36);
+  const op = text(form, 'op', 10);
+  if (!UUID.test(customer) || (op !== 'freeze' && op !== 'unfreeze')) return { ok: false, error: createTranslator(locale)('error.generic') };
+  const reason = text(form, 'reason', 500);
+  if (op === 'freeze' && reason.length < 5) return { ok: false, error: problemMessage(createTranslator(locale), 'VALIDATION_FAILED'), field: 'reason' };
+  return attempt(locale, async () => (await adminApi(locale)).post(`/admin/stars/wallets/${customer}/${op}`, op === 'freeze' ? { reason } : {}));
 }
 
 export async function suspendUser(_: ActionResult, form: FormData): Promise<ActionResult> {

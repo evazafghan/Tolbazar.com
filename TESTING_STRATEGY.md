@@ -99,9 +99,10 @@ pnpm e2e --trace off   # Playwright, Pixel 7: per-locale dir/lang, no horizontal
 Admin site (Phase 13):
 ```bash
 cd web/apps/admin
-pnpm test                 # session cookie, proxy, navigation per permission, area registry vs OpenAPI spec and recorded responses, wording
+pnpm test                 # session cookie, proxy, navigation per permission, area registry and create forms vs OpenAPI spec (paths, methods, body fields) and recorded responses, money/percent/Kabul-time parsing, wording
 e2e/backend.sh &          # fresh *_e2e database + DemoCatalogSeeder + DemoStaffSeeder, API on :8002 (PostgreSQL search; no Meilisearch needed)
-pnpm e2e --trace off      # desktop + Pixel 7: sign-in with TOTP, role-based navigation, an approval, a suspension, audit log and CSV, ps/fa RTL
+pnpm e2e --trace off      # desktop + Pixel 7: sign-in with TOTP, role-based navigation, an approval, a suspension, audit log and CSV,
+                          # a document reviewed, zone / fee rule / category / commission rule forms, a Stars wallet frozen, ps/fa RTL
 ```
 The admin browser tests change data (an approval, a suspension) and use each account's TOTP window once, so restart `e2e/backend.sh` before each run.
 
@@ -120,7 +121,7 @@ The customer app's tests run the real app against a fake API serving the respons
 
 ## 5. Test-only code
 Fakes are allowed only behind a dev/test driver and must be labelled (CLAUDE.md rule 10). Current ones:
-- `DemoStaffSeeder` (DEMO DATA): staff accounts with a public password and TOTP secret for the admin browser tests; refuses production (tested).
+- `DemoStaffSeeder` (DEMO DATA): staff accounts with a public password and TOTP secret, and one pending business with a one-page DEMO licence, for the admin browser tests; refuses production (tested).
 - the `array` SMS driver (tests) and the `log` SMS driver (local dev). Both **throw on boot when `APP_ENV=production`**, which is covered by a test.
 - `UserFactory` and the `makeBusiness()` / `addMember()` helpers in `tests/Pest.php` (tests only).
 - File uploads in tests use real temporary files (`realUpload()`), because `UploadedFile::fake()` reports a MIME type based on the file name and would hide content-sniffing bugs.

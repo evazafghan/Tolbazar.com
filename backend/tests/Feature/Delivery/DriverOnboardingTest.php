@@ -79,6 +79,8 @@ it('admins manage zones and fee rules; only permitted roles', function () {
     $rule = $this->postJson('/api/v1/admin/delivery-fee-rules', ['zone' => $zone['uuid'], 'base_amount' => 5000, 'per_km_amount' => 1500,
         'min_amount' => 6000, 'max_amount' => 30000, 'platform_commission_bps' => 1500], bearer($admin))->assertCreated()->json('data');
     expect($rule['zone']['uuid'])->toBe($zone['uuid'])->and($rule['base']['amount'])->toBe(5000);
+    recordFixture('admin-delivery-fee-rules', $this->getJson('/api/v1/admin/delivery-fee-rules', bearer($admin))->assertOk());
+    recordFixture('admin-delivery-zones', $this->getJson('/api/v1/admin/delivery-zones', bearer($admin))->assertOk());
     $this->postJson("/api/v1/admin/delivery-fee-rules/{$rule['uuid']}/deactivate", [], bearer($admin))->assertOk()->assertJsonPath('data.is_active', false);
     $this->patchJson("/api/v1/admin/delivery-zones/{$zone['uuid']}", ['is_active' => false], bearer($admin))->assertOk()->assertJsonPath('data.is_active', false);
     expect(DB::table('audit_logs')->where('action', 'delivery.fee_rule_created')->exists())->toBeTrue();

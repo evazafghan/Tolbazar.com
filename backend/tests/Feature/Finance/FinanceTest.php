@@ -256,6 +256,8 @@ it('scenario 21: a returned TolBazar delivery is refunded with two approvals, an
     $this->postJson("/api/v1/admin/finance/journal/{$rev['uuid']}/reverse", ['reason' => 'Undo the undo'], $a + idem())
         ->assertStatus(409)->assertJsonPath('code', 'ENTRY_IS_REVERSAL');
     $this->getJson("/api/v1/admin/finance/journal/$remit", $a)->assertOk()->assertJsonPath('data.reversed_by', $rev['uuid']);
+    recordFixture('admin-journal', $this->getJson('/api/v1/admin/finance/journal', $a)->assertOk());
+    recordFixture('admin-cod-remittances', $this->getJson('/api/v1/admin/finance/cod-remittances', $a)->assertOk()->assertJsonCount(1, 'data'));
 
     // Every decision left an audit record.
     expect(DB::table('audit_logs')->pluck('action')->all())->toContain(

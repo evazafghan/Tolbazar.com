@@ -10,9 +10,14 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - `admin.*` messages in ps / fa / en (not included in the mobile ARB files).
 - `DemoStaffSeeder` (DEMO DATA, dev/test only, refuses production): one staff account per admin role with a public password and TOTP secret, for the admin end-to-end tests.
 - CI builds the admin app and runs its browser tests.
+- Admin create forms from one typed field registry (money in afghanis → minor units, percent → basis points, Kabul-time dates, translatable ps / fa / en names, GeoJSON, attribute choices): commission rules, Stars rules / rewards / campaigns / adjustments, delivery fee rules and zones, categories and attributes, driver payouts, COD remittances and seller commission payments (with an `Idempotency-Key` made per attempt).
+- Admin screens for business and driver documents (served through the admin app with `nosniff` and a locked-down CSP), the finance journal with reversal, flagged bids with seller suspend / reinstate, Stars wallets (freeze / unfreeze) and Stars reconciliation; zone activate / deactivate and fee rule deactivate.
+- `GET /admin/auction-bids/flagged` returns `seller_profile` (uuid, name, status), the id `auction-sellers/{seller}/suspend` takes.
+- `DemoStaffSeeder` adds a one-page DEMO licence to the pending demo business.
 
 ### Fixed
 - Admin sign-in keeps the typed login after a wrong password (found by the browser tests).
+- A form field named `area` (delivery zones) was shadowed by the hidden key that names the registry area; the server reads its own keys as `_area`, `_action`, `_id`, and a unit test refuses field names that clash (found by the browser tests).
 
 ### Added — Phase 12 (Ratings & verticals)
 - Design `RATING_SYSTEM.md`: store and driver ratings from real completed orders, edit window, replies, reports, moderation, Bayesian aggregates; real estate, vehicles and handicrafts details.

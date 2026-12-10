@@ -276,7 +276,7 @@ it('charges auction commission on completion and blocks new listings until the s
     $pay = fn (int $amt) => $this->postJson('/api/v1/admin/finance/seller-commission-payments', ['seller_uuid' => $sellerUser->uuid, 'amount' => $amt, 'note' => 'Office'], $a + idem());
     $pay(10001)->assertStatus(422)->assertJsonPath('code', 'AMOUNT_EXCEEDS_BALANCE');
     $pay(10000)->assertCreated()->assertJsonPath('data.amount.amount', 10000);
-    $this->getJson('/api/v1/admin/finance/seller-commission-payments', $a)->assertOk()->assertJsonCount(1, 'data');
+    recordFixture('admin-seller-commission-payments', $this->getJson('/api/v1/admin/finance/seller-commission-payments', $a)->assertOk()->assertJsonCount(1, 'data'));
     $this->postJson("/api/v1/me/auctions/$next/submit", [], $seller)->assertOk();
     $this->postJson('/api/v1/admin/finance/seller-commission-payments', ['seller_uuid' => $sellerUser->uuid, 'amount' => 1], bearer(adminToken('admin_moderator')) + idem())->assertForbidden();
 });
@@ -350,6 +350,13 @@ it('flags shill-bidding signals for moderators without refusing the bid', functi
     // Every test request comes from 127.0.0.1, so the bidder also shares the seller's IP.
     $flags = $this->getJson('/api/v1/admin/auction-bids/flagged', $mod)->assertOk()->assertJsonPath('data.0.auction.uuid', $uuid)->json('data.0.flags');
     expect($flags)->toContain('new_account', 'shared_ip');
+    $profile = $this->getJson('/api/v1/me/seller-profile', $seller)->json('data.uuid');
+    $flagged = $this->getJson('/api/v1/admin/auction-bids/flagged', $mod)->assertJsonPath('data.0.seller_profile.uuid', $profile)
+        ->assertJsonPath('data.0.seller_profile.status', 'active');
+    recordFixture('admin-flagged-bids', $flagged);
+    // The listed profile uuid is the one the suspend action takes.
+    $this->postJson("/api/v1/admin/auction-sellers/$profile/suspend", ['reason' => 'Shill bidding signals'], $mod)->assertOk();
+    $this->getJson('/api/v1/admin/auction-bids/flagged', $mod)->assertJsonPath('data.0.seller_profile.status', 'suspended');
     $this->getJson("/api/v1/admin/auctions/$uuid", $mod)->assertOk()->assertJsonPath('data.bids.0.flags', $flags);
     $this->getJson('/api/v1/admin/auction-bids/flagged', $seller)->assertForbidden();
 });
