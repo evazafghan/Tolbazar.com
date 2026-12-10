@@ -38,6 +38,29 @@ final class CashOperations
         });
     }
 
+    /** A seller hands in cash for auction commission they owe (≤ what they owe). */
+    public function sellerCommissionPayment(int $sellerId, int $amount, int $adminId, ?string $note): object
+    {
+        return DB::transaction(function () use ($sellerId, $amount, $adminId, $note) {
+            $owed = max(0, $this->ledger->balance(Account::sellerCommissionReceivable($sellerId), lock: true));
+            if ($amount > $owed) {
+                throw ProblemException::make(422, 'AMOUNT_EXCEEDS_BALANCE', ['available' => $owed]);
+            }
+            $uuid = (string) Str::uuid7();
+            $entry = $this->ledger->post('seller_commission_payment', 'seller_commission_payment', $uuid, 'seller_commission_payment:'.$uuid, [
+                [Account::cash(), $amount, 0],
+                [Account::sellerCommissionReceivable($sellerId), 0, $amount],
+            ], $note ?? 'Auction commission paid by the seller', $adminId);
+            DB::table('seller_commission_payments')->insert([
+                'uuid' => $uuid, 'seller_id' => $sellerId, 'amount' => $amount, 'received_by' => $adminId,
+                'note' => $note, 'journal_entry_id' => $entry->id,
+            ]);
+            Audit::record('finance.seller_commission_paid', after: ['payment' => $uuid, 'seller_id' => $sellerId, 'amount' => $amount]);
+
+            return DB::table('seller_commission_payments')->where('uuid', $uuid)->first();
+        });
+    }
+
     public function createDriverPayout(int $driverId, int $amount, string $method, int $adminId, ?string $note): object
     {
         return DB::transaction(function () use ($driverId, $amount, $method, $adminId, $note) {

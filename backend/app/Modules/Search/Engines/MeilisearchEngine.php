@@ -14,7 +14,8 @@ final class MeilisearchEngine implements SearchEngine
 {
     public const SETTINGS = [
         'searchableAttributes' => ['name_ps', 'name_fa', 'name_en', 'brand', 'category_names'],
-        'filterableAttributes' => ['category_ids', 'province', 'store_uuid', 'price', 'in_stock', 'condition'],
+        'filterableAttributes' => ['category_ids', 'province', 'store_uuid', 'price', 'in_stock', 'condition',
+            'vertical', 'make', 'year', 'fuel', 'transmission', 'purpose', 'property_type', 'rooms', 'area_m2'],
         'sortableAttributes' => ['price', 'approved_ts'],
         'distinctAttribute' => 'listing_key',
         'rankingRules' => ['words', 'typo', 'proximity', 'attribute', 'sort', 'exactness', 'in_stock_rank:desc'],
@@ -56,6 +57,9 @@ final class MeilisearchEngine implements SearchEngine
         }
         if ($q->inStock !== null) {
             $filter[] = 'in_stock = '.($q->inStock ? 'true' : 'false');
+        }
+        foreach (VerticalConditions::of($q->vertical) as [$field, , $op, $value]) {
+            $filter[] = $field.' '.$op.' '.json_encode($value);
         }
         $body = [
             'q' => $q->text,

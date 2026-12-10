@@ -1,0 +1,125 @@
+{
+    "data": {
+        "uuid": "01a258ea-eceb-7d4b-a8e0-624e2b7b1ede",
+        "number": "TB-261209-E0X1F7",
+        "status": "in_progress",
+        "payment_method": "cod",
+        "placed_at": "2026-12-09T03:48:40Z",
+        "totals": {
+            "subtotal": {
+                "amount": 30000,
+                "currency": "AFN",
+                "formatted": "AFN 300"
+            },
+            "delivery_fee": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "discount": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "stars_discount": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "total": {
+                "amount": 30000,
+                "currency": "AFN",
+                "formatted": "AFN 300"
+            }
+        },
+        "customer": {
+            "uuid": "01a258ea-ec09-75ce-86ee-73081c16fdae",
+            "name": "Jacklyn Collier",
+            "phone": "+93700000000"
+        },
+        "note": null,
+        "address": null,
+        "vendor_orders": [
+            {
+                "uuid": "01a258ea-ecf2-7ef1-bede-c3e5e43faa0e",
+                "number": "TB-261209-E0X1F7-1",
+                "status": "placed",
+                "fulfillment_method": "pickup",
+                "store": {
+                    "uuid": "01a258ea-ebf7-7241-b5bf-c2d8c6fc9f49",
+                    "slug": "store-tpudykxu",
+                    "name": "Kabul Store"
+                },
+                "created_at": "2026-12-09T03:48:40Z",
+                "eta_minutes": {
+                    "min": 30,
+                    "max": 30
+                },
+                "items": [
+                    {
+                        "product_uuid": "01a258ea-ebfa-7a08-8f5a-585f1d458cd5",
+                        "variant_uuid": "01a258ea-ebfc-7316-bcc8-7a4f5e8792d3",
+                        "name": "Mobile Phone X",
+                        "variant": {},
+                        "image": null,
+                        "qty": 1,
+                        "unit_price": {
+                            "amount": 30000,
+                            "currency": "AFN",
+                            "formatted": "AFN 300"
+                        },
+                        "discount": {
+                            "amount": 0,
+                            "currency": "AFN",
+                            "formatted": "AFN 0"
+                        },
+                        "line_total": {
+                            "amount": 30000,
+                            "currency": "AFN",
+                            "formatted": "AFN 300"
+                        }
+                    }
+                ],
+                "totals": {
+                    "subtotal": {
+                        "amount": 30000,
+                        "currency": "AFN",
+                        "formatted": "AFN 300"
+                    },
+                    "delivery_fee": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    },
+                    "discount": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    },
+                    "stars_discount": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    },
+                    "total": {
+                        "amount": 30000,
+                        "currency": "AFN",
+                        "formatted": "AFN 300"
+                    }
+                },
+                "cancellation": null,
+                "refunds": [],
+                "commission": null,
+                "history": [
+                    {
+                        "from": null,
+                        "status": "placed",
+                        "actor": "customer",
+                        "reason": null,
+                        "at": "2026-12-09T03:48:40Z"
+                    }
+                ]
+            }
+        ]
+    }
+}

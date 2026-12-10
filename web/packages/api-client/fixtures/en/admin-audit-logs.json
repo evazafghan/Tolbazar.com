@@ -1,0 +1,26 @@
+{
+    "data": [
+        {
+            "action": "admin.user_suspended",
+            "actor": {
+                "uuid": "01a258ea-f0f4-7ae9-8443-77ca62a6b876",
+                "name": "Staff admin_ops",
+                "phone": "+93700000000"
+            },
+            "actor_role": null,
+            "subject_type": "user",
+            "before": {
+                "status": "active"
+            },
+            "after": {
+                "reason": "Fraud reports from stores",
+                "status": "suspended"
+            },
+            "ip": "127.0.0.1",
+            "at": "2026-12-09T03:48:41Z"
+        }
+    ],
+    "meta": {
+        "next_cursor": null
+    }
+}

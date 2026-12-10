@@ -139,6 +139,7 @@ it('scenario 20: a TolBazar-delivered cash order posts balanced entries from del
         ->assertStatus(422)->assertJsonPath('code', 'AMOUNT_EXCEEDS_BALANCE');
     $dp = $this->postJson('/api/v1/admin/finance/driver-payouts', ['driver_uuid' => $driverUuid, 'amount' => $E, 'method' => 'cash'], $a + idem())
         ->assertCreated()->assertJsonPath('data.status', 'requested')->json('data.uuid');
+    recordFixture('admin-driver-payouts', $this->getJson('/api/v1/admin/finance/driver-payouts?status=requested', $a)->assertOk()->assertJsonPath('data.0.uuid', $dp));
     $this->postJson("/api/v1/admin/finance/driver-payouts/$dp/pay", [], $a + idem())->assertStatus(409)->assertJsonPath('code', 'SECOND_APPROVER_REQUIRED');
     $this->postJson("/api/v1/admin/finance/driver-payouts/$dp/pay", ['reference' => 'Cash desk 1'], $b + idem())->assertOk()->assertJsonPath('data.status', 'paid');
     $this->postJson("/api/v1/admin/finance/driver-payouts/$dp/pay", [], $b + idem())->assertStatus(409)->assertJsonPath('code', 'PAYOUT_NOT_PENDING');
@@ -152,6 +153,7 @@ it('scenario 20: a TolBazar-delivered cash order posts balanced entries from del
     $this->postJson("$vf/payouts", ['amount' => $B - $C + 1], bearer($shop['token']) + idem())->assertStatus(422)->assertJsonPath('code', 'AMOUNT_EXCEEDS_BALANCE');
     $vp = $this->postJson("$vf/payouts", ['amount' => $B - $C], bearer($shop['token']) + idem())->assertCreated()->json('data.uuid');
     $this->getJson("$vf/statement", bearer($shop['token']))->assertJsonPath('data.available_for_payout.amount', 0);
+    recordFixture('admin-vendor-payouts', $this->getJson('/api/v1/admin/finance/vendor-payouts?status=requested', $a)->assertOk()->assertJsonPath('data.0.uuid', $vp));
     $this->postJson("/api/v1/admin/finance/vendor-payouts/$vp/approve", [], $a + idem())->assertOk()->assertJsonPath('data.status', 'approved')
         ->assertJsonPath('data.business.uuid', $shop['business']->uuid);
     $this->postJson("/api/v1/admin/finance/vendor-payouts/$vp/pay", [], $a + idem())->assertStatus(409)->assertJsonPath('code', 'SECOND_APPROVER_REQUIRED');
@@ -195,7 +197,9 @@ it('records a cash mismatch for finance staff to resolve', function () {
     $day = DB::selectOne("SELECT (delivered_at AT TIME ZONE 'Asia/Kabul')::date::text AS d FROM delivery_jobs WHERE id = ?", [$job->id])->d;
 
     $this->artisan('finance:reconcile', ['--date' => $day])->assertFailed();
-    $rec = collect($this->getJson('/api/v1/admin/finance/reconciliations?status=open', $a)->assertOk()->json('data'))->firstWhere('type', 'cod_driver');
+    $res = $this->getJson('/api/v1/admin/finance/reconciliations?status=open', $a)->assertOk();
+    recordFixture('admin-reconciliations', $res);
+    $rec = collect($res->json('data'))->firstWhere('type', 'cod_driver');
     expect($rec['difference']['amount'])->toBe(-(int) $job->cod_amount)->and($rec['details']['mismatches'][0]['job_uuid'])->toBe($job->uuid);
     $this->postJson("/api/v1/admin/finance/reconciliations/{$rec['uuid']}/resolve", ['notes' => 'Re-posted manually after review'], $a)
         ->assertOk()->assertJsonPath('data.status', 'resolved');
@@ -215,7 +219,9 @@ it('scenario 21: a returned TolBazar delivery is refunded with two approvals, an
 
     $this->postJson("/api/v1/orders/{$order['uuid']}/vendor-orders/{$vo['uuid']}/return", ['reason' => 'Wrong size delivered'], bearer($t))->assertOk();
     $this->postJson("/api/v1/vendor/businesses/{$shop['business']->uuid}/orders/{$vo['uuid']}/accept-return", ['restock' => true], bearer($shop['token']))->assertOk();
-    $refund = $this->getJson('/api/v1/admin/refunds?status=requested', $a)->assertOk()->json('data.0');
+    $res = $this->getJson('/api/v1/admin/refunds?status=requested', $a)->assertOk();
+    recordFixture('admin-refunds', $res);
+    $refund = $res->json('data.0');
     expect($refund['amount']['amount'])->toBe($T)->and($refund['vendor_order']['uuid'])->toBe($vo['uuid']);
 
     $this->postJson("/api/v1/admin/refunds/{$refund['uuid']}/approve", [], $a + idem())->assertOk()
@@ -333,7 +339,9 @@ it('resolves commission: business, then nearest category, then global; only acti
     $r = $this->postJson('/api/v1/admin/finance/commission-rules', ['scope' => 'global', 'rate_bps' => 5000, 'note' => 'Too high'], $a)->json('data.uuid');
     $this->postJson("/api/v1/admin/finance/commission-rules/$r/reject", ['reason' => 'Not agreed with stores'], $b)->assertOk()->assertJsonPath('data.status', 'rejected');
     $this->postJson("/api/v1/admin/finance/commission-rules/$r/approve", [], $b)->assertStatus(409);
-    $list = collect($this->getJson('/api/v1/admin/finance/commission-rules?status=active', $a)->assertOk()->json('data'));
+    $res = $this->getJson('/api/v1/admin/finance/commission-rules?status=active', $a)->assertOk();
+    recordFixture('admin-commission-rules', $res);
+    $list = collect($res->json('data'));
     expect($list->firstWhere('scope', 'business')['scope_uuid'])->toBe($biz->uuid)
         ->and($list->firstWhere('uuid', $global)['scope_uuid'])->toBeNull()
         ->and(json_encode($list))->not->toContain('"scope_id"');

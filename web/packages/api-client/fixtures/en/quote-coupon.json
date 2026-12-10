@@ -1,0 +1,166 @@
+{
+    "data": {
+        "quote_id": "01a25587-7144-743d-b1e3-32dc5b3acd1a",
+        "expires_at": "2026-12-08T12:16:09Z",
+        "placeable": true,
+        "currency": "AFN",
+        "issues": [],
+        "address": null,
+        "groups": [
+            {
+                "store": {
+                    "name": "Kabul Store",
+                    "uuid": "01a25587-70ab-78b8-b1b7-8026ede92f74",
+                    "slug": "store-kjrawuc0"
+                },
+                "fulfillment": {
+                    "method": "pickup",
+                    "fee": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    },
+                    "eta_minutes": {
+                        "min": 30,
+                        "max": 30
+                    },
+                    "options": [
+                        {
+                            "method": "vendor_delivery",
+                            "available": false,
+                            "reason": "NOT_OFFERED",
+                            "fee": null,
+                            "eta_minutes": null,
+                            "distance_km": null
+                        },
+                        {
+                            "method": "pickup",
+                            "available": true,
+                            "reason": null,
+                            "fee": {
+                                "amount": 0,
+                                "currency": "AFN",
+                                "formatted": "AFN 0"
+                            },
+                            "eta_minutes": {
+                                "min": 30,
+                                "max": 30
+                            },
+                            "distance_km": null
+                        },
+                        {
+                            "method": "platform_delivery",
+                            "available": false,
+                            "reason": "NOT_OFFERED",
+                            "fee": null,
+                            "eta_minutes": null,
+                            "distance_km": null
+                        }
+                    ],
+                    "pickup": {
+                        "address": "Shahr-e Naw",
+                        "instructions": null
+                    }
+                },
+                "items": [
+                    {
+                        "offer_uuid": "01a25587-70b9-7ad4-8995-e7caed1e182e",
+                        "product_uuid": "01a25587-70b0-7ae1-bda3-d08b98e756de",
+                        "name": "Mobile Phone X",
+                        "variant": {},
+                        "image": null,
+                        "qty": 1,
+                        "unit_price": {
+                            "amount": 60000,
+                            "currency": "AFN",
+                            "formatted": "AFN 600"
+                        },
+                        "unit_discount": {
+                            "amount": 0,
+                            "currency": "AFN",
+                            "formatted": "AFN 0"
+                        },
+                        "line_total": {
+                            "amount": 60000,
+                            "currency": "AFN",
+                            "formatted": "AFN 600"
+                        },
+                        "issue": null
+                    }
+                ],
+                "min_order": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                },
+                "subtotal": {
+                    "amount": 60000,
+                    "currency": "AFN",
+                    "formatted": "AFN 600"
+                },
+                "delivery_fee": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                },
+                "stars_discount": {
+                    "amount": 10000,
+                    "currency": "AFN",
+                    "formatted": "AFN 100"
+                },
+                "total": {
+                    "amount": 50000,
+                    "currency": "AFN",
+                    "formatted": "AFN 500"
+                },
+                "issues": []
+            }
+        ],
+        "totals": {
+            "subtotal": {
+                "amount": 60000,
+                "currency": "AFN",
+                "formatted": "AFN 600"
+            },
+            "delivery_fee": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "discount": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "stars_discount": {
+                "amount": 10000,
+                "currency": "AFN",
+                "formatted": "AFN 100"
+            },
+            "total": {
+                "amount": 50000,
+                "currency": "AFN",
+                "formatted": "AFN 500"
+            },
+            "vendor_savings": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            }
+        },
+        "payment_methods": [
+            "cod"
+        ],
+        "coupon": {
+            "uuid": "01a25587-70f4-7893-ab24-89db3a1ee97c",
+            "code": "TB-VYES-DEV2",
+            "name": "100 AFN off your order",
+            "discount": {
+                "amount": 10000,
+                "currency": "AFN",
+                "formatted": "AFN 100"
+            },
+            "issue": null
+        }
+    }
+}

@@ -63,7 +63,8 @@ import 'app_localizations_ps.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,7 +72,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -83,15 +85,20 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('fa'), Locale('ps')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('fa'),
+    Locale('ps'),
+  ];
 
   /// No description provided for @lang_ps.
   ///
@@ -470,6 +477,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is only for TolBazar drivers.'**
   String get error_PLATFORM_DRIVER_ONLY;
+
+  /// No description provided for @error_SELLER_PROFILE_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a seller profile first.'**
+  String get error_SELLER_PROFILE_REQUIRED;
+
+  /// No description provided for @error_SELLER_SUSPENDED.
+  ///
+  /// In en, this message translates to:
+  /// **'Your seller account is suspended.'**
+  String get error_SELLER_SUSPENDED;
+
+  /// No description provided for @error_SELLER_COMMISSION_OWED.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the commission you owe at a TolBazar office before listing again.'**
+  String get error_SELLER_COMMISSION_OWED;
+
+  /// No description provided for @error_AUCTION_IMAGE_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one photo.'**
+  String get error_AUCTION_IMAGE_REQUIRED;
+
+  /// No description provided for @error_AUCTION_DURATION_INVALID.
+  ///
+  /// In en, this message translates to:
+  /// **'That start time or duration is not allowed.'**
+  String get error_AUCTION_DURATION_INVALID;
+
+  /// No description provided for @error_SELLER_AUCTION_LIMIT.
+  ///
+  /// In en, this message translates to:
+  /// **'You have too many open auctions.'**
+  String get error_SELLER_AUCTION_LIMIT;
+
+  /// No description provided for @error_AUCTION_STATUS_CONFLICT.
+  ///
+  /// In en, this message translates to:
+  /// **'This auction can no longer be changed.'**
+  String get error_AUCTION_STATUS_CONFLICT;
+
+  /// No description provided for @error_AUCTION_HAS_BIDS.
+  ///
+  /// In en, this message translates to:
+  /// **'An auction with bids cannot be cancelled.'**
+  String get error_AUCTION_HAS_BIDS;
+
+  /// No description provided for @error_AUCTION_CLOSED.
+  ///
+  /// In en, this message translates to:
+  /// **'This auction is not taking bids.'**
+  String get error_AUCTION_CLOSED;
+
+  /// No description provided for @error_SELF_BID.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot bid on your own auction.'**
+  String get error_SELF_BID;
+
+  /// No description provided for @error_BID_BELOW_MINIMUM.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone bid first. Bid at least the new minimum.'**
+  String get error_BID_BELOW_MINIMUM;
+
+  /// No description provided for @error_BID_TOO_HIGH.
+  ///
+  /// In en, this message translates to:
+  /// **'That bid looks too high. Please check the amount.'**
+  String get error_BID_TOO_HIGH;
+
+  /// No description provided for @error_ALREADY_HIGHEST_BIDDER.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have the highest bid.'**
+  String get error_ALREADY_HIGHEST_BIDDER;
+
+  /// No description provided for @error_PHONE_NOT_VERIFIED.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your phone number first.'**
+  String get error_PHONE_NOT_VERIFIED;
+
+  /// No description provided for @error_ACCOUNT_NOT_ACTIVE.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not active.'**
+  String get error_ACCOUNT_NOT_ACTIVE;
+
+  /// No description provided for @error_AUCTION_PARTY_ONLY.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the buyer or the seller can do this.'**
+  String get error_AUCTION_PARTY_ONLY;
+
+  /// No description provided for @error_TRANSACTION_STATUS_CONFLICT.
+  ///
+  /// In en, this message translates to:
+  /// **'This sale has already moved on.'**
+  String get error_TRANSACTION_STATUS_CONFLICT;
+
+  /// No description provided for @error_ALREADY_HANDED_OVER.
+  ///
+  /// In en, this message translates to:
+  /// **'The item was already handed over.'**
+  String get error_ALREADY_HANDED_OVER;
+
+  /// No description provided for @error_FULFILLMENT_NOT_OFFERED.
+  ///
+  /// In en, this message translates to:
+  /// **'This auction does not offer that handover.'**
+  String get error_FULFILLMENT_NOT_OFFERED;
+
+  /// No description provided for @error_PAYMENT_NOT_YET_DUE.
+  ///
+  /// In en, this message translates to:
+  /// **'The buyer still has time to collect it.'**
+  String get error_PAYMENT_NOT_YET_DUE;
+
+  /// No description provided for @error_IMAGE_LIMIT_REACHED.
+  ///
+  /// In en, this message translates to:
+  /// **'You have added the most photos allowed.'**
+  String get error_IMAGE_LIMIT_REACHED;
+
+  /// No description provided for @error_IMAGE_TYPE_NOT_ALLOWED.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a JPEG, PNG or WebP photo.'**
+  String get error_IMAGE_TYPE_NOT_ALLOWED;
+
+  /// No description provided for @error_IMAGE_UNREADABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo could not be read. Try another one.'**
+  String get error_IMAGE_UNREADABLE;
+
+  /// No description provided for @error_IMAGE_DIMENSIONS_INVALID.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo is too small or too large.'**
+  String get error_IMAGE_DIMENSIONS_INVALID;
+
+  /// No description provided for @error_STARS_INSUFFICIENT.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have enough Stars for this.'**
+  String get error_STARS_INSUFFICIENT;
+
+  /// No description provided for @error_STARS_WALLET_FROZEN.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Stars are on hold. Please contact support.'**
+  String get error_STARS_WALLET_FROZEN;
+
+  /// No description provided for @error_REWARD_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This reward is no longer available.'**
+  String get error_REWARD_NOT_FOUND;
+
+  /// No description provided for @error_REWARD_OUT_OF_STOCK.
+  ///
+  /// In en, this message translates to:
+  /// **'This reward has run out.'**
+  String get error_REWARD_OUT_OF_STOCK;
+
+  /// No description provided for @error_COUPON_NOT_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon can\'t be found.'**
+  String get error_COUPON_NOT_FOUND;
+
+  /// No description provided for @error_COUPON_USED.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon has already been used.'**
+  String get error_COUPON_USED;
+
+  /// No description provided for @error_COUPON_EXPIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon has expired.'**
+  String get error_COUPON_EXPIRED;
+
+  /// No description provided for @error_COUPON_MIN_ORDER.
+  ///
+  /// In en, this message translates to:
+  /// **'Your order is below this coupon\'s minimum.'**
+  String get error_COUPON_MIN_ORDER;
+
+  /// No description provided for @error_RATING_NOT_ELIGIBLE.
+  ///
+  /// In en, this message translates to:
+  /// **'You can rate this only after the order is completed (or delivered, for the courier).'**
+  String get error_RATING_NOT_ELIGIBLE;
+
+  /// No description provided for @error_RATING_WINDOW_CLOSED.
+  ///
+  /// In en, this message translates to:
+  /// **'The time to rate this order has passed.'**
+  String get error_RATING_WINDOW_CLOSED;
+
+  /// No description provided for @error_RATING_EXISTS.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already rated this. You can change your rating instead.'**
+  String get error_RATING_EXISTS;
+
+  /// No description provided for @error_RATING_NOT_EDITABLE.
+  ///
+  /// In en, this message translates to:
+  /// **'This rating can no longer be changed.'**
+  String get error_RATING_NOT_EDITABLE;
+
+  /// No description provided for @error_RATING_OWN_STORE.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot rate a store you work for.'**
+  String get error_RATING_OWN_STORE;
+
+  /// No description provided for @error_RATING_COMMENT_CONTACT.
+  ///
+  /// In en, this message translates to:
+  /// **'Please remove phone numbers, links and e-mail addresses.'**
+  String get error_RATING_COMMENT_CONTACT;
+
+  /// No description provided for @error_RATING_CATEGORY_UNKNOWN.
+  ///
+  /// In en, this message translates to:
+  /// **'One of the rating topics is not valid.'**
+  String get error_RATING_CATEGORY_UNKNOWN;
+
+  /// No description provided for @error_RATING_REPORTED.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already reported this rating.'**
+  String get error_RATING_REPORTED;
+
+  /// No description provided for @error_OFFER_ENQUIRY_ONLY.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is sold by enquiry: contact the store.'**
+  String get error_OFFER_ENQUIRY_ONLY;
+
+  /// No description provided for @error_AUCTION_DETAILS_REQUIRED.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the details this category needs (for example the year of a vehicle or the area of a property).'**
+  String get error_AUCTION_DETAILS_REQUIRED;
 
   /// No description provided for @driver_appName.
   ///
@@ -850,7 +1109,8 @@ abstract class AppLocalizations {
   String get driver_cashCollected;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -859,7 +1119,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'fa', 'ps'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'fa', 'ps'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

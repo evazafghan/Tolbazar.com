@@ -53,8 +53,8 @@ it('takes a vendor from sign-up to approval (scenario 2)', function () {
 
     // 6. Admin reviews: sees it in the queue, opens the document, approves
     $admin = bearer(adminToken('admin_ops'));
-    $this->getJson('/api/v1/admin/businesses', $admin)->assertOk()->assertJsonPath('data.0.uuid', $b);
-    $this->getJson("/api/v1/admin/businesses/$b", $admin)->assertOk()->assertJsonPath('data.documents.0.uuid', $doc);
+    recordFixture('admin-businesses', $this->getJson('/api/v1/admin/businesses', $admin)->assertOk()->assertJsonPath('data.0.uuid', $b));
+    recordFixture('admin-business', $this->getJson("/api/v1/admin/businesses/$b", $admin)->assertOk()->assertJsonPath('data.documents.0.uuid', $doc));
     $this->get("/api/v1/admin/businesses/$b/documents/$doc/file", $admin)->assertOk()->assertHeader('Content-Type', 'application/pdf');
     $this->postJson("/api/v1/admin/businesses/$b/documents/$doc/review", ['status' => 'approved'], $admin)->assertOk();
     $this->postJson("/api/v1/admin/businesses/$b/approve", [], $admin)->assertOk()->assertJsonPath('data.status', 'approved');

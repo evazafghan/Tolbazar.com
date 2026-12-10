@@ -23,6 +23,10 @@ class FakeBackend {
   final requests = <http.Request>[];
   bool cartHasItems = false;
 
+  /// Recorded product and auction detail responses to serve (e.g. `product-vehicle`).
+  String productFixture = 'product';
+  String auctionFixture = 'auction';
+
   /// Replaces the recorded cart (e.g. to test a store's minimum order).
   Map<String, dynamic> Function(Map<String, dynamic> cart)? editCart;
 
@@ -61,8 +65,150 @@ class FakeBackend {
     return o;
   }
 
+  // Auctions
+  /// The next bid fails: a problem code (409), or NETWORK for no response at all.
+  final bidErrors = <String>[];
+  bool leading = false;
+  bool watching = true;
+
+  /// Auction transactions after the customer's steps (uuid → status changes).
+  final txActions = <String>[];
+
+  Map<String, dynamic> _auction({required bool signedIn}) {
+    final a = Map<String, dynamic>.from(
+      fixture('en', auctionFixture)['data'] as Map<String, dynamic>,
+    );
+    if (leading) {
+      final placed =
+          (fixture('en', 'bid-placed')['data']
+                  as Map<String, dynamic>)['auction']
+              as Map<String, dynamic>;
+      a.addAll(placed);
+    }
+    if (!signedIn) {
+      a.remove('viewer');
+    } else if (a['viewer'] != null) {
+      a['viewer'] = {
+        ...a['viewer'] as Map<String, dynamic>,
+        'is_leading': leading,
+        'watching': watching,
+      };
+    }
+    return a;
+  }
+
+  Map<String, dynamic> _transactions(String role) {
+    final t = fixture(
+      'en',
+      role == 'seller' ? 'auction-transactions-seller' : 'auction-transactions',
+    );
+    for (final x in t['data'] as List) {
+      final tx = x as Map<String, dynamic>;
+      for (final action in txActions) {
+        switch (action) {
+          case 'handed-over' when role == 'seller':
+            tx
+              ..['handed_over_at'] = '2026-12-08T06:00:00Z'
+              ..['fulfillment_method'] = 'pickup';
+          case 'confirm-received' when role == 'buyer':
+            tx
+              ..['status'] = 'completed'
+              ..['completed_at'] = '2026-12-08T06:00:00Z';
+          case 'dispute' when role == 'buyer':
+            tx
+              ..['status'] = 'disputed'
+              ..['dispute'] = {
+                'uuid': '01a253ed-0000-7000-8000-000000000099',
+                'status': 'open',
+                'reason': 'damaged',
+                'description': 'Screen is cracked',
+                'resolution': null,
+                'resolved_at': null,
+              };
+        }
+      }
+    }
+    return t;
+  }
+
+  // Stars (loyalty points)
+  /// The next redemption fails: a problem code (409), or NETWORK for no response at all.
+  final redeemErrors = <String>[];
+  final redeemKeys = <String>[];
+
+  /// Ratings: bodies sent to POST /ratings and PATCH /ratings/{uuid}, reports, and
+  /// codes to refuse the next rating with (e.g. RATING_COMMENT_CONTACT).
+  final ratingBodies = <Map<String, dynamic>>[];
+  final ratingEdits = <Map<String, dynamic>>[];
+  final ratingReports = <String>[];
+  final ratingErrors = <String>[];
+
+  /// "vendorOrder/subject" already rated in this run.
+  final rated = <String>{};
+  bool redeemed = false;
+
+  /// A coupon issue to report on the quote (e.g. COUPON_MIN_ORDER).
+  String? couponIssue;
+
+  Map<String, dynamic> _quote(Map<String, dynamic> body) {
+    if (body['coupon'] == null) return fixture('en', 'quote');
+    final q = fixture('en', 'quote-coupon');
+    final data = q['data'] as Map<String, dynamic>;
+    final coupon = data['coupon'] as Map<String, dynamic>;
+    coupon['uuid'] = body['coupon'];
+    if (couponIssue != null) {
+      final plain = fixture('en', 'quote')['data'] as Map<String, dynamic>;
+      data
+        ..['totals'] = plain['totals']
+        ..['groups'] = plain['groups']
+        ..['placeable'] = false
+        ..['issues'] = [couponIssue];
+      coupon
+        ..['issue'] = couponIssue
+        ..['discount'] = {
+          'amount': 0,
+          'currency': 'AFN',
+          'formatted': 'AFN\u00a00',
+        };
+    }
+    return q;
+  }
+
+  /// The recorded coupons; the one the recorded redemption issued appears once redeemed.
+  Map<String, dynamic> _coupons({required bool usable}) {
+    final issued =
+        ((fixture('en', 'star-redemption')['data']
+                as Map<String, dynamic>)['coupon']
+            as Map<String, dynamic>)['uuid'];
+    final list = [
+      for (final c in fixture('en', 'coupons')['data'] as List)
+        if (redeemed || (c as Map<String, dynamic>)['uuid'] != issued)
+          c as Map<String, dynamic>,
+    ];
+    return {
+      'data': usable
+          ? list.where((c) => c['status'] == 'issued').toList()
+          : list,
+    };
+  }
+
   late final client = MockClient((req) async {
     requests.add(req);
+    if (req.method == 'POST' &&
+        req.url.path.endsWith('/stars/redemptions') &&
+        redeemErrors.isNotEmpty &&
+        redeemErrors.first == 'NETWORK') {
+      redeemErrors.removeAt(0);
+      redeemKeys.add(req.headers['Idempotency-Key'] ?? '');
+      throw Exception('connection reset');
+    }
+    if (req.method == 'POST' &&
+        req.url.path.endsWith('/bids') &&
+        bidErrors.isNotEmpty &&
+        bidErrors.first == 'NETWORK') {
+      bidErrors.removeAt(0);
+      throw Exception('connection reset');
+    }
     return _handle(req);
   });
 
@@ -139,12 +285,70 @@ class FakeBackend {
             ? _json(fixture('en', 'wishlist'))
             : _json({'code': 'UNAUTHENTICATED', 'status': 401}, 401);
     }
+    if (route == 'GET /stars/rewards') {
+      return _json(fixture(lang, 'star-rewards'));
+    }
+    if (route == 'GET /auctions') {
+      final page = fixture('en', 'auctions');
+      if (!signedIn) {
+        for (final a in page['data'] as List) {
+          (a as Map<String, dynamic>).remove('viewer');
+        }
+      }
+      return _json(page);
+    }
+    if (req.method == 'GET' &&
+        RegExp(r'^/auctions/[^/]+/bids$').hasMatch(path)) {
+      return _json(fixture('en', 'auction-bids'));
+    }
+    if (req.method == 'GET' && RegExp(r'^/auctions/[^/]+$').hasMatch(path)) {
+      return _json({'data': _auction(signedIn: signedIn)});
+    }
+    if (req.method == 'GET' && path.startsWith('/sellers/')) {
+      return _json(fixture('en', 'seller'));
+    }
+    if (req.method == 'POST' &&
+        RegExp(r'^/auctions/[^/]+/bids$').hasMatch(path)) {
+      if (!signedIn) {
+        return _json({'code': 'UNAUTHENTICATED', 'status': 401}, 401);
+      }
+      if (bidErrors.isNotEmpty) {
+        final code = bidErrors.removeAt(0);
+        return _json({'code': code, 'status': 409, 'title': code}, 409);
+      }
+      leading = true;
+      return _json({
+        'data': {
+          ...fixture('en', 'bid-placed')['data'] as Map<String, dynamic>,
+          'auction': _auction(signedIn: true),
+        },
+      }, 201);
+    }
+    if (req.method == 'GET' &&
+        RegExp(r'^/products/[^/]+/contact$').hasMatch(path)) {
+      return signedIn
+          ? _json(fixture('en', 'product-contact'))
+          : _json({'code': 'UNAUTHENTICATED', 'status': 401}, 401);
+    }
     if (req.method == 'GET' && path.startsWith('/products/')) {
-      return _json(fixture(lang, 'product'));
+      return _json(fixture(lang, productFixture));
     }
     if (req.method == 'GET' &&
         RegExp(r'^/stores/[^/]+/products$').hasMatch(path)) {
       return _json(fixture(lang, 'store-products'));
+    }
+    if (req.method == 'GET' &&
+        RegExp(r'^/stores/[^/]+/ratings$').hasMatch(path)) {
+      return _json(fixture('en', 'store-ratings'));
+    }
+    if (req.method == 'POST' &&
+        RegExp(r'^/ratings/[^/]+/report$').hasMatch(path)) {
+      ratingReports.add(
+        (jsonDecode(req.body) as Map<String, dynamic>)['reason'] as String,
+      );
+      return _json({
+        'data': {'reported': true},
+      }, 201);
     }
     if (req.method == 'GET' && path.startsWith('/stores/')) {
       return _json(fixture(lang, 'store'));
@@ -162,7 +366,93 @@ class FakeBackend {
     if (account && !signedIn) {
       return _json({'code': 'UNAUTHENTICATED', 'status': 401}, 401);
     }
+    if (path.startsWith('/me/watchlist/auctions/')) {
+      watching = req.method == 'PUT';
+      return http.Response('', 204);
+    }
+    if (route == 'GET /me/auction-bids') {
+      return _json(fixture('en', 'my-auction-bids'));
+    }
+    if (route == 'GET /me/watchlist/auctions') {
+      return _json(fixture('en', 'auction-watchlist'));
+    }
+    if (route == 'GET /me/auction-transactions') {
+      return _json(_transactions(req.url.queryParameters['role'] ?? 'buyer'));
+    }
+    final tx = RegExp(
+      r'^/me/auction-transactions/[^/]+/(handed-over|confirm-received|no-show|dispute)$',
+    ).firstMatch(path);
+    if (req.method == 'POST' && tx != null) {
+      txActions.add(tx[1]!);
+      final role = tx[1] == 'handed-over' || tx[1] == 'no-show'
+          ? 'seller'
+          : 'buyer';
+      return _json({'data': (_transactions(role)['data'] as List).first});
+    }
+    if (route == 'POST /ratings' ||
+        (req.method == 'PATCH' && path.startsWith('/ratings/'))) {
+      final b = jsonDecode(req.body) as Map<String, dynamic>;
+      if (ratingErrors.isNotEmpty) {
+        final code = ratingErrors.removeAt(0);
+        return _json({'code': code, 'status': 422, 'title': code}, 422);
+      }
+      final r = fixture('en', 'rating');
+      (r['data'] as Map<String, dynamic>)['overall'] = b['overall'];
+      if (req.method == 'PATCH') {
+        ratingEdits.add(b);
+        return _json(r);
+      }
+      ratingBodies.add(b);
+      rated.add('${b['vendor_order']}/${b['subject']}');
+      return _json(r, 201);
+    }
     switch (route) {
+      case 'GET /me/rating-opportunities':
+        final o = fixture('en', 'rating-opportunities');
+        o['data'] = [
+          for (final x in o['data'] as List)
+            if (!rated.contains(
+              '${((x as Map<String, dynamic>)['vendor_order'] as Map)['uuid']}/${x['subject']}',
+            ))
+              x,
+        ];
+        return _json(o);
+      case 'GET /me/ratings':
+        return _json(fixture('en', 'my-ratings'));
+      case 'GET /me/stars':
+        final w = fixture('en', 'stars-wallet');
+        if (redeemed) {
+          final d = w['data'] as Map<String, dynamic>;
+          final cost =
+              (fixture('en', 'star-redemption')['data']
+                      as Map<String, dynamic>)['stars']
+                  as int;
+          d
+            ..['available'] = (d['available'] as int) - cost
+            ..['total_redeemed'] = (d['total_redeemed'] as int) + cost;
+        }
+        return _json(w);
+      case 'GET /me/stars/transactions':
+        final page = fixture('en', 'star-transactions');
+        if (req.url.queryParameters['cursor'] == null) {
+          (page['meta'] as Map<String, dynamic>)['next_cursor'] =
+              '01a25587-0000-7000-8000-00000000c0de';
+        } else {
+          page['data'] = (page['data'] as List).take(1).toList();
+        }
+        return _json(page);
+      case 'POST /me/stars/redemptions':
+        redeemKeys.add(req.headers['Idempotency-Key'] ?? '');
+        if (redeemErrors.isNotEmpty) {
+          final code = redeemErrors.removeAt(0);
+          return _json({'code': code, 'status': 409, 'title': code}, 409);
+        }
+        redeemed = true;
+        return _json(fixture('en', 'star-redemption'), 201);
+      case 'GET /me/coupons':
+        return _json(
+          _coupons(usable: req.url.queryParameters['status'] == 'usable'),
+        );
       case 'GET /me/addresses':
         return _json({'data': addresses});
       case 'POST /me/addresses':
@@ -184,7 +474,7 @@ class FakeBackend {
         addresses.add(a);
         return _json({'data': a}, 201);
       case 'POST /checkout/quote':
-        return _json(fixture('en', 'quote'));
+        return _json(_quote(jsonDecode(req.body) as Map<String, dynamic>));
       case 'POST /orders':
         if (placeError != null) {
           final code = placeError;

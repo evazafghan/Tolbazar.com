@@ -1,0 +1,38 @@
+{
+    "data": {
+        "uuid": "01a258ef-e461-7fd7-b150-91d9dc24c268",
+        "legal_name": "Rahimi Brothers Trading",
+        "display_name": "Rahimi Brothers",
+        "type": "company",
+        "licence_number": "AISA-12345",
+        "tax_number_last4": "8877",
+        "phone": "+93700000000",
+        "email": null,
+        "province": {
+            "code": "AF-KAB",
+            "name": "Kabul"
+        },
+        "address_text": "New address",
+        "status": "pending_review",
+        "status_reason": null,
+        "submitted_at": "2026-12-09T03:54:06Z",
+        "approved_at": null,
+        "my_role": {},
+        "created_at": "2026-12-09T03:54:06Z",
+        "documents": [
+            {
+                "uuid": "01a258ef-e47c-734b-8769-65233db0114f",
+                "type": "business_licence",
+                "original_name": "licence.pdf",
+                "mime_type": "application/pdf",
+                "size_bytes": 45,
+                "status": "pending",
+                "notes": null,
+                "reviewed_at": null,
+                "created_at": "2026-12-09T03:54:06Z"
+            }
+        ],
+        "member_count": 1,
+        "store_count": 0
+    }
+}

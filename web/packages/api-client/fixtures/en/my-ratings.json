@@ -1,0 +1,68 @@
+{
+    "data": [
+        {
+            "uuid": "01a25888-979a-7c51-9430-4c91ef3180cf",
+            "overall": 5,
+            "scores": {
+                "speed": 5,
+                "behavior": 5
+            },
+            "comment": null,
+            "rater": {
+                "name": "Ahmad K."
+            },
+            "edited": false,
+            "created_at": "2026-12-09T02:01:15Z",
+            "response": null,
+            "subject": {
+                "type": "driver",
+                "store": null
+            },
+            "context": {
+                "type": "delivery_job",
+                "uuid": "01a25888-96d9-7804-88af-d48df5c3c5ee"
+            },
+            "status": "published",
+            "editable_until": "2026-12-11T02:01:16Z",
+            "can_edit": true
+        },
+        {
+            "uuid": "01a25888-9779-73d2-801c-78dd542361fb",
+            "overall": 4,
+            "scores": {
+                "quality": 5,
+                "communication": 4,
+                "packaging": 4,
+                "preparation": 3
+            },
+            "comment": "Genuine product, but it took a while to prepare.",
+            "rater": {
+                "name": "Ahmad K."
+            },
+            "edited": false,
+            "created_at": "2026-12-09T02:01:15Z",
+            "response": {
+                "body": "Thank you! We are adding staff for busy hours.",
+                "created_at": "2026-12-09T02:01:15Z"
+            },
+            "subject": {
+                "type": "store",
+                "store": {
+                    "uuid": "01a25888-95a0-7e39-8ab6-22aed65bcc27",
+                    "slug": "store-ruyegfmy",
+                    "name": "Kabul Store"
+                }
+            },
+            "context": {
+                "type": "vendor_order",
+                "uuid": "01a25888-963a-7410-abe2-1d74e6fbfc5f"
+            },
+            "status": "published",
+            "editable_until": "2026-12-11T02:01:16Z",
+            "can_edit": true
+        }
+    ],
+    "meta": {
+        "next_cursor": null
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "data": {
+        "available": 80,
+        "pending": 0,
+        "total_earned": 180,
+        "total_redeemed": 100,
+        "total_expired": 0,
+        "frozen": false,
+        "expiring_soon": {
+            "stars": 30,
+            "first_at": "2026-12-20T12:01:09Z"
+        }
+    }
+}

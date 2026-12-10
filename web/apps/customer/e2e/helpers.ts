@@ -41,9 +41,11 @@ export function freshPhone(): string {
   return `079${String(Date.now()).slice(-7)}`;
 }
 
-/** Signs a fresh customer in through the sign-in page (development SMS log for the code). */
-export async function signIn(page: Page, next = '/en'): Promise<string> {
-  const phone = freshPhone();
+/** The seeded DEMO customer holding Stars (DemoCatalogSeeder::stars). */
+export const DEMO_STARS_PHONE = '0799009002';
+
+/** Signs a customer in through the sign-in page (development SMS log for the code); a fresh one by default. */
+export async function signIn(page: Page, next = '/en', phone = freshPhone()): Promise<string> {
   await page.goto(`/en/signin?next=${encodeURIComponent(next)}`);
   await page.getByLabel('Mobile number').fill(phone);
   await page.getByRole('button', { name: 'Send code' }).click();

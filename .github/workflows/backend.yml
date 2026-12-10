@@ -47,11 +47,17 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
           REF: ${{ github.ref }}
+          # The merge ref is gone once a PR is merged or closed (e.g. a job queued behind another); fall back to the PR head.
+          HEAD_REF: ${{ github.event.pull_request && format('refs/pull/{0}/head', github.event.pull_request.number) || '' }}
         run: |
           git init -q --object-format=sha256 .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
-          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"
+          if ! git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"; then
+            test -n "$HEAD_REF" || exit 1
+            echo "::warning::$REF not found; checking out the PR head ($HEAD_REF) instead"
+            git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$HEAD_REF"
+          fi
           git checkout -q FETCH_HEAD
           git log -1 --format='checked out %H'
       - uses: shivammathur/setup-php@v2

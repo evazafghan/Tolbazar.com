@@ -1,0 +1,14 @@
+{
+    "data": {
+        "uuid": "01a253ed-c288-7e08-97c3-97f8dddab2a4",
+        "display_name": "Karim Shop",
+        "bio": null,
+        "province": {
+            "code": "AF-KAB",
+            "name": "Kabul"
+        },
+        "member_since": "2026-12-08T04:33:40Z",
+        "live_auctions": 2,
+        "completed_sales": 0
+    }
+}

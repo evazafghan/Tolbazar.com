@@ -32,11 +32,17 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
           REF: ${{ github.ref }}
+          # The merge ref is gone once a PR is merged or closed (e.g. a job queued behind another); fall back to the PR head.
+          HEAD_REF: ${{ github.event.pull_request && format('refs/pull/{0}/head', github.event.pull_request.number) || '' }}
         run: |
           git init -q --object-format=sha256 .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
-          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"
+          if ! git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"; then
+            test -n "$HEAD_REF" || exit 1
+            echo "::warning::$REF not found; checking out the PR head ($HEAD_REF) instead"
+            git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$HEAD_REF"
+          fi
           git checkout -q FETCH_HEAD
           git log -1 --format='checked out %H'
       - uses: pnpm/action-setup@v4
@@ -53,7 +59,9 @@ jobs:
       - name: Typecheck
         run: pnpm -r typecheck
       - name: Build
-        run: pnpm --filter @tolbazar/customer-web build
+        run: |
+          pnpm --filter @tolbazar/customer-web build
+          pnpm --filter @tolbazar/admin-web build
 
   # End-to-end (RTL, visual, shopping) and the Lighthouse 3G check against a real API seeded
   # with the labelled demo catalogue in a throwaway *_e2e database.
@@ -90,11 +98,17 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
           REF: ${{ github.ref }}
+          # The merge ref is gone once a PR is merged or closed (e.g. a job queued behind another); fall back to the PR head.
+          HEAD_REF: ${{ github.event.pull_request && format('refs/pull/{0}/head', github.event.pull_request.number) || '' }}
         run: |
           git init -q --object-format=sha256 .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
-          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"
+          if ! git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"; then
+            test -n "$HEAD_REF" || exit 1
+            echo "::warning::$REF not found; checking out the PR head ($HEAD_REF) instead"
+            git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$HEAD_REF"
+          fi
           git checkout -q FETCH_HEAD
           git log -1 --format='checked out %H'
       - uses: shivammathur/setup-php@v2
@@ -139,6 +153,15 @@ jobs:
           API_URL=http://127.0.0.1:8001/api/v1 nohup pnpm exec next start --port 3100 > "$RUNNER_TEMP/next.log" 2>&1 &
           for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3100/ps && break; sleep 1; done
           BASE_URL=http://localhost:3100 API_URL=http://127.0.0.1:8001 pnpm lighthouse
+      # Admin site: a fresh *_e2e database (after the customer tests) with the DEMO staff accounts (dev/test only).
+      - name: Start admin test API (demo staff, port 8002)
+        run: |
+          nohup apps/admin/e2e/backend.sh > "$RUNNER_TEMP/e2e-admin-api.log" 2>&1 &
+          for i in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:8002/api/v1/categories && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/e2e-admin-api.log"; exit 1
+      - name: Admin end-to-end tests
+        working-directory: web/apps/admin
+        run: pnpm e2e --trace off
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -146,6 +169,7 @@ jobs:
           path: |
             web/apps/customer/test-results
             web/apps/customer/lighthouse-reports
+            web/apps/admin/test-results
           if-no-files-found: ignore
           retention-days: 14
 
@@ -184,11 +208,17 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
           REF: ${{ github.ref }}
+          # The merge ref is gone once a PR is merged or closed (e.g. a job queued behind another); fall back to the PR head.
+          HEAD_REF: ${{ github.event.pull_request && format('refs/pull/{0}/head', github.event.pull_request.number) || '' }}
         run: |
           git init -q --object-format=sha256 .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
-          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"
+          if ! git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"; then
+            test -n "$HEAD_REF" || exit 1
+            echo "::warning::$REF not found; checking out the PR head ($HEAD_REF) instead"
+            git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$HEAD_REF"
+          fi
           git checkout -q FETCH_HEAD
           git log -1 --format='checked out %H'
       - uses: shivammathur/setup-php@v2

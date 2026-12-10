@@ -1,0 +1,26 @@
+{
+    "data": [
+        {
+            "uuid": "01a253ed-c68a-7d85-9b91-d77e07446cb7",
+            "bidder": "Bidder 2",
+            "is_you": false,
+            "amount": {
+                "amount": 105000,
+                "currency": "AFN",
+                "formatted": "AFN 1,050"
+            },
+            "placed_at": "2026-12-08T04:33:41Z"
+        },
+        {
+            "uuid": "01a253ed-c675-78ac-8d31-818d8c39b525",
+            "bidder": "Bidder 1",
+            "is_you": true,
+            "amount": {
+                "amount": 100000,
+                "currency": "AFN",
+                "formatted": "AFN 1,000"
+            },
+            "placed_at": "2026-12-08T04:33:41Z"
+        }
+    ]
+}

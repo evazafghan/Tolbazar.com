@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'auction_models.dart';
+import 'rating_models.dart';
+import 'stars_models.dart';
 import 'models.dart';
 
 /// An RFC 9457 problem from the API, with its stable `code` (e.g. OTP_INVALID).
@@ -145,6 +148,15 @@ class ApiClient {
     (await _data('GET', '/products/${_seg(uuid)}'))['data'] as Json,
   );
 
+  /// Store phone numbers for an enquiry-only product (signed in).
+  Future<List<StoreContact>> productContact(String uuid) async {
+    final d =
+        (await _data('GET', '/products/${_seg(uuid)}/contact'))['data'] as Json;
+    return [
+      for (final s in d['stores'] as List) StoreContact.fromJson(s as Json),
+    ];
+  }
+
   Future<Store> store(String slug) async => Store.fromJson(
     (await _data('GET', '/stores/${_seg(slug)}'))['data'] as Json,
   );
@@ -258,12 +270,14 @@ class ApiClient {
   Future<Quote> quote({
     String? addressUuid,
     Map<String, FulfillmentMethod> fulfillment = const {},
+    String? coupon,
   }) async => Quote.fromJson(
     (await _data(
           'POST',
           '/checkout/quote',
           body: {
             'address_id': addressUuid,
+            'coupon': ?coupon,
             if (fulfillment.isNotEmpty)
               'fulfillment': [
                 for (final e in fulfillment.entries)
@@ -328,6 +342,239 @@ class ApiClient {
         '/orders/${_seg(order)}/vendor-orders/${_seg(vendorOrder)}/return',
         body: {'reason': reason},
       );
+
+  // Auctions (public; a customer token adds `viewer`)
+
+  /// [status]: live (default), scheduled or ended. [sort]: ending_soon (default),
+  /// newest, price_asc, price_desc, most_bids.
+  Future<AuctionPage> auctions({
+    String? status,
+    String? sort,
+    String? q,
+    String? seller,
+    int? page,
+  }) async => AuctionPage.fromJson(
+    await _data(
+      'GET',
+      '/auctions',
+      query: {
+        'status': status,
+        'sort': sort,
+        'q': q,
+        'seller': seller,
+        'page': page,
+      },
+    ),
+  );
+
+  Future<Auction> auction(String uuid) async => Auction.fromJson(
+    (await _data('GET', '/auctions/${_seg(uuid)}'))['data'] as Json,
+  );
+
+  /// Newest first; bidders are masked ("Bidder N").
+  Future<List<AuctionBid>> auctionBids(String uuid) async => [
+    for (final b
+        in (await _data('GET', '/auctions/${_seg(uuid)}/bids'))['data'] as List)
+      AuctionBid.fromJson(b as Json),
+  ];
+
+  Future<SellerPublic> seller(String uuid) async => SellerPublic.fromJson(
+    (await _data('GET', '/sellers/${_seg(uuid)}'))['data'] as Json,
+  );
+
+  // Stars (loyalty points; signed in except the reward list)
+
+  Future<List<StarReward>> starRewards() async => [
+    for (final r in (await _data('GET', '/stars/rewards'))['data'] as List)
+      StarReward.fromJson(r as Json),
+  ];
+
+  Future<StarsWallet> stars() async =>
+      StarsWallet.fromJson((await _data('GET', '/me/stars'))['data'] as Json);
+
+  Future<StarTransactionPage> starTransactions({String? cursor}) async =>
+      StarTransactionPage.fromJson(
+        await _data('GET', '/me/stars/transactions', query: {'cursor': cursor}),
+      );
+
+  /// Swaps Stars for [reward]'s coupon. The same [idempotencyKey] for a retry returns the
+  /// redemption already made instead of spending the Stars twice.
+  Future<StarRedemption> redeemReward(
+    String reward, {
+    required String idempotencyKey,
+  }) async => StarRedemption.fromJson(
+    (await _data(
+          'POST',
+          '/me/stars/redemptions',
+          body: {'reward': reward},
+          headers: {'Idempotency-Key': idempotencyKey},
+        ))['data']
+        as Json,
+  );
+
+  /// The customer's coupons; [usable] for issued ones that have not expired.
+  Future<List<Coupon>> coupons({bool usable = false}) async => [
+    for (final c
+        in (await _data(
+              'GET',
+              '/me/coupons',
+              query: {'status': usable ? 'usable' : 'all'},
+            ))['data']
+            as List)
+      Coupon.fromJson(c as Json),
+  ];
+
+  // Ratings (feedback, not Stars; signed in except a store's public ratings)
+
+  Future<List<RatingOpportunity>> ratingOpportunities() async => [
+    for (final o
+        in (await _data('GET', '/me/rating-opportunities'))['data'] as List)
+      RatingOpportunity.fromJson(o as Json),
+  ];
+
+  Future<MyRatingPage> myRatings({String? cursor}) async =>
+      MyRatingPage.fromJson(
+        await _data('GET', '/me/ratings', query: {'cursor': cursor}),
+      );
+
+  /// Rates [subject] (store or driver) of [vendorOrder]: [overall] 1–5, optional topic
+  /// [scores] and [comment].
+  Future<MyRating> rate({
+    required String vendorOrder,
+    required RatingSubject subject,
+    required int overall,
+    Map<String, int> scores = const {},
+    String? comment,
+  }) async => MyRating.fromJson(
+    (await _data(
+          'POST',
+          '/ratings',
+          body: {
+            'vendor_order': vendorOrder,
+            'subject': subject,
+            'overall': overall,
+            'scores': scores,
+            'comment': comment,
+          },
+        ))['data']
+        as Json,
+  );
+
+  /// Changes the customer's own rating while it may still be edited.
+  Future<MyRating> editRating(
+    String rating, {
+    required int overall,
+    Map<String, int> scores = const {},
+    String? comment,
+  }) async => MyRating.fromJson(
+    (await _data(
+          'PATCH',
+          '/ratings/${_seg(rating)}',
+          body: {'overall': overall, 'scores': scores, 'comment': comment},
+        ))['data']
+        as Json,
+  );
+
+  /// Reports a published rating to TolBazar's moderators.
+  Future<void> reportRating(String rating, String reason) => _data(
+    'POST',
+    '/ratings/${_seg(rating)}/report',
+    body: {'reason': reason},
+  );
+
+  Future<StoreRatingPage> storeRatings(String slug, {String? cursor}) async =>
+      StoreRatingPage.fromJson(
+        await _data(
+          'GET',
+          '/stores/${_seg(slug)}/ratings',
+          query: {'cursor': cursor},
+        ),
+      );
+
+  // Auctions (signed in)
+
+  /// Bids [amount] (minor units). The same [idempotencyKey] for a retry returns the bid
+  /// already placed instead of a second one. Returns the auction after the bid.
+  Future<Auction> placeBid(
+    String auction,
+    int amount, {
+    required String idempotencyKey,
+  }) async => Auction.fromJson(
+    ((await _data(
+              'POST',
+              '/auctions/${_seg(auction)}/bids',
+              body: {'amount': amount},
+              headers: {'Idempotency-Key': idempotencyKey},
+            ))['data']
+            as Json)['auction']
+        as Json,
+  );
+
+  /// Auctions the customer bid on, with their highest bid.
+  Future<List<Auction>> myAuctionBids() async => [
+    for (final a in (await _data('GET', '/me/auction-bids'))['data'] as List)
+      Auction.fromJson(a as Json),
+  ];
+
+  Future<List<Auction>> auctionWatchlist() async => [
+    for (final a
+        in (await _data('GET', '/me/watchlist/auctions'))['data'] as List)
+      Auction.fromJson(a as Json),
+  ];
+
+  Future<void> watchAuction(String uuid) =>
+      _call('PUT', '/me/watchlist/auctions/${_seg(uuid)}');
+
+  Future<void> unwatchAuction(String uuid) =>
+      _call('DELETE', '/me/watchlist/auctions/${_seg(uuid)}');
+
+  /// Won (role buyer) or sold (role seller) auctions.
+  Future<List<AuctionTransaction>> auctionTransactions({String? role}) async =>
+      [
+        for (final t
+            in (await _data(
+                  'GET',
+                  '/me/auction-transactions',
+                  query: {'role': role},
+                ))['data']
+                as List)
+          AuctionTransaction.fromJson(t as Json),
+      ];
+
+  Future<AuctionTransaction> _txAction(
+    String uuid,
+    String action, [
+    Object? body,
+  ]) async => AuctionTransaction.fromJson(
+    (await _data(
+          'POST',
+          '/me/auction-transactions/${_seg(uuid)}/$action',
+          body: body,
+        ))['data']
+        as Json,
+  );
+
+  /// Seller: the item was handed over ([method]: pickup or seller_delivery).
+  Future<AuctionTransaction> markHandedOver(String uuid, String method) =>
+      _txAction(uuid, 'handed-over', {'method': method});
+
+  /// Buyer: received the item (completes the sale).
+  Future<AuctionTransaction> confirmReceived(String uuid) =>
+      _txAction(uuid, 'confirm-received');
+
+  /// Seller: the buyer never came (after the payment deadline).
+  Future<AuctionTransaction> reportNoShow(String uuid) =>
+      _txAction(uuid, 'no-show');
+
+  /// Buyer: report a problem. [reason]: one of [disputeReasons].
+  Future<AuctionTransaction> openDispute(
+    String uuid,
+    String reason,
+    String description,
+  ) => _txAction(uuid, 'dispute', {
+    'reason': reason,
+    'description': description,
+  });
 }
 
 /// Reasons a customer may give when cancelling (same list as the API and website).

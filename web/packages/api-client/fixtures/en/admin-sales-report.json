@@ -1,0 +1,208 @@
+{
+    "data": {
+        "from": "2026-12-09",
+        "to": "2026-12-09",
+        "timezone": "Asia/Kabul",
+        "currency": "AFN",
+        "totals": {
+            "store_orders": 3,
+            "orders": 3,
+            "cancelled": 1,
+            "goods": {
+                "amount": 230000,
+                "currency": "AFN",
+                "formatted": "AFN 2,300"
+            },
+            "completed_goods": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "delivery_fees": {
+                "amount": 5000,
+                "currency": "AFN",
+                "formatted": "AFN 50"
+            },
+            "discounts": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            }
+        },
+        "by_day": [
+            {
+                "date": "2026-12-09",
+                "store_orders": 3,
+                "orders": 3,
+                "cancelled": 1,
+                "goods": {
+                    "amount": 230000,
+                    "currency": "AFN",
+                    "formatted": "AFN 2,300"
+                },
+                "completed_goods": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                },
+                "delivery_fees": {
+                    "amount": 5000,
+                    "currency": "AFN",
+                    "formatted": "AFN 50"
+                },
+                "discounts": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                }
+            }
+        ],
+        "by_province": [
+            {
+                "province": {
+                    "code": "AF-KAB",
+                    "name": "Kabul"
+                },
+                "store_orders": 1,
+                "orders": 1,
+                "cancelled": 0,
+                "goods": {
+                    "amount": 200000,
+                    "currency": "AFN",
+                    "formatted": "AFN 2,000"
+                },
+                "completed_goods": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                },
+                "delivery_fees": {
+                    "amount": 5000,
+                    "currency": "AFN",
+                    "formatted": "AFN 50"
+                },
+                "discounts": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                }
+            },
+            {
+                "province": null,
+                "store_orders": 2,
+                "orders": 2,
+                "cancelled": 1,
+                "goods": {
+                    "amount": 30000,
+                    "currency": "AFN",
+                    "formatted": "AFN 300"
+                },
+                "completed_goods": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                },
+                "delivery_fees": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                },
+                "discounts": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                }
+            }
+        ],
+        "top_stores": [
+            {
+                "store": {
+                    "uuid": "01a258ea-eb38-706e-bff5-9e823e1d2f2a",
+                    "slug": "store-oseiajzo",
+                    "name": "Kabul Store"
+                },
+                "store_orders": 1,
+                "orders": 1,
+                "cancelled": 0,
+                "goods": {
+                    "amount": 200000,
+                    "currency": "AFN",
+                    "formatted": "AFN 2,000"
+                },
+                "completed_goods": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                },
+                "delivery_fees": {
+                    "amount": 5000,
+                    "currency": "AFN",
+                    "formatted": "AFN 50"
+                },
+                "discounts": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                }
+            },
+            {
+                "store": {
+                    "uuid": "01a258ea-ebf7-7241-b5bf-c2d8c6fc9f49",
+                    "slug": "store-tpudykxu",
+                    "name": "Kabul Store"
+                },
+                "store_orders": 2,
+                "orders": 2,
+                "cancelled": 1,
+                "goods": {
+                    "amount": 30000,
+                    "currency": "AFN",
+                    "formatted": "AFN 300"
+                },
+                "completed_goods": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                },
+                "delivery_fees": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                },
+                "discounts": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                }
+            }
+        ],
+        "by_payment_method": [
+            {
+                "payment_method": "cod",
+                "store_orders": 3,
+                "orders": 3,
+                "cancelled": 1,
+                "goods": {
+                    "amount": 230000,
+                    "currency": "AFN",
+                    "formatted": "AFN 2,300"
+                },
+                "completed_goods": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                },
+                "delivery_fees": {
+                    "amount": 5000,
+                    "currency": "AFN",
+                    "formatted": "AFN 50"
+                },
+                "discounts": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                }
+            }
+        ]
+    }
+}

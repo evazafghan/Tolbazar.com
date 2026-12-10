@@ -7,6 +7,7 @@ use App\Modules\Identity\Contracts\UserSummary;
 use App\Modules\Identity\Models\User;
 use App\Modules\Shared\Support\PhoneNumber;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 final class EloquentUserDirectory implements UserDirectory
@@ -14,6 +15,13 @@ final class EloquentUserDirectory implements UserDirectory
     public function find(int $id): ?UserSummary
     {
         $u = User::query()->find($id);
+
+        return $u ? self::summary($u) : null;
+    }
+
+    public function findByUuid(string $uuid): ?UserSummary
+    {
+        $u = Str::isUuid($uuid) ? User::query()->where('uuid', $uuid)->first() : null;
 
         return $u ? self::summary($u) : null;
     }
@@ -52,5 +60,10 @@ final class EloquentUserDirectory implements UserDirectory
     public static function summary(User $u): UserSummary
     {
         return new UserSummary($u->id, $u->uuid, $u->name, $u->phone, $u->password !== null, $u->isActive(), $u->phone_verified_at !== null);
+    }
+
+    public function countCustomersCreated(\DateTimeInterface $from, \DateTimeInterface $to): int
+    {
+        return User::role('customer')->where('created_at', '>=', $from)->where('created_at', '<', $to)->count();
     }
 }

@@ -70,6 +70,43 @@ final class OrderPresenter
         ];
     }
 
+    /** Staff view (ADMIN_DASHBOARD.md §3): everything except pickup codes, with the full history. */
+    public function adminOrder(Order $o, ?array $customer): array
+    {
+        $vos = VendorOrder::query()->where('order_id', $o->id)->with(['items', 'history', 'cancellation', 'refunds'])->orderBy('id')->get();
+        $stores = $this->stores($vos->pluck('store_id')->all());
+
+        return $this->orderSummary($o) + [
+            'customer' => $customer,
+            'note' => $o->customer_note,
+            'address' => $this->address($o->id),
+            'vendor_orders' => $vos->map(fn (VendorOrder $vo) => $this->vendorOrderCore($vo, $stores[$vo->store_id] ?? null) + [
+                'commission' => $vo->commission_amount === null ? null : M::present($vo->commission_amount, $vo->currency),
+                'history' => $vo->history->map(fn ($h) => [
+                    'from' => $h->from_status, 'status' => $h->to_status, 'actor' => $h->actor_type, 'reason' => $h->reason,
+                    'at' => $h->created_at->toIso8601ZuluString(),
+                ])->all(),
+            ])->all(),
+        ];
+    }
+
+    /** @param iterable<Order> $orders */
+    public function adminList(iterable $orders, array $customers): array
+    {
+        $orders = collect($orders);
+        $vos = VendorOrder::query()->whereIn('order_id', $orders->pluck('id'))->orderBy('id')->get()->groupBy('order_id');
+        $stores = $this->stores($vos->flatten()->pluck('store_id')->all());
+
+        return $orders->map(fn (Order $o) => $this->orderSummary($o) + [
+            'customer' => $customers[$o->user_id] ?? null,
+            'vendor_orders' => ($vos[$o->id] ?? collect())->map(fn (VendorOrder $vo) => [
+                'uuid' => $vo->uuid, 'number' => $vo->number, 'status' => $vo->status,
+                'fulfillment_method' => $vo->fulfillment_method, 'store' => $this->storeRef($stores[$vo->store_id] ?? null),
+                'total' => M::present($vo->total_amount, $vo->currency),
+            ])->values()->all(),
+        ])->values()->all();
+    }
+
     public function vendorOrder(VendorOrder $vo, bool $full = true): array
     {
         $order = $vo->order;

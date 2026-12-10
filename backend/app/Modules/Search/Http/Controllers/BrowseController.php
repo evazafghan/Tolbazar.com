@@ -7,10 +7,14 @@ use App\Modules\Search\Engines\SearchEngine;
 use App\Modules\Search\Engines\SearchQuery;
 use App\Modules\Search\Services\ListingPresenter;
 use App\Modules\Shared\Errors\ProblemException;
+use App\Modules\Shared\Support\Translations;
 use App\Modules\Vendor\Contracts\VendorTenancy;
+use App\Modules\Verticals\Contracts\VerticalDetails;
+use App\Modules\Verticals\Contracts\VerticalFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /** Public catalog browsing and search. Only offers customers may see are ever returned. */
@@ -21,6 +25,7 @@ final class BrowseController
         private readonly ListingPresenter $listings,
         private readonly ProductCatalog $catalog,
         private readonly VendorTenancy $tenancy,
+        private readonly VerticalDetails $verticals,
     ) {}
 
     /**
@@ -67,6 +72,26 @@ final class BrowseController
         return $response;
     }
 
+    /**
+     * How to reach the stores selling an enquiry-only product (real estate, vehicles): their
+     * phone numbers, for signed-in customers only. 404 for products sold through the cart.
+     */
+    public function contact(string $product): JsonResponse
+    {
+        $rows = DB::table('search_offers')->where('product_uuid', Str::isUuid($product) ? $product : null)->where('is_visible', true)
+            ->select('store_id', 'store_uuid', 'store_slug', 'store_name', 'category_vertical')->distinct()->orderBy('store_id')->get();
+        if ($rows->isEmpty() || ! $this->verticals->enquiryOnly($rows->first()->category_vertical)) {
+            throw ProblemException::make(404, 'NOT_FOUND');
+        }
+        $phones = $this->tenancy->storePhones($rows->pluck('store_id')->map(fn ($v) => (int) $v)->all());
+
+        return response()->json(['data' => ['stores' => $rows->map(fn ($r) => [
+            'uuid' => $r->store_uuid, 'slug' => $r->store_slug,
+            'name' => Translations::resolve(json_decode($r->store_name, true) ?: []),
+            'phone' => $phones[$r->store_id] ?? null,
+        ])->values()->all()]])->setPrivate();
+    }
+
     private function search(Request $request, ?string $storeUuid): JsonResponse
     {
         $data = $request->validate([
@@ -80,6 +105,8 @@ final class BrowseController
             'sort' => ['sometimes', Rule::in(['relevance', 'price_asc', 'price_desc', 'newest'])],
             'page' => ['sometimes', 'integer', 'between:1,200'],
             'per_page' => ['sometimes', 'integer', 'between:1,60'],
+            // Real estate and vehicle filters: vertical, make, year_min, year_max, fuel, …
+            ...VerticalFilter::rules(),
         ]);
         $categoryIds = null;
         if (isset($data['category'])) {
@@ -99,6 +126,7 @@ final class BrowseController
             sort: $data['sort'] ?? 'relevance',
             page: (int) ($data['page'] ?? 1),
             perPage: (int) ($data['per_page'] ?? 24),
+            vertical: VerticalFilter::from($data),
         );
         $result = $this->engine->search($q);
 

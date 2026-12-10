@@ -15,6 +15,7 @@ use App\Modules\Shared\Errors\ProblemException;
 use App\Modules\Shared\Support\Translations;
 use App\Modules\Shared\Validation\TranslatableText;
 use App\Modules\Vendor\Contracts\VendorTenancy;
+use App\Modules\Verticals\Contracts\VerticalDetails;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,7 @@ final class ProductController
         private readonly CategoryTree $tree,
         private readonly AttributeValues $attrs,
         private readonly ProductWorkflow $workflow,
+        private readonly VerticalDetails $verticals,
     ) {}
 
     public function index(Request $request, string $business): JsonResponse
@@ -94,6 +96,7 @@ final class ProductController
             foreach (array_values($variants) as $i => $v) {
                 self::newVariant($p, $v, $i === 0);
             }
+            $this->details($p, $data, $category);
             Audit::record('vendor.product_created', $p, after: ['product' => $p->uuid, 'business' => $b->uuid]);
 
             return $p;
@@ -131,6 +134,8 @@ final class ProductController
             }
             $reviewChanged = $p->isDirty(Product::REVIEWED_FIELDS);
             $p->save();
+            // Vertical details (a car's year, a house's area) are reviewed content too.
+            $reviewChanged = $this->details($p, $data, $category) || $reviewChanged;
             if ($p->status === Product::APPROVED && $reviewChanged) {
                 $this->workflow->submit($p, $request->user()->getAuthIdentifier(), 'content_changed');
             } elseif ($p->status === Product::APPROVED && $p->wasChanged()) {
@@ -165,6 +170,9 @@ final class ProductController
             }
             if (! $p->images()->exists()) {
                 $missing[] = 'image';
+            }
+            if ($this->verticals->needsDetails($p->category->vertical) && ! $this->verticals->has('product', $p->id, $p->category->vertical)) {
+                $missing[] = 'vertical_details';
             }
             $req = $this->attrs->missingRequired($this->tree->attributesFor($p->category_id), $p->getAttribute('attributes') ?? []);
             if ($req !== []) {
@@ -271,6 +279,23 @@ final class ProductController
         }
     }
 
+    /**
+     * Saves `details` for the category's vertical (RATING_SYSTEM.md Part B); details of another
+     * vertical are dropped when the category changes. True when the stored details changed.
+     */
+    private function details(Product $p, array $data, Category $category): bool
+    {
+        $vertical = $category->vertical;
+        if (! $this->verticals->needsDetails($vertical)) {
+            return $this->verticals->clear('product', $p->id);
+        }
+        if (($data['details'] ?? null) === null) {
+            return ! $this->verticals->has('product', $p->id, $vertical) && $this->verticals->clear('product', $p->id);
+        }
+
+        return $this->verticals->put('product', $p->id, $vertical, $this->verticals->validate($vertical, $data['details'], 'product'));
+    }
+
     private function uniqueSlug(int $businessId, ?string $wanted, array $name, ?int $ignoreId = null): string
     {
         $base = $wanted ?: Str::slug($name['en'] ?? '') ?: 'p-'.strtolower(Str::random(8));
@@ -299,6 +324,8 @@ final class ProductController
             'brand' => ['sometimes', 'nullable', 'string', 'max:120'],
             'condition' => ['sometimes', Rule::in(Product::CONDITIONS)],
             'attributes' => ['sometimes', 'array'],
+            // Real estate, vehicle and handicraft details; checked against the category's vertical.
+            'details' => ['sometimes', 'nullable', 'array'],
         ];
     }
 }

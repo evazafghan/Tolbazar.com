@@ -11,8 +11,8 @@
  */
 import { z } from 'zod';
 
-const uuid = z.string().uuid();
-const isoDate = z.string().datetime({ offset: true });
+export const uuid = z.string().uuid();
+export const isoDate = z.string().datetime({ offset: true });
 
 export const money = z.strictObject({ amount: z.number().int(), currency: z.string().length(3), formatted: z.string() });
 const imageFormats = z.strictObject({ webp: z.string().url(), avif: z.string().url().optional() });
@@ -43,13 +43,53 @@ export const listingPage = z.strictObject({
   meta: z.strictObject({ page: z.number().int(), per_page: z.number().int(), total: z.number().int() }),
 });
 
+// Verticals (RATING_SYSTEM.md Part B): structured details of real estate, vehicles and handicrafts.
+export const vertical = z.enum(['general', 'real_estate', 'vehicles', 'handicrafts', 'food', 'grocery']);
+const categoryRef = z.strictObject({ uuid, slug: z.string(), name: z.string().nullable(), vertical });
+export const propertyDetails = z.strictObject({
+  vertical: z.literal('real_estate'),
+  purpose: z.enum(['sale', 'rent']),
+  property_type: z.enum(['house', 'apartment', 'land', 'shop', 'office', 'other']),
+  area_m2: z.number().int(),
+  rooms: z.number().int().nullable(),
+  floor: z.number().int().nullable(),
+  has_deed: z.boolean(),
+  deed_type: z.enum(['sharia', 'customary', 'other']).nullable(),
+  features: z.array(z.string()),
+});
+export const vehicleDetails = z.strictObject({
+  vertical: z.literal('vehicles'),
+  make: z.string(),
+  model: z.string(),
+  year: z.number().int(),
+  mileage_km: z.number().int().nullable(),
+  fuel: z.enum(['petrol', 'diesel', 'hybrid', 'electric', 'lpg', 'cng']),
+  transmission: z.enum(['manual', 'automatic']),
+  plate_province: z.string().nullable(),
+  customs_cleared: z.boolean(),
+  /** Only for the seller and moderators. */
+  vin: z.string().nullable().optional(),
+});
+export const handicraftDetails = z.strictObject({
+  vertical: z.literal('handicrafts'),
+  origin_province: z.string().nullable(),
+  artisan_name: z.string().nullable(),
+  materials: z.array(z.string()),
+  technique: z.string().nullable(),
+  handmade: z.literal(true),
+});
+export const verticalDetails = z.discriminatedUnion('vertical', [propertyDetails, vehicleDetails, handicraftDetails]);
+export const productContact = z.strictObject({
+  stores: z.array(z.strictObject({ uuid, slug: z.string(), name: z.string().nullable(), phone: z.string().nullable() })),
+});
+
 export const productDetail = z.strictObject({
   uuid,
   name: z.string().nullable(),
   description: z.string().nullable(),
   brand: z.string().nullable(),
   condition,
-  category: z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() }),
+  category: categoryRef,
   breadcrumb: z.array(z.strictObject({ slug: z.string(), name: z.string().nullable() })),
   attributes: z.array(
     z.strictObject({
@@ -89,6 +129,10 @@ export const productDetail = z.strictObject({
       urls: imageSet,
     }),
   ),
+  /** Vertical details (never the VIN); null for other categories. */
+  details: verticalDetails.nullable(),
+  /** Real estate and vehicles: no cart; customers ask for the store's phone (productContact). */
+  enquiry_only: z.boolean(),
   offers: z.array(listing.omit({ product: true })),
 });
 
@@ -213,9 +257,11 @@ export const address = z.strictObject({
   updated_at: isoDate.nullable(),
 });
 
-const storeRef = z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() });
+export const storeRef = z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() });
 const eta = z.strictObject({ min: z.number().int(), max: z.number().int() }).nullable();
 export const fulfillmentMethod = z.enum(['vendor_delivery', 'platform_delivery', 'pickup']);
+/** Why a Stars coupon cannot be used (STARS_ENGINE.md §5). */
+export const couponIssue = z.enum(['COUPON_NOT_FOUND', 'COUPON_USED', 'COUPON_EXPIRED', 'COUPON_CURRENCY', 'COUPON_MIN_ORDER']);
 export const quoteGroupIssue = z.enum([
   'ITEM_UNAVAILABLE',
   'ITEM_QUANTITY_LIMIT',
@@ -226,14 +272,14 @@ export const quoteGroupIssue = z.enum([
   'BELOW_MIN_ORDER',
   'CURRENCY_MISMATCH',
 ]);
-const totals = z.strictObject({ subtotal: money, delivery_fee: money, discount: money, stars_discount: money, total: money });
+export const totals = z.strictObject({ subtotal: money, delivery_fee: money, discount: money, stars_discount: money, total: money });
 
 export const quote = z.strictObject({
   quote_id: uuid,
   expires_at: isoDate,
   placeable: z.boolean(),
   currency: z.string().length(3),
-  issues: z.array(z.union([quoteGroupIssue, z.literal('CART_EMPTY')])),
+  issues: z.array(z.union([quoteGroupIssue, couponIssue, z.literal('CART_EMPTY')])),
   address: z.strictObject({ uuid, label: z.string().nullable(), landmark: z.string() }).nullable(),
   groups: z.array(
     z.strictObject({
@@ -272,13 +318,24 @@ export const quote = z.strictObject({
       min_order: money,
       subtotal: money,
       delivery_fee: money,
+      /** This store's share of the Stars coupon discount (paid by TolBazar). */
+      stars_discount: money,
       total: money,
       issues: z.array(quoteGroupIssue),
     }),
   ),
   totals: totals.extend({ vendor_savings: money }),
   payment_methods: z.array(z.string()),
-  stars: z.strictObject({ available: z.boolean(), usable: z.number().int() }),
+  /** The applied Stars coupon, or why it cannot be used (then the quote is not placeable). */
+  coupon: z
+    .strictObject({
+      uuid,
+      code: z.string().nullable(),
+      name: z.string().nullable(),
+      discount: money,
+      issue: couponIssue.nullable(),
+    })
+    .nullable(),
 });
 
 export const vendorOrderStatus = z.enum([
@@ -395,9 +452,175 @@ export const tracking = z.strictObject({
   ),
 });
 
+// C2C auctions (AUCTION_ENGINE.md; API_DOCUMENTATION.md §3.7). Cash at handover only.
+export const auctionStatus = z.enum(['draft', 'pending_review', 'scheduled', 'live', 'won', 'unsold', 'cancelled', 'rejected']);
+const auctionImage = z.strictObject({ uuid, width: z.number().int(), height: z.number().int(), sort: z.number().int(), urls: imageSet });
+const auctionFields = {
+  uuid,
+  number: z.string(),
+  status: auctionStatus,
+  title: z.string().nullable(),
+  condition,
+  category: categoryRef.nullable(),
+  province: province.nullable(),
+  seller: z.strictObject({ uuid, display_name: z.string() }).nullable(),
+  starting_price: money,
+  current_price: money.nullable(),
+  /** Only while scheduled or live. */
+  minimum_bid: money.nullable(),
+  min_increment: money,
+  bid_count: z.number().int(),
+  /** The reserve amount is only shown to the seller. */
+  reserve: z.strictObject({ has_reserve: z.boolean(), met: z.boolean(), amount: money.nullable().optional() }),
+  starts_at: isoDate,
+  ends_at: isoDate,
+  extensions_used: z.number().int(),
+  fulfillment: z.strictObject({ pickup: z.boolean(), seller_delivery: z.boolean() }),
+  images: z.array(auctionImage),
+  /** Present when the request carried a customer token. */
+  viewer: z.strictObject({ is_seller: z.boolean(), is_leading: z.boolean(), watching: z.boolean() }).optional(),
+  // Seller only:
+  rejection_reason: z.string().nullable().optional(),
+  submitted_at: isoDate.nullable().optional(),
+};
+export const auctionSummary = z.strictObject(auctionFields);
+export const auctionDetail = z.strictObject({
+  ...auctionFields,
+  description: z.string().nullable(),
+  anti_sniping: z.strictObject({ window_seconds: z.number().int(), extension_seconds: z.number().int(), max_extensions: z.number().int() }),
+  details: verticalDetails.nullable(),
+});
+export const auctionPage = z.strictObject({
+  data: z.array(auctionSummary),
+  meta: z.strictObject({ page: z.number().int(), per_page: z.number().int(), total: z.number().int(), last_page: z.number().int() }),
+});
+export const myAuctionBid = z.strictObject({ ...auctionFields, my_highest_bid: money });
+export const auctionBid = z.strictObject({
+  uuid,
+  /** Masked per auction: "Bidder 1", "Bidder 2", … */
+  bidder: z.string(),
+  is_you: z.boolean(),
+  amount: money,
+  placed_at: isoDate,
+});
+export const bidPlaced = z.strictObject({
+  bid: z.strictObject({ uuid, amount: money, placed_at: isoDate }),
+  auction: auctionDetail,
+});
+export const sellerProfile = z.strictObject({
+  uuid,
+  display_name: z.string(),
+  bio: z.string().nullable(),
+  province: province.nullable(),
+  member_since: isoDate,
+  // Own profile only:
+  status: z.enum(['active', 'suspended']).optional(),
+  suspended_reason: z.string().nullable().optional(),
+  // Public seller page only:
+  live_auctions: z.number().int().optional(),
+  completed_sales: z.number().int().optional(),
+});
+export const auctionTransactionStatus = z.enum(['awaiting_fulfillment', 'completed', 'payment_failed', 'disputed', 'refunded']);
+export const disputeReason = z.enum(['not_received', 'not_as_described', 'damaged', 'other']);
+export const auctionTransaction = z.strictObject({
+  uuid,
+  role: z.enum(['buyer', 'seller']).nullable(),
+  status: auctionTransactionStatus,
+  auction: z.strictObject({
+    uuid,
+    number: z.string(),
+    title: z.string().nullable(),
+    image: auctionImage.nullable(),
+    fulfillment: z.strictObject({ pickup: z.boolean(), seller_delivery: z.boolean() }),
+  }),
+  price: money,
+  payment: z.literal('cash_at_handover'),
+  payment_due_at: isoDate,
+  fulfillment_method: z.enum(['pickup', 'seller_delivery']).nullable(),
+  handed_over_at: isoDate.nullable(),
+  completed_at: isoDate.nullable(),
+  /** Name and phone of the other party (buyer ↔ seller only). */
+  counterparty: z.strictObject({ name: z.string().nullable(), phone: z.string() }).nullable(),
+  dispute: z
+    .strictObject({
+      uuid,
+      status: z.enum(['open', 'resolved_buyer', 'resolved_seller']),
+      reason: disputeReason,
+      description: z.string(),
+      resolution: z.string().nullable(),
+      resolved_at: isoDate.nullable(),
+    })
+    .nullable(),
+  created_at: isoDate,
+  /** Seller only. */
+  commission: z.strictObject({ bps: z.number().int(), amount: money }).optional(),
+});
+
 export type Money = z.infer<typeof money>;
 export type Tracking = z.infer<typeof tracking>;
 export type DeliveryJobStatus = z.infer<typeof deliveryJobStatus>;
+// Stars (loyalty points; not ratings) — STARS_ENGINE.md
+export const starsWallet = z.strictObject({
+  available: z.number().int(),
+  pending: z.number().int(),
+  total_earned: z.number().int(),
+  total_redeemed: z.number().int(),
+  total_expired: z.number().int(),
+  frozen: z.boolean(),
+  /** Stars that expire within the configured window, and the first expiry. */
+  expiring_soon: z.strictObject({ stars: z.number().int(), first_at: isoDate }).nullable(),
+});
+
+export const starTransactionType = z.enum(['earn', 'redeem', 'expire', 'admin_award', 'admin_deduction', 'refund_reversal', 'promo_bonus']);
+export const starTransaction = z.strictObject({
+  uuid,
+  type: starTransactionType,
+  /** Signed: positive credits, negative debits. */
+  stars: z.number().int(),
+  status: z.enum(['pending', 'available', 'void']),
+  available_at: isoDate.nullable(),
+  source: z.strictObject({ type: z.string(), uuid }).nullable(),
+  /** Only on admin awards and deductions. */
+  note: z.string().nullable(),
+  created_at: isoDate,
+});
+export const starTransactionPage = z.strictObject({
+  data: z.array(starTransaction),
+  meta: z.strictObject({ next_cursor: uuid.nullable() }),
+});
+
+export const starReward = z.strictObject({
+  uuid,
+  type: z.enum(['coupon', 'delivery_discount', 'promo']),
+  name: z.string().nullable(),
+  description: z.string().nullable(),
+  cost_stars: z.number().int(),
+  value: money,
+  min_order: money,
+  valid_days: z.number().int(),
+  in_stock: z.boolean(),
+});
+
+export const coupon = z.strictObject({
+  uuid,
+  code: z.string(),
+  name: z.string().nullable(),
+  value: money,
+  min_order: money,
+  stars_cost: z.number().int(),
+  status: z.enum(['issued', 'used', 'expired']),
+  expires_at: isoDate,
+  used_at: isoDate.nullable(),
+});
+
+export const starRedemption = z.strictObject({
+  uuid,
+  stars: z.number().int(),
+  reward: starReward,
+  coupon,
+  created_at: isoDate,
+});
+
 export type ImageSet = z.infer<typeof imageSet>;
 export type Listing = z.infer<typeof listing>;
 export type ListingPage = z.infer<typeof listingPage>;
@@ -416,6 +639,51 @@ export type Session = z.infer<typeof session>;
 export type Problem = z.infer<typeof problem>;
 export type Province = z.infer<typeof province>;
 export type Address = z.infer<typeof address>;
+// Ratings: 1–5 feedback on stores and drivers (RATING_SYSTEM.md). Not Stars.
+export const ratingSubject = z.enum(['store', 'driver']);
+const score = z.number().int().min(1).max(5);
+export const ratingOpportunity = z.strictObject({
+  subject: ratingSubject,
+  vendor_order: z.strictObject({ uuid, number: z.string() }),
+  store: z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() }).nullable(),
+  driver: z.strictObject({ name: z.string().nullable() }).nullable(),
+  rate_by: isoDate,
+});
+/** A published rating as everyone sees it (the rater as "First L."). */
+export const publicRating = z.strictObject({
+  uuid,
+  overall: score,
+  scores: z.record(z.string(), score),
+  comment: z.string().nullable(),
+  rater: z.strictObject({ name: z.string().nullable() }),
+  edited: z.boolean(),
+  created_at: isoDate,
+  response: z.strictObject({ body: z.string(), created_at: isoDate }).nullable(),
+});
+export const ratingStatus = z.enum(['published', 'pending_moderation', 'hidden', 'removed']);
+/** The customer's own rating. */
+export const myRating = publicRating.extend({
+  subject: z.strictObject({
+    type: z.enum(['store', 'driver', 'vendor_driver']),
+    store: z.strictObject({ uuid, slug: z.string(), name: z.string().nullable() }).nullable(),
+  }),
+  context: z.strictObject({ type: z.enum(['vendor_order', 'delivery_job']), uuid }),
+  status: ratingStatus,
+  editable_until: isoDate,
+  can_edit: z.boolean(),
+});
+export const myRatingPage = z.strictObject({ data: z.array(myRating), meta: z.strictObject({ next_cursor: uuid.nullable() }) });
+export const ratingSummary = z.strictObject({
+  average: z.number().nullable(),
+  count: z.number().int(),
+  distribution: z.strictObject({ '5': z.number().int(), '4': z.number().int(), '3': z.number().int(), '2': z.number().int(), '1': z.number().int() }),
+  categories: z.array(z.strictObject({ code: z.string(), name: z.string().nullable(), average: z.number(), count: z.number().int() })),
+});
+export const storeRatingPage = z.strictObject({
+  data: z.array(publicRating),
+  meta: z.strictObject({ next_cursor: uuid.nullable(), summary: ratingSummary }),
+});
+
 export type FulfillmentMethod = z.infer<typeof fulfillmentMethod>;
 export type Quote = z.infer<typeof quote>;
 export type QuoteGroup = Quote['groups'][number];
@@ -426,3 +694,36 @@ export type OrderListItem = z.infer<typeof orderListItem>;
 export type OrderListPage = z.infer<typeof orderListPage>;
 export type Order = z.infer<typeof order>;
 export type VendorOrder = Order['vendor_orders'][number];
+export type AuctionStatus = z.infer<typeof auctionStatus>;
+export type AuctionSummary = z.infer<typeof auctionSummary>;
+export type AuctionDetail = z.infer<typeof auctionDetail>;
+export type AuctionPage = z.infer<typeof auctionPage>;
+export type AuctionImage = AuctionSummary['images'][number];
+export type MyAuctionBid = z.infer<typeof myAuctionBid>;
+export type AuctionBid = z.infer<typeof auctionBid>;
+export type BidPlaced = z.infer<typeof bidPlaced>;
+export type SellerProfile = z.infer<typeof sellerProfile>;
+export type AuctionTransaction = z.infer<typeof auctionTransaction>;
+export type AuctionTransactionStatus = z.infer<typeof auctionTransactionStatus>;
+export type DisputeReason = z.infer<typeof disputeReason>;
+export type StarsWallet = z.infer<typeof starsWallet>;
+export type StarTransaction = z.infer<typeof starTransaction>;
+export type StarTransactionType = z.infer<typeof starTransactionType>;
+export type StarTransactionPage = z.infer<typeof starTransactionPage>;
+export type StarReward = z.infer<typeof starReward>;
+export type Coupon = z.infer<typeof coupon>;
+export type StarRedemption = z.infer<typeof starRedemption>;
+export type CouponIssue = z.infer<typeof couponIssue>;
+export type Vertical = z.infer<typeof vertical>;
+export type VerticalDetails = z.infer<typeof verticalDetails>;
+export type PropertyDetails = z.infer<typeof propertyDetails>;
+export type VehicleDetails = z.infer<typeof vehicleDetails>;
+export type HandicraftDetails = z.infer<typeof handicraftDetails>;
+export type ProductContact = z.infer<typeof productContact>;
+export type RatingSubject = z.infer<typeof ratingSubject>;
+export type RatingOpportunity = z.infer<typeof ratingOpportunity>;
+export type PublicRating = z.infer<typeof publicRating>;
+export type MyRating = z.infer<typeof myRating>;
+export type MyRatingPage = z.infer<typeof myRatingPage>;
+export type RatingSummary = z.infer<typeof ratingSummary>;
+export type StoreRatingPage = z.infer<typeof storeRatingPage>;

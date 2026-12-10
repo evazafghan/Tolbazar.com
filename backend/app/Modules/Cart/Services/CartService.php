@@ -74,6 +74,9 @@ final class CartService
             if ($offer === null || ! $offer->visible) {
                 throw ProblemException::make(409, 'OFFER_UNAVAILABLE');
             }
+            if ($offer->enquiryOnly) {
+                throw ProblemException::make(409, 'OFFER_ENQUIRY_ONLY');
+            }
             $this->assertQty($offer, $qty);
             $exists = DB::table('cart_items')->where('cart_id', $cart->id)->where('store_product_id', $offer->offerId)->exists();
             if (! $exists && DB::table('cart_items')->where('cart_id', $cart->id)->count() >= self::MAX_LINES) {
@@ -111,7 +114,7 @@ final class CartService
             $merged = 0;
             foreach ($guestItems as $offerId => $qty) {
                 $o = $offers[$offerId] ?? null;
-                if ($o === null || ! $o->visible) {
+                if ($o === null || ! $o->visible || $o->enquiryOnly) {
                     continue;
                 }
                 $cap = min(self::MAX_QTY, $o->maxPerOrder ?? self::MAX_QTY, $o->available ?? self::MAX_QTY);

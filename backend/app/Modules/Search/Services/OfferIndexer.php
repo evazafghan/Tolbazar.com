@@ -5,6 +5,7 @@ namespace App\Modules\Search\Services;
 use App\Modules\Catalog\Contracts\ProductCatalog;
 use App\Modules\Inventory\Contracts\OfferPricing;
 use App\Modules\Search\Engines\SearchEngine;
+use App\Modules\Search\Engines\VerticalConditions;
 use Generator;
 use Illuminate\Support\Facades\DB;
 
@@ -91,7 +92,7 @@ final class OfferIndexer
                 'in_stock' => $inStock,
                 'in_stock_rank' => $inStock ? 1 : 0,
                 'approved_ts' => $r->approved_at ? strtotime($r->approved_at) : 0,
-            ];
+            ] + VerticalConditions::document($r);
         }
 
         return $docs;

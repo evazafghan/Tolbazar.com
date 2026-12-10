@@ -64,7 +64,7 @@ final class Dispatcher
                 AND ST_DWithin(d.last_location, j.pickup_location, ?)
                 AND NOT EXISTS (SELECT 1 FROM delivery_offers o WHERE o.delivery_job_id = j.id AND o.driver_id = d.id)
                 AND (SELECT count(*) FROM delivery_assignments a WHERE a.driver_id = d.id AND a.status = 'active') < d.max_concurrent_jobs
-              ORDER BY m, d.rating_avg DESC NULLS LAST, d.last_job_ended_at ASC NULLS FIRST, d.id
+              ORDER BY m, d.rating_score DESC NULLS LAST, d.last_job_ended_at ASC NULLS FIRST, d.id
               LIMIT ?",
             [$job->id, (int) $cfg['location_fresh_seconds'], $radiusM, (int) $cfg['wave_size']],
         );

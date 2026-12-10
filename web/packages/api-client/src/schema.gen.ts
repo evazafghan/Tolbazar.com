@@ -41,6 +41,167 @@ export interface paths {
         patch: operations["me.addresses.update"];
         trace?: never;
     };
+    "/admin/auctions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.auctions.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auctions/{auction}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.auctions.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auctions/{auction}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.auctions.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auctions/{auction}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.auctions.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auctions/{auction}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.auctions.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auction-sellers/{seller}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.auctions.sellers.suspend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auction-sellers/{seller}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.auctions.sellers.reinstate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auction-disputes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.auctions.disputes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auction-disputes/{transaction}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.auctions.disputes.resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/auction-bids/flagged": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bids with shill-bidding signals (AUCTION_ENGINE.md §3), newest first */
+        get: operations["admin.auctions.flagged-bids"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/delivery-fee-rules": {
         parameters: {
             query?: never;
@@ -333,6 +494,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/finance/seller-commission-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.finance.seller-commission-payments"];
+        put?: never;
+        /** A C2C seller hands in cash for the auction commission they owe (AUCTION_ENGINE.md §5) */
+        post: operations["admin.finance.seller-commission-payments.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/finance/vendor-payouts": {
         parameters: {
             query?: never;
@@ -477,6 +655,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.orders.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/orders/{order}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.orders.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.ratings.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ratings/{rating}/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.ratings.moderate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ratings/{rating}/reports/{outcome}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.ratings.reports"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/refunds": {
         parameters: {
             query?: never;
@@ -541,6 +799,411 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/stars/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.stars.rules"];
+        put?: never;
+        post: operations["admin.stars.rules.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/rules/{rule}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.stars.rules.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/rules/{rule}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.stars.rules.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/rules/{rule}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ends an active rule now. One admin is enough: it can only stop Stars, never add them */
+        post: operations["admin.stars.rules.retire"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.stars.campaigns"];
+        put?: never;
+        post: operations["admin.stars.campaigns.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/campaigns/{campaign}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.stars.campaigns.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/campaigns/{campaign}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.stars.campaigns.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/campaigns/{campaign}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.stars.campaigns.end"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.stars.rewards"];
+        put?: never;
+        post: operations["admin.stars.rewards.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/rewards/{reward}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.stars.rewards.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/rewards/{reward}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.stars.rewards.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/rewards/{reward}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Takes a reward out of the catalogue. Coupons already issued stay valid */
+        post: operations["admin.stars.rewards.retire"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.stars.adjustments"];
+        put?: never;
+        post: operations["admin.stars.adjustments.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/adjustments/{adjustment}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.stars.adjustments.approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/adjustments/{adjustment}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.stars.adjustments.reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/wallets/{customer}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.stars.wallets.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/wallets/{customer}/freeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.stars.wallets.freeze"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/wallets/{customer}/unfreeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.stars.wallets.unfreeze"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/stars/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.stars.reconciliation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in admin with roles and permissions (the admin app builds its navigation from them) */
+        get: operations["admin.me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.users.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{user}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.users.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{user}/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suspends the account and signs it out everywhere */
+        post: operations["admin.users.suspend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{user}/reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.users.reinstate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{user}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replaces the user's admin roles (permission roles.manage). Other roles are kept */
+        put: operations["admin.users.roles"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/delivery-zones": {
         parameters: {
             query?: never;
@@ -571,6 +1234,232 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["admin.zones.update"];
+        trace?: never;
+    };
+    "/auctions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auctions.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auctions/{auction}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auctions.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auctions/{auction}/bids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auctions.bids"];
+        put?: never;
+        /** Place a bid (Idempotency-Key required) */
+        post: operations["auctions.bid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sellers/{seller}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auctions.seller"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/watchlist/auctions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auctions.watchlist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/watchlist/auctions/{auction}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["auctions.watch"];
+        post?: never;
+        delete: operations["auctions.unwatch"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/auction-bids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's bids: one row per auction they bid on, with whether they lead */
+        get: operations["auctions.my-bids"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/auction-transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auctions.transactions.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/auction-transactions/{transaction}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auctions.transactions.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/auction-transactions/{transaction}/handed-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auctions.transactions.handed-over"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/auction-transactions/{transaction}/confirm-received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auctions.transactions.confirm-received"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/auction-transactions/{transaction}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auctions.transactions.no-show"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/auction-transactions/{transaction}/dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auctions.transactions.dispute"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.audit-logs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/auth/otp/request": {
@@ -729,6 +1618,26 @@ export interface paths {
         };
         /** Listings of one public store */
         get: operations["stores.products"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/products/{product}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How to reach the stores selling an enquiry-only product (real estate, vehicles): their
+         *     phone numbers, for signed-in customers only. 404 for products sold through the cart
+         */
+        get: operations["products.contact"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1170,6 +2079,22 @@ export interface paths {
         put?: never;
         /** Ends an active rule now. One admin is enough: it can only stop a rate, never raise one */
         post: operations["admin.finance.rules.retire"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.dashboard"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1675,6 +2600,120 @@ export interface paths {
         patch: operations["vendor.members.update"];
         trace?: never;
     };
+    "/me/seller-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auctions.profile"];
+        /** Create or update the caller's seller profile. Active at once; the phone is already verified */
+        put: operations["auctions.profile.save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/auctions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auctions.mine.index"];
+        put?: never;
+        post: operations["auctions.mine.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/auctions/{auction}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["auctions.mine.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["auctions.mine.update"];
+        trace?: never;
+    };
+    "/me/auctions/{auction}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auctions.mine.submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/auctions/{auction}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auctions.mine.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/auctions/{auction}/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a photo (multipart `image`: JPEG, PNG or WebP) to a draft */
+        post: operations["auctions.mine.images.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/auctions/{auction}/images/{image}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["auctions.mine.images.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vendor/businesses/{business}/stores/{store}/offers": {
         parameters: {
             query?: never;
@@ -2037,6 +3076,152 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/stores/{slug}/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public: a store's summary and published ratings, newest first */
+        get: operations["ratings.store"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/rating-opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ratings.opportunities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ratings.mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ratings.create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ratings/{rating}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ratings.update"];
+        trace?: never;
+    };
+    "/ratings/{rating}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ratings.report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/driver/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A TolBazar driver's own summary (no individual comments or names) */
+        get: operations["driver.ratings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.reports.sales"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/finance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["admin.reports.finance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/sessions": {
         parameters: {
             query?: never;
@@ -2066,6 +3251,89 @@ export interface paths {
         post?: never;
         /** Sign out one of my devices. Another user's session uuid returns 404 */
         delete: operations["me.sessions.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stars/rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public: the active reward catalogue */
+        get: operations["stars.rewards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/stars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["stars.wallet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/stars/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Newest first, a page at a time (cursor = the last uuid seen) */
+        get: operations["stars.transactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/stars/redemptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["stars.redeem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The customer's coupons; `status=usable` for issued and not yet expired */
+        get: operations["stars.coupons"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2557,6 +3825,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vendor/businesses/{business}/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["vendor.ratings.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendor/businesses/{business}/ratings/{rating}/response": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["vendor.ratings.respond"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/wishlist": {
         parameters: {
             query?: never;
@@ -2747,8 +4047,11 @@ export interface components {
                 uuid: string;
                 slug: string;
                 name: string | null;
+                vertical: string;
             };
             attributes: string;
+            /** @description Vertical details as the business entered them (VIN included: own listing). */
+            details: string | null;
             status: string;
             status_reason: string | null;
             has_variants: boolean;
@@ -3042,6 +4345,723 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "admin.auctions.index": {
+        parameters: {
+            query?: {
+                status?: "draft" | "pending_review" | "scheduled" | "live" | "won" | "unsold" | "cancelled" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.auctions.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+        };
+    };
+    "admin.auctions.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.auctions.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.auctions.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.auctions.sellers.suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seller: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            display_name: string;
+                            bio: string | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            member_since: string | null;
+                            status: string;
+                            suspended_reason: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.auctions.sellers.reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seller: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            display_name: string;
+                            bio: string | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            member_since: string | null;
+                            status: string;
+                            suspended_reason: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.auctions.disputes": {
+        parameters: {
+            query?: {
+                status?: "open" | "resolved_buyer" | "resolved_seller";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            /** @enum {string|null} */
+                            role: "buyer" | "seller" | null;
+                            status: string;
+                            auction: {
+                                uuid: string;
+                                number: string;
+                                title: string | {
+                                    [key: string]: string;
+                                } | null;
+                                image: {
+                                    uuid: string;
+                                    width: number;
+                                    height: number;
+                                    sort: number;
+                                    urls: unknown[];
+                                } | null;
+                                fulfillment: {
+                                    pickup: boolean;
+                                    seller_delivery: boolean;
+                                };
+                            };
+                            price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            /** @constant */
+                            payment: "cash_at_handover";
+                            payment_due_at: string | null;
+                            fulfillment_method: string | null;
+                            handed_over_at: string | null;
+                            completed_at: string | null;
+                            /** @description Contact details only for the two parties (AUCTION_ENGINE.md §6). */
+                            counterparty: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            dispute: {
+                                uuid: string;
+                                status: string;
+                                reason: string;
+                                description: string;
+                                resolution: string | null;
+                                resolved_at: string | null;
+                            } | null;
+                            created_at: string | null;
+                            commission: {
+                                bps: number;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            buyer: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            seller: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.auctions.disputes.resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    outcome: "buyer" | "seller";
+                    resolution: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            /** @enum {string|null} */
+                            role: "buyer" | "seller" | null;
+                            status: string;
+                            auction: {
+                                uuid: string;
+                                number: string;
+                                title: string | {
+                                    [key: string]: string;
+                                } | null;
+                                image: {
+                                    uuid: string;
+                                    width: number;
+                                    height: number;
+                                    sort: number;
+                                    urls: unknown[];
+                                } | null;
+                                fulfillment: {
+                                    pickup: boolean;
+                                    seller_delivery: boolean;
+                                };
+                            };
+                            price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            /** @constant */
+                            payment: "cash_at_handover";
+                            payment_due_at: string | null;
+                            fulfillment_method: string | null;
+                            handed_over_at: string | null;
+                            completed_at: string | null;
+                            /** @description Contact details only for the two parties (AUCTION_ENGINE.md §6). */
+                            counterparty: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            dispute: {
+                                uuid: string;
+                                status: string;
+                                reason: string;
+                                description: string;
+                                resolution: string | null;
+                                resolved_at: string | null;
+                            } | null;
+                            created_at: string | null;
+                            commission: {
+                                bps: number;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            buyer: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            seller: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.auctions.flagged-bids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            auction: {
+                                uuid: string;
+                                number: string;
+                            };
+                            bidder_uuid: string | null;
+                            seller_uuid: string | null;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            flags: unknown[];
+                            placed_at: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
     "admin.fee-rules.index": {
         parameters: {
             query?: never;
@@ -3057,7 +5077,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            zone: {
+                                uuid: string;
+                                name: {
+                                    [key: string]: string;
+                                };
+                            } | null;
+                            base: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            per_km: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            max: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            surge_bps: number;
+                            platform_commission_bps: number;
+                            priority: number;
+                            is_active: boolean;
+                            valid_from: string;
+                            valid_to: string | null;
+                        }[];
                     };
                 };
             };
@@ -3213,7 +5267,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        }[];
                     };
                 };
             };
@@ -3370,7 +5483,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -3421,7 +5541,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -3472,7 +5599,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -3523,7 +5657,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -3574,7 +5715,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -3770,7 +5918,12 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            vendor_order_uuid: string;
+                            stream: string;
+                            source: {
+                                type: string;
+                                uuid: string;
+                            };
+                            vendor_order_uuid: string | null;
                             business: {
                                 uuid: string;
                                 display_name: {
@@ -3941,6 +6094,86 @@ export interface operations {
                             note: string;
                             rejection_reason: string;
                             paid_at: string | null;
+                            journal_entry: unknown;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.finance.seller-commission-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            seller: {
+                                uuid: string;
+                                name: string | null;
+                            } | null;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            note: string;
+                            journal_entry: unknown;
+                            created_at: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "admin.finance.seller-commission-payments.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    seller_uuid: string;
+                    amount: number;
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            seller: {
+                                uuid: string;
+                                name: string | null;
+                            } | null;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            note: string;
                             journal_entry: unknown;
                             created_at: string | null;
                         };
@@ -4391,6 +6624,209 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "admin.orders.index": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                customer?: string;
+                status?: "pending_payment" | "in_progress" | "partially_completed" | "completed" | "cancelled";
+                from?: string;
+                to?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[][];
+                        meta: {
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.orders.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+        };
+    };
+    "admin.ratings.index": {
+        parameters: {
+            query?: {
+                status?: "published" | "pending_moderation" | "hidden" | "removed";
+                reported?: boolean;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        })[];
+                        meta: {
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.ratings.moderate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rating: string;
+                action: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.ratings.reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rating: string;
+                outcome: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    reason?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            closed: number;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "admin.refunds.index": {
         parameters: {
             query?: {
@@ -4408,7 +6844,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            status: string;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            method: string;
+                            reason: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                fulfillment_method: string;
+                            } | null;
+                            awaiting_second_approval: boolean;
+                            rejection_reason: string | null;
+                            payment_reference: string | null;
+                            approved_at: string | null;
+                            paid_at: string | null;
+                            created_at: string;
+                        }[];
                     };
                 };
             };
@@ -4561,6 +7018,917 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "admin.stars.rules": {
+        parameters: {
+            query?: {
+                status?: "pending" | "active" | "rejected" | "retired";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            trigger: string;
+                            config: string;
+                            stars_fixed: number | null;
+                            pending_days: number;
+                            expiry_days: number | null;
+                            per_user_cap: number | null;
+                            period: string;
+                            priority: number;
+                            valid_from: string | null;
+                            valid_to: string | null;
+                            status: string;
+                            note: string;
+                            approved_at: string | null;
+                            created_at: string | null;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.stars.rules.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    trigger: "registration" | "first_order" | "purchase_amount";
+                    per_amount?: number;
+                    stars_per_amount?: number;
+                    min_amount?: number;
+                    stars_fixed?: number;
+                    pending_days?: number;
+                    expiry_days?: number | null;
+                    per_user_cap?: number | null;
+                    /** @enum {string} */
+                    period?: "once" | "day" | "month" | "lifetime";
+                    priority?: number;
+                    /** Format: date-time */
+                    valid_from?: string;
+                    /** Format: date-time */
+                    valid_to?: string | null;
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            trigger: string;
+                            config: string;
+                            stars_fixed: number | null;
+                            pending_days: number;
+                            expiry_days: number | null;
+                            per_user_cap: number | null;
+                            period: string;
+                            priority: number;
+                            valid_from: string | null;
+                            valid_to: string | null;
+                            status: string;
+                            note: string;
+                            approved_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.stars.rules.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.stars.rules.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.stars.rules.retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.stars.campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            name: string | null;
+                            multiplier_bps: number;
+                            bonus_stars: number;
+                            rules: {
+                                [key: string]: unknown;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            budget_stars: number | null;
+                            spent_stars: number;
+                            status: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "admin.stars.campaigns.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    rules: string[];
+                    multiplier_bps?: number;
+                    bonus_stars?: number;
+                    /** Format: date-time */
+                    starts_at: string;
+                    /** Format: date-time */
+                    ends_at: string;
+                    budget_stars?: number | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            name: string | null;
+                            multiplier_bps: number;
+                            bonus_stars: number;
+                            rules: {
+                                [key: string]: unknown;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            budget_stars: number | null;
+                            spent_stars: number;
+                            status: string;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.stars.campaigns.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.stars.campaigns.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.stars.campaigns.end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.stars.rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[][];
+                    };
+                };
+            };
+        };
+    };
+    "admin.stars.rewards.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    description?: string | null;
+                    cost_stars: number;
+                    value_amount: number;
+                    min_order_amount?: number;
+                    valid_days: number;
+                    stock?: number | null;
+                    sort?: number;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.stars.rewards.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reward: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.stars.rewards.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reward: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.stars.rewards.retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reward: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.stars.adjustments": {
+        parameters: {
+            query?: {
+                status?: "pending" | "approved" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            customer: string | null;
+                            direction: string;
+                            stars: number;
+                            reason: string;
+                            status: string;
+                            decision_note: string;
+                            decided_at: string | null;
+                            created_at: string | null;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.stars.adjustments.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    customer: string;
+                    /** @enum {string} */
+                    direction: "award" | "deduct";
+                    stars: number;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            customer: string;
+                            direction: string;
+                            stars: number;
+                            reason: string;
+                            status: string;
+                            decision_note: string;
+                            decided_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.stars.adjustments.approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adjustment: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            customer: string | null;
+                            direction: string;
+                            stars: number;
+                            reason: string;
+                            status: string;
+                            decision_note: string;
+                            decided_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.stars.adjustments.reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adjustment: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    note: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            customer: string | null;
+                            direction: string;
+                            stars: number;
+                            reason: string;
+                            status: string;
+                            decision_note: string;
+                            decided_at: string | null;
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.stars.wallets.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            customer: string;
+                            wallet: unknown[];
+                            transactions: unknown[][];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.stars.wallets.freeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            customer: string;
+                            wallet: unknown[];
+                            transactions: unknown[][];
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.stars.wallets.unfreeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                customer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            customer: string;
+                            wallet: unknown[];
+                            transactions: unknown[][];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.stars.reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            customer: string | null;
+                            kind: string;
+                            expected: number;
+                            actual: number;
+                            run_at: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "admin.me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            name: string | null;
+                            phone: string | null;
+                            email: string | null;
+                            locale: string;
+                            roles: {
+                                relations: [
+                                    "roles"
+                                ];
+                            }[];
+                            permissions: unknown[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.users.index": {
+        parameters: {
+            query?: {
+                q?: string | null;
+                role?: "customer" | "admin_ops" | "admin_finance" | "admin_support" | "admin_moderator";
+                status?: "active" | "suspended" | "banned" | "pending_deletion";
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            name: string | null;
+                            phone: string | null;
+                            email: string | null;
+                            locale: string;
+                            status: string;
+                            roles: {
+                                relations: [
+                                    "roles"
+                                ];
+                            }[];
+                            phone_verified: boolean;
+                            last_login_at: string | null;
+                            created_at: string;
+                        }[];
+                        meta: {
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.users.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+        };
+    };
+    "admin.users.suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.users.reinstate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.users.roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    roles: ("admin_super" | "admin_ops" | "admin_finance" | "admin_support" | "admin_moderator")[];
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "admin.zones.index": {
         parameters: {
             query?: never;
@@ -4644,6 +8012,1104 @@ export interface operations {
                     };
                 };
             };
+        };
+    };
+    "auctions.index": {
+        parameters: {
+            query?: {
+                status?: "live" | "scheduled" | "ended";
+                category?: string;
+                province?: string;
+                seller?: string;
+                q?: string;
+                vertical?: "real_estate" | "vehicles" | "handicrafts";
+                make?: string;
+                year_min?: number;
+                year_max?: number;
+                fuel?: "petrol" | "diesel" | "hybrid" | "electric" | "lpg" | "cng";
+                transmission?: "manual" | "automatic";
+                purpose?: "sale" | "rent";
+                property_type?: "house" | "apartment" | "land" | "shop" | "office" | "other";
+                rooms_min?: number;
+                area_min?: number;
+                sort?: "ending_soon" | "newest" | "price_asc" | "price_desc" | "most_bids";
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        }[];
+                        meta: {
+                            page: number;
+                            per_page: number;
+                            total: number;
+                            last_page: number;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "auctions.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "auctions.bids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            bidder: string;
+                            is_you: boolean;
+                            amount: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            placed_at: string | null;
+                            bidder_uuid: string | null;
+                            flags: unknown[];
+                        }[];
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "auctions.bid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amount: number;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "auctions.seller": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                seller: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "auctions.watchlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "auctions.watch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "auctions.unwatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "auctions.my-bids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[][];
+                    };
+                };
+            };
+        };
+    };
+    "auctions.transactions.index": {
+        parameters: {
+            query?: {
+                role?: "buyer" | "seller";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            /** @enum {string|null} */
+                            role: "buyer" | "seller" | null;
+                            status: string;
+                            auction: {
+                                uuid: string;
+                                number: string;
+                                title: string | {
+                                    [key: string]: string;
+                                } | null;
+                                image: {
+                                    uuid: string;
+                                    width: number;
+                                    height: number;
+                                    sort: number;
+                                    urls: unknown[];
+                                } | null;
+                                fulfillment: {
+                                    pickup: boolean;
+                                    seller_delivery: boolean;
+                                };
+                            };
+                            price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            /** @constant */
+                            payment: "cash_at_handover";
+                            payment_due_at: string | null;
+                            fulfillment_method: string | null;
+                            handed_over_at: string | null;
+                            completed_at: string | null;
+                            /** @description Contact details only for the two parties (AUCTION_ENGINE.md §6). */
+                            counterparty: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            dispute: {
+                                uuid: string;
+                                status: string;
+                                reason: string;
+                                description: string;
+                                resolution: string | null;
+                                resolved_at: string | null;
+                            } | null;
+                            created_at: string | null;
+                            commission: {
+                                bps: number;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            buyer: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            seller: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "auctions.transactions.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            /** @enum {string|null} */
+                            role: "buyer" | "seller" | null;
+                            status: string;
+                            auction: {
+                                uuid: string;
+                                number: string;
+                                title: string | {
+                                    [key: string]: string;
+                                } | null;
+                                image: {
+                                    uuid: string;
+                                    width: number;
+                                    height: number;
+                                    sort: number;
+                                    urls: unknown[];
+                                } | null;
+                                fulfillment: {
+                                    pickup: boolean;
+                                    seller_delivery: boolean;
+                                };
+                            };
+                            price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            /** @constant */
+                            payment: "cash_at_handover";
+                            payment_due_at: string | null;
+                            fulfillment_method: string | null;
+                            handed_over_at: string | null;
+                            completed_at: string | null;
+                            /** @description Contact details only for the two parties (AUCTION_ENGINE.md §6). */
+                            counterparty: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            dispute: {
+                                uuid: string;
+                                status: string;
+                                reason: string;
+                                description: string;
+                                resolution: string | null;
+                                resolved_at: string | null;
+                            } | null;
+                            created_at: string | null;
+                            commission: {
+                                bps: number;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            buyer: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            seller: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "auctions.transactions.handed-over": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    method: "pickup" | "seller_delivery";
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            /** @enum {string|null} */
+                            role: "buyer" | "seller" | null;
+                            status: string;
+                            auction: {
+                                uuid: string;
+                                number: string;
+                                title: string | {
+                                    [key: string]: string;
+                                } | null;
+                                image: {
+                                    uuid: string;
+                                    width: number;
+                                    height: number;
+                                    sort: number;
+                                    urls: unknown[];
+                                } | null;
+                                fulfillment: {
+                                    pickup: boolean;
+                                    seller_delivery: boolean;
+                                };
+                            };
+                            price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            /** @constant */
+                            payment: "cash_at_handover";
+                            payment_due_at: string | null;
+                            fulfillment_method: string | null;
+                            handed_over_at: string | null;
+                            completed_at: string | null;
+                            /** @description Contact details only for the two parties (AUCTION_ENGINE.md §6). */
+                            counterparty: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            dispute: {
+                                uuid: string;
+                                status: string;
+                                reason: string;
+                                description: string;
+                                resolution: string | null;
+                                resolved_at: string | null;
+                            } | null;
+                            created_at: string | null;
+                            commission: {
+                                bps: number;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            buyer: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            seller: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "auctions.transactions.confirm-received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            /** @enum {string|null} */
+                            role: "buyer" | "seller" | null;
+                            status: string;
+                            auction: {
+                                uuid: string;
+                                number: string;
+                                title: string | {
+                                    [key: string]: string;
+                                } | null;
+                                image: {
+                                    uuid: string;
+                                    width: number;
+                                    height: number;
+                                    sort: number;
+                                    urls: unknown[];
+                                } | null;
+                                fulfillment: {
+                                    pickup: boolean;
+                                    seller_delivery: boolean;
+                                };
+                            };
+                            price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            /** @constant */
+                            payment: "cash_at_handover";
+                            payment_due_at: string | null;
+                            fulfillment_method: string | null;
+                            handed_over_at: string | null;
+                            completed_at: string | null;
+                            /** @description Contact details only for the two parties (AUCTION_ENGINE.md §6). */
+                            counterparty: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            dispute: {
+                                uuid: string;
+                                status: string;
+                                reason: string;
+                                description: string;
+                                resolution: string | null;
+                                resolved_at: string | null;
+                            } | null;
+                            created_at: string | null;
+                            commission: {
+                                bps: number;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            buyer: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            seller: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "auctions.transactions.no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            /** @enum {string|null} */
+                            role: "buyer" | "seller" | null;
+                            status: string;
+                            auction: {
+                                uuid: string;
+                                number: string;
+                                title: string | {
+                                    [key: string]: string;
+                                } | null;
+                                image: {
+                                    uuid: string;
+                                    width: number;
+                                    height: number;
+                                    sort: number;
+                                    urls: unknown[];
+                                } | null;
+                                fulfillment: {
+                                    pickup: boolean;
+                                    seller_delivery: boolean;
+                                };
+                            };
+                            price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            /** @constant */
+                            payment: "cash_at_handover";
+                            payment_due_at: string | null;
+                            fulfillment_method: string | null;
+                            handed_over_at: string | null;
+                            completed_at: string | null;
+                            /** @description Contact details only for the two parties (AUCTION_ENGINE.md §6). */
+                            counterparty: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            dispute: {
+                                uuid: string;
+                                status: string;
+                                reason: string;
+                                description: string;
+                                resolution: string | null;
+                                resolved_at: string | null;
+                            } | null;
+                            created_at: string | null;
+                            commission: {
+                                bps: number;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            buyer: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            seller: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "auctions.transactions.dispute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transaction: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    reason: "not_received" | "not_as_described" | "damaged" | "other";
+                    description: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            /** @enum {string|null} */
+                            role: "buyer" | "seller" | null;
+                            status: string;
+                            auction: {
+                                uuid: string;
+                                number: string;
+                                title: string | {
+                                    [key: string]: string;
+                                } | null;
+                                image: {
+                                    uuid: string;
+                                    width: number;
+                                    height: number;
+                                    sort: number;
+                                    urls: unknown[];
+                                } | null;
+                                fulfillment: {
+                                    pickup: boolean;
+                                    seller_delivery: boolean;
+                                };
+                            };
+                            price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            /** @constant */
+                            payment: "cash_at_handover";
+                            payment_due_at: string | null;
+                            fulfillment_method: string | null;
+                            handed_over_at: string | null;
+                            completed_at: string | null;
+                            /** @description Contact details only for the two parties (AUCTION_ENGINE.md §6). */
+                            counterparty: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            dispute: {
+                                uuid: string;
+                                status: string;
+                                reason: string;
+                                description: string;
+                                resolution: string | null;
+                                resolved_at: string | null;
+                            } | null;
+                            created_at: string | null;
+                            commission: {
+                                bps: number;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            buyer: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                            seller: {
+                                name: string | null;
+                                phone: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "admin.audit-logs": {
+        parameters: {
+            query?: {
+                actor?: string;
+                action?: string;
+                subject_type?: string;
+                from?: string;
+                to?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            action: string;
+                            actor: string | null;
+                            actor_role: string;
+                            subject_type: string | null;
+                            before: unknown;
+                            after: unknown;
+                            ip: string;
+                            at: string;
+                        }[];
+                        meta: {
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
         };
     };
     "auth.otp.request": {
@@ -4993,6 +9459,48 @@ export interface operations {
                             page: number;
                             per_page: number;
                             total: number;
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "products.contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            stores: {
+                                uuid: string;
+                                slug: string;
+                                name: string | null;
+                                phone: unknown;
+                            }[];
                         };
                     };
                 };
@@ -6142,6 +10650,11 @@ export interface operations {
                         /** @enum {string} */
                         method: "vendor_delivery" | "pickup" | "platform_delivery";
                     }[];
+                    /**
+                     * Format: uuid
+                     * @description One Stars coupon (STARS_ENGINE.md §5).
+                     */
+                    coupon?: string | null;
                 };
             };
         };
@@ -6175,6 +10688,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "pending" | "active" | "rejected" | "retired";
+                stream?: "product" | "auction";
             };
             header?: never;
             path?: never;
@@ -6219,6 +10733,11 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
+                    stream?: "product" | "auction";
+                    /**
+                     * @description Auction sellers are individuals: auction rules are global or per category.
+                     * @enum {string}
+                     */
                     scope: "global" | "category" | "business";
                     /** Format: uuid */
                     scope_uuid?: string;
@@ -6381,6 +10900,51 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "admin.dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            queues: unknown[];
+                            kpis: {
+                                today: {
+                                    store_orders: number;
+                                    goods: {
+                                        amount: number;
+                                        currency: string;
+                                        formatted: string;
+                                    } | null;
+                                    new_customers: number;
+                                };
+                                last_7_days: {
+                                    store_orders: number;
+                                    goods: {
+                                        amount: number;
+                                        currency: string;
+                                        formatted: string;
+                                    } | null;
+                                    new_customers: number;
+                                };
+                                by_day: unknown[];
+                            };
+                            timezone: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
     "vendor.discounts.index": {
         parameters: {
             query?: never;
@@ -6398,7 +10962,22 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            name: string | {
+                                [key: string]: string;
+                            } | null;
+                            scope: string;
+                            scope_uuid: string | null;
+                            type: string;
+                            value: number;
+                            currency: string;
+                            starts_at: string;
+                            ends_at: string | null;
+                            max_uses: number | null;
+                            uses_count: number;
+                            is_active: boolean;
+                        }[];
                     };
                 };
             };
@@ -6891,7 +11470,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        }[];
                     };
                 };
             };
@@ -7565,7 +12203,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -7616,7 +12261,14 @@ export interface operations {
                             review_note: string | null;
                             reviewed_at: string | null;
                             created_at: string;
-                            documents: string[];
+                            documents: {
+                                uuid: string;
+                                type: string;
+                                status: string;
+                                mime_type: string;
+                                size_bytes: number;
+                                created_at: string;
+                            }[];
                             user: {
                                 uuid: string;
                                 name: string | null;
@@ -8072,6 +12724,733 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "auctions.profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            display_name: string;
+                            bio: string | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            member_since: string | null;
+                            status: string;
+                            suspended_reason: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "auctions.profile.save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    display_name: string;
+                    province: string;
+                    bio?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "auctions.mine.index": {
+        parameters: {
+            query?: {
+                status?: "draft" | "pending_review" | "scheduled" | "live" | "won" | "unsold" | "cancelled" | "rejected";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "auctions.mine.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "auctions.mine.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "auctions.mine.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "auctions.mine.submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "auctions.mine.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    reason?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            number: string;
+                            status: string;
+                            title: string | {
+                                [key: string]: string;
+                            } | null;
+                            condition: string;
+                            category: unknown[] | null;
+                            province: {
+                                code: string;
+                                name: string;
+                            } | null;
+                            seller: {
+                                uuid: string;
+                                display_name: string;
+                            } | null;
+                            starting_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            current_price: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            minimum_bid: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_increment: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            bid_count: number;
+                            reserve: {
+                                has_reserve: boolean;
+                                met: boolean;
+                                amount: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                            };
+                            starts_at: string | null;
+                            ends_at: string | null;
+                            extensions_used: number;
+                            fulfillment: {
+                                pickup: boolean;
+                                seller_delivery: boolean;
+                            };
+                            images: string;
+                            description: string | {
+                                [key: string]: string;
+                            } | null;
+                            anti_sniping: {
+                                window_seconds: number;
+                                extension_seconds: number;
+                                max_extensions: number;
+                            };
+                            details: {
+                                [key: string]: unknown;
+                            } | null;
+                            viewer: {
+                                is_seller: boolean;
+                                is_leading: boolean;
+                                watching: boolean;
+                            };
+                            rejection_reason: string | null;
+                            submitted_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "auctions.mine.images.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 8192 kilobytes.
+                     */
+                    image: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            width: number;
+                            height: number;
+                            sort: number;
+                            urls: unknown[];
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "auctions.mine.images.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auction: string;
+                image: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     "vendor.offers.index": {
         parameters: {
             query?: {
@@ -8501,6 +13880,7 @@ export interface operations {
                     /** @enum {string} */
                     condition?: "new" | "used" | "refurbished";
                     attributes?: string[];
+                    details?: string[] | null;
                     variants?: {
                         sku?: string | null;
                         attributes?: string[];
@@ -8605,6 +13985,8 @@ export interface operations {
                     /** @enum {string} */
                     condition?: "new" | "used" | "refurbished";
                     attributes?: string[];
+                    /** @description Real estate, vehicle and handicraft details; checked against the category's vertical. */
+                    details?: string[] | null;
                 };
             };
         };
@@ -8952,6 +14334,475 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "ratings.store": {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        })[];
+                        meta: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "ratings.opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: unknown[];
+                    };
+                };
+            };
+        };
+    };
+    "ratings.mine": {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        })[];
+                        meta: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "ratings.create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    vendor_order: string;
+                    /** @enum {string} */
+                    subject: "store" | "driver";
+                    overall: number;
+                    scores?: number[] | null;
+                    comment?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "ratings.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rating: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    vendor_order?: string;
+                    /** @enum {string} */
+                    subject?: "store" | "driver";
+                    overall?: number;
+                    scores?: number[] | null;
+                    comment?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "ratings.report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rating: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    reason: "spam" | "abusive" | "personal_info" | "fake" | "other";
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            reported: boolean;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "driver.ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            average: number | null;
+                            count: number;
+                            distribution: string;
+                            categories: {
+                                code: string;
+                                name: string | null;
+                                average: number;
+                                count: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "admin.reports.sales": {
+        parameters: {
+            query?: {
+                format?: "json" | "csv";
+                top?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            from: string;
+                            to: string;
+                            timezone: string;
+                            currency: string;
+                            totals: unknown[];
+                            by_day: unknown[];
+                            by_province: unknown[];
+                            top_stores: unknown[];
+                            by_payment_method: unknown[];
+                        };
+                    };
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.reports.finance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            from: string;
+                            to: string;
+                            timezone: string;
+                            currency: string;
+                            period: unknown[];
+                            balances: unknown[];
+                            pending: {
+                                vendor_payouts: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                                vendor_payouts_count: number;
+                                driver_payouts: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                                driver_payouts_count: number;
+                                open_reconciliations: number;
+                            };
+                        };
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "me.sessions.index": {
         parameters: {
             query?: never;
@@ -8992,6 +14843,253 @@ export interface operations {
                 };
                 content?: never;
             };
+        };
+    };
+    "stars.rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            type: string;
+                            name: string | null;
+                            description: string | null;
+                            cost_stars: number;
+                            value: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_order: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            valid_days: number;
+                            in_stock: boolean;
+                        }[];
+                    };
+                };
+            };
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "stars.wallet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            available: number;
+                            pending: number;
+                            total_earned: number;
+                            total_redeemed: number;
+                            total_expired: number;
+                            frozen: boolean;
+                            expiring_soon: {
+                                stars: number;
+                                first_at: string | null;
+                            } | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    "stars.transactions": {
+        parameters: {
+            query?: {
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            type: string;
+                            stars: number;
+                            status: string;
+                            available_at: string | null;
+                            source: {
+                                type: string;
+                                uuid: string;
+                            } | null;
+                            note: string | null;
+                            created_at: string | null;
+                        }[];
+                        meta: {
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "stars.redeem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    reward: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            stars: number;
+                            reward: {
+                                uuid: string;
+                                type: string;
+                                name: string | null;
+                                description: string | null;
+                                cost_stars: number;
+                                value: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                                min_order: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                                valid_days: number;
+                                in_stock: boolean;
+                            };
+                            coupon: {
+                                uuid: string;
+                                code: string;
+                                name: string | null;
+                                value: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                                min_order: {
+                                    amount: number;
+                                    currency: string;
+                                    formatted: string;
+                                } | null;
+                                stars_cost: number;
+                                status: string | "expired";
+                                expires_at: string | null;
+                                used_at: string | null;
+                            };
+                            created_at: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+            /** @description Too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Error overview. */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "stars.coupons": {
+        parameters: {
+            query?: {
+                status?: "usable" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            code: string;
+                            name: string | null;
+                            value: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            min_order: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            stars_cost: number;
+                            status: string | "expired";
+                            expires_at: string | null;
+                            used_at: string | null;
+                        }[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
         };
     };
     "vendor.stores.index": {
@@ -9591,7 +15689,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            name: string;
+                            phone: string | null;
+                            vehicle_type: string;
+                            status: string;
+                            last_location_at: string | null;
+                            active_jobs: number;
+                        }[];
                     };
                 };
             };
@@ -9700,7 +15806,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: string[];
+                        data: {
+                            uuid: string;
+                            mode: string;
+                            status: string;
+                            vendor_order: {
+                                uuid: string;
+                                number: string;
+                                status: string;
+                            } | null;
+                            store: unknown[];
+                            dropoff: {
+                                province: {
+                                    code: string;
+                                    name: string;
+                                } | null;
+                                /** @description Contact details only while the job is live. */
+                                recipient_name: string | null;
+                                recipient_phone: string | null;
+                                landmark: string | null;
+                                address_line: string | null;
+                                location: {
+                                    lat: number;
+                                    lng: number;
+                                } | null;
+                            };
+                            distance_m: number;
+                            cash_to_collect: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            fee: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            earning: {
+                                amount: number;
+                                currency: string;
+                                formatted: string;
+                            } | null;
+                            wave: number | null;
+                            escalated: boolean;
+                            courier: null | {
+                                /** @constant */
+                                type: "vendor";
+                                uuid: string;
+                                name: string;
+                            } | {
+                                /** @constant */
+                                type: "platform";
+                                name: string | null;
+                            };
+                            code_attempts_left: unknown;
+                            assigned_at: string | null;
+                            picked_up_at: string | null;
+                            delivered_at: string | null;
+                            ended_at: string | null;
+                            created_at: string;
+                        }[];
                     };
                 };
             };
@@ -10456,6 +16621,121 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: unknown[];
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vendor.ratings.index": {
+        parameters: {
+            query?: {
+                cursor?: string;
+                store?: string;
+            };
+            header?: never;
+            path: {
+                business: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: ({
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        })[];
+                        meta: {
+                            next_cursor: string | null;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "vendor.ratings.respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business: string;
+                rating: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                                uuid: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                            editable_until: string | null;
+                            can_edit: boolean;
+                            fraud_reasons: unknown;
+                            open_reports: number;
+                        } | {
+                            uuid: string;
+                            overall: number;
+                            scores: string;
+                            comment: string;
+                            rater: {
+                                name: string | null;
+                            };
+                            edited: boolean;
+                            created_at: string | null;
+                            response: unknown[] | null;
+                        };
                     };
                 };
             };

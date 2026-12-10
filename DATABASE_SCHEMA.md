@@ -206,6 +206,13 @@ Vendor-funded price promotions.
 ### coupons, coupon_redemptions
 Platform or vendor codes; Stars rewards issue coupons.
 
+> **As built (Phase 11):** only personal, single-use, platform-funded Stars coupons exist (Stars module, §10):
+> `coupons(uuid, code U, user_id, source C 'stars', funded_by C 'platform', type C 'fixed', value_amount, currency,
+> min_order_amount, stars_cost, name JSONB, status C issued|used|expired, expires_at, used_at, used_on_order uuid)`
+> with CHECK `status = used ⇔ used_on_order and used_at set`. The order it was used on is `used_on_order`, so there is no
+> `coupon_redemptions` table yet. `checkout_sessions.coupon_uuid` holds the coupon applied to a quote;
+> `orders.stars_discount_amount`, `orders.stars_redeemed` and `vendor_orders.stars_discount_amount` record the discount.
+
 - `coupons`: `code` U, `funded_by` (C: `platform, business`), `business_id null`, `type`, `value`, `min_order_amount`, `max_discount_amount`, `usage_limit`, `per_user_limit`, `user_id null` (personal), `starts_at`, `ends_at`.
 - `coupon_redemptions`: U(`coupon_id`,`order_id`).
 
@@ -297,44 +304,49 @@ Append-only. `delivery_job_id`, `type` (C: `otp, photo, signature`; only `otp` u
 
 ## 9. Auctions (C2C)
 
+> **As built (Phase 10, cash only).** Migration `Auctions/Database/Migrations/2026_12_07_170000_create_auction_tables.php`;
+> commission parts in `Finance/…/2026_12_07_171000_add_auction_commission.php`. Differences from the plan below: no
+> `closing` status (closure is one transaction), no TolBazar-driver delivery (`allows_platform_delivery` dropped), no
+> `awaiting_payment` / `cancelled` transaction status (cash at handover), disputes are `open` → `resolved_buyer` /
+> `resolved_seller`.
+
+### seller_profiles
+`id`, `uuid`, `user_id` U FK→users, `display_name`, `province_id`, `bio`, `status` (C: `active, suspended`),
+`suspended_reason` (C: required when suspended), `suspended_by`.
+
 ### auctions
-`id`, `uuid`, `number` U, `seller_id FK→users`, `category_id`, `title JSONB`, `description JSONB`, `condition`.
+`id`, `uuid`, `number` U (`AU-yymmdd-XXXXXX`), `seller_id FK→users`, `category_id`, `title JSONB`, `description JSONB`,
+`condition` (C: `new, used, refurbished`), `currency`.
 
 Pricing:
-- `starting_price_amount C>0`
-- `reserve_price_amount null`
-- `min_increment_amount C>0`
-- `current_price_amount`
-- `current_winner_bid_id FK null`
-- `bid_count int`
+- `starting_price_amount C>0`, `reserve_price_amount` (C: null or ≥ starting), `min_increment_amount C>0`
+- `current_price_amount`, `current_winner_bid_id FK` (C: both null or both set; set ⇔ `bid_count > 0`; current ≥ starting)
+- `bid_count` int ≥ 0
 
-Timing:
-- `starts_at`, `ends_at`, `original_ends_at`
-- C: `ends_at > starts_at`
+Timing: `starts_at`, `ends_at`, `original_ends_at` (C: `ends_at > starts_at`), `submitted_at`, `closed_at`.
 
-Anti-sniping:
-- `snipe_window_seconds`, `snipe_extension_seconds`, `max_extensions`, `extensions_used`
+Anti-sniping (copied from config at creation): `snipe_window_seconds`, `snipe_extension_seconds`, `max_extensions`,
+`extensions_used` (C: 0 … max).
 
-Location and fulfillment:
-- `province_id`, `district_id`, `location`
-- `allows_platform_delivery`, `allows_seller_delivery`, `allows_pickup`
+Location and fulfilment: `province_id`, `district_id`, `allows_pickup`, `allows_seller_delivery` (C: at least one).
 
-Lifecycle:
-- `status` (C: `draft, pending_review, scheduled, live, closing, won, unsold, cancelled, rejected`)
-- `moderated_by`, `closed_at`
+Lifecycle: `status` (C: `draft, pending_review, scheduled, live, won, unsold, cancelled, rejected`), `moderated_by`,
+`moderated_at`, `rejection_reason` (C: required when rejected), `cancelled_by`, `cancel_reason` (C: cancelled ⇒
+`bid_count = 0`), `created_ip`.
 
-Index: IX(`status`,`ends_at`).
+Trigger `auctions_leader_rules`: the leading bid belongs to the auction and its amount equals the current price.
+Indexes: live by `ends_at`, scheduled by `starts_at`, seller + status.
 
 ### auction_images
-`auction_id CASCADE`, `path`, `sort`.
+`auction_id CASCADE`, `uuid`, `disk`, `path`, `variants JSONB`, `width`, `height`, `sort`.
 
 ### auction_bids
-**Append-only.**
+**Append-only** (`forbid_mutation`).
 
-`id`, `uuid`, `auction_id`, `bidder_id`, `amount`, `idempotency_key`, `ip`, `device_session_id`, `created_at`.
-- U(`bidder_id`,`idempotency_key`)
-- IX(`auction_id`,`amount` DESC)
-- Trigger: bidder ≠ seller
+`id`, `uuid`, `auction_id`, `bidder_id`, `amount C>0`, `idempotency_key`, `ip`, `device_session_id`, `flags text[]`,
+`created_at` (default `clock_timestamp()`).
+- U(`bidder_id`,`idempotency_key`); IX(`auction_id`,`amount` DESC)
+- Trigger `auction_bids_rules`: bidder ≠ seller; the auction is `live`
 
 ### auction_watchlists
 PK(`user_id`,`auction_id`).
@@ -342,14 +354,42 @@ PK(`user_id`,`auction_id`).
 ### auction_transactions
 One per won auction.
 
-`id`, `uuid`, `auction_id` U, `buyer_id`, `seller_id`, `winning_bid_id`, `hammer_amount`, `commission_bps_snapshot`, `commission_amount`, `fulfillment_method`, `status` (C: `awaiting_payment, awaiting_fulfillment, completed, payment_failed, disputed, refunded, cancelled`), `payment_due_at`, `completed_at`.
+`id`, `uuid`, `auction_id` U, `buyer_id`, `seller_id` (C: buyer ≠ seller), `winning_bid_id`, `hammer_amount`, `currency`,
+`commission_bps_snapshot`, `commission_rule_id`, `commission_amount`, `fulfillment_method` (C: set ⇔ `handed_over_at`),
+`status` (C: `awaiting_fulfillment, completed, payment_failed, disputed, refunded`), `payment_due_at`, `handed_over_at`,
+`completed_at` (C: set ⇔ completed).
 
 ### auction_disputes
-`auction_transaction_id`, `opened_by`, `reason_code`, `description`, `status` (C: `open, under_review, resolved_buyer, resolved_seller, closed`), `resolution`, `resolved_by`.
+`uuid`, `auction_transaction_id` U, `opened_by`, `reason_code` (C: `not_received, not_as_described, damaged, other`),
+`description`, `status` (C: `open, resolved_buyer, resolved_seller`), `resolution`, `resolved_by`, `resolved_at`.
+
+### Finance additions
+`commission_rules.stream` adds `auction` (global or category scope only); `commission_transactions` source
+`auction_transaction`; journal entry types `auction_commission`, `seller_commission_payment`; append-only
+`seller_commission_payments` (`uuid`, `seller_id`, `amount`, `currency`, `received_by`, `note`, `journal_entry_id`).
+Account `customer:<id>:commission_receivable`.
 
 ---
 
 ## 10. Stars (loyalty) — *not ratings*
+
+> **As built (Phase 11, migration `Stars/…/2026_12_08_100000_create_stars_tables.php`; design `STARS_ENGINE.md`):**
+> - `star_transactions`: `source_uuid` (not `source_id`), `note`, `lot_expiry_days` (the lot's expiry is set when the
+>   Stars become available); no `expires_at`. Trigger `star_transactions_guard`: no deletes; the only update is
+>   `status pending → available | void`. Sign CHECK per type; debits are always `available`.
+> - `star_rules`: `uuid`, `status` (C: `pending, active, rejected, retired`) instead of `is_active`, `note`,
+>   `requested_by` / `approved_by` (CHECK ≠, and `active` needs an approver), CHECKs that `purchase_amount` has
+>   `config.per_amount` and `config.stars` and `registration` / `first_order` have `stars_fixed`; no `code`.
+> - `star_campaigns`: `uuid`, `rule_ids bigint[]`, `status` (C: `pending, active, rejected, ended`), maker-checker
+>   columns, CHECK `spent_stars ≤ budget_stars`; no `audience` yet.
+> - `star_reward_items`: `uuid`, `description`, `currency`, `min_order_amount`, `valid_days`, `stock null` (unlimited),
+>   `sort`, `status` (C: `pending, active, rejected, retired`) and maker-checker columns.
+> - `star_redemptions`: append-only, `coupon_id NOT NULL U`; no `status` (the coupon's status is the source of truth).
+> - `star_adjustments`: `uuid`, `decided_at`, `decision_note`; CHECK `approved ⇔ transaction_id`, `approved` needs an
+>   approver; a requester may reject (withdraw) their own request.
+> - `star_lot_consumptions`: append-only, U(`lot_id`,`transaction_id`).
+> - `star_reconciliation_issues`: `run_at`, `user_id`, `kind` (C: `available, pending, lots`), `expected`, `actual`, `status`.
+> - Wallet: `frozen_by`, CHECK frozen ⇒ reason. Permission `stars.manage` (super, ops, finance admins).
 
 ### customer_star_wallets
 `user_id` PK/FK, `available int C>=0`, `pending int C>=0`, `total_earned`, `total_redeemed`, `total_expired`, `is_frozen`, `frozen_reason`, `updated_at`. Cached projection of the ledger.
@@ -387,6 +427,14 @@ Maker-checker for admin awards and deductions.
 ---
 
 ## 11. Ratings (feedback) — *not Stars*
+
+> **As built (Phase 12):** migration `Ratings/Database/Migrations/2026_12_08_121000_create_rating_tables.php`
+> (`RATING_SYSTEM.md` §A7). Differences from the design below: categories use `subject_type` `store` / `driver`
+> (`driver` covers both driver kinds); `ratings` adds `context_uuid`, `business_id` (stores and vendor drivers, for
+> tenancy), `fraud_reasons`, and replaces `fraud_score`; context `delivery_job` replaces `delivery_assignment`.
+> Guards: ratings are never deleted and their identity never changes, a removed rating stays removed, sub-scores must
+> match the subject's categories, the moderation log is append-only. `stores`, `drivers` and `vendor_drivers` gain
+> `rating_score` (Bayesian), written only through `StoreRatings` / `DriverRatings`.
 
 ### rating_categories
 `id`, `subject_type` (C: `vendor, driver, product`), `code`, `name JSONB`, `sort`. Seeds:

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
  * idempotency key, so a replayed event never posts twice.
  *
  * T = vendor order total, F = delivery fee, B = T − F (goods), C = sales commission,
- * E = driver earning, D = delivery commission (F = E + D).
+ * E = driver earning, D = delivery commission (F = E + D), S = Stars coupon discount (already out of T).
  */
 final class Postings
 {
@@ -54,7 +54,16 @@ final class Postings
                 [Account::commissionRevenue('product'), 0, $commission],
             ], 'Commission on a sale the store was paid for', currency: $p['currency'])->id;
         }
-        $this->commission($vo, 'product', $business, $base, $commission, $p['currency'], $entryId, (bool) ($p['commission_rule_missing'] ?? false));
+        $stars = (int) ($p['stars_discount'] ?? 0);
+        if ($stars > 0) {
+            // TolBazar pays the coupon: the store is owed the full price of its goods.
+            $this->ledger->post('stars_discount', 'vendor_order', $vo, 'stars_discount:'.$vo, [
+                [Account::starsPromotionExpense(), $stars, 0],
+                [Account::vendorPayable($business), 0, $stars],
+            ], 'Stars coupon discount paid to the store', currency: $p['currency']);
+        }
+        // Commission is on the price before the coupon.
+        $this->commission($vo, 'product', $business, $base + $stars, $commission, $p['currency'], $entryId, (bool) ($p['commission_rule_missing'] ?? false));
     }
 
     /** An approved refund of a TolBazar-delivered order becomes a debt to the customer. */
@@ -81,6 +90,26 @@ final class Postings
             [Account::customerRefundPayable((int) $p['customer_id']), (int) $p['amount'], 0],
             [Account::cash(), 0, (int) $p['amount']],
         ], 'Refund handed to the customer', (int) ($p['actor_id'] ?? 0) ?: null, currency: $p['currency']);
+    }
+
+    /**
+     * A won auction completed (buyer has the item, seller has the cash): the seller owes the
+     * commission snapshotted at closure (AUCTION_ENGINE.md §5).
+     */
+    public function auctionCommission(array $p): void
+    {
+        $tx = $p['transaction_uuid'];
+        $amount = (int) $p['commission'];
+        $entryId = null;
+        if ($amount > 0) {
+            $entryId = (int) $this->ledger->post('auction_commission', 'auction_transaction', $tx, 'auction_commission:'.$tx, [
+                [Account::sellerCommissionReceivable((int) $p['seller_id']), $amount, 0],
+                [Account::commissionRevenue('auction'), 0, $amount],
+            ], 'Commission on a completed auction', currency: $p['currency'])->id;
+        }
+        DB::statement('INSERT INTO commission_transactions (source_type, source_uuid, stream, business_id, rule_missing, base_amount, amount, currency, journal_entry_id)
+                       VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?) ON CONFLICT (source_type, source_uuid, stream) DO NOTHING',
+            ['auction_transaction', $tx, 'auction', $p['commission_rule_id'] === null, (int) $p['hammer'], $amount, $p['currency'], $entryId]);
     }
 
     private function commission(string $voUuid, string $stream, ?int $business, int $base, int $amount, string $currency, ?int $entryId, bool $ruleMissing): void

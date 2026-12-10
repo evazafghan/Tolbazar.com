@@ -1,0 +1,75 @@
+{
+    "data": [
+        {
+            "uuid": "01a258ef-9965-7e45-8e11-eb65ccbf59d2",
+            "slug": "smart-phone-12",
+            "name": "Smart Phone 12",
+            "description": "A fast phone with a big battery.",
+            "brand": "Acme",
+            "condition": "new",
+            "category": {
+                "uuid": "01a258ef-830a-7a39-a40a-dd5fad52d78a",
+                "slug": "electronics",
+                "name": "Electronics",
+                "vertical": "general"
+            },
+            "attributes": {},
+            "details": null,
+            "status": "pending_review",
+            "status_reason": null,
+            "has_variants": true,
+            "variants": [
+                {
+                    "uuid": "01a258ef-996a-75b6-8f72-cb2299d30dcb",
+                    "sku": "SP12-BLK",
+                    "attributes": {
+                        "color": "black"
+                    },
+                    "barcode": null,
+                    "weight_grams": null,
+                    "is_default": true,
+                    "is_active": true
+                },
+                {
+                    "uuid": "01a258ef-996c-704d-bb52-6dd1022f5088",
+                    "sku": "SP12-WHT",
+                    "attributes": {
+                        "color": "white"
+                    },
+                    "barcode": null,
+                    "weight_grams": null,
+                    "is_default": false,
+                    "is_active": true
+                }
+            ],
+            "images": [
+                {
+                    "uuid": "01a258ef-9a75-73f3-90b9-c8d595921428",
+                    "variant_uuid": null,
+                    "width": 1200,
+                    "height": 900,
+                    "alt": "Front",
+                    "sort": 1,
+                    "urls": {
+                        "lg": {
+                            "webp": "/storage/products/01a258ef-9965-7e45-8e11-eb65ccbf59d2/01a258ef-99a1-7204-9432-58521baa7840/lg.webp"
+                        },
+                        "md": {
+                            "webp": "/storage/products/01a258ef-9965-7e45-8e11-eb65ccbf59d2/01a258ef-99a1-7204-9432-58521baa7840/md.webp"
+                        },
+                        "sm": {
+                            "webp": "/storage/products/01a258ef-9965-7e45-8e11-eb65ccbf59d2/01a258ef-99a1-7204-9432-58521baa7840/sm.webp"
+                        }
+                    }
+                }
+            ],
+            "submitted_at": "2026-12-09T03:53:47Z",
+            "approved_at": null,
+            "created_at": "2026-12-09T03:53:47Z",
+            "updated_at": "2026-12-09T03:53:47Z"
+        }
+    ],
+    "meta": {
+        "next_cursor": null
+    }
+}

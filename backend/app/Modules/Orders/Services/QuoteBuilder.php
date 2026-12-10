@@ -15,8 +15,7 @@ use App\Modules\Vendor\Contracts\VendorTenancy;
  * per-store fulfilment options and fees, minimum orders and totals. Pure: it reads, it
  * never writes. Placing an order runs it again and compares.
  *
- * Phase 7 scope: cash on delivery only; no coupons and no Stars (Phase 11); platform
- * delivery is unavailable until the delivery engine (Phase 8).
+ * Cash on delivery only. A Stars coupon is applied afterwards (Quote::withCoupon, Phase 11).
  */
 final class QuoteBuilder
 {
@@ -39,7 +38,8 @@ final class QuoteBuilder
         foreach ($lines as $l) {
             $o = $offers[$l['offer_id']] ?? null;
             $issue = match (true) {
-                $o === null || ! $o->visible => 'UNAVAILABLE',
+                // Enquiry-only listings (real estate, vehicles) are never ordered, even if already in a cart.
+                $o === null || ! $o->visible || $o->enquiryOnly => 'UNAVAILABLE',
                 $o->maxPerOrder !== null && $l['qty'] > $o->maxPerOrder => 'QUANTITY_LIMIT',
                 $o->available !== null && $l['qty'] > $o->available => 'INSUFFICIENT_STOCK',
                 default => null,
@@ -156,6 +156,7 @@ final class QuoteBuilder
                 'min_order' => M::present($g['store']->minOrderAmount, $c),
                 'subtotal' => M::present($g['subtotal'], $c),
                 'delivery_fee' => M::present($g['fee'], $c),
+                'stars_discount' => M::present($g['stars_discount'] ?? 0, $c),
                 'total' => M::present($g['total'], $c),
                 'issues' => $g['issues'],
             ], $q->groups),
@@ -163,13 +164,17 @@ final class QuoteBuilder
                 'subtotal' => M::present($q->subtotal(), $c),
                 'delivery_fee' => M::present($q->deliveryFee(), $c),
                 'discount' => M::present(0, $c),
-                'stars_discount' => M::present(0, $c),
+                'stars_discount' => M::present($q->starsDiscount(), $c),
                 'total' => M::present($q->total(), $c),
                 'vendor_savings' => M::present($q->vendorSavings(), $c),
             ],
             'payment_methods' => self::PAYMENT_METHODS,
-            // Stars redemption arrives with the Stars engine (Phase 11).
-            'stars' => ['available' => false, 'usable' => 0],
+            // The applied Stars coupon (or why it cannot be used); null without one.
+            'coupon' => $q->coupon ? [
+                'uuid' => $q->coupon->couponUuid, 'code' => $q->coupon->code !== '' ? $q->coupon->code : null,
+                'name' => $q->coupon->name ? Translations::resolve($q->coupon->name) : null,
+                'discount' => M::present($q->starsDiscount(), $c), 'issue' => $q->coupon->issue,
+            ] : null,
         ];
     }
 }

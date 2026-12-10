@@ -1,0 +1,67 @@
+{
+    "data": {
+        "uuid": "01a253ed-c6d0-78d4-b049-de55ad5e5a49",
+        "number": "AU-261208-THZR9F",
+        "status": "draft",
+        "title": "Used phone",
+        "condition": "used",
+        "category": {
+            "uuid": "01a253ed-be3c-70f1-901c-76fcca25943f",
+            "slug": "electronics",
+            "name": "Electronics",
+            "vertical": "general"
+        },
+        "province": {
+            "code": "AF-KAB",
+            "name": "Kabul"
+        },
+        "seller": {
+            "uuid": "01a253ed-c288-7e08-97c3-97f8dddab2a4",
+            "display_name": "Karim Shop"
+        },
+        "starting_price": {
+            "amount": 100000,
+            "currency": "AFN",
+            "formatted": "AFN 1,000"
+        },
+        "current_price": null,
+        "minimum_bid": null,
+        "min_increment": {
+            "amount": 5000,
+            "currency": "AFN",
+            "formatted": "AFN 50"
+        },
+        "bid_count": 0,
+        "reserve": {
+            "has_reserve": true,
+            "met": false,
+            "amount": {
+                "amount": 150000,
+                "currency": "AFN",
+                "formatted": "AFN 1,500"
+            }
+        },
+        "starts_at": "2026-12-08T04:33:41Z",
+        "ends_at": "2026-12-09T04:33:41Z",
+        "extensions_used": 0,
+        "fulfillment": {
+            "pickup": true,
+            "seller_delivery": false
+        },
+        "images": [],
+        "description": "Good condition, with box and charger",
+        "anti_sniping": {
+            "window_seconds": 120,
+            "extension_seconds": 120,
+            "max_extensions": 10
+        },
+        "viewer": {
+            "is_seller": true,
+            "is_leading": false,
+            "watching": false
+        },
+        "rejection_reason": null,
+        "submitted_at": null,
+        "details": null
+    }
+}

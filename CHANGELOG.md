@@ -4,6 +4,62 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 13 (Admin dashboard & analytics)
+- Admin API: `/admin/me`, `/admin/dashboard` (work queues registered by each module through `Shared\Admin\WorkQueues`; KPIs with `reports.view`), `/admin/reports/sales` (JSON or CSV) and `/admin/reports/finance`, `/admin/users` (search, suspend, reinstate, staff roles), `/admin/orders`, `/admin/audit-logs`. New permissions `dashboard.view`, `reports.view`, `users.manage`, `roles.manage`, `orders.view`, `audit.view`. New `Admin` module; sales figures through `Orders\Contracts\SalesAnalytics`, finance figures from the ledger through `Finance\Contracts\FinanceSummary`.
+- Admin web app `web/apps/admin`: two-step staff sign-in (password, then TOTP), permission-based navigation, dashboard with a 14-day sales chart, reports with CSV download, users, orders, audit log, and review / approval screens for the moderation, finance and Stars areas built in earlier phases.
+- `admin.*` messages in ps / fa / en (not included in the mobile ARB files).
+- `DemoStaffSeeder` (DEMO DATA, dev/test only, refuses production): one staff account per admin role with a public password and TOTP secret, for the admin end-to-end tests.
+- CI builds the admin app and runs its browser tests.
+
+### Fixed
+- Admin sign-in keeps the typed login after a wrong password (found by the browser tests).
+
+### Added — Phase 12 (Ratings & verticals)
+- Design `RATING_SYSTEM.md`: store and driver ratings from real completed orders, edit window, replies, reports, moderation, Bayesian aggregates; real estate, vehicles and handicrafts details.
+- Ratings module (feedback; separate from Stars): rate a store after completion and the driver after delivery, separately; sub-scores per topic; edit window; phone numbers and links refused; held for moderation on signals (new account with a comment, velocity, praise from a linked account); reports; one store reply; moderation (publish, hide, restore, remove) with an append-only log and audit; average, count and Bayesian score on stores and drivers; `ratings:recompute` nightly.
+- Contracts `Orders\RatableOrders`, `Delivery\DriverRatings`, `Vendor\StoreRatings`; vendor abilities `ratings.view`, `ratings.respond`; admin permission `ratings.moderate`.
+- Dispatch orders drivers by the Bayesian rating score instead of the raw average.
+- Tests: scenarios 18 and 19 (303 backend tests).
+- Customer website: `/ratings` page (rate a store or courier with 1–5, topic scores and a comment; edit within the window; status of each rating and the store's reply), account link, store-page ratings section with summary, score distribution, topic averages, replies, report and paging; 2 browser tests.
+- Customer app: ratings screen with a rating sheet (rate and edit), account entry, store-page ratings section with report; 5 widget tests.
+- API client: typed ratings methods and zod contracts checked against responses recorded by the backend tests; ps/fa/en ratings text.
+- Verticals module: real estate, vehicle and handicraft details on products and auctions (`property_details`, `vehicle_details`, `handicraft_details`, database guards), validated per category vertical; VIN only for the seller and moderators; contract `Verticals\VerticalDetails`.
+- Enquiry-only real estate and vehicle products: `409 OFFER_ENQUIRY_ONLY` from the cart, unavailable in quotes, `GET /products/{uuid}/contact` returns the store phone after sign-in; auctions need details before submission (`AUCTION_DETAILS_REQUIRED`).
+- Search filters `vertical`, `make`, `year_min`, `year_max`, `fuel`, `transmission`, `purpose`, `property_type`, `rooms_min`, `area_min` on products and auctions (database, Meilisearch and test engines).
+- Website and app: details card on product and auction pages, contact button instead of Add to cart; website search shows vehicle and property filters. DEMO store "Kabul Motors" and handicraft details in the demo seeder. Tests: 5 backend, 3 browser, 4 widget.
+
+### Added — Phase 11 (Stars & rewards)
+- Stars module (loyalty points; separate from ratings): cached wallet, append-only ledger with lots consumed first-to-expire, lot consumptions, pending Stars, expiry, frozen wallets, nightly reconciliation (`stars:release-pending`, `stars:expire`, `stars:reconcile`).
+- Earning only by admin-approved rules: purchase amount (on goods paid, after coupons, without delivery), first completed order, registration; caps per day / month / lifetime / once; campaigns with a multiplier or bonus and a Stars budget. Every earning has a unique key, so repeated events add nothing.
+- Rewards that issue personal, single-use, platform-funded coupons (`TB-XXXX-XXXX`); idempotent redemption; stock; coupon expiry.
+- Checkout: `coupon` on `POST /checkout/quote`, discount split across stores by goods share, coupon used inside the order transaction, returned when every store order is cancelled; quote `coupon` and per-store `stars_discount`.
+- Finance: `stars_discount` journal entry (Dr `expense:promotions:stars` / Cr store payable) when the store order completes.
+- Admin API with maker-checker for rules, campaigns, rewards and manual awards / deductions; wallet freeze; permission `stars.manage`; audit records.
+- Contract `Stars\StarCoupons`; `orders.vendor_order_completed` carries `stars_discount` and `customer_completed_orders`.
+- Tests: scenarios 14–17 and a two-process redemption race (294 backend tests).
+- Customer website: `/stars` page (balance, pending and expiring Stars, rewards with Redeem, my coupons, history), account link, coupon choice and Stars discount at checkout, Stars discount on the order page; 2 browser tests.
+- Customer app: Stars screen with idempotent Redeem, account entry, coupon choice and Stars discount at checkout and on orders; 6 widget tests.
+- API client: typed Stars methods and zod contracts checked against responses recorded by the backend tests; ps/fa/en Stars text; DEMO Stars rules, rewards and customer in the demo seeder.
+
+### Changed
+- API client: the quote's `stars` placeholder is replaced by `coupon`; quote groups have `stars_discount`.
+
+### Added — Phase 10 (C2C auctions, cash only)
+- Auctions module: seller profiles, drafts with photos, submission and moderation (approve, reject, cancel), scheduled start, browse and search, watchlist, bid history with masked bidders.
+- Bidding in one transaction with the auction row locked and the database clock: minimum and increment, self-bid refused (also by a trigger), typo ceiling, idempotent bids, anti-sniping extensions up to a limit, shill-bidding flags for moderators.
+- Closure (`auctions:close-due`, every minute, `SKIP LOCKED`): won with a transaction, or unsold below the reserve or without bids; `auctions:start-due` and `auctions:complete-due`.
+- Cash at handover: seller marks handed over, buyer confirms (or auto-completion after `auctions.auto_complete_days`), buyer no-show after the payment due date, one dispute per sale decided by a moderator.
+- Auction commission: `commission_rules.stream = auction`, snapshot at closure, charged on completion to the seller's receivable; office payments (`/admin/finance/seller-commission-payments`); owed commission blocks new listings.
+- Contracts `Identity\AccountSignals`, `UserDirectory::findByUuid`, `ProductCatalog::categorySummary`, `Finance\SellerBalances`, `CommissionRates::forAuction`; permission `auctions.moderate`.
+- Tests: scenarios 10–13 including a two-process concurrent-bid test (280 backend tests).
+- Customer website: auctions list, auction page with bidding, watch and bid history, seller page, My auctions with the after-sale steps, and the sell flow (seller profile, draft, photos, review); 3 browser tests.
+- Customer app: auctions, auction screen with bidding (idempotent retries) and watch, seller page, My auctions with the after-sale steps; 12 widget tests. Listing from the app is not built yet.
+- API client: typed auction methods and schemas checked against recorded API responses; ps/fa/en auction text; DEMO auctions in the demo seeder.
+
+### Fixed
+- Flutter app: "Try again" and pull-to-refresh failed in debug builds (`AsyncView` passed a Future-returning function to `setState`).
+- Commission rules are matched against the database wall clock, so a rule approved moments earlier applies within the same request transaction (an intermittent failure in the scenario 20 test).
+
 ### Added — Phase 9 (Payments & finance, cash only)
 - Finance module: double-entry ledger (balanced and append-only, enforced by the database), account balances, postings from `delivery.job_delivered`, `orders.vendor_order_completed`, `orders.refund_approved` and `orders.refund_paid`, reversal entries.
 - Commission rules (business / category / global, priority, validity) with two-admin approval; per-item snapshot at order placement; commission charged at completion; commission gaps list.

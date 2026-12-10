@@ -1,7 +1,11 @@
 # TolBazar — Development Status
 
-**Last updated:** 2026-12-07
-**Current phase:** Phase 9, Payments & finance: **BUILT, awaiting owner review** (§P9), **cash only** (no payment provider contracted). Design: `FINANCE_ENGINE.md`.
+**Last updated:** 2026-12-09
+**Current phase:** Phase 13, Admin dashboard & analytics: **IN PROGRESS** (started 2026-12-09; §P13). Design: `ADMIN_DASHBOARD.md`.
+**Phase 12:** Ratings & verticals: **APPROVED** 2026-12-09 (§P12); classifieds, enquiry-only policy and native-speaker review stay open
+**Phase 11:** Stars & rewards: **APPROVED** 2026-12-08 (§P11; PR #5); reward economics and native-speaker review stay open
+**Phase 10:** C2C auctions (cash only): **APPROVED** 2026-12-08 (§P10); auction commission rate and native-speaker review stay open
+**Phase 9:** Payments & finance (cash only): **APPROVED** 2026-12-07 (§P9; PR #4 merged); pilot commission rates and the refund threshold stay open
 **Phase 8:** Three-model delivery: **APPROVED** 2026-12-07 (§P8), dispatch settings kept as built; pilot fees and the map tile provider still open
 **Phase 7:** Multi-vendor orders: **APPROVED** 2026-12-07 (§P7; PR #3 merged), accepting 30 min to accept, 72 h return window and cash on delivery only
 **Phase 6:** Customer web & mobile: **APPROVED** 2026-12-05 (§P6)
@@ -21,18 +25,141 @@
 | Reference DDL for integrity-critical tables | ✅ written and **executed** on PostgreSQL 16.15 |
 | Schema validation harness | ✅ 54/54 checks pass (see §4) |
 | Brand references stored in repo | ✅ `docs/brand/references/` |
-| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders, Phase 8 delivery, Phase 9 finance (cash only); **267 tests, 266 pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P9, §P8, §P7, §P6, §P5, §P4, §P3). Not deployed |
-| Next.js apps | 🟡 customer website built and tested locally (Phase 6 browse and cart, Phase 7 checkout and orders, Phase 8 delivery tracking; see §P8, §P7, §P6); vendor/admin not started (Phase 13) |
-| Flutter apps | 🟡 customer app (browse, cart, checkout, orders, delivery tracking), **Driver app** (Phase 8) and design-system package built and tested (see §P8, §P7, §P6); vendor app later (Phase 13). No store build yet (no signing keys) |
+| Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders, Phase 8 delivery, Phase 9 finance (cash only), Phase 10 auctions (cash only); **281 tests, 280 pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P10, §P9, §P8, §P7, §P6, §P5, §P4, §P3). Not deployed |
+| Next.js apps | 🟡 customer website built and tested locally (Phase 6 browse and cart, Phase 7 checkout and orders, Phase 8 delivery tracking, Phase 10 auctions: browse, bid, sell, my auctions; see §P10, §P8, §P7, §P6); admin website built and tested locally (Phase 13, §P13); vendor website not started |
+| Flutter apps | 🟡 customer app (browse, cart, checkout, orders, delivery tracking, auctions: browse, bid, watch, after-sale steps), **Driver app** (Phase 8) and design-system package built and tested (see §P8, §P7, §P6); vendor app later (Phase 13). No store build yet (no signing keys) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
 | Namecheap VPS configured | ❌ **blocked: no access** |
 | DNS records / real TLS certificates | ❌ blocked: needs VPS IP + DNS access |
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
 
+## P13. Phase 13 progress report: Admin dashboard & analytics
+
+**Status: started 2026-12-09** after the owner approved Phase 12 ("Continue"). Design: `ADMIN_DASHBOARD.md` (admin
+web app over the admin API built in earlier phases; new users, orders, audit log, dashboard and reports endpoints).
+
+| Part | Status |
+|---|---|
+| Design `ADMIN_DASHBOARD.md` | ✅ written |
+| Admin backend: `/admin/me`, dashboard (work queues registered by each module, KPIs), sales report (JSON and CSV) and finance report, users (search, suspend / reinstate, staff roles with self and last-super-admin guards), orders search and detail, audit log; new permissions | ✅ 7 tests (permission matrix per role, report figures, CSV, guards, audit records, demo staff sign-in); backend 316 tests: 315 passed, 1 skipped |
+| API client: typed admin methods and zod contracts checked against responses recorded by the backend tests (9 new fixtures), plus 17 recorded responses from the older admin list endpoints | ✅ api-client 65 tests |
+| Admin web app `web/apps/admin` (staff only, noindex, never cached): sign-in with password then authenticator code (token only in an HttpOnly, SameSite=Strict cookie, 30-minute idle expiry); navigation from the caller's permissions; dashboard (work queues linking to their screens, KPIs, 14-day sales chart); reports (sales by day / province / store / payment method, CSV download; finance summary); users (search, detail with sessions, suspend / reinstate with a reason, staff roles); orders (search, detail with store orders, commission and status history); audit log; review and approval screens for businesses, products, drivers, unassigned deliveries (assign a driver), auctions, auction disputes, ratings, refunds, vendor and driver payouts, commission rules, reconciliations, Stars rules, rewards, campaigns and adjustments, all driven by one registry that is checked against the OpenAPI spec and the recorded responses; ps / fa / en text | ✅ 15 unit tests; 6 browser tests against a real API (sign-in with TOTP and a wrong code, a moderator's navigation and a refused finance screen, a business approved from the dashboard queue, a customer suspended and reinstated, audit log and CSV download, Pashto / Dari on a phone without sideways scrolling) |
+
+### Not built yet in the admin web app (the API for each exists and is permission-tested)
+- Forms that **create** things: commission rules, Stars rules / rewards / campaigns / adjustments, delivery fee rules and zones, categories and their attributes, driver payouts, COD remittances, seller commission payments. Approving, rejecting and retiring them is built.
+- Viewing business and driver documents; the finance journal with reversal; flagged bids; Stars wallets (freeze / unfreeze) and the Stars reconciliation view.
+
+## P12. Phase 12 progress report: Ratings & verticals
+
+**Status: started 2026-12-08** after the owner approved Phase 11. Design: `RATING_SYSTEM.md` (feedback ratings of
+stores and drivers from real completed orders, moderation, store replies, reports, aggregates; then the real estate,
+vehicles and handicrafts verticals). Ratings are **not** Stars: separate module, tables, UI and wording.
+
+| Part | Status |
+|---|---|
+| Design `RATING_SYSTEM.md` | ✅ written |
+| Ratings backend: schema with database guards, eligibility through Orders and Delivery contracts, rate a store and the driver separately, edit window, contact details refused, held-for-moderation signals, reports, store replies, moderation with an append-only log, average + Bayesian score on stores and drivers, nightly `ratings:recompute` | ✅ 9 tests (scenarios 18, 19); backend 303 tests: 302 passed, 1 skipped |
+| Ratings screens, website: `/ratings` (what to rate, with a 1–5 form, topic scores and comment; ratings given with status, store reply and edit within the window), account link, store-page ratings section (summary, score bars, topic averages, ratings with replies, report, more) | ✅ 2 browser tests (empty states and sign-in; rating itself needs a completed order 72 h after hand-over, covered by the API tests) + BFF validator unit test |
+| Ratings screens, app: ratings screen with a rating sheet (rate and edit), account entry, store-page ratings section with report | ✅ 5 widget tests + fixture parsing |
+| API client: typed ratings methods and zod contracts checked against responses recorded by the backend tests; ps/fa/en ratings text | ✅ |
+| Verticals backend (`RATING_SYSTEM.md` B1): `Verticals` module and contract, property / vehicle / handicraft details on products and auctions with database guards, validation per category vertical, VIN private, enquiry-only real estate and vehicles (cart refusal, store phone after sign-in), filters on all three search engines | ✅ 5 tests; backend 309 tests: 308 passed, 1 skipped |
+| Verticals screens: details card on product and auction pages (website and app), contact button instead of Add to cart, vehicle / property filters on the website search page; ps/fa/en text; DEMO store "Kabul Motors" | ✅ 3 browser tests (full run 28/28), 4 widget tests + fixture parsing (app 57/57, driver app 15/15), 56 contract tests |
+
+### Still open (owner decisions)
+1. **Classifieds**: non-auction C2C listings (`listings`) are not built; customers sell vehicles and property by auction. Wanted?
+2. **Enquiry-only policy**: real estate and vehicle products cannot be bought through the cart and TolBazar takes no commission on enquiries (config `tolbazar.verticals.enquiry_only`). Confirm, or choose a listing fee.
+3. **Native-speaker review** of the Pashto and Dari ratings and verticals text.
+4. Moderation screens for ratings come with the admin panel; the admin API exists.
+
+**Approved 2026-12-09** (owner: "Continue"), with items 1–3 left open.
+
+## P11. Phase 11 progress report: Stars & rewards
+
+**Status: started 2026-12-08** after the owner approved Phase 10 ("Approve continue"). Design: `STARS_ENGINE.md`
+(append-only ledger with lots, earning from completed purchases, maker-checker for every rule and manual award,
+rewards that issue platform-funded coupons used at checkout, nightly expiry and reconciliation).
+
+**Reward economics are not decided.** How many Stars per afghani, when they become usable, when they expire and what
+rewards cost and are worth are rows that admins propose and a second admin approves. None exist until the owner sets
+them; demo values (for screens and recorded test responses) will live only in the labelled demo seeder.
+
+| Part | Status |
+|---|---|
+| Stars module: wallet, append-only ledger with lots (FIFO, expiry), consumptions, rules, campaigns, reward items, coupons, redemptions, adjustments, reconciliation issues | ✅ built (database guards: unique keys, sign and status CHECKs, append-only triggers, approver ≠ requester) |
+| Earning from `orders.vendor_order_completed` (purchase amount on goods paid, first order) and `identity.user_registered`; caps per period; pending days; campaigns with budget; frozen wallets | ✅ |
+| Admin API (`stars.manage`): rules, campaigns, rewards, adjustments, wallet view, freeze, reconciliation; every proposal needs a second admin; audit records | ✅ |
+| Customer API: wallet, history, public rewards, idempotent redemption → coupon, my coupons | ✅ |
+| Checkout: coupon on the quote, split across stores by goods share, used in the order transaction, returned if every store order is cancelled | ✅ |
+| Finance: `stars_discount` entry (Dr `expense:promotions:stars` / Cr store payable) at completion; commission on pre-coupon prices | ✅ |
+| Jobs: `stars:release-pending` (hourly), `stars:expire` (00:20 Kabul), `stars:reconcile` (01:40 Kabul) | ✅ |
+| Tests: scenarios 14–17, redemption race (two processes), recorded customer responses | ✅ 294 backend tests: 293 passed, 1 skipped (optional real-Meilisearch test) |
+| Customer website: `/stars` (balance, pending, expiring soon, earned / redeemed / expired, rewards with Redeem, my coupons, history with "more"), account link, coupon choice at checkout with the discount and the reason a coupon cannot be used, Stars discount on the order page. ps/fa/en | ✅ 2 browser tests (scenario 17 end to end; Dari right-to-left at 320 px); full Playwright run 23/23 |
+| Customer app: Stars screen (same content; Redeem keeps its idempotency key across a retry after a lost response), account entry, coupon choice at checkout, Stars discount on orders. ps/fa/en | ✅ 6 widget tests; app suite 46/46, driver app 15/15 |
+| API client: typed Stars methods; zod contracts checked against responses recorded by the backend test | ✅ 52 contract tests |
+| Demo data: DEMO rules, three DEMO rewards (one out of stock) and a DEMO customer (+93 799 009 002) with 150 Stars, labelled DEMO in the demo seeder only | ✅ |
+
+### Still open (owner decisions)
+1. **Reward economics**: Stars per afghani, pending days, expiry, reward costs and values, caps. Nothing is active until two admins approve rows; the demo values are not a proposal.
+2. **Native-speaker review** of the new Pashto and Dari Stars text.
+3. Admin screens for Stars (rules, rewards, awards, reconciliation) come with the admin panel; the admin API exists.
+
+**Approved 2026-12-08** (owner: "Approve, start Phase 12"), with reward economics and the native-speaker review left open.
+
+## P10. Phase 10 progress report: C2C auctions (cash only)
+
+**Status: approved 2026-12-08** (owner: "Approve continue"). Backend, customer website and app screens built and tested. Customers can sell items by auction to other customers: a
+seller profile, a draft with photos, moderation, live bidding with anti-sniping, closure with the right winner, and cash
+at handover between the two people. TolBazar earns a commission on completed sales, which the seller pays at the office.
+Design: `AUCTION_ENGINE.md`; tables `DATABASE_SCHEMA.md` §9; endpoints `API_DOCUMENTATION.md` §3.7. Not deployed.
+
+### What was built
+| Area | What exists |
+|---|---|
+| Selling | Seller profile (verified phone required), drafts with up to 8 photos, submit to review (photo, duration 1 h–14 days, at most 20 open auctions per seller), cancel only without bids. Moderators approve (live now, or scheduled), reject with a reason, cancel, suspend and reinstate sellers |
+| Bidding | One transaction with the auction row locked and the **database clock** (ADR-08): first bid ≥ starting price, then current + increment; the seller cannot bid (also a database trigger); a typo ceiling of 10 × current; no outbidding yourself; idempotent by `Idempotency-Key`. Bids are append-only |
+| Anti-sniping | A bid in the last 2 minutes extends the end by 2 minutes, at most 10 times (settings copied onto each auction) |
+| Closure | `auctions:close-due` every minute, one auction per transaction, `SKIP LOCKED`, rerun-safe. Highest bid ≥ reserve (or starting price) → `won` and one sale; otherwise `unsold`. The reserve amount is never shown to bidders |
+| Cash at handover | The seller marks it handed over (pickup or seller delivery); the buyer confirms receipt, or it completes 7 days after handover. After 3 days without a handover the seller can report a no-show. The buyer can open one dispute; a moderator decides for the seller (completed) or the buyer (refunded) |
+| Commission | Auction rules in `commission_rules` (stream `auction`, global or category, two-admin approval as in Phase 9). Rate snapshotted at closure, **charged at completion** to the seller's receivable; the seller pays at the office (finance records it, never more than owed). A seller who owes commission cannot submit new auctions |
+| Privacy and fraud signals | Bidders shown as "Bidder N"; phone numbers only to the buyer and seller of a won auction. Bids from a new account or sharing an IP with the seller are **flagged** for moderators, never refused |
+| Schedules | `auctions:start-due` and `auctions:close-due` every minute, `auctions:complete-due` hourly |
+| Customer website (2026-12-08) | `/auctions` (live, starting soon, ended; sort; search box), auction page (photos, countdown, reserve met or not, bid form with the minimum, watch, masked bid history refreshed every 10 s), seller page, **My auctions** (my bids with "outbid", watching, won, sold, selling) with the after-sale steps (handed over, received, no-show, report a problem), and **Sell** (seller profile → draft → photos → send for review, cancel). Entry points: header gavel, home "Auctions" section, account page. ps/fa/en |
+| Customer app (2026-12-08) | Auctions (home bar and account), auction screen with bidding and watch, seller page, My auctions (bids, watching, won, sold) with the same after-sale steps. ps/fa/en. **Listing an item is on the website only for now** (the app has no photo picker yet) |
+| Demo data | The demo seeder adds a DEMO seller with two live auctions and one scheduled one (labelled DEMO) |
+
+### Test results (2026-12-07)
+- Backend: **280 tests; 279 passed, 1 skipped** (the opt-in real-Meilisearch test). New: 12 in `tests/Feature/Auctions/AuctionTest.php` (scenarios 10, 11, 13; anti-sniping and its limit; cancellation rules; commission charged, blocking and office payment; no-show and disputes; auto-completion; scheduled start; flags; seller suspension; tenancy and permission checks) and `tests/Concurrency/ConcurrentBidTest.php` (scenario 12: two processes bid the same amount; one is accepted, the other waits on the lock and is refused against the new minimum). Pint passes. OpenAPI re-exported (30 auction paths) and web API types regenerated; web typecheck passes.
+- Screens (2026-12-08): web API client **44 tests** (13 new contracts parse the recorded auction responses); web unit **24**; i18n **14** (ARB files in sync); browser tests **21 passed** against the real API, 3 new (guest browsing in Pashto is sent to sign in to bid; scenario 11 in the browser: bid, lead, history, My bids, watch; scenario 10 in the browser: seller profile, draft, refused without a photo, photo upload, send for review). Flutter customer app **40 passed** (12 new: amount parsing in three digit sets, countdown, recorded responses; guest browsing in Pashto; a bid typed in Dari digits, a dropped connection retried **with the same Idempotency-Key**; "someone bid first" reloads the minimum; watch, masked history, seller page; buyer reports a problem; seller marks handed over; ps and fa at 320 px), driver app 15, design system 29, `flutter analyze` clean. Backend **281 tests; 280 passed, 1 skipped** (a new test records the auction responses for both clients).
+
+**Found while building the screens:** in the Flutter app, "Try again" and pull-to-refresh on every loading screen called `setState` with a function that returned a Future, which Flutter rejects in debug builds (release builds ignored it). Fixed in `AsyncView`; the new dispute test covers the reload. Also, the selling tab showed an auction's status twice.
+
+**Found while building:** commission rules were compared with PostgreSQL `now()` (the transaction's start) while their start time came from the application clock, so a rule approved a moment earlier could be ignored inside the same transaction. This made the scenario 20 test fail intermittently; rules are now matched against the database wall clock.
+
+### Decisions and deviations (please review)
+1. **Cash only, no escrow** (owner, 2026-12-07): the buyer pays the seller at handover; TolBazar holds no money. Deposits and online payment wait for a provider.
+2. **No TolBazar-driver delivery for auctions yet**: pickup or seller delivery only (needs store-less pickups in Delivery).
+3. **Commission is charged at completion** and owed by the seller (not netted, since TolBazar never holds the sale money). Default limit of owed commission before blocking: 0 AFN (`AUCTION_MAX_COMMISSION_OWED`).
+4. If the planned start passes while an auction waits for review, approval **starts it now and keeps the planned duration** (instead of rejecting it).
+5. Shill-bidding signals only flag bids; moderators decide.
+6. Browse uses PostgreSQL, not Meilisearch; clients poll instead of realtime updates.
+7. Defaults (all in `config/tolbazar.php` → `auctions`): 2-minute anti-sniping window and extension, 10 extensions, 1 h–14 day duration, 8 photos, 20 open auctions per seller, 3 days to pay, 7 days to auto-complete.
+
+### Not built yet in this phase
+- **Refreshed home-page visual baselines**: the home page now has an auctions section and a header gavel, so the CI baselines (`home-{ps,fa,en}.png`) must be re-rendered (Actions → web → Run workflow, "update snapshots") before the next pull request; locally the pixel comparison is skipped.
+- **Listing an item from the app** (needs a photo picker plugin and camera permissions); the website covers it.
+- Moderator screens come with the admin dashboard (Phase 13); the APIs exist now.
+
+### Needs the project owner
+1. **Auction commission rate** for the pilot (none until finance staff create and approve a rule; sales then complete with 0 commission and show under commission gaps).
+2. Confirm the defaults in decision 7 and the 0 AFN owed-commission limit.
+3. Whether the app should also **list items for auction** in this phase (photo picker), or the website is enough for the pilot.
+4. **Native-speaker review** of the new Pashto and Dari auction text (screens and errors).
+5. Review the results above and **approve Phase 10** (or request changes) before Phase 11 (Stars & rewards).
+
 ## P9. Phase 9 progress report: Payments & finance (cash only)
 
-**Status: built, awaiting owner review.** Every cash movement on TolBazar is now a balanced, append-only journal entry:
+**Status: approved 2026-12-07** (PR #4 merged). Every cash movement on TolBazar is now a balanced, append-only journal entry:
 cash collected by TolBazar drivers, sales settled to stores, sales commission, refunds, driver cash hand-ins and payouts to
 drivers and stores. There is **no online payment**: no provider is contracted, so no provider code, webhooks or `payments`
 table exist. Design: `FINANCE_ENGINE.md`; tables `DATABASE_SCHEMA.md` §12; endpoints `API_DOCUMENTATION.md` §3.6. Not deployed.
@@ -602,3 +729,7 @@ The first run showed 49/53. All 4 failures were bugs in the test harness, not th
 | 8 (start) | Same approval; maps provider: OpenStreetMap (owner's choice, per ADR-12) | 2026-12-07 |
 | 8 | Project owner (chat: "Approve, start Phase 9 (cash only)"), keeping the §P8 dispatch defaults; pilot zones/fees and the tile provider stay open | 2026-12-07 |
 | 9 (start) | Same approval: build Phase 9 without a payment provider (cash on delivery and pickup only) | 2026-12-07 |
+| 9 | Project owner (chat: "Approve, start Phase 10"; PR #4 merged), keeping pilot commission rates and the 5 000 AFN refund threshold open | 2026-12-07 |
+| 10 (start) | Same approval | 2026-12-07 |
+| 10 | Project owner (chat: "Approve continue"), accepting the §P10 decisions and defaults as built (website-only listing for now); the auction commission rate, native-speaker review and the home visual baselines stay open | 2026-12-08 |
+| 11 (start) | Same approval. Reward economics (earning rates, expiry, reward catalogue) are **not** decided: they live in admin-approved `star_rules` / reward items, none active until the owner sets them | 2026-12-08 |

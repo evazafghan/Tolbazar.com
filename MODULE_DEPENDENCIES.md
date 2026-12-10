@@ -35,6 +35,12 @@ flowchart BT
 
 > **As built (Phase 9, cash only):** Finance depends on `Catalog\Contracts\ProductCatalog` (product categories and the category path for commission rules), `Delivery\Contracts\PlatformCouriers` (driver ids and names, cash on the day's delivered jobs) and `VendorTenancy` (vendor routes, business names and ids). It consumes `delivery.job_delivered`, `orders.vendor_order_completed`, `orders.refund_approved` and `orders.refund_paid` and posts journal entries; it never writes other modules' tables. Orders depends on `Finance\Contracts\CommissionRates` (the per-item snapshot at placement) and keeps refund decisions in its own `refunds` table; Delivery depends on `Finance\Contracts\CourierBalances` for the driver's balance. There is no Payments module yet.
 
+> **As built (Phase 10, cash only):** Auctions depends on `Identity\Contracts\UserDirectory` (bidder status and phone, contact details for the two parties), `Identity\Contracts\AccountSignals` (device sessions and account age for shill-bidding flags), `Catalog\Contracts\ProductCatalog` (categories), `Geography\Contracts\GeoDirectory` (provinces) and `Finance\Contracts\CommissionRates::forAuction` (snapshot at closure) and `SellerBalances` (commission owed blocks new listings). It emits `auctions.live`, `auctions.cancelled`, `auctions.bid_placed`, `auctions.outbid`, `auctions.closed`, `auctions.transaction_completed`, `auctions.transaction_failed` and `auctions.transaction_refunded`; Finance consumes `auctions.transaction_completed` and posts the commission. No Payments or Delivery dependency yet (cash at handover, seller delivery or pickup).
+
+> **As built (Phase 11):** Stars depends only on `Identity\Contracts\UserDirectory`. It consumes `orders.vendor_order_completed` (purchase and first-order Stars; the payload carries `customer_completed_orders` and `stars_discount`) and `identity.user_registered` (registration Stars) and never reads Orders tables. It exposes `Stars\Contracts\StarCoupons` (`quote`, `use`, `release`), which Orders calls at checkout, at placement and when every store order of an order is cancelled. Finance posts the coupon discount from `orders.vendor_order_completed`; it does not depend on Stars. Stars has no dependency on Ratings, and Ratings will have none on Stars.
+
+> **As built (Phase 12, ratings):** Ratings depends on `Orders\Contracts\RatableOrders` (the customer's store orders), `Delivery\Contracts\DriverRatings` (who delivered; driver aggregates), `Vendor\Contracts\StoreRatings` (business members; store aggregates), `Vendor\Contracts\VendorTenancy` and `Identity\Contracts\UserDirectory` / `AccountSignals`. Eligibility is read at rating time through these contracts; Ratings never reads or writes another module's tables. It emits `ratings.rating_published`. No Auctions dependency yet (auction-seller ratings are reserved). A test checks that Ratings and Stars never reference each other.
+
 ## Dependency table
 
 | Module | Depends on (hard) | Listens to events from (soft) | Publishes events consumed by |
@@ -55,9 +61,10 @@ flowchart BT
 | Auctions | Identity, Notifications, Payments, Delivery | Payments | Finance, Ratings, Notifications |
 | Stars | Identity | Orders (`VendorOrderCompleted`, `RefundCompleted`), Identity (`UserRegistered`) | Notifications |
 | Ratings | Orders, Delivery, Auctions (eligibility contracts) | Orders, Delivery, Auctions | Notifications |
+| Verticals | none (database foreign keys to `provinces`) | none | none (Catalog, Auctions, Search use its `VerticalDetails` contract) |
 | Listings | Catalog, Identity | none | Search |
 | Support | Identity | none | Notifications |
-| Admin | all relevant modules | none | none |
+| Admin | contracts only: Orders (`SalesAnalytics`), Finance (`FinanceSummary`), Identity (`UserDirectory`), Shared (`WorkQueues`, filled by each module) | none | none |
 
 **Note on Stars:** per spec, Stars depends only on Identity plus *eligible business events*. It never queries Orders tables directly; it learns about purchases through the `VendorOrderCompleted` outbox event payload (amount, customer, order uuid). This keeps the loyalty engine independent.
 

@@ -5,6 +5,7 @@ import '../api/models.dart';
 import '../widgets/async_view.dart';
 import '../widgets/listing_grid.dart';
 import '../widgets/scope.dart';
+import 'auctions_screen.dart';
 import 'search_screen.dart';
 
 typedef HomeData = ({
@@ -54,6 +55,12 @@ class HomeScreen extends StatelessWidget {
           style: t.titleLarge?.copyWith(color: TbColors.primaryDark),
         ),
         actions: [
+          IconButton(
+            key: const Key('open-auctions'),
+            tooltip: l.nav_auctions,
+            icon: const Icon(Icons.gavel_outlined),
+            onPressed: () => AuctionsScreen.open(context),
+          ),
           IconButton(
             tooltip: l.nav_search,
             icon: const Icon(Icons.search),

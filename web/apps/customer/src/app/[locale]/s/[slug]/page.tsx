@@ -1,12 +1,15 @@
 import { ApiError } from '@tolbazar/api-client';
-import type { Locale } from '@tolbazar/i18n';
-import { EmptyState } from '@tolbazar/ui';
+import { pickMessages, type Locale } from '@tolbazar/i18n';
+import { EmptyState, buttonClass } from '@tolbazar/ui';
 import { Clock, MapPin, Store as StoreIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import Link from 'next/link';
 import { Pagination } from '@/components/Pagination';
 import { ProductGrid } from '@/components/ProductGrid';
+import { RatingItem, RatingSummaryCard } from '@/components/RatingList';
+import { ReportRating } from '@/components/ReportRating';
 import { catalogApi } from '@/lib/api';
 import { href, routeT } from '@/lib/locale';
 import { alternates } from '@/lib/seo';
@@ -14,6 +17,7 @@ import { alternates } from '@/lib/seo';
 type Params = Promise<{ locale: string; slug: string }>;
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
+const UUID = /^[0-9a-f-]{36}$/i;
 
 const load = cache(async (locale: Locale, slug: string) => {
   try {
@@ -37,10 +41,18 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function StorePage({ params, searchParams }: { params: Params; searchParams: SP }) {
   const { locale, t } = await routeT(params);
   const { slug } = await params;
-  const pageParam = (await searchParams).page;
+  const sp = await searchParams;
+  const pageParam = sp.page;
+  const ratingsCursor = typeof sp.ratings === 'string' && UUID.test(sp.ratings) ? sp.ratings : undefined;
   const page = Math.min(200, Math.max(1, Number.parseInt(Array.isArray(pageParam) ? pageParam[0]! : (pageParam ?? '1'), 10) || 1));
   const store = await load(locale, slug);
-  const products = await catalogApi(locale).storeProducts(slug, { page, per_page: 20 }).catch(() => null);
+  const [products, ratings] = await Promise.all([
+    catalogApi(locale).storeProducts(slug, { page, per_page: 20 }).catch(() => null),
+    // Ratings are feedback (RATING_SYSTEM.md), not Stars. A failure hides the section, never the store.
+    catalogApi(locale).storeRatings(slug, ratingsCursor).catch(() => null),
+  ]);
+  const ratingMessages = pickMessages(locale, ['ratings', 'error']);
+  const back = href.store(locale, slug);
   const methods = { pickup: t('store.pickup'), platform_delivery: t('store.platformDelivery'), vendor_delivery: t('store.vendorDelivery') };
 
   return (
@@ -93,6 +105,29 @@ export default async function StorePage({ params, searchParams }: { params: Para
           <EmptyState title={t('store.noProducts')} />
         )}
       </section>
+
+      {ratings ? (
+        <section id="ratings" aria-labelledby="h-ratings" className="grid gap-3">
+          <h2 id="h-ratings" className="text-lg font-bold">
+            {t('ratings.section')}
+          </h2>
+          <RatingSummaryCard summary={ratings.meta.summary} locale={locale} t={t} />
+          {ratings.data.length ? (
+            <ul className="grid divide-y divide-border rounded-lg bg-surface shadow-card">
+              {ratings.data.map((r) => (
+                <RatingItem key={r.uuid} rating={r} locale={locale} t={t}>
+                  <ReportRating locale={locale} rating={r.uuid} back={back} messages={ratingMessages} />
+                </RatingItem>
+              ))}
+            </ul>
+          ) : null}
+          {ratings.meta.next_cursor ? (
+            <Link href={href.storeRatings(locale, slug, ratings.meta.next_cursor)} className={buttonClass('secondary', 'md', 'justify-self-start')} data-testid="ratings-more">
+              {t('ratings.more')}
+            </Link>
+          ) : null}
+        </section>
+      ) : null}
     </>
   );
 }

@@ -13,6 +13,14 @@ return [
         'default' => 'ps-AF',
     ],
 
+    // Calendar days in reports and admin date filters (times are stored UTC).
+    'display_timezone' => 'Asia/Kabul',
+
+    'admin' => [
+        // Longest date range a sales report may cover (ADMIN_DASHBOARD.md §3).
+        'report_max_days' => 366,
+    ],
+
     'problem_base_uri' => env('PROBLEM_BASE_URI', 'https://api.tolbazar.com/problems/'),
 
     'phone' => [
@@ -96,6 +104,57 @@ return [
 
     // Checkout and orders (Phase 7). Operational timings only: prices, fees and commission
     // always come from the database.
+    // C2C auctions (Phase 10, AUCTION_ENGINE.md). Copied onto each auction when it is created.
+    'auctions' => [
+        'snipe_window_seconds' => (int) env('AUCTION_SNIPE_WINDOW', 120),
+        'snipe_extension_seconds' => (int) env('AUCTION_SNIPE_EXTENSION', 120),
+        'max_extensions' => (int) env('AUCTION_MAX_EXTENSIONS', 10),
+        'min_duration_hours' => (int) env('AUCTION_MIN_DURATION_HOURS', 1),
+        'max_duration_days' => (int) env('AUCTION_MAX_DURATION_DAYS', 14),
+        // A bid above this multiple of the current (or starting) price is refused as a likely typo.
+        'max_bid_multiple' => (int) env('AUCTION_MAX_BID_MULTIPLE', 10),
+        'max_images' => 8,
+        'max_live_per_seller' => (int) env('AUCTION_MAX_LIVE_PER_SELLER', 20),
+        // Cash at handover: the buyer has this long to pay and collect before the seller may report a no-show.
+        'payment_due_days' => (int) env('AUCTION_PAYMENT_DUE_DAYS', 3),
+        // After the seller marks the item handed over, it completes this long later unless the buyer disputes.
+        'auto_complete_days' => (int) env('AUCTION_AUTO_COMPLETE_DAYS', 7),
+        // Unpaid auction commission (minor units) above which a seller cannot submit new auctions.
+        'max_commission_owed' => (int) env('AUCTION_MAX_COMMISSION_OWED', 0),
+        // Bids from accounts younger than this are flagged for moderators (shill-bidding signal).
+        'new_account_flag_hours' => (int) env('AUCTION_NEW_ACCOUNT_FLAG_HOURS', 24),
+        // How far back the seller's sign-in IPs are compared with a bidder's (shill-bidding signal).
+        'shared_ip_lookback_days' => 30,
+    ],
+
+    // Stars (Phase 11, STARS_ENGINE.md). Display settings only: how many Stars are earned, when they
+    // become usable or expire, and what rewards cost live in admin-approved star_rules / reward items.
+    'stars' => [
+        // The balance shows Stars expiring within this many days.
+        'expiring_soon_days' => 30,
+        'page_size' => 30,
+    ],
+
+    // Ratings (Phase 12, RATING_SYSTEM.md §A6): feedback settings, not money.
+    // Real estate, vehicles, handicrafts (RATING_SYSTEM.md Part B). Store products of these
+    // verticals cannot be added to the cart: customers contact the store (no commission in v1).
+    'verticals' => [
+        'enquiry_only' => ['real_estate', 'vehicles'],
+    ],
+
+    'ratings' => [
+        'window_days' => (int) env('RATING_WINDOW_DAYS', 30),
+        'edit_hours' => (int) env('RATING_EDIT_HOURS', 48),
+        'daily_limit' => (int) env('RATING_DAILY_LIMIT', 10),
+        'new_account_days' => (int) env('RATING_NEW_ACCOUNT_DAYS', 3),
+        'auto_hide_reports' => (int) env('RATING_AUTO_HIDE_REPORTS', 3),
+        'prior_weight' => (int) env('RATING_PRIOR_WEIGHT', 5),
+        // Mean used for the Bayesian score while a subject type has no published ratings yet.
+        'prior_mean' => 3.5,
+        'linked_lookback_days' => 30,
+        'page_size' => 20,
+    ],
+
     'orders' => [
         // A checkout quote can be placed for this long; after that the customer re-quotes.
         'quote_ttl_minutes' => (int) env('ORDER_QUOTE_TTL', 15),

@@ -37,7 +37,8 @@ final class ArrayEngine implements SearchEngine
                 && ($q->minPrice === null || $d['price'] >= $q->minPrice)
                 && ($q->maxPrice === null || $d['price'] <= $q->maxPrice)
                 && ($q->inStock === null || $d['in_stock'] === $q->inStock)
-                && ($q->condition === null || $d['condition'] === $q->condition);
+                && ($q->condition === null || $d['condition'] === $q->condition)
+                && VerticalConditions::matches($d, VerticalConditions::of($q->vertical));
         });
         usort($hits, fn ($a, $b) => match ($q->sort) {
             'price_asc' => [$a['price'], $a['id']] <=> [$b['price'], $b['id']],

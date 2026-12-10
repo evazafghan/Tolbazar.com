@@ -50,7 +50,23 @@ The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Sta
 | 20. Financial records balanced | 9 | `tests/Feature/Finance/FinanceTest.php` ✅ (every posting from delivery to payouts; trial balance 0; reconciliation; the database refuses changed, deleted and unbalanced entries) |
 | 21. Refunds and reversals auditable | 9 | `tests/Feature/Finance/FinanceTest.php` ✅ (two-admin refund approval, cash paid back, reversal once only, audit records) |
 | 22. Unauthorized access blocked (finance) | 9 | `tests/Feature/Finance/FinanceTest.php` ✅: admin permissions, vendor finance routes 404 across businesses, role checks |
-| 10–19 | 10–12 | not yet implemented |
+| 10. Customer creates auction | 10 | `tests/Feature/Auctions/AuctionTest.php` ✅ (profile → draft → photo → submit → moderation → live; drafts and rejected auctions 404) |
+| 11. Another customer places valid bid | 10 | `tests/Feature/Auctions/AuctionTest.php` ✅ (minimum, increment, self-bid, ceiling, already leading, idempotent replay, masked history) |
+| 12. Concurrent bids handled safely | 10 | `tests/Concurrency/ConcurrentBidTest.php` ✅ (two processes bid the same amount; one accepted, the other `BID_BELOW_MINIMUM` after waiting on the row lock) |
+| 13. Auction closes, winner correct | 10 | `tests/Feature/Auctions/AuctionTest.php` ✅ (won / below reserve / no bids, rerun is a no-op, anti-sniping extension and limit) |
+| 22. Unauthorized access blocked (auctions) | 10 | `tests/Feature/Auctions/AuctionTest.php` ✅: other sellers' auctions and other people's transactions 404, moderation and finance permissions |
+| 14. Stars earned after eligible purchase | 11 | `tests/Feature/Stars/StarsTest.php` ✅ (only by approved rules, only at completion, minimum amount, first order, pending then released, expiry) |
+| 15. Admin awards stars | 11 | `tests/Feature/Stars/StarsTest.php` ✅ (maker-checker, deduction above the balance refused, notes, audit, permissions) |
+| 16. Duplicate events → no duplicate stars | 11 | `tests/Feature/Stars/StarsTest.php` ✅ (the completion event delivered again and handled directly; the database refuses a repeated key and any edit or delete) |
+| 17. Customer redeems reward | 11 | `tests/Feature/Stars/StarsTest.php` ✅ (idempotent redemption, coupon at checkout, minimum order, used once, split across stores, returned on cancellation, expiry, finance entry, trial balance 0) and `tests/Concurrency/ConcurrentRedemptionTest.php` ✅ (two processes, Stars for one reward: one coupon); website `web/apps/customer/e2e/stars.spec.ts` ✅ (redeem, then use the coupon at checkout; Dari at 320 px); app `mobile/apps/customer/test/stars_test.dart` ✅ (same key on a retry, refusal, coupon at checkout and its issue) |
+| 18. Customer rates vendor | 12 | `tests/Feature/Ratings/RatingsTest.php` ✅ (only after completion and within the window, once, edit window, contact details refused, public view without phones, aggregates; held for moderation: new account with a comment, velocity, praise from a linked account; own store refused; reports, moderation log, replies scoped to the business); screens: `web/apps/customer/e2e/ratings.spec.ts`, `mobile/apps/customer/test/ratings_test.dart` |
+| 19. Customer separately rates driver | 12 | `tests/Feature/Ratings/RatingsTest.php` ✅ (TolBazar driver after delivery, separate from the store rating, driver-only categories enforced by the database, driver summary; a store's own driver rated as a vendor driver) |
+| Verticals (Phase 12) | 12 | `tests/Feature/Verticals/VerticalsTest.php` ✅ (details per vertical, cross-business 404s, enquiry-only cart refusal and contact, filters on two engines, VIN privacy, database guards); screens: `web/apps/customer/e2e/verticals.spec.ts`, `mobile/apps/customer/test/verticals_test.dart` |
+
+Time in tests: auctions, commission rules and Stars decide due dates with the database clock (`clock_timestamp()`),
+which Laravel's `travel()` does not move. Their tests age the rows instead (for Stars, `starsAge()` in
+`tests/Feature/Stars/StarsTest.php`, which briefly lifts the append-only guard on `star_transactions` inside the test
+transaction). Order completion still uses the application clock, so those tests use `travel()`.
 
 ## 4. Running tests
 
@@ -76,8 +92,19 @@ pnpm e2e --trace off   # Playwright, Pixel 7: per-locale dir/lang, no horizontal
                        # fonts loaded, visual baselines (home, product × ps/fa/en), guest cart, OTP sign-in + cart merge,
                        # wishlist, sign-out, BFF cross-origin refusal, tokens never visible to JS,
                        # checkout (Phase 7): guest redirect; two stores, new address with geolocation, delivery fee,
-                       # method switch, place order, pickup code, cancel one store's part, orders list
+                       # method switch, place order, pickup code, cancel one store's part, orders list,
+                       # auctions (Phase 10): guest browsing in Pashto sent to sign in to bid; bid, lead, history,
+                       # My bids, watch (scenario 11); seller profile, draft, photo, send for review (scenario 10)
 ```
+Admin site (Phase 13):
+```bash
+cd web/apps/admin
+pnpm test                 # session cookie, proxy, navigation per permission, area registry vs OpenAPI spec and recorded responses, wording
+e2e/backend.sh &          # fresh *_e2e database + DemoCatalogSeeder + DemoStaffSeeder, API on :8002 (PostgreSQL search; no Meilisearch needed)
+pnpm e2e --trace off      # desktop + Pixel 7: sign-in with TOTP, role-based navigation, an approval, a suspension, audit log and CSV, ps/fa RTL
+```
+The admin browser tests change data (an approval, a suspension) and use each account's TOTP window once, so restart `e2e/backend.sh` before each run.
+
 `pnpm e2e` starts its own API through `e2e/backend.sh`, which **refuses any database whose name does not end in `_e2e`**, runs `migrate:fresh` plus the labelled `DemoCatalogSeeder` (DEMO DATA, refuses production) and serves on :8001 with the log SMS driver.
 
 **Visual baselines are rendered in CI.** Text anti-aliasing differs between machines (CPU-specific rendering paths, even with the same Chromium build), so a baseline made on a laptop fails on GitHub's runners. To refresh them, run the `web` workflow manually on the branch (Actions → web → Run workflow, "update snapshots"): its `snapshots` job re-renders them on a runner and commits them. Locally, `pnpm e2e` skips the pixel comparison; `E2E_VISUAL=1 pnpm e2e` compares against the CI baselines. A failed visual test in CI prints where the pixels changed and the page snapshot in the job log (`e2e/diff-report.mjs`).
@@ -87,12 +114,13 @@ pnpm e2e --trace off   # Playwright, Pixel 7: per-locale dir/lang, no horizontal
 (cd mobile/packages/ui && flutter analyze && flutter test)      # theme, RTL mirroring, Solar Hijri vs ICU, AFN vs the website, conventions
 (cd mobile/apps/customer && flutter analyze && flutter test)    # widget tests of the whole app in ps/fa/en
 ```
-The customer app's tests run the real app against a fake API serving the responses recorded from the real backend (`web/packages/api-client/fixtures`), at 412 and 320 px wide, failing on any overflow. Checkout and order tests (`test/checkout_test.dart`) check the requests the app sends (address, per-store method, `Idempotency-Key: checkout-<quote_id>`, cancel reason, return reason) and use a fake device location (`test/support/harness.dart`), so no platform plugin runs in tests. CI (`.github/workflows/mobile.yml`) also checks the generated tokens and ARB files and builds a debug APK.
+The customer app's tests run the real app against a fake API serving the responses recorded from the real backend (`web/packages/api-client/fixtures`), at 412 and 320 px wide, failing on any overflow. Checkout and order tests (`test/checkout_test.dart`) check the requests the app sends (address, per-store method, `Idempotency-Key: checkout-<quote_id>`, cancel reason, return reason) and use a fake device location (`test/support/harness.dart`), so no platform plugin runs in tests. Auction tests (`test/auction_test.dart`) pin the countdown clock to the recorded responses' time and check the bid body, that a retried bid keeps the same `Idempotency-Key`, the dispute body and the handover method. The home-page visual baselines mask auction countdowns and photos. CI (`.github/workflows/mobile.yml`) also checks the generated tokens and ARB files and builds a debug APK.
 
 **Lighthouse (Phase 6 exit criterion)**: `pnpm lighthouse` against a running production build (`BASE_URL`, `API_URL`), mobile, 3G (300 ms RTT, 700 kbps, 4× CPU), median of 3 runs, fails below 85 on `/ps` and a product page. It uses DevTools (per-request) throttling. Lighthouse's default simulated mode mis-estimates an image LCP against a local server, where every request finishes before first paint (product page: simulated LCP 5.0 s vs 2.4 s measured). `LH_THROTTLING=simulate` shows that number for comparison.
 
 ## 5. Test-only code
 Fakes are allowed only behind a dev/test driver and must be labelled (CLAUDE.md rule 10). Current ones:
+- `DemoStaffSeeder` (DEMO DATA): staff accounts with a public password and TOTP secret for the admin browser tests; refuses production (tested).
 - the `array` SMS driver (tests) and the `log` SMS driver (local dev). Both **throw on boot when `APP_ENV=production`**, which is covered by a test.
 - `UserFactory` and the `makeBusiness()` / `addMember()` helpers in `tests/Pest.php` (tests only).
 - File uploads in tests use real temporary files (`realUpload()`), because `UploadedFile::fake()` reports a MIME type based on the file name and would hide content-sniffing bugs.

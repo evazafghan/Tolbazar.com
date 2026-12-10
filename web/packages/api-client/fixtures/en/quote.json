@@ -117,6 +117,11 @@
           "currency": "AFN",
           "formatted": "AFN 0"
         },
+        "stars_discount": {
+          "amount": 0,
+          "currency": "AFN",
+          "formatted": "AFN 0"
+        },
         "total": {
           "amount": 76950,
           "currency": "AFN",
@@ -234,6 +239,11 @@
           "currency": "AFN",
           "formatted": "AFN 50"
         },
+        "stars_discount": {
+          "amount": 0,
+          "currency": "AFN",
+          "formatted": "AFN 0"
+        },
         "total": {
           "amount": 119000,
           "currency": "AFN",
@@ -277,9 +287,6 @@
     "payment_methods": [
       "cod"
     ],
-    "stars": {
-      "available": false,
-      "usable": 0
-    }
+    "coupon": null
   }
 }

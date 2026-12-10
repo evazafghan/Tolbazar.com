@@ -37,7 +37,10 @@ class _AsyncViewState<T> extends State<AsyncView<T>> {
 
   Future<void> _reload() async {
     final f = widget.load();
-    setState(() => _future = f);
+    // A block body: an arrow would return the Future to setState, which it rejects.
+    setState(() {
+      _future = f;
+    });
     await f.then((_) {}, onError: (_) {});
   }
 

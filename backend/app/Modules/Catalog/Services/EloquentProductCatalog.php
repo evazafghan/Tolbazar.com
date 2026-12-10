@@ -11,11 +11,12 @@ use App\Modules\Catalog\Models\Category;
 use App\Modules\Catalog\Models\Product;
 use App\Modules\Catalog\Models\ProductVariant;
 use App\Modules\Shared\Support\Translations;
+use App\Modules\Verticals\Contracts\VerticalDetails;
 use Illuminate\Support\Str;
 
 final class EloquentProductCatalog implements ProductCatalog
 {
-    public function __construct(private readonly CategoryTree $tree) {}
+    public function __construct(private readonly CategoryTree $tree, private readonly VerticalDetails $verticals) {}
 
     public function variantForBusiness(int $businessId, string $variantUuid): ?VariantRef
     {
@@ -78,6 +79,13 @@ final class EloquentProductCatalog implements ProductCatalog
         return array_values(array_unique($out));
     }
 
+    public function categorySummary(int $categoryId): ?array
+    {
+        $c = Category::query()->find($categoryId);
+
+        return $c ? ['uuid' => $c->uuid, 'slug' => $c->slug, 'name' => (array) $c->name, 'is_active' => (bool) $c->is_active, 'vertical' => $c->vertical] : null;
+    }
+
     public function publicUuid(string $type, int $id): ?string
     {
         $model = match ($type) {
@@ -116,11 +124,15 @@ final class EloquentProductCatalog implements ProductCatalog
             'description' => Translations::resolve($p->description),
             'brand' => $p->brand,
             'condition' => $p->condition,
-            'category' => ['uuid' => $p->category->uuid, 'slug' => $p->category->slug, 'name' => Translations::resolve($p->category->name)],
+            'category' => ['uuid' => $p->category->uuid, 'slug' => $p->category->slug, 'name' => Translations::resolve($p->category->name), 'vertical' => $p->category->vertical],
             'breadcrumb' => array_map(fn (Category $c) => ['slug' => $c->slug, 'name' => Translations::resolve($c->name)], $this->tree->path($p->category_id)),
             'attributes' => $attributes,
             'variants' => VariantResource::collection($p->variants)->toArray($request),
             'images' => ImageResource::collection($p->images)->toArray($request),
+            // Real estate, vehicle and handicraft details (never the VIN); enquiry-only items are not
+            // sold through the cart: customers contact the store (RATING_SYSTEM.md Part B).
+            'details' => $this->verticals->present('product', [$p->id])[$p->id] ?? null,
+            'enquiry_only' => $this->verticals->enquiryOnly($p->category->vertical),
         ];
     }
 

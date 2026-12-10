@@ -1,0 +1,222 @@
+{
+    "data": [
+        {
+            "uuid": "01a253ed-c6d0-78d4-b049-de55ad5e5a49",
+            "number": "AU-261208-THZR9F",
+            "status": "draft",
+            "title": "Used phone",
+            "condition": "used",
+            "category": {
+                "uuid": "01a253ed-be3c-70f1-901c-76fcca25943f",
+                "slug": "electronics",
+                "name": "Electronics",
+                "vertical": "general"
+            },
+            "province": {
+                "code": "AF-KAB",
+                "name": "Kabul"
+            },
+            "seller": {
+                "uuid": "01a253ed-c288-7e08-97c3-97f8dddab2a4",
+                "display_name": "Karim Shop"
+            },
+            "starting_price": {
+                "amount": 100000,
+                "currency": "AFN",
+                "formatted": "AFN 1,000"
+            },
+            "current_price": null,
+            "minimum_bid": null,
+            "min_increment": {
+                "amount": 5000,
+                "currency": "AFN",
+                "formatted": "AFN 50"
+            },
+            "bid_count": 0,
+            "reserve": {
+                "has_reserve": true,
+                "met": false,
+                "amount": {
+                    "amount": 150000,
+                    "currency": "AFN",
+                    "formatted": "AFN 1,500"
+                }
+            },
+            "starts_at": "2026-12-08T04:33:41Z",
+            "ends_at": "2026-12-09T04:33:41Z",
+            "extensions_used": 0,
+            "fulfillment": {
+                "pickup": true,
+                "seller_delivery": false
+            },
+            "images": [],
+            "viewer": {
+                "is_seller": true,
+                "is_leading": false,
+                "watching": false
+            },
+            "rejection_reason": null,
+            "submitted_at": null
+        },
+        {
+            "uuid": "01a253ed-c607-7d89-9061-0ac9e160a019",
+            "number": "AU-261208-CKPSQM",
+            "status": "live",
+            "title": "Wooden table",
+            "condition": "new",
+            "category": {
+                "uuid": "01a253ed-be3c-70f1-901c-76fcca25943f",
+                "slug": "electronics",
+                "name": "Electronics",
+                "vertical": "general"
+            },
+            "province": {
+                "code": "AF-KAB",
+                "name": "Kabul"
+            },
+            "seller": {
+                "uuid": "01a253ed-c288-7e08-97c3-97f8dddab2a4",
+                "display_name": "Karim Shop"
+            },
+            "starting_price": {
+                "amount": 100000,
+                "currency": "AFN",
+                "formatted": "AFN 1,000"
+            },
+            "current_price": null,
+            "minimum_bid": {
+                "amount": 100000,
+                "currency": "AFN",
+                "formatted": "AFN 1,000"
+            },
+            "min_increment": {
+                "amount": 5000,
+                "currency": "AFN",
+                "formatted": "AFN 50"
+            },
+            "bid_count": 0,
+            "reserve": {
+                "has_reserve": false,
+                "met": false,
+                "amount": null
+            },
+            "starts_at": "2026-12-08T04:33:41Z",
+            "ends_at": "2026-12-09T04:33:41Z",
+            "extensions_used": 0,
+            "fulfillment": {
+                "pickup": true,
+                "seller_delivery": false
+            },
+            "images": [
+                {
+                    "uuid": "01a253ed-c643-71f7-965f-528500bc6057",
+                    "width": 800,
+                    "height": 600,
+                    "sort": 1,
+                    "urls": {
+                        "lg": {
+                            "webp": "http://localhost:8000/storage/media/auctions/01a253ed-c607-7d89-9061-0ac9e160a019/01a253ed-c615-7424-a55a-fc50da1bf36c/lg.webp"
+                        },
+                        "md": {
+                            "webp": "http://localhost:8000/storage/media/auctions/01a253ed-c607-7d89-9061-0ac9e160a019/01a253ed-c615-7424-a55a-fc50da1bf36c/md.webp"
+                        },
+                        "sm": {
+                            "webp": "http://localhost:8000/storage/media/auctions/01a253ed-c607-7d89-9061-0ac9e160a019/01a253ed-c615-7424-a55a-fc50da1bf36c/sm.webp"
+                        }
+                    }
+                }
+            ],
+            "viewer": {
+                "is_seller": true,
+                "is_leading": false,
+                "watching": false
+            },
+            "rejection_reason": null,
+            "submitted_at": "2026-12-08T04:33:41Z"
+        },
+        {
+            "uuid": "01a253ed-c2a6-7e24-bded-770e2934976e",
+            "number": "AU-261208-ZJ5DBZ",
+            "status": "live",
+            "title": "Used phone",
+            "condition": "used",
+            "category": {
+                "uuid": "01a253ed-be3c-70f1-901c-76fcca25943f",
+                "slug": "electronics",
+                "name": "Electronics",
+                "vertical": "general"
+            },
+            "province": {
+                "code": "AF-KAB",
+                "name": "Kabul"
+            },
+            "seller": {
+                "uuid": "01a253ed-c288-7e08-97c3-97f8dddab2a4",
+                "display_name": "Karim Shop"
+            },
+            "starting_price": {
+                "amount": 100000,
+                "currency": "AFN",
+                "formatted": "AFN 1,000"
+            },
+            "current_price": {
+                "amount": 105000,
+                "currency": "AFN",
+                "formatted": "AFN 1,050"
+            },
+            "minimum_bid": {
+                "amount": 110000,
+                "currency": "AFN",
+                "formatted": "AFN 1,100"
+            },
+            "min_increment": {
+                "amount": 5000,
+                "currency": "AFN",
+                "formatted": "AFN 50"
+            },
+            "bid_count": 2,
+            "reserve": {
+                "has_reserve": true,
+                "met": false,
+                "amount": {
+                    "amount": 120000,
+                    "currency": "AFN",
+                    "formatted": "AFN 1,200"
+                }
+            },
+            "starts_at": "2026-12-08T04:33:41Z",
+            "ends_at": "2026-12-09T04:33:41Z",
+            "extensions_used": 0,
+            "fulfillment": {
+                "pickup": true,
+                "seller_delivery": false
+            },
+            "images": [
+                {
+                    "uuid": "01a253ed-c5d6-77be-bc0d-5fc61b7c8f74",
+                    "width": 800,
+                    "height": 600,
+                    "sort": 1,
+                    "urls": {
+                        "lg": {
+                            "webp": "http://localhost:8000/storage/media/auctions/01a253ed-c2a6-7e24-bded-770e2934976e/01a253ed-c38e-7093-9bba-900a8366f75b/lg.webp"
+                        },
+                        "md": {
+                            "webp": "http://localhost:8000/storage/media/auctions/01a253ed-c2a6-7e24-bded-770e2934976e/01a253ed-c38e-7093-9bba-900a8366f75b/md.webp"
+                        },
+                        "sm": {
+                            "webp": "http://localhost:8000/storage/media/auctions/01a253ed-c2a6-7e24-bded-770e2934976e/01a253ed-c38e-7093-9bba-900a8366f75b/sm.webp"
+                        }
+                    }
+                }
+            ],
+            "viewer": {
+                "is_seller": true,
+                "is_leading": false,
+                "watching": false
+            },
+            "rejection_reason": null,
+            "submitted_at": "2026-12-08T04:33:41Z"
+        }
+    ]
+}

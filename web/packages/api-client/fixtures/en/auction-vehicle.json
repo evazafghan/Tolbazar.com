@@ -1,0 +1,87 @@
+{
+    "data": {
+        "uuid": "01a2589d-8c40-7726-8628-e7d0ad816cee",
+        "number": "AU-261209-8YZ1FD",
+        "status": "live",
+        "title": "Car for auction",
+        "condition": "used",
+        "category": {
+            "uuid": "01a2589d-8574-7828-97e6-f0977d0e6e61",
+            "slug": "vehicles",
+            "name": "Vehicles",
+            "vertical": "vehicles"
+        },
+        "province": {
+            "code": "AF-KAB",
+            "name": "Kabul"
+        },
+        "seller": {
+            "uuid": "01a2589d-8c26-7fdb-903a-65d7969f1014",
+            "display_name": "Karim"
+        },
+        "starting_price": {
+            "amount": 100000,
+            "currency": "AFN",
+            "formatted": "AFN 1,000"
+        },
+        "current_price": null,
+        "minimum_bid": {
+            "amount": 100000,
+            "currency": "AFN",
+            "formatted": "AFN 1,000"
+        },
+        "min_increment": {
+            "amount": 5000,
+            "currency": "AFN",
+            "formatted": "AFN 50"
+        },
+        "bid_count": 0,
+        "reserve": {
+            "has_reserve": false,
+            "met": false
+        },
+        "starts_at": "2026-12-09T02:24:09Z",
+        "ends_at": "2026-12-10T02:24:09Z",
+        "extensions_used": 0,
+        "fulfillment": {
+            "pickup": true,
+            "seller_delivery": false
+        },
+        "images": [
+            {
+                "uuid": "01a2589d-8cb7-758d-b2af-dcee1a760668",
+                "width": 800,
+                "height": 600,
+                "sort": 1,
+                "urls": {
+                    "lg": {
+                        "webp": "http://localhost:8000/storage/media/auctions/01a2589d-8c40-7726-8628-e7d0ad816cee/01a2589d-8c5f-7d9d-9d7f-21986629aeb5/lg.webp"
+                    },
+                    "md": {
+                        "webp": "http://localhost:8000/storage/media/auctions/01a2589d-8c40-7726-8628-e7d0ad816cee/01a2589d-8c5f-7d9d-9d7f-21986629aeb5/md.webp"
+                    },
+                    "sm": {
+                        "webp": "http://localhost:8000/storage/media/auctions/01a2589d-8c40-7726-8628-e7d0ad816cee/01a2589d-8c5f-7d9d-9d7f-21986629aeb5/sm.webp"
+                    }
+                }
+            }
+        ],
+        "description": "In good condition",
+        "anti_sniping": {
+            "window_seconds": 120,
+            "extension_seconds": 120,
+            "max_extensions": 10
+        },
+        "details": {
+            "vertical": "vehicles",
+            "make": "Toyota",
+            "model": "Corolla",
+            "year": 2015,
+            "mileage_km": 120000,
+            "fuel": "petrol",
+            "transmission": "automatic",
+            "plate_province": "AF-KAB",
+            "customs_cleared": true
+        }
+    }
+}

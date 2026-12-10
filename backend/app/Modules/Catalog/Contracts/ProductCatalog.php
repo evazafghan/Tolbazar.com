@@ -29,6 +29,9 @@ interface ProductCatalog
     /** Names (all locales) of the category and its ancestors, for search. @return list<string> */
     public function categoryNames(int $categoryId): array;
 
+    /** A category for display elsewhere (e.g. auctions). @return array{uuid:string,slug:string,name:array<string,string>,is_active:bool,vertical:string}|null */
+    public function categorySummary(int $categoryId): ?array;
+
     /** Public uuid of a category, product or variant by internal id. */
     public function publicUuid(string $type, int $id): ?string;
 

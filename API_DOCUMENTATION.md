@@ -288,44 +288,101 @@ No payment provider is contracted, so `POST /payments` and provider webhooks are
 
 Deferred until a provider is contracted: `POST /payments`, `POST /webhooks/payments/{provider}`.
 
-### 3.7 Auctions (C2C)
-| Method | Path | Who | Purpose |
-|---|---|---|---|
-| GET | `/auctions?filter[status]=live` | P | Browse |
-| GET | `/auctions/{uuid}`, `/auctions/{uuid}/bids` | P | Detail, bid history (bidder names masked) |
-| POST/PATCH | `/me/auctions[/{uuid}]` | C (verified seller) | Create draft / edit before live |
-| POST | `/me/auctions/{uuid}/submit` | C | Send to moderation |
-| POST ⚡ | `/auctions/{uuid}/bids` | C | Place bid → `201` or `409 AUCTION_CLOSED` / `422 BID_BELOW_MINIMUM` / `403 SELF_BID` |
-| PUT/DELETE | `/me/watchlist/auctions/{uuid}` | C | Watchlist |
-| GET | `/me/auction-transactions` | C | Won/sold |
-| POST | `/me/auction-transactions/{uuid}/{confirm-received\|dispute}` | C | Completion / dispute |
+### 3.7 Auctions (C2C) (implemented in Phase 10, cash only; design: `AUCTION_ENGINE.md`)
+P = public (a customer token is optional and adds `viewer`); C = customer; M = admin with `auctions.moderate`
+(admin_super, admin_ops, admin_moderator). Drafts, auctions in review and rejected ones are 404 to everyone but their
+seller; another seller's auction or a transaction of other people is 404.
 
-### 3.8 Stars (loyalty)
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET | `/me/stars` | C | Wallet: available, pending, earned, redeemed, expired, next expiry |
-| GET | `/me/stars/transactions` | C | Ledger history |
-| GET | `/stars/rewards` | C | Redeemable items |
-| POST ⚡ | `/me/stars/redemptions` | C | Redeem → coupon |
-| CRUD | `/admin/stars/rules`, `/admin/stars/campaigns`, `/admin/stars/rewards` | A | Configuration |
-| POST | `/admin/stars/adjustments` → `/approve` | A (maker → checker) | Manual award/deduction |
-| POST | `/admin/stars/wallets/{user}/freeze` | A | Fraud hold |
+| GET | `/auctions?status=live\|scheduled\|ended&category=&province=&seller=&q=&sort=&page=` | P | Browse (24 per page, `meta`); sort `ending_soon`, `newest`, `price_asc`, `price_desc`, `most_bids` |
+| GET | `/auctions/{uuid}`, `/auctions/{uuid}/bids` | P | Detail; bid history with bidders masked as "Bidder N" (`is_you` for the viewer). The reserve amount is never shown, only `has_reserve` / `met` |
+| GET | `/sellers/{uuid}` | P | Seller profile, live auctions, completed sales |
+| GET / PUT | `/me/seller-profile` | C | Seller profile (display name, province, bio); needs a verified phone (`403 PHONE_NOT_VERIFIED`) |
+| GET / POST | `/me/auctions[?status=]` | C | Own auctions / create a draft (`403 SELLER_PROFILE_REQUIRED`, `SELLER_SUSPENDED`) |
+| GET / PATCH | `/me/auctions/{uuid}` | C | Detail with reserve amount / edit a draft (`409 AUCTION_STATUS_CONFLICT` otherwise) |
+| POST / DELETE | `/me/auctions/{uuid}/images[/{image}]` | C | Photos of a draft (multipart `image`, up to `auctions.max_images`) |
+| POST | `/me/auctions/{uuid}/submit` | C | To review: `422 AUCTION_IMAGE_REQUIRED`, `AUCTION_DURATION_INVALID`; `409 SELLER_AUCTION_LIMIT`, `SELLER_COMMISSION_OWED` (with `owed`) |
+| POST | `/me/auctions/{uuid}/cancel` | C | Only without bids (`409 AUCTION_HAS_BIDS`) |
+| POST ⚡ | `/auctions/{uuid}/bids` `{amount}` | C | `201`; `409 AUCTION_CLOSED`, `ALREADY_HIGHEST_BIDDER`; `422 BID_BELOW_MINIMUM` (with `minimum`), `BID_TOO_HIGH` (with `maximum`); `403 SELF_BID`, `PHONE_NOT_VERIFIED`, `ACCOUNT_NOT_ACTIVE`. 60 per minute |
+| GET / PUT / DELETE | `/me/watchlist/auctions[/{uuid}]` | C | Watchlist |
+| GET | `/me/auction-bids` | C | Auctions the caller bid on, with `my_highest_bid` and `viewer.is_leading` |
+| GET | `/me/auction-transactions[?role=buyer\|seller]`, `/me/auction-transactions/{uuid}` | C | Won and sold auctions; the other party's name and phone; commission for the seller |
+| POST | `/me/auction-transactions/{uuid}/handed-over` `{method: pickup\|seller_delivery}` | C seller | `422 FULFILLMENT_NOT_OFFERED`, `409 ALREADY_HANDED_OVER` |
+| POST | `/me/auction-transactions/{uuid}/confirm-received` | C buyer | Completes the sale (commission is charged) |
+| POST | `/me/auction-transactions/{uuid}/no-show` | C seller | After `payment_due_at` (`409 PAYMENT_NOT_YET_DUE`) → `payment_failed` |
+| POST | `/me/auction-transactions/{uuid}/dispute` `{reason, description}` | C buyer | One dispute while awaiting fulfilment → `disputed` |
+| GET | `/admin/auctions?status=`, `/admin/auctions/{uuid}` | M | Review queue (default `pending_review`); detail with reserve and flagged bids |
+| POST | `/admin/auctions/{uuid}/approve`, `/reject {reason}`, `/cancel {reason}` | M | Moderation; cancel only without bids |
+| POST | `/admin/auction-sellers/{uuid}/suspend {reason}`, `/reinstate` | M | Seller suspension stops new listings |
+| GET / POST | `/admin/auction-disputes[?status=]`, `/admin/auction-disputes/{tx}/resolve {outcome: buyer\|seller, resolution}` | M | Seller → completed (commission charged); buyer → refunded |
+| GET | `/admin/auction-bids/flagged` | M | Bids with shill-bidding signals (`shared_ip`, `shared_session_ip`, `new_account`) |
+| GET / POST ⚡ | `/admin/finance/seller-commission-payments` `{seller_uuid, amount, note}` | A `finance.view` / `finance.operate` | Commission paid by a seller at the office (≤ owed, `422 AMOUNT_EXCEEDS_BALANCE`) |
+
+`/admin/finance/commission-rules` takes `stream: product|auction`; auction rules are `global` or `category` only.
+
+### 3.8 Stars (loyalty) (implemented in Phase 11; design: `STARS_ENGINE.md`)
+| Method | Path | Who | Purpose |
+|---|---|---|---|
+| GET | `/me/stars` | C | Wallet: `available`, `pending`, `total_earned`, `total_redeemed`, `total_expired`, `frozen`, `expiring_soon {stars, first_at}` (within `STARS_EXPIRING_SOON_DAYS`) |
+| GET | `/me/stars/transactions?cursor=` | C | History, newest first (`meta.next_cursor`); `note` only on admin awards and deductions |
+| GET | `/stars/rewards` | public | Active rewards: cost in Stars, coupon value, minimum order, days valid, `in_stock` |
+| POST ⚡ | `/me/stars/redemptions` `{reward}` | C | Redeem → 201 with the coupon. `409 STARS_INSUFFICIENT`, `STARS_WALLET_FROZEN`, `REWARD_OUT_OF_STOCK`; `404 REWARD_NOT_FOUND`. Throttled 20/min |
+| GET | `/me/coupons?status=usable\|all` | C | The customer's coupons (`issued`, `used`, `expired`) |
+| GET / POST | `/admin/stars/rules`, `/campaigns`, `/rewards` | A `stars.manage` | Proposals are `pending`; `…/{uuid}/approve` (a second admin, `409 SECOND_APPROVER_REQUIRED`), `/reject {reason}`, rules and rewards `/retire`, campaigns `/end` |
+| GET / POST | `/admin/stars/adjustments` `{customer, direction: award\|deduct, stars, reason}` → `/approve`, `/reject {note}` | A (maker → checker) | Manual award (available at once, never expires) or deduction (`409 STARS_INSUFFICIENT`) |
+| GET | `/admin/stars/wallets/{customer}` | A | Wallet and the last transactions with notes |
+| POST | `/admin/stars/wallets/{customer}/freeze` `{reason}`, `/unfreeze` | A | Fraud hold: earnings stay pending, redemptions refused |
+| GET | `/admin/stars/reconciliation` | A | Open differences between cached wallets, the ledger and lots |
+
+Checkout: `POST /checkout/quote` accepts `coupon` (a coupon uuid). The quote returns `coupon {uuid, code, name, discount,
+issue}` (null without one), `totals.stars_discount` and each store's `stars_discount` (split by goods subtotal; never
+on delivery). A coupon `issue` (`COUPON_NOT_FOUND`, `COUPON_USED`, `COUPON_EXPIRED`, `COUPON_CURRENCY`,
+`COUPON_MIN_ORDER`) is also in `issues`, so the quote is not placeable. Placing the order marks the coupon used in the same
+transaction; it is returned to the customer only if every store order is cancelled. `stars_to_redeem` on `POST /orders`
+stays refused (`STARS_NOT_AVAILABLE`): Stars are spent on rewards, not at checkout.
 
 ### 3.9 Ratings (feedback)
+> **As built (Phase 12):** `RATING_SYSTEM.md` Part A. Ratings are 1–5 feedback, never Stars.
+
 | Method | Path | Who | Purpose |
 |---|---|---|---|
-| GET | `/me/rating-opportunities` | C | Eligible vendors/drivers to rate |
-| POST/PATCH | `/ratings[/{uuid}]` | C | Create / edit within window (`subject`, `context`, `overall`, `scores{}`, `comment`) |
-| GET | `/stores/{slug}/ratings`, `/drivers/{uuid}/rating-summary` | P | Public view |
-| POST | `/vendor/ratings/{uuid}/response` | V | Public reply (cannot edit or delete the rating) |
-| POST | `/ratings/{uuid}/report` | any | Report abuse |
-| POST | `/admin/ratings/{uuid}/{hide\|restore\|remove}` | A moderator | Moderation (logged) |
+| GET | `/me/rating-opportunities` | C | Stores (completed store orders) and drivers (delivered jobs) still to rate, with `rate_by` |
+| GET | `/me/ratings` | C | Own ratings, cursor pages; `can_edit`, `editable_until`, status |
+| POST | `/ratings` | C | `vendor_order` (uuid), `subject` (`store`\|`driver`), `overall` 1–5, `scores{code: 1–5}`, `comment` ≤ 1000. 201; `409 RATING_EXISTS` returns the existing `rating` |
+| PATCH | `/ratings/{uuid}` | the rater | `overall`, `scores`, `comment` within the edit window (`409 RATING_NOT_EDITABLE`) |
+| POST | `/ratings/{uuid}/report` | C | `reason` (`spam`, `abusive`, `personal_info`, `fake`, `other`), `note`; once per user |
+| GET | `/stores/{slug}/ratings` | P | Published ratings (rater as "First L."), replies; `meta.summary` = average, count, distribution, category averages |
+| GET | `/driver/ratings` | TolBazar driver | Own summary only |
+| GET | `/vendor/businesses/{b}/ratings` | V `ratings.view` | The business's store ratings (filter `store`); other business → 404 |
+| POST | `/vendor/businesses/{b}/ratings/{uuid}/response` | V `ratings.respond` | One public reply (`body`); never a change to the rating |
+| GET | `/admin/ratings` | A `ratings.moderate` | Filter `status`, `reported`; shows fraud reasons and open reports |
+| POST | `/admin/ratings/{uuid}/{publish\|hide\|restore\|remove\|hide_response}` | A `ratings.moderate` | `reason` required; logged (append-only) and audited |
+| POST | `/admin/ratings/{uuid}/reports/{resolve\|dismiss}` | A `ratings.moderate` | Close open reports |
 
-### 3.10 Specialized listings, support, notifications, admin
-- `/listings` (C2C classifieds) with `filter[vertical]=real_estate|vehicles|handicrafts`; vertical details are nested `property` / `vehicle` / `handicraft` objects.
+Errors: `RATING_NOT_ELIGIBLE` 403, `RATING_OWN_STORE` 403, `RATING_WINDOW_CLOSED` 409, `RATING_EXISTS` 409,
+`RATING_NOT_EDITABLE` 409, `RATING_REPORTED` 409, `RATING_RESPONSE_EXISTS` 409, `RATING_STATUS_CONFLICT` 409,
+`RATING_COMMENT_CONTACT` 422, `RATING_CATEGORY_UNKNOWN` 422. Someone else's order or rating is 404.
+
+### 3.10 Verticals (real estate, vehicles, handicrafts)
+> **As built (Phase 12):** `RATING_SYSTEM.md` B1. Details are a `details` object (with `vertical`) on product and
+> auction create/update and on detail responses; `category.vertical` tells which vertical applies.
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/products`, `/auctions` | P | Filters `vertical`, `make`, `year_min`, `year_max`, `fuel`, `transmission`, `purpose`, `property_type`, `rooms_min`, `area_min` |
+| GET | `/products/{uuid}` | P | `details`, `enquiry_only` (VIN never public) |
+| GET | `/products/{uuid}/contact` | C | Enquiry-only products only (else 404): `stores[{uuid, slug, name, phone}]`; 30 per hour |
+
+Errors: `OFFER_ENQUIRY_ONLY` 409 (cart), `AUCTION_DETAILS_REQUIRED` 422 (submit), `PRODUCT_NOT_READY` 409 with
+`vertical_details` in `missing`; invalid details are 422 under `details.*`.
+
+### 3.11 Specialized listings, support, notifications, admin
+- `/listings` (C2C classifieds) **not built** (Phase 12 decision; owner review).
 - `/support/tickets[/{uuid}/messages]`, `/disputes`.
 - `/me/notifications`, `/me/notification-preferences`.
 - `/admin/*`: users, businesses (approve/suspend), drivers (approve), products (moderate), categories, orders, auctions (moderate), commission rules, delivery fee rules, settings, feature flags, audit log, reports. Every admin write is audited.
+- **Admin dashboard, reports, users, orders, audit log (implemented in Phase 13)**: endpoints, permissions and errors in `ADMIN_DASHBOARD.md` §3. Sign-in for the admin site: `POST /auth/password/login` with `device.app = web_admin`, then `POST /auth/two-factor/verify` with the TOTP code.
 
 ## 4. Authorization Model
 

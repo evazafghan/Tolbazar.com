@@ -5,6 +5,7 @@ import '../api/models.dart';
 import '../widgets/async_view.dart';
 import '../widgets/listing_grid.dart';
 import '../widgets/scope.dart';
+import '../widgets/store_ratings.dart';
 
 typedef StoreData = ({Store store, ListingPage products});
 
@@ -105,6 +106,15 @@ class StoreScreen extends StatelessWidget {
                   TbSpace.s6,
                 ),
                 sliver: ListingGrid(offers: d.products.data),
+              ),
+              SliverPadding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  TbSpace.s4,
+                  0,
+                  TbSpace.s4,
+                  TbSpace.s6,
+                ),
+                sliver: SliverToBoxAdapter(child: StoreRatings(slug: slug)),
               ),
             ],
           );

@@ -122,6 +122,12 @@ class _OrderBody extends StatelessWidget {
           l.checkout_deliveryFee,
           context.feeText(order.totals.deliveryFee),
         ),
+        if (order.totals.starsDiscount.amount > 0)
+          _amountRow(
+            context,
+            l.checkout_starsDiscount,
+            '−${order.totals.starsDiscount.formatted}',
+          ),
         _amountRow(
           context,
           l.checkout_total,
@@ -241,6 +247,12 @@ class _VendorOrderCard extends StatelessWidget {
               l.checkout_deliveryFee,
               context.feeText(vo.totals.deliveryFee),
             ),
+            if (vo.totals.starsDiscount.amount > 0)
+              _amountRow(
+                context,
+                l.checkout_starsDiscount,
+                '−${vo.totals.starsDiscount.formatted}',
+              ),
             _amountRow(
               context,
               l.checkout_total,

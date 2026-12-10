@@ -66,7 +66,7 @@ it('scenario 4: a vendor adds a product, it is approved, stocked and found by cu
     // 4. Submit → admin approves.
     $this->postJson("$base/products/$product/submit", [], ($this->h)($token))->assertOk()->assertJsonPath('data.status', 'pending_review');
     $admin = adminToken('admin_moderator');
-    $this->getJson('/api/v1/admin/products', ($this->h)($admin))->assertOk()->assertJsonPath('data.0.uuid', $product);
+    recordFixture('admin-products', $this->getJson('/api/v1/admin/products', ($this->h)($admin))->assertOk()->assertJsonPath('data.0.uuid', $product));
     $this->postJson("/api/v1/admin/products/$product/approve", [], ($this->h)($admin))->assertOk()->assertJsonPath('data.status', 'approved');
 
     // 5. Offer the black variant at the store with stock.

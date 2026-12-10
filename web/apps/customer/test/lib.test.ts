@@ -89,3 +89,53 @@ describe('trackingState (customer delivery tracking)', () => {
     expect(trackingState(recorded.data)).toBe('onTheWay');
   });
 });
+
+describe('auction helpers', async () => {
+  const { auctionTone, bidderNumber, parseAfn, timeLeft, transactionTone } = await import('@/lib/auctions');
+
+  it('reads whole afghani in Latin, Persian or Arabic digits as minor units', () => {
+    expect(parseAfn('1,250')).toBe(125000);
+    expect(parseAfn('۱۲۵۰')).toBe(125000);
+    expect(parseAfn('١٢٥٠')).toBe(125000);
+    expect(parseAfn(' 50 ')).toBe(5000);
+    for (const bad of ['', '0', '-5', '12.5', 'abc', '1e5', '1234567890']) expect(parseAfn(bad), bad).toBeNull();
+  });
+
+  it('splits the time left and stops at the end', () => {
+    const now = Date.parse('2026-12-08T10:00:00Z');
+    expect(timeLeft('2026-12-10T13:30:00Z', now)).toMatchObject({ kind: 'days', days: 2, hours: 3 });
+    expect(timeLeft('2026-12-08T12:05:00Z', now)).toMatchObject({ kind: 'hours', hours: 2, minutes: 5 });
+    expect(timeLeft('2026-12-08T10:01:30Z', now)).toMatchObject({ kind: 'minutes', minutes: 1, seconds: 30 });
+    expect(timeLeft('2026-12-08T10:00:00Z', now)).toBeNull();
+    expect(timeLeft('not a date', now)).toBeNull();
+  });
+
+  it('reads the masked bidder number and picks badge tones', () => {
+    expect(bidderNumber('Bidder 12')).toBe(12);
+    expect(bidderNumber('?')).toBe(0);
+    expect(auctionTone('live')).toBe('success');
+    expect(auctionTone('rejected')).toBe('danger');
+    expect(transactionTone('awaiting_fulfillment')).toBe('pending');
+    expect(transactionTone('refunded')).toBe('danger');
+  });
+
+  it('builds auction links under the locale', () => {
+    expect(href.auctions('fa', { status: 'ended', page: 2 })).toBe('/fa/auctions?status=ended&page=2');
+    expect(href.myAuctions('ps', 'won')).toBe('/ps/my-auctions?tab=won');
+    expect(safeNext('/en/auctions/0193?x=1', 'en')).toBe('/en/auctions/0193?x=1');
+  });
+});
+
+describe('ratingBody', () => {
+  it('keeps a valid rating and refuses scores outside 1–5', async () => {
+    const { ratingBody } = await import('../src/app/bff/ratings/body');
+    expect(ratingBody({ overall: 4, scores: { quality: 5 }, comment: 'Good' })).toEqual({ overall: 4, scores: { quality: 5 }, comment: 'Good' });
+    expect(ratingBody({ comment: null })).toEqual({ comment: null });
+    expect(ratingBody({ overall: 6 })).toBeNull();
+    expect(ratingBody({ overall: 3.5 })).toBeNull();
+    expect(ratingBody({ scores: { quality: 0 } })).toBeNull();
+    expect(ratingBody({ scores: { 'Bad Key': 3 } })).toBeNull();
+    expect(ratingBody({ scores: [5] })).toBeNull();
+    expect(ratingBody({ comment: 'x'.repeat(1001) })).toBeNull();
+  });
+});

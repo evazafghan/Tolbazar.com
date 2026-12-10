@@ -25,6 +25,8 @@ final class CheckoutController extends Controller
             'fulfillment' => ['sometimes', 'array', 'max:100'],
             'fulfillment.*.store' => ['required', 'uuid'],
             'fulfillment.*.method' => ['required', Rule::in(FulfillmentOption::METHODS)],
+            // One Stars coupon (STARS_ENGINE.md §5).
+            'coupon' => ['sometimes', 'nullable', 'uuid'],
         ]);
         $choices = [];
         foreach ($data['fulfillment'] ?? [] as $f) {
@@ -32,7 +34,7 @@ final class CheckoutController extends Controller
         }
 
         return response()->json(['data' => $this->checkout->quote(
-            (int) $request->user()->getAuthIdentifier(), $data['address_id'] ?? null, $choices,
+            (int) $request->user()->getAuthIdentifier(), $data['address_id'] ?? null, $choices, $data['coupon'] ?? null,
         )]);
     }
 }

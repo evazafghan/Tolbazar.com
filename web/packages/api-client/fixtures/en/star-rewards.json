@@ -1,0 +1,61 @@
+{
+    "data": [
+        {
+            "uuid": "01a25587-706b-7b99-b92c-e25001f18ceb",
+            "type": "coupon",
+            "name": "100 AFN off your order",
+            "description": "Use it on any order of 500 AFN or more.",
+            "cost_stars": 50,
+            "value": {
+                "amount": 10000,
+                "currency": "AFN",
+                "formatted": "AFN 100"
+            },
+            "min_order": {
+                "amount": 50000,
+                "currency": "AFN",
+                "formatted": "AFN 500"
+            },
+            "valid_days": 30,
+            "in_stock": true
+        },
+        {
+            "uuid": "01a25587-707e-7e10-8625-f61cc23ab616",
+            "type": "coupon",
+            "name": "500 AFN off your order",
+            "description": null,
+            "cost_stars": 400,
+            "value": {
+                "amount": 50000,
+                "currency": "AFN",
+                "formatted": "AFN 500"
+            },
+            "min_order": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "valid_days": 30,
+            "in_stock": true
+        },
+        {
+            "uuid": "01a25587-708e-71f3-8195-b3f5bb2c574d",
+            "type": "coupon",
+            "name": "Free delivery voucher",
+            "description": null,
+            "cost_stars": 30,
+            "value": {
+                "amount": 5000,
+                "currency": "AFN",
+                "formatted": "AFN 50"
+            },
+            "min_order": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "valid_days": 30,
+            "in_stock": false
+        }
+    ]
+}

@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tolbazar_customer/api/auction_models.dart';
 import 'package:tolbazar_customer/api/models.dart';
+import 'package:tolbazar_customer/api/rating_models.dart';
 
 import 'support/fake_backend.dart';
 
@@ -38,6 +40,33 @@ void main() {
     });
   }
 
+  test('vertical details and store contact fixtures parse', () {
+    final p = ProductDetail.fromJson(
+      fixture('en', 'product-vehicle')['data'] as Json,
+    );
+    expect(p.enquiryOnly, isTrue);
+    final v = p.details! as VehicleDetails;
+    expect(
+      (v.make, v.year, v.fuel, v.customsCleared),
+      ('Toyota', 2015, 'petrol', true),
+    );
+    final plain = ProductDetail.fromJson(
+      fixture('en', 'product')['data'] as Json,
+    );
+    expect((plain.details, plain.enquiryOnly), (null, false));
+    final a = Auction.fromJson(
+      fixture('en', 'auction-vehicle')['data'] as Json,
+    );
+    expect(a.details, isA<VehicleDetails>());
+    final contact = [
+      for (final s
+          in (fixture('en', 'product-contact')['data'] as Json)['stores']
+              as List)
+        StoreContact.fromJson(s as Json),
+    ];
+    expect(contact.single.phone, '+93700000000');
+  });
+
   test('cart, wishlist and auth fixtures parse', () {
     final cart = Cart.fromJson(fixture('en', 'cart')['data'] as Json);
     expect(
@@ -57,6 +86,28 @@ void main() {
       OtpRequested.fromJson(fixture('en', 'otp-requested')['data'] as Json)
           .resendAfter,
       60,
+    );
+  });
+
+  test('rating fixtures parse (feedback, not Stars)', () {
+    final open = [
+      for (final o in fixture('en', 'rating-opportunities')['data'] as List)
+        RatingOpportunity.fromJson(o as Json),
+    ];
+    expect(open.map((o) => o.subject), ['store', 'driver']);
+    expect(open.last.driverName, 'Wahid');
+    final mine = MyRatingPage.fromJson(fixture('en', 'my-ratings'));
+    expect(mine.data.first.topicSubject, 'driver');
+    expect(mine.data.last.reply, isNotNull);
+    expect(mine.data.last.scores['quality'], 5);
+    final page = StoreRatingPage.fromJson(fixture('en', 'store-ratings'));
+    expect(page.summary.average, 4);
+    expect(page.summary.distribution[4], 1);
+    expect(page.summary.categories, hasLength(4));
+    expect(page.data.single.raterName, 'Ahmad K.');
+    expect(
+      MyRating.fromJson(fixture('en', 'rating')['data'] as Json).canEdit,
+      isTrue,
     );
   });
 

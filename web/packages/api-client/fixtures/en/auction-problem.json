@@ -1,0 +1,7 @@
+{
+    "type": "https://api.tolbazar.com/problems/auction-closed",
+    "title": "This auction is not accepting bids.",
+    "status": 409,
+    "code": "AUCTION_CLOSED",
+    "trace_id": "01a253ed-c702-7287-aad0-58c51ac9792e"
+}

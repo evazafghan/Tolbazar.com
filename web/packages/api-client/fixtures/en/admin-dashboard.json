@@ -1,0 +1,183 @@
+{
+    "data": {
+        "queues": [
+            {
+                "key": "refunds",
+                "count": 0
+            },
+            {
+                "key": "vendor_payouts",
+                "count": 0
+            },
+            {
+                "key": "driver_payouts",
+                "count": 0
+            },
+            {
+                "key": "commission_rules",
+                "count": 0
+            },
+            {
+                "key": "finance_reconciliations",
+                "count": 0
+            },
+            {
+                "key": "stars_approvals",
+                "count": 0
+            },
+            {
+                "key": "stars_reconciliation",
+                "count": 0
+            }
+        ],
+        "kpis": {
+            "today": {
+                "store_orders": 3,
+                "goods": {
+                    "amount": 230000,
+                    "currency": "AFN",
+                    "formatted": "AFN 2,300"
+                },
+                "new_customers": 3
+            },
+            "last_7_days": {
+                "store_orders": 3,
+                "goods": {
+                    "amount": 230000,
+                    "currency": "AFN",
+                    "formatted": "AFN 2,300"
+                },
+                "new_customers": 3
+            },
+            "by_day": [
+                {
+                    "date": "2026-11-26",
+                    "store_orders": 0,
+                    "goods": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "date": "2026-11-27",
+                    "store_orders": 0,
+                    "goods": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "date": "2026-11-28",
+                    "store_orders": 0,
+                    "goods": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "date": "2026-11-29",
+                    "store_orders": 0,
+                    "goods": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "date": "2026-11-30",
+                    "store_orders": 0,
+                    "goods": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "date": "2026-12-01",
+                    "store_orders": 0,
+                    "goods": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "date": "2026-12-02",
+                    "store_orders": 0,
+                    "goods": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "date": "2026-12-03",
+                    "store_orders": 0,
+                    "goods": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "date": "2026-12-04",
+                    "store_orders": 0,
+                    "goods": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "date": "2026-12-05",
+                    "store_orders": 0,
+                    "goods": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "date": "2026-12-06",
+                    "store_orders": 0,
+                    "goods": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "date": "2026-12-07",
+                    "store_orders": 0,
+                    "goods": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "date": "2026-12-08",
+                    "store_orders": 0,
+                    "goods": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "date": "2026-12-09",
+                    "store_orders": 3,
+                    "goods": {
+                        "amount": 230000,
+                        "currency": "AFN",
+                        "formatted": "AFN 2,300"
+                    }
+                }
+            ]
+        },
+        "timezone": "Asia/Kabul"
+    }
+}

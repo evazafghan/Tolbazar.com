@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generates the Flutter apps' ARB files from the web message catalogues, so
 // ps / fa / en wording has one source of truth (messages/*.json):
-//   mobile/apps/customer/lib/l10n/app_{en,ps,fa}.arb  (everything except driver.*)
+//   mobile/apps/customer/lib/l10n/app_{en,ps,fa}.arb  (everything except driver.* and admin.* (staff web only))
 //   mobile/apps/driver/lib/l10n/app_{en,ps,fa}.arb    (driver.* plus the shared lang, common, auth, error)
 // - keys: dots become underscores (cart.issue.UNAVAILABLE → cart_issue_UNAVAILABLE)
 // - `x.one` / `x.other` pairs (two or more plural forms) become one ICU plural `x`; a lone
@@ -18,7 +18,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../../..');
 const locales = ['en', 'ps', 'fa'];
 const targets = [
-  { dir: 'mobile/apps/customer/lib/l10n', keep: (ns) => ns !== 'driver' },
+  { dir: 'mobile/apps/customer/lib/l10n', keep: (ns) => ns !== 'driver' && ns !== 'admin' },
   { dir: 'mobile/apps/driver/lib/l10n', keep: (ns) => ['lang', 'common', 'auth', 'error', 'driver'].includes(ns) },
 ];
 
