@@ -26,13 +26,19 @@ names=(
   echo "|---|---|---|---|---|---|---|"
 } > "$REPORT"
 
+junit=$(mktemp)
+trap 'rm -f "$junit"' EXIT
 red=0
 for n in $(seq 1 22); do
-  out=$(php artisan test --group="scenario-$n" 2>&1)
-  json=$(printf '%s\n' "$out" | grep -E '^\{"tool":"pest"' | tail -1)
-  read -r tests passed failed skipped < <(php -r '$j = json_decode($argv[1] ?: "{}", true) ?: [];
-    echo ($j["tests"] ?? 0), " ", ($j["passed"] ?? 0), " ", ($j["failures"] ?? 0) + ($j["errors"] ?? 0), " ", ($j["skipped"] ?? 0), "\n";' "$json")
-  if [ "$tests" -gt 0 ] && [ "$failed" -eq 0 ] && [ "$skipped" -eq 0 ] && [ "$passed" -eq "$tests" ]; then
+  # Counts come from the JUnit report: Pest's console output differs between terminals, CI and agents.
+  rm -f "$junit"
+  out=$(php artisan test --group="scenario-$n" --log-junit "$junit" 2>&1)
+  rc=$?
+  read -r tests failed skipped < <(php -r '$x = is_file($argv[1]) ? @simplexml_load_file($argv[1]) : false;
+    $s = $x && isset($x->testsuite) ? $x->testsuite->attributes() : null;
+    echo $s ? (int) $s["tests"] : 0, " ", $s ? (int) $s["failures"] + (int) $s["errors"] : 0, " ", $s ? (int) $s["skipped"] : 0, "\n";' "$junit")
+  passed=$((tests - failed - skipped))
+  if [ "$rc" -eq 0 ] && [ "$tests" -gt 0 ] && [ "$failed" -eq 0 ] && [ "$skipped" -eq 0 ]; then
     result="✅ green"
   else
     result="❌ not green"; red=1
