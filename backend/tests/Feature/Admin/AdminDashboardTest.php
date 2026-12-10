@@ -179,7 +179,8 @@ it('reports sales by day, province, store and payment method, also as CSV', func
     $o = $this->getJson("/api/v1/admin/orders/{$p['uuid']}", bearer($sup))->assertOk();
     expect($o->json('data.vendor_orders.0.history.0.status'))->toBe('placed')
         ->and($o->json('data.vendor_orders.0'))->not->toHaveKey('pickup')
-        ->and($o->getContent())->not->toContain(PickupCodes::for($p['vendor_orders'][0]['uuid']));
+        // As a JSON value: the bare six digits can occur by chance inside an order number (it has the date).
+        ->and($o->getContent())->not->toContain('"'.PickupCodes::for($p['vendor_orders'][0]['uuid']).'"');
     recordFixture('admin-order', $o);
     $this->getJson('/api/v1/admin/orders/'.Str::uuid(), bearer($sup))->assertNotFound();
     $this->getJson('/api/v1/admin/orders/not-a-uuid', bearer($sup))->assertNotFound();
