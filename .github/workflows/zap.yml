@@ -46,6 +46,9 @@ jobs:
       SEARCH_DRIVER: meilisearch
       MEILISEARCH_HOST: http://127.0.0.1:7700
       MEILISEARCH_KEY: ci-only-meili-master-key
+      # Without the edge proxy every page the crawler loads reaches the API from 127.0.0.1, one shared
+      # allowance; production limits each visitor's address (TRUSTED_PROXIES + X-Forwarded-For).
+      BROWSE_RATE_LIMIT_PER_MINUTE: "100000"
       NEXT_TELEMETRY_DISABLED: "1"
       ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:2.16.0
     steps:

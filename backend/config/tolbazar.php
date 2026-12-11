@@ -201,6 +201,9 @@ return [
         'index_prefix' => env('SEARCH_INDEX_PREFIX', 'tolbazar_'),
         // Listings show a "few left" hint at or below this many available units.
         'low_stock_hint' => 5,
+        // Public browse requests (product lists and pages) per client address per minute. A throwaway CI
+        // stack without the edge proxy raises it, since every request there comes from one address.
+        'browse_per_minute' => (int) env('BROWSE_RATE_LIMIT_PER_MINUTE', 120),
         'meilisearch' => [
             'host' => env('MEILISEARCH_HOST', 'http://127.0.0.1:7700'),
             'key' => env('MEILISEARCH_KEY'),
