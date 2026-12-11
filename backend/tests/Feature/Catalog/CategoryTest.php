@@ -42,7 +42,7 @@ it('lets a category admin build a tree with inherited attributes, within depth a
 
 it('requires the categories.manage permission', function () {
     $this->getJson('/api/v1/admin/categories', bearer(adminToken('admin_support')))->assertForbidden();
-    $this->getJson('/api/v1/admin/categories', bearer(adminToken('admin_ops')))->assertOk()->assertJsonCount(13, 'data');
+    recordFixture('admin-categories', $this->getJson('/api/v1/admin/categories', bearer(adminToken('admin_ops')))->assertOk()->assertJsonCount(13, 'data'));
     [, $owner, $vendor] = makeBusiness('approved');
     $this->getJson('/api/v1/admin/categories', bearer($vendor))->assertForbidden();
 });

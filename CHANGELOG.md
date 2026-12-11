@@ -4,15 +4,30 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added — Phase 14 (Testing & security)
+- k6 load test (`loadtest/`): search with a product page, checkout (cart, quote, cash-on-delivery order with pickup) and bidding at rising fixed arrival rates against a throwaway API; `report.md` gives the highest passing rate per flow. `LoadTestSeeder` (LOAD TEST DATA, `*_e2e` / `*_load` databases only) makes the customers, tokens and stock. CI workflow `loadtest` puts the report in the job summary and the `loadtest-report` artifact; the numbers are for the CI runner, not the VPS.
+- OWASP ZAP baseline (`security/zap/`, CI workflow `zap`): passive scan of the customer site and the admin sign-in against the demo-catalogue API; header, cookie and disclosure rules fail the job, the rest are listed in the summary and the `zap-report` artifact.
+- The public browse rate limit (product lists and pages, per client address) is now `tolbazar.search.browse_per_minute` (`BROWSE_RATE_LIMIT_PER_MINUTE`, default 120 as before). The ZAP job raises it: without the edge proxy all its page loads reach the API from one address, which turned product pages into 500s.
+- Flutter integration tests (`mobile/apps/*/integration_test/`, `mobile/integration_test.sh`): the customer app searches, checks out with pickup and bids on a live auction; the driver app goes online, receives a real order, picks it up and delivers it with the customer's code. They run against a live API seeded by `MobileE2ESeeder` (TEST DATA, `*_e2e` only), headless and on an Android emulator in CI (`mobile` workflow, `integration` job).
+- Each mandatory scenario test is tagged `scenario-N` (Pest group). `backend/scripts/scenarios.sh` runs the 22 groups and fails when one is empty, red or skipped; CI runs it, puts the table in the job summary and uploads it as the `scenario-report` artifact.
+
+### Changed
+- Phase 13 approved by the owner on 2026-12-10; Phase 14 (Testing & security) started.
+
 ### Added — Phase 13 (Admin dashboard & analytics)
 - Admin API: `/admin/me`, `/admin/dashboard` (work queues registered by each module through `Shared\Admin\WorkQueues`; KPIs with `reports.view`), `/admin/reports/sales` (JSON or CSV) and `/admin/reports/finance`, `/admin/users` (search, suspend, reinstate, staff roles), `/admin/orders`, `/admin/audit-logs`. New permissions `dashboard.view`, `reports.view`, `users.manage`, `roles.manage`, `orders.view`, `audit.view`. New `Admin` module; sales figures through `Orders\Contracts\SalesAnalytics`, finance figures from the ledger through `Finance\Contracts\FinanceSummary`.
 - Admin web app `web/apps/admin`: two-step staff sign-in (password, then TOTP), permission-based navigation, dashboard with a 14-day sales chart, reports with CSV download, users, orders, audit log, and review / approval screens for the moderation, finance and Stars areas built in earlier phases.
 - `admin.*` messages in ps / fa / en (not included in the mobile ARB files).
 - `DemoStaffSeeder` (DEMO DATA, dev/test only, refuses production): one staff account per admin role with a public password and TOTP secret, for the admin end-to-end tests.
 - CI builds the admin app and runs its browser tests.
+- Admin create forms from one typed field registry (money in afghanis → minor units, percent → basis points, Kabul-time dates, translatable ps / fa / en names, GeoJSON, attribute choices): commission rules, Stars rules / rewards / campaigns / adjustments, delivery fee rules and zones, categories and attributes, driver payouts, COD remittances and seller commission payments (with an `Idempotency-Key` made per attempt).
+- Admin screens for business and driver documents (served through the admin app with `nosniff` and a locked-down CSP), the finance journal with reversal, flagged bids with seller suspend / reinstate, Stars wallets (freeze / unfreeze) and Stars reconciliation; zone activate / deactivate and fee rule deactivate.
+- `GET /admin/auction-bids/flagged` returns `seller_profile` (uuid, name, status), the id `auction-sellers/{seller}/suspend` takes.
+- `DemoStaffSeeder` adds a one-page DEMO licence to the pending demo business.
 
 ### Fixed
 - Admin sign-in keeps the typed login after a wrong password (found by the browser tests).
+- A form field named `area` (delivery zones) was shadowed by the hidden key that names the registry area; the server reads its own keys as `_area`, `_action`, `_id`, and a unit test refuses field names that clash (found by the browser tests).
 
 ### Added — Phase 12 (Ratings & verticals)
 - Design `RATING_SYSTEM.md`: store and driver ratings from real completed orders, edit window, replies, reports, moderation, Bayesian aggregates; real estate, vehicles and handicrafts details.

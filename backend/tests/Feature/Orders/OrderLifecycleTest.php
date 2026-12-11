@@ -172,4 +172,4 @@ it('scenario 22: orders are only visible to their customer and their store', fun
     [, , $staff] = addMember($shop['business'], 'staff');
     $this->getJson("/api/v1/vendor/businesses/{$shop['business']->uuid}/orders?status[]=placed", bearer($staff))->assertOk()->assertJsonCount(1, 'data');
     $this->postJson($base.'/accept', [], bearer($staff))->assertOk();
-});
+})->group('scenario-22');

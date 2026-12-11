@@ -1,7 +1,8 @@
 # TolBazar — Development Status
 
-**Last updated:** 2026-12-09
-**Current phase:** Phase 13, Admin dashboard & analytics: **IN PROGRESS** (started 2026-12-09; §P13). Design: `ADMIN_DASHBOARD.md`.
+**Last updated:** 2026-12-11
+**Current phase:** Phase 14, Testing & security: **IN PROGRESS** (started 2026-12-10; §P14).
+**Phase 13:** Admin dashboard & analytics: **APPROVED** 2026-12-10 (§P13; owner: "Approved"); editing existing categories / attributes / zone areas, a zone map and journal search stay listed as not built
 **Phase 12:** Ratings & verticals: **APPROVED** 2026-12-09 (§P12); classifieds, enquiry-only policy and native-speaker review stay open
 **Phase 11:** Stars & rewards: **APPROVED** 2026-12-08 (§P11; PR #5); reward economics and native-speaker review stay open
 **Phase 10:** C2C auctions (cash only): **APPROVED** 2026-12-08 (§P10); auction commission rate and native-speaker review stay open
@@ -34,7 +35,23 @@
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
 
+## P14. Phase 14 progress report: Testing & security
+
+**Status: started 2026-12-10** after the owner approved Phase 13 ("Approved"). Exit criterion (`DEVELOPMENT_ROADMAP.md`):
+all 22 mandatory scenarios green in CI, and a load-test report.
+
+| Part | Status |
+|---|---|
+| Scenario traceability: every mandatory scenario test tagged with its number; CI runs each of the 22 groups and fails if one is missing or red; report as a CI artifact | ✅ 34 tests tagged across 18 files; `backend/scripts/scenarios.sh` run locally: all 22 groups green (scenario 22: 68 tests with datasets). CI step and `scenario-report` artifact added |
+| Full regression in CI: backend, customer and admin browser tests, Flutter | ✅ already in CI (backend, web, mobile workflows) |
+| OWASP ZAP baseline scan of the customer and admin websites in CI (passive, against the CI stack) | ✅ `zap` workflow and rules (`security/zap/`); passes in CI on 36b7318. The first run found product pages answering 500 once the crawl used up the API's per-address browse limit (all from 127.0.0.1 in CI; production forwards the visitor's address). The limit is now configurable and the scan raises it. It also flagged media without `nosniff`, which only happens through the CI-only media proxy (production nginx sets it); that rule is out of scope for `/storage/media/` only. Remaining warnings (CSP `unsafe-inline`, Spectre isolation headers, suspicious comments in bundles) are reported, not failing |
+| k6 load tests for checkout, search and bidding, run against the CI stack; the report says the numbers are from a CI runner, not the production VPS | ✅ `loadtest/` (k6 script, runner, report) and the `loadtest` workflow (report in the run summary and as an artifact). Local run on a 4-core development container (PHP built-in server, database search), **not the VPS**: highest passing rates 50 search flows/s, 10 checkout flows/s, 30 bid flows/s, with 0% unexpected responses at every step. The CI run on 36b7318 (GitHub runner, Meilisearch) also had 0% unexpected responses; request p95 stayed under target up to 25 search, 10 checkout and 20 bid flows/s. p95 targets (search 500 ms, checkout 1 s, bid 500 ms) are proposals for the owner to confirm. Rerun on staging in Phase 15 |
+| Flutter integration tests (customer and driver apps against a real API) | ✅ customer: search in Pashto, pickup checkout, auction bid; driver: online, real order offered, pickup, delivery with the customer's code. Run locally headless (`flutter-tester`): 4/4 passed. In CI on 36b7318 both the headless run and the Android emulator run (API 34) passed |
+| Backup-recovery drill | 🟡 restore test exists and passed locally in Phase 2; the drill on the real server is **blocked** until a VPS and backup storage exist |
+
 ## P13. Phase 13 progress report: Admin dashboard & analytics
+
+**Approved 2026-12-10** (owner: "Approved").
 
 **Status: started 2026-12-09** after the owner approved Phase 12 ("Continue"). Design: `ADMIN_DASHBOARD.md` (admin
 web app over the admin API built in earlier phases; new users, orders, audit log, dashboard and reports endpoints).
@@ -45,10 +62,12 @@ web app over the admin API built in earlier phases; new users, orders, audit log
 | Admin backend: `/admin/me`, dashboard (work queues registered by each module, KPIs), sales report (JSON and CSV) and finance report, users (search, suspend / reinstate, staff roles with self and last-super-admin guards), orders search and detail, audit log; new permissions | ✅ 7 tests (permission matrix per role, report figures, CSV, guards, audit records, demo staff sign-in); backend 316 tests: 315 passed, 1 skipped |
 | API client: typed admin methods and zod contracts checked against responses recorded by the backend tests (9 new fixtures), plus 17 recorded responses from the older admin list endpoints | ✅ api-client 65 tests |
 | Admin web app `web/apps/admin` (staff only, noindex, never cached): sign-in with password then authenticator code (token only in an HttpOnly, SameSite=Strict cookie, 30-minute idle expiry); navigation from the caller's permissions; dashboard (work queues linking to their screens, KPIs, 14-day sales chart); reports (sales by day / province / store / payment method, CSV download; finance summary); users (search, detail with sessions, suspend / reinstate with a reason, staff roles); orders (search, detail with store orders, commission and status history); audit log; review and approval screens for businesses, products, drivers, unassigned deliveries (assign a driver), auctions, auction disputes, ratings, refunds, vendor and driver payouts, commission rules, reconciliations, Stars rules, rewards, campaigns and adjustments, all driven by one registry that is checked against the OpenAPI spec and the recorded responses; ps / fa / en text | ✅ 15 unit tests; 6 browser tests against a real API (sign-in with TOTP and a wrong code, a moderator's navigation and a refused finance screen, a business approved from the dashboard queue, a customer suspended and reinstated, audit log and CSV download, Pashto / Dari on a phone without sideways scrolling) |
+| Remaining admin screens: typed **create forms** (commission rules; Stars rules, rewards, campaigns, adjustments; delivery fee rules and zones; categories and category attributes; driver payouts, COD remittances, seller commission payments), amounts typed in afghanis and sent in minor units without floats, percentages as basis points, dates as Kabul time, the refused field marked and what was typed kept; **business and driver documents** (opened through the admin app, approve / reject); **finance journal** with lines and one-time reversal; **flagged bids** with seller suspend / reinstate; **Stars wallet** (balances, movements, freeze / unfreeze) and **Stars reconciliation**; zone activate / deactivate, fee rule deactivate. Backend: flagged bids now name the seller profile the suspend action takes; the demo seeder adds a one-page DEMO licence | ✅ 21 unit tests (each form field is a documented body property, every required property is a required field, no field shadows a hidden key, money / percent / Kabul-time parsing); 8 browser tests (adds: a document opened and reviewed, a zone, a fee rule with a refused rate kept in place, a category with an attribute, a wallet frozen and unfrozen; finance proposes a commission rule); backend 316 tests: 315 passed, 1 skipped |
 
 ### Not built yet in the admin web app (the API for each exists and is permission-tested)
-- Forms that **create** things: commission rules, Stars rules / rewards / campaigns / adjustments, delivery fee rules and zones, categories and their attributes, driver payouts, COD remittances, seller commission payments. Approving, rejecting and retiring them is built.
-- Viewing business and driver documents; the finance journal with reversal; flagged bids; Stars wallets (freeze / unfreeze) and the Stars reconciliation view.
+- **Editing** what already exists: a category's names, sort order or active flag; a category attribute (change or delete); a zone's name or map area (zones can be activated and deactivated). New ones can be created.
+- A map to draw a zone: the area is pasted as GeoJSON for now.
+- Searching the finance journal by entry type or source (the list pages back 50 entries at a time).
 
 ## P12. Phase 12 progress report: Ratings & verticals
 

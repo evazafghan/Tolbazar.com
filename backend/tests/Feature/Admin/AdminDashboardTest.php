@@ -5,6 +5,7 @@ use App\Modules\Orders\Services\PickupCodes;
 use App\Modules\Shared\Admin\WorkQueues;
 use Database\Seeders\DemoStaffSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PragmaRX\Google2FA\Google2FA;
 use Spatie\Permission\Models\Role;
@@ -72,7 +73,7 @@ it('allows each admin endpoint only to the roles that hold its permission', func
     $u = User::factory()->withRole('admin_super')->create();
     $this->getJson('/api/v1/admin/dashboard', bearer(tokenFor($u, 'customer')))->assertForbidden();
     $this->putJson("/api/v1/admin/users/{$someone->uuid}/roles", ['roles' => [], 'reason' => 'checking'], bearer($tokens['admin_ops']))->assertForbidden();
-});
+})->group('scenario-22');
 
 it('shows the signed-in admin with roles and permissions, and only their own queues', function () {
     [, $mod] = adminUser('admin_moderator');
@@ -178,7 +179,8 @@ it('reports sales by day, province, store and payment method, also as CSV', func
     $o = $this->getJson("/api/v1/admin/orders/{$p['uuid']}", bearer($sup))->assertOk();
     expect($o->json('data.vendor_orders.0.history.0.status'))->toBe('placed')
         ->and($o->json('data.vendor_orders.0'))->not->toHaveKey('pickup')
-        ->and($o->getContent())->not->toContain(PickupCodes::for($p['vendor_orders'][0]['uuid']));
+        // As a JSON value: the bare six digits can occur by chance inside an order number (it has the date).
+        ->and($o->getContent())->not->toContain('"'.PickupCodes::for($p['vendor_orders'][0]['uuid']).'"');
     recordFixture('admin-order', $o);
     $this->getJson('/api/v1/admin/orders/'.Str::uuid(), bearer($sup))->assertNotFound();
     $this->getJson('/api/v1/admin/orders/not-a-uuid', bearer($sup))->assertNotFound();
@@ -277,6 +279,7 @@ it('shows the audit log to super admins without internal ids', function () {
 });
 
 it('seeds demo staff who can sign in to the admin site with password and TOTP (dev/test only)', function () {
+    Storage::fake((string) config('filesystems.documents_disk', 'documents'));
     $this->seed(DemoStaffSeeder::class);
     $this->seed(DemoStaffSeeder::class); // idempotent
 
@@ -290,6 +293,15 @@ it('seeds demo staff who can sign in to the admin site with password and TOTP (d
     $this->getJson('/api/v1/admin/reports/finance', bearer($token))->assertForbidden();
     expect(User::query()->where('email', 'like', '%@staff.demo.tolbazar.test')->count())->toBe(5)
         ->and(DB::table('businesses')->where('status', 'pending_review')->count())->toBe(1);
+
+    // The pending business has one DEMO licence that a reviewer can open.
+    $ops = bearer(adminToken('admin_ops'));
+    $business = DB::table('businesses')->where('status', 'pending_review')->value('uuid');
+    $doc = $this->getJson("/api/v1/admin/businesses/$business", $ops)->assertOk()->assertJsonCount(1, 'data.documents')
+        ->assertJsonPath('data.documents.0.status', 'pending')->json('data.documents.0.uuid');
+    $file = $this->get("/api/v1/admin/businesses/$business/documents/$doc/file", $ops)->assertOk();
+    expect($file->headers->get('content-type'))->toStartWith('application/pdf')
+        ->and($file->streamedContent())->toStartWith('%PDF-1.4');
 
     app()->detectEnvironment(fn () => 'production');
     expect(fn () => $this->seed(DemoStaffSeeder::class))->toThrow(RuntimeException::class);

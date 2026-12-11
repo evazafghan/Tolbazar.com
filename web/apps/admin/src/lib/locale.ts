@@ -51,4 +51,8 @@ export const href = {
   order: (l: Locale, uuid: string) => `/${l}/orders/${uuid}`,
   audit: (l: Locale, q: Record<string, string | undefined> = {}) => `/${l}/audit${query(q)}`,
   area: (l: Locale, area: string, q: Record<string, string | undefined> = {}) => `/${l}/q/${area}${query(q)}`,
+  documents: (l: Locale, kind: 'business' | 'driver', uuid: string) => `/${l}/documents/${kind}/${uuid}`,
+  /** Opens through the admin app (the browser never holds the API token). */
+  documentFile: (kind: 'business' | 'driver', owner: string, doc: string) => `/files/${kind}/${owner}/${doc}`,
+  wallet: (l: Locale, customer?: string) => `/${l}/stars/wallet${query({ customer })}`,
 };

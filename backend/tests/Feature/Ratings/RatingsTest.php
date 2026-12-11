@@ -127,7 +127,7 @@ it('scenario 18: a customer rates the store after the order completes, once, and
     $this->travel((int) config('tolbazar.ratings.window_days') + 5)->days(); // completion was recorded 73 h ahead
     $this->postJson('/api/v1/ratings', ['vendor_order' => $vo2] + $body, bearer($other))->assertStatus(409)->assertJsonPath('code', 'RATING_WINDOW_CLOSED');
     $this->getJson('/api/v1/me/rating-opportunities', bearer($other))->assertOk()->assertJsonCount(0, 'data');
-});
+})->group('scenario-18');
 
 it('scenario 19: the customer rates the TolBazar driver separately from the store', function () {
     [$shop, $t, $vo, $job, $driver, $dt] = ratingDeliveredOrder();
@@ -163,7 +163,7 @@ it('scenario 19: the customer rates the TolBazar driver separately from the stor
     $storeCat = DB::table('rating_categories')->where('subject_type', 'store')->value('id');
     expect(fn () => DB::table('rating_scores')->insert(['rating_id' => DB::table('ratings')->where('uuid', $d['uuid'])->value('id'),
         'category_id' => $storeCat, 'score' => 3]))->toThrow(Exception::class);
-});
+})->group('scenario-19');
 
 it('rates a store\'s own driver as a vendor driver, scoped to that business', function () {
     $zone = kabulZone();
@@ -336,7 +336,7 @@ it('a store replies once; other businesses get 404 and staff cannot reply', func
     $mod = adminToken('admin_moderator');
     $this->postJson("/api/v1/admin/ratings/$uuid/hide_response", ['reason' => 'Off topic'], bearer($mod))->assertOk();
     $this->getJson("/api/v1/stores/{$shop['store']->slug}/ratings")->assertJsonPath('data.0.response', null);
-});
+})->group('scenario-22');
 
 it('aggregates use a Bayesian score, and ratings:recompute heals drift', function () {
     config(['tolbazar.ratings.prior_weight' => 5]);

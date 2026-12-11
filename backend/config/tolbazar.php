@@ -201,10 +201,21 @@ return [
         'index_prefix' => env('SEARCH_INDEX_PREFIX', 'tolbazar_'),
         // Listings show a "few left" hint at or below this many available units.
         'low_stock_hint' => 5,
+        // Public browse requests (product lists and pages) per client address per minute. A throwaway CI
+        // stack without the edge proxy raises it, since every request there comes from one address.
+        'browse_per_minute' => (int) env('BROWSE_RATE_LIMIT_PER_MINUTE', 120),
         'meilisearch' => [
             'host' => env('MEILISEARCH_HOST', 'http://127.0.0.1:7700'),
             'key' => env('MEILISEARCH_KEY'),
             'timeout' => 5,
         ],
+    ],
+
+    // Throwaway test data for the load test (LoadTestSeeder) and the mobile integration tests
+    // (MobileE2ESeeder). Both seeders refuse any database not named *_load / *_e2e; the app never reads these.
+    'test_data' => [
+        'loadtest_users' => (int) env('LOADTEST_USERS', 300),
+        'loadtest_out' => env('LOADTEST_OUT'),
+        'mobile_e2e_out' => env('E2E_OUT'),
     ],
 ];

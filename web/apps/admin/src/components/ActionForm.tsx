@@ -8,6 +8,8 @@ export interface ActionResult {
   ok: boolean;
   error?: string;
   message?: string;
+  /** The first field the server or the API refused. */
+  field?: string;
 }
 
 /**

@@ -316,7 +316,7 @@ seller; another seller's auction or a transaction of other people is 404.
 | POST | `/admin/auctions/{uuid}/approve`, `/reject {reason}`, `/cancel {reason}` | M | Moderation; cancel only without bids |
 | POST | `/admin/auction-sellers/{uuid}/suspend {reason}`, `/reinstate` | M | Seller suspension stops new listings |
 | GET / POST | `/admin/auction-disputes[?status=]`, `/admin/auction-disputes/{tx}/resolve {outcome: buyer\|seller, resolution}` | M | Seller → completed (commission charged); buyer → refunded |
-| GET | `/admin/auction-bids/flagged` | M | Bids with shill-bidding signals (`shared_ip`, `shared_session_ip`, `new_account`) |
+| GET | `/admin/auction-bids/flagged` | M | Bids with shill-bidding signals (`shared_ip`, `shared_session_ip`, `new_account`) and the seller's `seller_profile` (uuid, name, status: the id the seller suspend / reinstate routes take) |
 | GET / POST ⚡ | `/admin/finance/seller-commission-payments` `{seller_uuid, amount, note}` | A `finance.view` / `finance.operate` | Commission paid by a seller at the office (≤ owed, `422 AMOUNT_EXCEEDS_BALANCE`) |
 
 `/admin/finance/commission-rules` takes `stream: product|auction`; auction rules are `global` or `category` only.

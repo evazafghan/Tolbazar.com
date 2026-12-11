@@ -21,7 +21,7 @@ it('requires authentication on every protected identity endpoint', function (str
         ->assertHeader('Content-Type', 'application/problem+json')
         ->assertJsonPath('code', 'UNAUTHENTICATED')
         ->assertJsonStructure(['type', 'title', 'status', 'code', 'trace_id']);
-})->with([
+})->group('scenario-22')->with([
     ['GET', '/api/v1/me'], ['PATCH', '/api/v1/me'], ['POST', '/api/v1/auth/logout'], ['POST', '/api/v1/auth/logout-all'],
     ['GET', '/api/v1/me/addresses'], ['POST', '/api/v1/me/addresses'],
     ['GET', '/api/v1/me/addresses/0190d7a8-0000-7000-8000-000000000000'],
@@ -45,7 +45,7 @@ it('returns 404 for another user\'s address on read, update and delete', functio
     $this->getJson('/api/v1/me/addresses', bearer($bobToken))->assertOk()->assertJsonCount(0, 'data');
 
     expect(DB::table('user_addresses')->where('uuid', $aliceAddr)->value('landmark'))->toBe('Near the blue mosque');
-});
+})->group('scenario-22');
 
 it('returns 404 for a malformed uuid instead of a server error', function () {
     $token = tokenFor(User::factory()->withRole('customer')->create());
@@ -70,7 +70,7 @@ it('blocks tokens from other apps on customer-only endpoints', function () {
         ->assertStatus(403)->assertJsonPath('code', 'TOKEN_ABILITY_MISSING');
     // ...but shared endpoints work
     $this->getJson('/api/v1/me', bearer(tokenFor($driver, 'driver')))->assertOk();
-});
+})->group('scenario-22');
 
 it('refuses a valid token once the account is suspended', function () {
     $user = User::factory()->create();

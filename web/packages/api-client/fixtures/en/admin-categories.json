@@ -1,0 +1,225 @@
+{
+    "data": [
+        {
+            "uuid": "01a25ec0-09eb-75b6-95b3-f15f9bb59ace",
+            "slug": "grocery",
+            "name": {
+                "en": "Supermarkets & Grocery",
+                "fa": "سوپرمارکت و مواد غذایی",
+                "ps": "سوپرمارکيټ او خوراکي توکي"
+            },
+            "description": null,
+            "icon": "shopping-basket",
+            "vertical": "grocery",
+            "sort": 10,
+            "parent_uuid": null,
+            "is_active": true,
+            "commission_bps_default": null,
+            "updated_at": "2026-12-10T06:59:33Z"
+        },
+        {
+            "uuid": "01a25ec0-09ec-7fef-94d0-48b902240977",
+            "slug": "electronics",
+            "name": {
+                "en": "Electronics",
+                "fa": "لوازم الکترونیکی",
+                "ps": "برېښنايي توکي"
+            },
+            "description": null,
+            "icon": "tv",
+            "vertical": "general",
+            "sort": 20,
+            "parent_uuid": null,
+            "is_active": true,
+            "commission_bps_default": null,
+            "updated_at": "2026-12-10T06:59:33Z"
+        },
+        {
+            "uuid": "01a25ec0-09ed-773b-91ca-082c152a26f2",
+            "slug": "fashion",
+            "name": {
+                "en": "Fashion & Clothing",
+                "fa": "مد و پوشاک",
+                "ps": "فیشن او جامې"
+            },
+            "description": null,
+            "icon": "shirt",
+            "vertical": "general",
+            "sort": 30,
+            "parent_uuid": null,
+            "is_active": true,
+            "commission_bps_default": null,
+            "updated_at": "2026-12-10T06:59:33Z"
+        },
+        {
+            "uuid": "01a25ec0-09ed-7b8d-91ca-082c160d2ea0",
+            "slug": "home-furniture",
+            "name": {
+                "en": "Home & Furniture",
+                "fa": "خانه و مبلمان",
+                "ps": "کور او فرنیچر"
+            },
+            "description": null,
+            "icon": "sofa",
+            "vertical": "general",
+            "sort": 40,
+            "parent_uuid": null,
+            "is_active": true,
+            "commission_bps_default": null,
+            "updated_at": "2026-12-10T06:59:33Z"
+        },
+        {
+            "uuid": "01a25ec0-09ee-7008-87e9-18ea8ab1ebbe",
+            "slug": "health-beauty",
+            "name": {
+                "en": "Health & Beauty",
+                "fa": "صحت و زیبایی",
+                "ps": "روغتیا او ښکلا"
+            },
+            "description": null,
+            "icon": "heart-pulse",
+            "vertical": "general",
+            "sort": 50,
+            "parent_uuid": null,
+            "is_active": true,
+            "commission_bps_default": null,
+            "updated_at": "2026-12-10T06:59:33Z"
+        },
+        {
+            "uuid": "01a25ec0-09ee-73df-87e9-18ea8acb2c11",
+            "slug": "restaurants-food",
+            "name": {
+                "en": "Restaurants & Food",
+                "fa": "رستوران‌ها و غذا",
+                "ps": "رستورانتونه او خواړه"
+            },
+            "description": null,
+            "icon": "utensils",
+            "vertical": "food",
+            "sort": 60,
+            "parent_uuid": null,
+            "is_active": true,
+            "commission_bps_default": null,
+            "updated_at": "2026-12-10T06:59:33Z"
+        },
+        {
+            "uuid": "01a25ec0-09ee-7820-87e9-18ea8b8d8c46",
+            "slug": "mobile-phones",
+            "name": {
+                "en": "Mobile Phones & Accessories",
+                "fa": "موبایل و لوازم جانبی",
+                "ps": "ګرځنده ټیلیفونونه او لوازم"
+            },
+            "description": null,
+            "icon": "smartphone",
+            "vertical": "general",
+            "sort": 70,
+            "parent_uuid": null,
+            "is_active": true,
+            "commission_bps_default": null,
+            "updated_at": "2026-12-10T06:59:33Z"
+        },
+        {
+            "uuid": "01a25ec0-09ee-7cd4-87e9-18ea8b8f39d0",
+            "slug": "vehicles",
+            "name": {
+                "en": "Vehicles",
+                "fa": "وسایط نقلیه",
+                "ps": "نقلیه وسایط"
+            },
+            "description": null,
+            "icon": "car",
+            "vertical": "vehicles",
+            "sort": 80,
+            "parent_uuid": null,
+            "is_active": true,
+            "commission_bps_default": null,
+            "updated_at": "2026-12-10T06:59:33Z"
+        },
+        {
+            "uuid": "01a25ec0-09ef-70a7-8321-7fcafd115a3d",
+            "slug": "real-estate",
+            "name": {
+                "en": "Real Estate",
+                "fa": "املاک",
+                "ps": "املاک"
+            },
+            "description": null,
+            "icon": "building",
+            "vertical": "real_estate",
+            "sort": 90,
+            "parent_uuid": null,
+            "is_active": true,
+            "commission_bps_default": null,
+            "updated_at": "2026-12-10T06:59:33Z"
+        },
+        {
+            "uuid": "01a25ec0-09ef-7716-8321-7fcafd566ca3",
+            "slug": "handicrafts",
+            "name": {
+                "en": "Handicrafts",
+                "fa": "صنایع دستی",
+                "ps": "لاسي صنایع"
+            },
+            "description": null,
+            "icon": "palette",
+            "vertical": "handicrafts",
+            "sort": 100,
+            "parent_uuid": null,
+            "is_active": true,
+            "commission_bps_default": null,
+            "updated_at": "2026-12-10T06:59:33Z"
+        },
+        {
+            "uuid": "01a25ec0-09ef-7c18-8321-7fcafdad337a",
+            "slug": "sports-outdoor",
+            "name": {
+                "en": "Sports & Outdoor",
+                "fa": "ورزش و فضای باز",
+                "ps": "سپورټ او بهر فعالیتونه"
+            },
+            "description": null,
+            "icon": "dumbbell",
+            "vertical": "general",
+            "sort": 110,
+            "parent_uuid": null,
+            "is_active": true,
+            "commission_bps_default": null,
+            "updated_at": "2026-12-10T06:59:33Z"
+        },
+        {
+            "uuid": "01a25ec0-09f0-70f9-bdb1-753be021ed8e",
+            "slug": "books-education",
+            "name": {
+                "en": "Books & Education",
+                "fa": "کتاب و آموزش",
+                "ps": "کتابونه او زده کړه"
+            },
+            "description": null,
+            "icon": "book-open",
+            "vertical": "general",
+            "sort": 120,
+            "parent_uuid": null,
+            "is_active": true,
+            "commission_bps_default": null,
+            "updated_at": "2026-12-10T06:59:33Z"
+        },
+        {
+            "uuid": "01a25ec0-09f0-76c0-bdb1-753be10d3496",
+            "slug": "other",
+            "name": {
+                "en": "Other",
+                "fa": "سایر",
+                "ps": "نور"
+            },
+            "description": null,
+            "icon": "grid",
+            "vertical": "general",
+            "sort": 130,
+            "parent_uuid": null,
+            "is_active": true,
+            "commission_bps_default": null,
+            "updated_at": "2026-12-10T06:59:33Z"
+        }
+    ]
+}

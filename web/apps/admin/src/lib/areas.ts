@@ -4,8 +4,11 @@
  * path written here, so a browser can never make this server call an arbitrary API path.
  */
 import type { WorkQueueKey } from '@tolbazar/api-client';
+import type { FormField } from './forms';
 
-export type ColumnKind = 'text' | 'money' | 'date' | 'status' | 'number' | 'bps' | 'translatable' | 'mono';
+/** `active` shows a boolean as active/inactive; `list` joins an array (labels from `labels`); `lines` shows journal
+ * lines; `wallet` links a customer uuid to their Stars wallet. */
+export type ColumnKind = 'text' | 'money' | 'date' | 'status' | 'number' | 'bps' | 'translatable' | 'mono' | 'active' | 'list' | 'lines' | 'wallet';
 export interface Column {
   /** admin.col.* */
   label: string;
@@ -24,8 +27,15 @@ export interface Action {
   path: string;
   field?: FieldName;
   required?: boolean;
+  /** Several typed fields instead of one free-text field (e.g. a new category attribute). */
+  form?: readonly FormField[];
   /** Fixed body values, e.g. a dispute outcome. */
-  extra?: Record<string, string>;
+  extra?: Record<string, string | boolean>;
+  /** Where the id in `{id}` comes from (default the row uuid), e.g. `seller_profile.uuid`. */
+  idPath?: string;
+  /** Hidden when any of these row paths has a value (e.g. a journal entry that was already reversed). */
+  hideIf?: readonly string[];
+  method?: 'POST' | 'PATCH';
   /** Money endpoints take an Idempotency-Key. */
   idempotent?: boolean;
   /** Shown only for rows in these states (read at `statusPath`). */
@@ -40,6 +50,16 @@ export interface Filter {
   label: string;
   query: Record<string, string>;
 }
+/** A create form above the list (ADMIN_DASHBOARD.md §2.3). */
+export interface Create {
+  /** admin.create.* */
+  label: string;
+  path: string;
+  /** Needs this permission on top of the area's own. */
+  permission?: string;
+  idempotent?: boolean;
+  fields: readonly FormField[];
+}
 export interface Area {
   key: string;
   /** admin.area.* */
@@ -50,15 +70,42 @@ export interface Area {
   columns: readonly Column[];
   actions: readonly Action[];
   statusPath?: string;
-  /** Pages with a cursor (meta.next_cursor). */
+  /** Pages with a cursor (meta.next_cursor), or by `before=<last uuid>` for lists of `pageSize` rows. */
   paged?: boolean;
+  pageBy?: 'before';
+  pageSize?: number;
+  create?: Create;
+  /** Rows link to a documents page. */
+  detail?: 'business' | 'driver';
   /** Dashboard queues that open this area (and the filter to open with). */
   queues?: Partial<Record<WorkQueueKey, string>>;
-  group: 'review' | 'money' | 'stars';
+  group: AreaGroup;
 }
+export type AreaGroup = 'review' | 'money' | 'stars' | 'setup';
 
 const status = (...values: string[]): Filter[] => values.map((v) => ({ key: v, label: v, query: { status: v } }));
 const reason = { field: 'reason', required: true } as const;
+
+// Field helpers. Labels are admin.field.*; select labels admin.opt.*.
+const f = {
+  note: (required = true): FormField => ({ name: 'note', label: 'note', kind: 'textarea', required, max: 500, hint: required ? 'reason' : undefined }),
+  money: (name: string, label: string, required = false): FormField => ({ name, label, kind: 'money', required }),
+  int: (name: string, label: string, required = false, min?: number, maxValue?: number): FormField => ({ name, label, kind: 'int', required, min, maxValue }),
+  percent: (name: string, label: string, required = false, maxValue = 10000, min = 0): FormField => ({ name, label, kind: 'percent', required, min, maxValue }),
+  select: (name: string, label: string, options: readonly string[], required = true): FormField => ({
+    name,
+    label,
+    kind: 'select',
+    options,
+    optionLabels: 'admin.opt',
+    required,
+  }),
+  uuid: (name: string, label: string, required = true, hint?: string): FormField => ({ name, label, kind: 'uuid', required, hint }),
+  when: (name: string, label: string, required = false): FormField => ({ name, label, kind: 'datetime', required, hint: 'kabulTime' }),
+  name: (max = 120, required = true): FormField => ({ name: 'name', label: 'name', kind: 'translatable', required, max }),
+};
+const validity = [f.int('priority', 'priority', false, -1000, 1000), f.when('valid_from', 'validFrom'), f.when('valid_to', 'validTo')];
+const id = { label: 'id', path: 'uuid', kind: 'mono' } as const;
 
 export const AREAS: readonly Area[] = [
   {
@@ -70,6 +117,7 @@ export const AREAS: readonly Area[] = [
     paged: true,
     filters: status('pending_review', 'approved', 'suspended', 'rejected'),
     queues: { businesses: 'pending_review' },
+    detail: 'business',
     columns: [
       { label: 'name', path: 'display_name', kind: 'translatable' },
       { label: 'legalName', path: 'legal_name' },
@@ -115,6 +163,7 @@ export const AREAS: readonly Area[] = [
     paged: true,
     filters: status('pending', 'approved', 'suspended', 'rejected'),
     queues: { drivers: 'pending' },
+    detail: 'driver',
     columns: [
       { label: 'name', path: 'user.name' },
       { label: 'phone', path: 'user.phone', kind: 'mono' },
@@ -122,6 +171,7 @@ export const AREAS: readonly Area[] = [
       { label: 'plate', path: 'plate_number', kind: 'mono' },
       { label: 'province', path: 'province.name' },
       { label: 'status', path: 'status', kind: 'status' },
+      id,
     ],
     actions: [
       { key: 'approve', label: 'approve', path: '/admin/drivers/{id}/approve', field: 'note', when: ['pending'] },
@@ -195,6 +245,36 @@ export const AREAS: readonly Area[] = [
     actions: [
       { key: 'buyer', label: 'resolveBuyer', path: '/admin/auction-disputes/{id}/resolve', field: 'resolution', required: true, extra: { outcome: 'buyer' }, when: ['open'] },
       { key: 'seller', label: 'resolveSeller', path: '/admin/auction-disputes/{id}/resolve', field: 'resolution', required: true, extra: { outcome: 'seller' }, when: ['open'] },
+    ],
+  },
+  {
+    key: 'flagged-bids',
+    title: 'flaggedBids',
+    group: 'review',
+    permission: 'auctions.moderate',
+    list: '/admin/auction-bids/flagged',
+    filters: [],
+    statusPath: 'seller_profile.status',
+    columns: [
+      { label: 'number', path: 'auction.number', kind: 'mono' },
+      { label: 'amount', path: 'amount', kind: 'money' },
+      { label: 'flags', path: 'flags', kind: 'list', labels: 'admin.flag' },
+      { label: 'seller', path: 'seller_profile.display_name' },
+      { label: 'bidder', path: 'bidder_uuid', kind: 'mono' },
+      { label: 'placed', path: 'placed_at', kind: 'date' },
+      { label: 'sellerStatus', path: 'seller_profile.status', kind: 'status' },
+    ],
+    actions: [
+      {
+        key: 'suspend-seller',
+        label: 'suspendSeller',
+        path: '/admin/auction-sellers/{id}/suspend',
+        idPath: 'seller_profile.uuid',
+        ...reason,
+        when: ['active'],
+        tone: 'danger',
+      },
+      { key: 'reinstate-seller', label: 'reinstateSeller', path: '/admin/auction-sellers/{id}/reinstate', idPath: 'seller_profile.uuid', when: ['suspended'] },
     ],
   },
   {
@@ -278,6 +358,18 @@ export const AREAS: readonly Area[] = [
     list: '/admin/finance/driver-payouts',
     filters: status('requested', 'paid', 'rejected'),
     queues: { driver_payouts: 'requested' },
+    create: {
+      label: 'driverPayout',
+      path: '/admin/finance/driver-payouts',
+      permission: 'finance.operate',
+      idempotent: true,
+      fields: [
+        f.uuid('driver_uuid', 'driverId', true, 'driverId'),
+        f.money('amount', 'amount', true),
+        f.select('method', 'method', ['cash', 'cod_offset']),
+        f.note(false),
+      ],
+    },
     columns: [
       { label: 'driver', path: 'driver.name' },
       { label: 'amount', path: 'amount', kind: 'money' },
@@ -298,6 +390,19 @@ export const AREAS: readonly Area[] = [
     list: '/admin/finance/commission-rules',
     filters: status('pending', 'active', 'rejected', 'retired'),
     queues: { commission_rules: 'pending' },
+    create: {
+      label: 'commissionRule',
+      path: '/admin/finance/commission-rules',
+      permission: 'finance.rules',
+      fields: [
+        f.select('stream', 'stream', ['product', 'auction']),
+        f.select('scope', 'scope', ['global', 'category', 'business']),
+        f.uuid('scope_uuid', 'scopeId', false, 'scopeId'),
+        f.percent('rate_bps', 'ratePercent', true),
+        ...validity,
+        f.note(),
+      ],
+    },
     columns: [
       { label: 'stream', path: 'stream' },
       { label: 'scope', path: 'scope' },
@@ -331,6 +436,82 @@ export const AREAS: readonly Area[] = [
     actions: [{ key: 'resolve', label: 'resolve', path: '/admin/finance/reconciliations/{id}/resolve', field: 'notes', required: true, permission: 'finance.operate', when: ['open'] }],
   },
   {
+    key: 'journal',
+    title: 'journal',
+    group: 'money',
+    permission: 'finance.view',
+    list: '/admin/finance/journal',
+    filters: [],
+    pageBy: 'before',
+    pageSize: 50,
+    columns: [
+      { label: 'posted', path: 'posted_at', kind: 'date' },
+      { label: 'type', path: 'type', kind: 'status', labels: 'admin.entry' },
+      { label: 'memo', path: 'memo' },
+      { label: 'lines', path: 'lines', kind: 'lines' },
+      { label: 'reverses', path: 'reverses', kind: 'mono' },
+      { label: 'reversedBy', path: 'reversed_by', kind: 'mono' },
+    ],
+    actions: [
+      {
+        key: 'reverse',
+        label: 'reverse',
+        path: '/admin/finance/journal/{id}/reverse',
+        ...reason,
+        idempotent: true,
+        permission: 'finance.operate',
+        hideIf: ['reversed_by', 'reverses'],
+        tone: 'danger',
+      },
+    ],
+  },
+  {
+    key: 'cod-remittances',
+    title: 'codRemittances',
+    group: 'money',
+    permission: 'finance.view',
+    list: '/admin/finance/cod-remittances',
+    filters: [],
+    create: {
+      label: 'codRemittance',
+      path: '/admin/finance/cod-remittances',
+      permission: 'finance.operate',
+      idempotent: true,
+      fields: [f.uuid('driver_uuid', 'driverId', true, 'driverId'), f.money('amount', 'amount', true), f.note(false)],
+    },
+    columns: [
+      { label: 'driver', path: 'driver.name' },
+      { label: 'amount', path: 'amount', kind: 'money' },
+      { label: 'note', path: 'note' },
+      { label: 'entry', path: 'journal_entry', kind: 'mono' },
+      { label: 'created', path: 'created_at', kind: 'date' },
+    ],
+    actions: [],
+  },
+  {
+    key: 'seller-commission-payments',
+    title: 'sellerCommissionPayments',
+    group: 'money',
+    permission: 'finance.view',
+    list: '/admin/finance/seller-commission-payments',
+    filters: [],
+    create: {
+      label: 'sellerCommissionPayment',
+      path: '/admin/finance/seller-commission-payments',
+      permission: 'finance.operate',
+      idempotent: true,
+      fields: [f.uuid('seller_uuid', 'sellerId', true, 'sellerId'), f.money('amount', 'amount', true), f.note(false)],
+    },
+    columns: [
+      { label: 'seller', path: 'seller.name' },
+      { label: 'amount', path: 'amount', kind: 'money' },
+      { label: 'note', path: 'note' },
+      { label: 'entry', path: 'journal_entry', kind: 'mono' },
+      { label: 'created', path: 'created_at', kind: 'date' },
+    ],
+    actions: [],
+  },
+  {
     key: 'stars-rules',
     title: 'starsRules',
     group: 'stars',
@@ -338,12 +519,30 @@ export const AREAS: readonly Area[] = [
     list: '/admin/stars/rules',
     filters: status('pending', 'active', 'rejected', 'retired'),
     queues: { stars_approvals: 'pending' },
+    create: {
+      label: 'starsRule',
+      path: '/admin/stars/rules',
+      fields: [
+        { ...f.select('trigger', 'trigger', ['registration', 'first_order', 'purchase_amount']), hint: 'starsTrigger' },
+        f.int('stars_fixed', 'starsFixed', false, 1, 100000),
+        f.money('per_amount', 'perAmount'),
+        f.int('stars_per_amount', 'starsPerAmount', false, 1, 100000),
+        f.money('min_amount', 'minAmount'),
+        f.int('pending_days', 'pendingDays', false, 0, 365),
+        f.int('expiry_days', 'expiryDays', false, 1, 3650),
+        f.int('per_user_cap', 'perUserCap', false, 1),
+        f.select('period', 'period', ['once', 'day', 'month', 'lifetime'], false),
+        ...validity,
+        f.note(),
+      ],
+    },
     columns: [
-      { label: 'trigger', path: 'trigger' },
+      { label: 'trigger', path: 'trigger', kind: 'status', labels: 'admin.opt' },
       { label: 'stars', path: 'stars_fixed', kind: 'number' },
       { label: 'validFrom', path: 'valid_from', kind: 'date' },
       { label: 'note', path: 'note' },
       { label: 'status', path: 'status', kind: 'status' },
+      id,
     ],
     actions: [
       { key: 'approve', label: 'approve', path: '/admin/stars/rules/{id}/approve', when: ['pending'] },
@@ -358,6 +557,20 @@ export const AREAS: readonly Area[] = [
     permission: 'stars.manage',
     list: '/admin/stars/rewards',
     filters: [],
+    create: {
+      label: 'starsReward',
+      path: '/admin/stars/rewards',
+      fields: [
+        f.name(),
+        { name: 'description', label: 'description', kind: 'translatable', max: 500 },
+        f.int('cost_stars', 'costStars', true, 1, 10000000),
+        f.money('value_amount', 'valueAmount', true),
+        f.money('min_order_amount', 'minOrderAmount'),
+        f.int('valid_days', 'validDays', true, 1, 365),
+        f.int('stock', 'stock', false, 0),
+        f.int('sort', 'sort', false, -1000, 1000),
+      ],
+    },
     columns: [
       { label: 'name', path: 'name' },
       { label: 'cost', path: 'cost_stars', kind: 'number' },
@@ -377,6 +590,19 @@ export const AREAS: readonly Area[] = [
     permission: 'stars.manage',
     list: '/admin/stars/campaigns',
     filters: [],
+    create: {
+      label: 'starsCampaign',
+      path: '/admin/stars/campaigns',
+      fields: [
+        f.name(),
+        { name: 'rules', label: 'ruleIds', kind: 'uuids', required: true, hint: 'ruleIds' },
+        { ...f.percent('multiplier_bps', 'multiplierPercent', false, 100000, 10000), hint: 'multiplier' },
+        f.int('bonus_stars', 'bonusStars', false, 0, 100000),
+        f.when('starts_at', 'starts', true),
+        f.when('ends_at', 'ends', true),
+        f.int('budget_stars', 'budget', false, 1),
+      ],
+    },
     columns: [
       { label: 'name', path: 'name' },
       { label: 'multiplier', path: 'multiplier_bps', kind: 'bps' },
@@ -398,8 +624,18 @@ export const AREAS: readonly Area[] = [
     permission: 'stars.manage',
     list: '/admin/stars/adjustments',
     filters: status('pending', 'approved', 'rejected'),
+    create: {
+      label: 'starsAdjustment',
+      path: '/admin/stars/adjustments',
+      fields: [
+        f.uuid('customer', 'customerId', true, 'customerId'),
+        f.select('direction', 'direction', ['award', 'deduct']),
+        f.int('stars', 'stars', true, 1, 1000000),
+        { name: 'reason', label: 'reason', kind: 'textarea', required: true, max: 500, hint: 'reason' },
+      ],
+    },
     columns: [
-      { label: 'customer', path: 'customer', kind: 'mono' },
+      { label: 'customer', path: 'customer', kind: 'wallet' },
       { label: 'direction', path: 'direction' },
       { label: 'stars', path: 'stars', kind: 'number' },
       { label: 'reason', path: 'reason' },
@@ -409,6 +645,144 @@ export const AREAS: readonly Area[] = [
     actions: [
       { key: 'approve', label: 'approve', path: '/admin/stars/adjustments/{id}/approve', field: 'note', when: ['pending'] },
       { key: 'reject', label: 'reject', path: '/admin/stars/adjustments/{id}/reject', field: 'note', required: true, when: ['pending'], tone: 'danger' },
+    ],
+  },
+  {
+    key: 'stars-reconciliation',
+    title: 'starsReconciliation',
+    group: 'stars',
+    permission: 'stars.manage',
+    list: '/admin/stars/reconciliation',
+    filters: [],
+    columns: [
+      { label: 'customer', path: 'customer', kind: 'wallet' },
+      { label: 'kind', path: 'kind', kind: 'status', labels: 'admin.opt' },
+      { label: 'expected', path: 'expected', kind: 'number' },
+      { label: 'actual', path: 'actual', kind: 'number' },
+      { label: 'run', path: 'run_at', kind: 'date' },
+    ],
+    actions: [],
+  },
+  {
+    key: 'delivery-fee-rules',
+    title: 'deliveryFeeRules',
+    group: 'setup',
+    permission: 'delivery.rules',
+    list: '/admin/delivery-fee-rules',
+    filters: [],
+    statusPath: 'is_active',
+    create: {
+      label: 'deliveryFeeRule',
+      path: '/admin/delivery-fee-rules',
+      fields: [
+        f.uuid('zone', 'zoneId', false, 'zoneId'),
+        f.money('base_amount', 'baseAmount', true),
+        f.money('per_km_amount', 'perKmAmount', true),
+        f.money('min_amount', 'minAmount'),
+        f.money('max_amount', 'maxAmount'),
+        f.percent('surge_bps', 'surgePercent', false, 50000),
+        f.percent('platform_commission_bps', 'platformCommissionPercent', true),
+        ...validity,
+      ],
+    },
+    columns: [
+      { label: 'zone', path: 'zone.name', kind: 'translatable' },
+      { label: 'base', path: 'base', kind: 'money' },
+      { label: 'perKm', path: 'per_km', kind: 'money' },
+      { label: 'min', path: 'min', kind: 'money' },
+      { label: 'max', path: 'max', kind: 'money' },
+      { label: 'commission', path: 'platform_commission_bps', kind: 'bps' },
+      { label: 'surge', path: 'surge_bps', kind: 'bps' },
+      { label: 'validFrom', path: 'valid_from', kind: 'date' },
+      { label: 'status', path: 'is_active', kind: 'active' },
+    ],
+    actions: [{ key: 'deactivate', label: 'deactivate', path: '/admin/delivery-fee-rules/{id}/deactivate', when: ['true'], tone: 'danger' }],
+  },
+  {
+    key: 'delivery-zones',
+    title: 'deliveryZones',
+    group: 'setup',
+    permission: 'delivery.rules',
+    list: '/admin/delivery-zones',
+    filters: [],
+    statusPath: 'is_active',
+    create: {
+      label: 'deliveryZone',
+      path: '/admin/delivery-zones',
+      fields: [
+        { name: 'province_code', label: 'provinceCode', kind: 'text', required: true, max: 10, pattern: /^AF-[A-Z]{3}$/, hint: 'provinceCode' },
+        { ...f.name(), hint: 'allLanguages' },
+        { name: 'area', label: 'area', kind: 'json', required: true, hint: 'geojson' },
+        { name: 'is_active', label: 'active', kind: 'boolean', checked: true },
+      ],
+    },
+    columns: [
+      { label: 'name', path: 'name', kind: 'translatable' },
+      { label: 'province', path: 'province.name' },
+      { label: 'areaKm2', path: 'area_km2', kind: 'number' },
+      { label: 'status', path: 'is_active', kind: 'active' },
+      id,
+    ],
+    actions: [
+      {
+        key: 'deactivate',
+        label: 'deactivate',
+        path: '/admin/delivery-zones/{id}',
+        method: 'PATCH',
+        extra: { is_active: false },
+        when: ['true'],
+        tone: 'danger',
+      },
+      { key: 'activate', label: 'activate', path: '/admin/delivery-zones/{id}', method: 'PATCH', extra: { is_active: true }, when: ['false'] },
+    ],
+  },
+  {
+    key: 'categories',
+    title: 'categories',
+    group: 'setup',
+    permission: 'categories.manage',
+    list: '/admin/categories',
+    filters: [],
+    create: {
+      label: 'category',
+      path: '/admin/categories',
+      fields: [
+        f.uuid('parent_uuid', 'parentId', false, 'parentId'),
+        { name: 'slug', label: 'slug', kind: 'text', required: true, max: 60, pattern: /^[a-z0-9]+(-[a-z0-9]+)*$/, hint: 'slug' },
+        f.name(80),
+        { name: 'description', label: 'description', kind: 'translatable', max: 1000 },
+        { name: 'icon', label: 'icon', kind: 'text', max: 64, pattern: /^[a-z0-9-]+$/ },
+        f.select('vertical', 'vertical', ['general', 'real_estate', 'vehicles', 'handicrafts', 'food', 'grocery'], false),
+        f.int('sort', 'sort', false, 0, 100000),
+        f.percent('commission_bps_default', 'defaultCommissionPercent'),
+        { name: 'is_active', label: 'active', kind: 'boolean', checked: true },
+      ],
+    },
+    columns: [
+      { label: 'name', path: 'name', kind: 'translatable' },
+      { label: 'slug', path: 'slug', kind: 'mono' },
+      { label: 'vertical', path: 'vertical', kind: 'status', labels: 'admin.opt' },
+      { label: 'parent', path: 'parent_uuid', kind: 'mono' },
+      { label: 'commission', path: 'commission_bps_default', kind: 'bps' },
+      { label: 'status', path: 'is_active', kind: 'active' },
+      id,
+    ],
+    actions: [
+      {
+        key: 'add-attribute',
+        label: 'addAttribute',
+        path: '/admin/categories/{id}/attributes',
+        form: [
+          { name: 'code', label: 'code', kind: 'text', required: true, max: 40, pattern: /^[a-z][a-z0-9_]*$/, hint: 'code' },
+          f.name(80),
+          f.select('type', 'attributeType', ['text', 'number', 'select', 'multiselect', 'bool']),
+          { name: 'options', label: 'options', kind: 'options', hint: 'options' },
+          { name: 'unit', label: 'unit', kind: 'text', max: 16 },
+          { name: 'is_filterable', label: 'filterable', kind: 'boolean' },
+          { name: 'is_required', label: 'requiredAttr', kind: 'boolean' },
+          f.int('sort', 'sort', false, 0, 100000),
+        ],
+      },
     ],
   },
 ];
@@ -442,6 +816,26 @@ export function at(row: unknown, path: string): unknown {
   return node;
 }
 
+/** The id an action acts on: the row uuid, or the value at the action's `idPath`. */
+export function actionId(action: Action, row: unknown): string {
+  const v = at(row, action.idPath ?? 'uuid');
+  return typeof v === 'string' ? v : '';
+}
+
+/** Whether an action is offered for a row (its state and `hideIf` paths). */
+export function offered(action: Action, row: unknown, statusPath = 'status'): boolean {
+  const state = String(at(row, statusPath) ?? '');
+  if (action.when && !action.when.includes(state)) return false;
+  if (
+    action.hideIf?.some((p) => {
+      const v = at(row, p);
+      return v !== null && v !== undefined && v !== '';
+    })
+  )
+    return false;
+  return actionId(action, row) !== '';
+}
+
 /** API path for an action on one row; the id must look like a UUID (no path tricks). */
 export function actionPath(action: Action, id: string): string {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw new Error('invalid id');
@@ -453,6 +847,7 @@ export function listUrl(area: Area, filterKey: string | undefined, cursor?: stri
   const filter = area.filters.find((f) => f.key === filterKey) ?? area.filters[0];
   const sp = new URLSearchParams(filter?.query ?? {});
   if (cursor && area.paged) sp.set('cursor', cursor);
+  if (cursor && area.pageBy === 'before' && /^[0-9a-f-]{36}$/i.test(cursor)) sp.set('before', cursor);
   const s = sp.toString();
   return { url: `${area.list}${s ? `?${s}` : ''}`, filter };
 }

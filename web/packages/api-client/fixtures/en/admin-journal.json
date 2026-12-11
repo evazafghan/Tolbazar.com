@@ -1,0 +1,243 @@
+{
+    "data": [
+        {
+            "uuid": "01a25ec0-2c51-7153-ae7e-02510dd16f8a",
+            "type": "reversal",
+            "source": {
+                "type": "journal_entry",
+                "uuid": "01a25ec0-2c20-787a-aa91-f1eaa7685c01"
+            },
+            "memo": "Counted twice by mistake",
+            "posted_at": "2026-12-10T06:59:41Z",
+            "reverses": "01a25ec0-2c20-787a-aa91-f1eaa7685c01",
+            "reversed_by": null,
+            "lines": [
+                {
+                    "account": "platform:cash",
+                    "debit": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    },
+                    "credit": {
+                        "amount": 57880,
+                        "currency": "AFN",
+                        "formatted": "AFN 578.80"
+                    }
+                },
+                {
+                    "account": "driver:5:cod_held",
+                    "debit": {
+                        "amount": 57880,
+                        "currency": "AFN",
+                        "formatted": "AFN 578.80"
+                    },
+                    "credit": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                }
+            ]
+        },
+        {
+            "uuid": "01a25ec0-2c38-7943-9ee5-a1bf16d93b54",
+            "type": "refund_paid",
+            "source": {
+                "type": "refund",
+                "uuid": "01a25ec0-2bb9-7e51-8cd0-8234485e1e3d"
+            },
+            "memo": "Refund handed to the customer",
+            "posted_at": "2026-12-10T06:59:41Z",
+            "reverses": null,
+            "reversed_by": null,
+            "lines": [
+                {
+                    "account": "customer:78:refund_payable",
+                    "debit": {
+                        "amount": 57880,
+                        "currency": "AFN",
+                        "formatted": "AFN 578.80"
+                    },
+                    "credit": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "account": "platform:cash",
+                    "debit": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    },
+                    "credit": {
+                        "amount": 57880,
+                        "currency": "AFN",
+                        "formatted": "AFN 578.80"
+                    }
+                }
+            ]
+        },
+        {
+            "uuid": "01a25ec0-2c20-787a-aa91-f1eaa7685c01",
+            "type": "cod_remittance",
+            "source": {
+                "type": "cod_remittance",
+                "uuid": "01a25ec0-2c20-76e5-aa91-f1eaa6b2e3cc"
+            },
+            "memo": "Cash handed in by the driver",
+            "posted_at": "2026-12-10T06:59:41Z",
+            "reverses": null,
+            "reversed_by": "01a25ec0-2c51-7153-ae7e-02510dd16f8a",
+            "lines": [
+                {
+                    "account": "platform:cash",
+                    "debit": {
+                        "amount": 57880,
+                        "currency": "AFN",
+                        "formatted": "AFN 578.80"
+                    },
+                    "credit": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "account": "driver:5:cod_held",
+                    "debit": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    },
+                    "credit": {
+                        "amount": 57880,
+                        "currency": "AFN",
+                        "formatted": "AFN 578.80"
+                    }
+                }
+            ]
+        },
+        {
+            "uuid": "01a25ec0-2c0d-72e1-8740-09cc274bf3e2",
+            "type": "refund_approved",
+            "source": {
+                "type": "refund",
+                "uuid": "01a25ec0-2bb9-7e51-8cd0-8234485e1e3d"
+            },
+            "memo": "Refund approved",
+            "posted_at": "2026-12-10T06:59:41Z",
+            "reverses": null,
+            "reversed_by": null,
+            "lines": [
+                {
+                    "account": "platform:orders_in_progress",
+                    "debit": {
+                        "amount": 50000,
+                        "currency": "AFN",
+                        "formatted": "AFN 500"
+                    },
+                    "credit": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "account": "expense:refunded_delivery_fees",
+                    "debit": {
+                        "amount": 7880,
+                        "currency": "AFN",
+                        "formatted": "AFN 78.80"
+                    },
+                    "credit": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "account": "customer:78:refund_payable",
+                    "debit": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    },
+                    "credit": {
+                        "amount": 57880,
+                        "currency": "AFN",
+                        "formatted": "AFN 578.80"
+                    }
+                }
+            ]
+        },
+        {
+            "uuid": "01a25ec0-2b82-72ed-ad38-ecbaa659dbe8",
+            "type": "delivery_cash",
+            "source": {
+                "type": "delivery_job",
+                "uuid": "01a25ec0-2b39-7076-a532-eef7d1ba130f"
+            },
+            "memo": "Cash collected on delivery",
+            "posted_at": "2026-12-10T06:59:41Z",
+            "reverses": null,
+            "reversed_by": null,
+            "lines": [
+                {
+                    "account": "driver:5:cod_held",
+                    "debit": {
+                        "amount": 57880,
+                        "currency": "AFN",
+                        "formatted": "AFN 578.80"
+                    },
+                    "credit": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    }
+                },
+                {
+                    "account": "platform:orders_in_progress",
+                    "debit": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    },
+                    "credit": {
+                        "amount": 50000,
+                        "currency": "AFN",
+                        "formatted": "AFN 500"
+                    }
+                },
+                {
+                    "account": "driver:5:payable",
+                    "debit": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    },
+                    "credit": {
+                        "amount": 6304,
+                        "currency": "AFN",
+                        "formatted": "AFN 63.04"
+                    }
+                },
+                {
+                    "account": "revenue:commission:delivery",
+                    "debit": {
+                        "amount": 0,
+                        "currency": "AFN",
+                        "formatted": "AFN 0"
+                    },
+                    "credit": {
+                        "amount": 1576,
+                        "currency": "AFN",
+                        "formatted": "AFN 15.76"
+                    }
+                }
+            ]
+        }
+    ]
+}

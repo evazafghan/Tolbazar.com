@@ -1,0 +1,19 @@
+{
+    "data": [
+        {
+            "uuid": "01a25ec0-2c20-76e5-aa91-f1eaa6b2e3cc",
+            "driver": {
+                "uuid": "01a25ec0-2a84-7e35-bdf3-95fefecd356d",
+                "name": "Dr. Albert Dicki"
+            },
+            "amount": {
+                "amount": 57880,
+                "currency": "AFN",
+                "formatted": "AFN 578.80"
+            },
+            "note": null,
+            "journal_entry": "01a25ec0-2c20-787a-aa91-f1eaa7685c01",
+            "created_at": "2026-12-10T06:59:41Z"
+        }
+    ]
+}
