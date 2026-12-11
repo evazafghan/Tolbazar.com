@@ -1,6 +1,6 @@
 # TolBazar — Development Status
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-11
 **Current phase:** Phase 14, Testing & security: **IN PROGRESS** (started 2026-12-10; §P14).
 **Phase 13:** Admin dashboard & analytics: **APPROVED** 2026-12-10 (§P13; owner: "Approved"); editing existing categories / attributes / zone areas, a zone map and journal search stay listed as not built
 **Phase 12:** Ratings & verticals: **APPROVED** 2026-12-09 (§P12); classifieds, enquiry-only policy and native-speaker review stay open
@@ -44,9 +44,9 @@ all 22 mandatory scenarios green in CI, and a load-test report.
 |---|---|
 | Scenario traceability: every mandatory scenario test tagged with its number; CI runs each of the 22 groups and fails if one is missing or red; report as a CI artifact | ✅ 34 tests tagged across 18 files; `backend/scripts/scenarios.sh` run locally: all 22 groups green (scenario 22: 68 tests with datasets). CI step and `scenario-report` artifact added |
 | Full regression in CI: backend, customer and admin browser tests, Flutter | ✅ already in CI (backend, web, mobile workflows) |
-| OWASP ZAP baseline scan of the customer and admin websites in CI (passive, against the CI stack) | ⏳ planned |
-| k6 load tests for checkout, search and bidding, run against the CI stack; the report says the numbers are from a CI runner, not the production VPS | ⏳ planned |
-| Flutter integration tests (customer and driver apps against a real API) | ⏳ planned |
+| OWASP ZAP baseline scan of the customer and admin websites in CI (passive, against the CI stack) | 🟡 `zap` workflow and rules (`security/zap/`) written; not run locally (the ZAP image host is blocked here). First result comes from CI |
+| k6 load tests for checkout, search and bidding, run against the CI stack; the report says the numbers are from a CI runner, not the production VPS | ✅ `loadtest/` (k6 script, runner, report) and the `loadtest` workflow (report in the run summary and as an artifact). Local run on a 4-core development container (PHP built-in server, database search), **not the VPS**: highest passing rates 50 search flows/s, 10 checkout flows/s, 30 bid flows/s, with 0% unexpected responses at every step. p95 targets (search 500 ms, checkout 1 s, bid 500 ms) are proposals for the owner to confirm. Rerun on staging in Phase 15 |
+| Flutter integration tests (customer and driver apps against a real API) | ✅ customer: search in Pashto, pickup checkout, auction bid; driver: online, real order offered, pickup, delivery with the customer's code. Run locally headless (`flutter-tester`): 4/4 passed. CI runs them headless and on an Android emulator |
 | Backup-recovery drill | 🟡 restore test exists and passed locally in Phase 2; the drill on the real server is **blocked** until a VPS and backup storage exist |
 
 ## P13. Phase 13 progress report: Admin dashboard & analytics

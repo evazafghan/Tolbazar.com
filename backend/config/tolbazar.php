@@ -207,4 +207,12 @@ return [
             'timeout' => 5,
         ],
     ],
+
+    // Throwaway test data for the load test (LoadTestSeeder) and the mobile integration tests
+    // (MobileE2ESeeder). Both seeders refuse any database not named *_load / *_e2e; the app never reads these.
+    'test_data' => [
+        'loadtest_users' => (int) env('LOADTEST_USERS', 300),
+        'loadtest_out' => env('LOADTEST_OUT'),
+        'mobile_e2e_out' => env('E2E_OUT'),
+    ],
 ];

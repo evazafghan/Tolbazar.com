@@ -9,6 +9,7 @@ on:
       - 'web/packages/i18n/messages/**'
       - 'web/packages/i18n/scripts/**'
       - 'web/packages/api-client/fixtures/**'
+      - 'backend/database/seeders/MobileE2ESeeder.php'
       - '.github/workflows/mobile.yml'
   push:
     branches: [main]
@@ -19,6 +20,7 @@ on:
       - 'web/packages/i18n/messages/**'
       - 'web/packages/i18n/scripts/**'
       - 'web/packages/api-client/fixtures/**'
+      - 'backend/database/seeders/MobileE2ESeeder.php'
       - '.github/workflows/mobile.yml'
 
 permissions:
@@ -96,3 +98,86 @@ jobs:
       - name: Driver app debug APK
         working-directory: mobile/apps/driver
         run: flutter build apk --debug --dart-define=API_URL=https://api.tolbazar.com/api/v1
+
+  # Integration tests (Phase 14): both apps on an Android emulator against a live, throwaway API
+  # (mobile/integration_test.sh: MobileE2ESeeder TEST DATA, outbox and dispatcher running).
+  integration:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_PASSWORD: ci, POSTGRES_DB: tolbazar_mobile_e2e }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7.2-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: ci
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ""
+      SEARCH_DRIVER: database
+    steps:
+      - name: Checkout (SHA-256 repository; actions/checkout only inits SHA-1 repos)
+        working-directory: .
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+          HEAD_REF: ${{ github.event.pull_request && format('refs/pull/{0}/head', github.event.pull_request.number) || '' }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          if ! git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"; then
+            test -n "$HEAD_REF" || exit 1
+            echo "::warning::$REF not found; checking out the PR head ($HEAD_REF) instead"
+            git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$HEAD_REF"
+          fi
+          git checkout -q FETCH_HEAD
+          git log -1 --format='checked out %H'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, pgsql, redis, intl, sodium, gd, exif
+          coverage: none
+      - name: Extensions in the e2e database
+        run: |
+          sudo apt-get install -y -q postgresql-client
+          PGPASSWORD=ci psql -h 127.0.0.1 -U postgres -d tolbazar_mobile_e2e \
+            -c 'CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS pgcrypto; CREATE EXTENSION IF NOT EXISTS btree_gist;'
+      - name: Backend
+        working-directory: backend
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          cp .env.example .env && php artisan key:generate
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: 3.47.9, channel: stable, cache: true }
+      - name: Packages
+        run: |
+          (cd mobile/apps/customer && flutter pub get)
+          (cd mobile/apps/driver && flutter pub get)
+      # Same tests, the app running headless on the host (no device): quick, and separates app or API
+      # failures from emulator trouble.
+      - name: Integration tests, headless
+        run: mobile/integration_test.sh flutter-tester
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Integration tests on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: mobile/integration_test.sh emulator-5554

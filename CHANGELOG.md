@@ -5,6 +5,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## [Unreleased]
 
 ### Added — Phase 14 (Testing & security)
+- k6 load test (`loadtest/`): search with a product page, checkout (cart, quote, cash-on-delivery order with pickup) and bidding at rising fixed arrival rates against a throwaway API; `report.md` gives the highest passing rate per flow. `LoadTestSeeder` (LOAD TEST DATA, `*_e2e` / `*_load` databases only) makes the customers, tokens and stock. CI workflow `loadtest` puts the report in the job summary and the `loadtest-report` artifact; the numbers are for the CI runner, not the VPS.
+- OWASP ZAP baseline (`security/zap/`, CI workflow `zap`): passive scan of the customer site and the admin sign-in against the demo-catalogue API; header, cookie and disclosure rules fail the job, the rest are listed in the summary and the `zap-report` artifact.
+- Flutter integration tests (`mobile/apps/*/integration_test/`, `mobile/integration_test.sh`): the customer app searches, checks out with pickup and bids on a live auction; the driver app goes online, receives a real order, picks it up and delivers it with the customer's code. They run against a live API seeded by `MobileE2ESeeder` (TEST DATA, `*_e2e` only), headless and on an Android emulator in CI (`mobile` workflow, `integration` job).
 - Each mandatory scenario test is tagged `scenario-N` (Pest group). `backend/scripts/scenarios.sh` runs the 22 groups and fails when one is empty, red or skipped; CI runs it, puts the table in the job summary and uploads it as the `scenario-report` artifact.
 
 ### Changed
