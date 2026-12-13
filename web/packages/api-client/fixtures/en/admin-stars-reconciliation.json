@@ -1,0 +1,18 @@
+{
+    "data": [
+        {
+            "customer": "01a25ec0-3eb1-7214-8278-6fefd15218b9",
+            "kind": "lots",
+            "expected": 41,
+            "actual": 40,
+            "run_at": "2026-12-10T06:59:47Z"
+        },
+        {
+            "customer": "01a25ec0-3eb1-7214-8278-6fefd15218b9",
+            "kind": "available",
+            "expected": 40,
+            "actual": 41,
+            "run_at": "2026-12-10T06:59:47Z"
+        }
+    ]
+}

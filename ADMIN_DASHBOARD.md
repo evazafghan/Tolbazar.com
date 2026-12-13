@@ -54,7 +54,7 @@ again (the UI is never the control).
 | Orders | Search by number or phone, status, dates; detail with store orders, items, history, refunds | `/admin/orders` (`orders.view`) |
 | Businesses | Review queue, documents, approve / reject / suspend / reinstate | existing (`businesses.review`) |
 | Products | Review queue, approve / reject | existing (`products.review`) |
-| Categories | Tree, create / edit | existing (`categories.manage`) |
+| Categories | List, create, add attributes (editing later) | existing (`categories.manage`) |
 | Drivers | Review queue, documents, approve / reject / suspend | existing (`drivers.review`) |
 | Delivery | Fee rules, zones, unassigned jobs with manual assignment | existing (`delivery.rules`, `delivery.dispatch`) |
 | Auctions | Review queue, approve / reject / cancel, flagged bids, disputes | existing (`auctions.moderate`) |
@@ -108,12 +108,23 @@ Errors: `ADMIN_SELF_ACTION` 409 (own account), `LAST_SUPER_ADMIN` 409, `USER_STA
   refused, unknown uuid 404); self-action and last-super-admin guards; report totals checked against hand-computed
   orders; CSV output; audit records for suspend, reinstate and role changes.
 - Admin web: Playwright tests for sign-in with TOTP, navigation per role (a moderator sees no finance), dashboard,
-  one approval flow end to end, user suspension, ps right to left without overflow.
+  one approval flow end to end, user suspension, a document opened and reviewed, zone / fee rule / category create
+  forms (a refused value kept in place), a Stars wallet frozen and unfrozen, a commission rule proposed, ps right to
+  left without overflow.
 
 ## 6. What is built (Phase 13)
-- Everything in §3, and the screens in §2 except: create forms (commission rules, Stars rules / rewards / campaigns /
-  adjustments, fee rules, zones, categories, driver payouts, COD remittances, seller commission payments), document
-  viewing for businesses and drivers, the finance journal with reversal, flagged bids, Stars wallets and Stars
-  reconciliation. Their APIs exist and are permission-tested; `DEVELOPMENT_STATUS.md` §P13 tracks them.
+- Everything in §3 and the screens in §2. Not yet: editing an existing category, attribute or zone area, a map for
+  drawing zones (GeoJSON is pasted), and journal search; their APIs exist (`DEVELOPMENT_STATUS.md` §P13).
+- **Create forms** come from the same registry: each area may name a `create` form and each row action may have
+  several typed `form` fields (`src/lib/forms.ts`). Money is typed in afghanis and sent in minor units with string
+  arithmetic (no floats); percentages are sent as basis points; `datetime-local` values are Kabul time (+04:30);
+  translatable names have ps / fa / en inputs. The server action builds the body only from registry fields, so extra
+  form keys are ignored; the API validates again. A refused field is marked and keeps what was typed. Money
+  endpoints get an `Idempotency-Key` made in the browser per attempt. Row forms with several fields open in a modal
+  dialog. Unit tests check that every field is a documented request property and every required property is a
+  required field.
+- **Documents** open through `/files/{business|driver}/{owner}/{document}`, which streams the file from the API with
+  the staff token (the browser never holds it), shows PDFs and images inline with `nosniff` and a CSP that loads
+  nothing else, and downloads any other type.
 - Browser tests sign in as DEMO staff accounts from `DemoStaffSeeder` (public password and TOTP secret, dev/test
   only, refuses production) on a fresh `*_e2e` database (`web/apps/admin/e2e/backend.sh`).

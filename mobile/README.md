@@ -29,3 +29,15 @@ The API token and guest cart token are kept in the platform keystore (`flutter_s
 The app's widget tests run the real app against a fake API that answers with the responses
 recorded from the real backend (`web/packages/api-client/fixtures`), the same files the web
 contract tests use.
+
+Integration tests (Phase 14) run both apps against a **live** API instead: the customer app searches,
+checks out with pickup and bids; the driver app goes online, receives a real order, picks it up and
+delivers it with the customer's code.
+```bash
+mobile/integration_test.sh flutter-tester   # headless on this machine; no device needed
+mobile/integration_test.sh emulator-5554    # on an Android emulator (the API is reached at 10.0.2.2)
+```
+The script starts a throwaway API (MobileE2ESeeder, TEST DATA, `*_e2e` database), keeps the outbox and the
+delivery dispatcher running, then runs both apps. With Meilisearch not running locally, add
+`SEARCH_DRIVER=database`. CI runs them headless and then on an Android emulator
+(`.github/workflows/mobile.yml`, job `integration`).

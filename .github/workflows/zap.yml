@@ -1,0 +1,136 @@
+name: zap
+
+# OWASP ZAP baseline (Phase 14): a passive scan of the customer and admin websites, running against
+# a throwaway API with the labelled demo catalogue. Fails on any alert security/zap/rules.tsv marks FAIL;
+# every other alert is listed in the job summary and the report artifact.
+on:
+  pull_request:
+    paths: ['web/**', 'security/**', '.github/workflows/zap.yml']
+  push:
+    branches: [main]
+    paths: ['web/**', 'backend/**', 'security/**', '.github/workflows/zap.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zap-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env: { POSTGRES_PASSWORD: ci, POSTGRES_DB: tolbazar_e2e }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7.2-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+      meilisearch:
+        image: getmeili/meilisearch:v1.11
+        env: { MEILI_MASTER_KEY: ci-only-meili-master-key, MEILI_NO_ANALYTICS: "true" }
+        ports: ["7700:7700"]
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: ci
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ""
+      SEARCH_DRIVER: meilisearch
+      MEILISEARCH_HOST: http://127.0.0.1:7700
+      MEILISEARCH_KEY: ci-only-meili-master-key
+      # Without the edge proxy every page the crawler loads reaches the API from 127.0.0.1, one shared
+      # allowance; production limits each visitor's address (TRUSTED_PROXIES + X-Forwarded-For).
+      BROWSE_RATE_LIMIT_PER_MINUTE: "100000"
+      NEXT_TELEMETRY_DISABLED: "1"
+      ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:2.16.0
+    steps:
+      - name: Checkout (SHA-256 repository; actions/checkout only inits SHA-1 repos)
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+          HEAD_REF: ${{ github.event.pull_request && format('refs/pull/{0}/head', github.event.pull_request.number) || '' }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          if ! git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"; then
+            test -n "$HEAD_REF" || exit 1
+            echo "::warning::$REF not found; checking out the PR head ($HEAD_REF) instead"
+            git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$HEAD_REF"
+          fi
+          git checkout -q FETCH_HEAD
+          git log -1 --format='checked out %H'
+      - name: Pull ZAP
+        run: docker pull -q "$ZAP_IMAGE"
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, pgsql, redis, intl, sodium, gd, exif
+          coverage: none
+      - name: Extensions in the e2e database
+        run: |
+          sudo apt-get install -y -q postgresql-client
+          PGPASSWORD=ci psql -h 127.0.0.1 -U postgres -d tolbazar_e2e \
+            -c 'CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS pgcrypto; CREATE EXTENSION IF NOT EXISTS btree_gist;'
+      - name: Backend
+        working-directory: backend
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          cp .env.example .env && php artisan key:generate
+      - uses: pnpm/action-setup@v4
+        with: { package_json_file: web/package.json }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: web/pnpm-lock.yaml }
+      - name: Install and build the websites
+        working-directory: web
+        env:
+          API_URL: http://127.0.0.1:8001/api/v1
+          MEDIA_ORIGIN: http://localhost:3100
+          MEDIA_PROXY_TARGET: http://127.0.0.1:8001
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @tolbazar/customer-web build
+          pnpm --filter @tolbazar/admin-web build
+      - name: Start the test API and both websites
+        working-directory: web
+        env:
+          API_URL: http://127.0.0.1:8001/api/v1
+          MEDIA_ORIGIN: http://localhost:3100
+          MEDIA_PROXY_TARGET: http://127.0.0.1:8001
+        run: |
+          nohup apps/customer/e2e/backend.sh > "$RUNNER_TEMP/api.log" 2>&1 &
+          for i in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:8001/api/v1/categories && break; sleep 1; done
+          (cd apps/customer && nohup pnpm exec next start --port 3100 > "$RUNNER_TEMP/customer.log" 2>&1 &)
+          (cd apps/admin && nohup pnpm exec next start --port 3200 > "$RUNNER_TEMP/admin.log" 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3100/ps && curl -sf -o /dev/null http://localhost:3200/ps/signin && exit 0; sleep 1; done
+          tail -50 "$RUNNER_TEMP"/*.log; exit 1
+      - name: ZAP baseline (customer site, admin sign-in)
+        run: |
+          mkdir -p "$RUNNER_TEMP/zap" && cp security/zap/rules.tsv "$RUNNER_TEMP/zap/" && chmod -R 777 "$RUNNER_TEMP/zap"
+          scan() { # name, url
+            rc=0
+            docker run --rm --network host -v "$RUNNER_TEMP/zap:/zap/wrk:rw" "$ZAP_IMAGE" \
+              zap-baseline.py -t "$2" -c rules.tsv -m 3 -r "$1.html" -J "$1.json" -w "$1.md" || rc=$?
+            # 0 = clean, 2 = warnings only (listed below); 1 = a FAIL rule fired; anything else = the scan broke.
+            echo "$1: exit $rc"; [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ] || failed=1
+          }
+          failed=0
+          scan customer http://localhost:3100/ps
+          scan admin http://localhost:3200/ps/signin
+          python3 security/zap/summary.py security/zap/rules.tsv "$RUNNER_TEMP"/zap/*.json >> "$GITHUB_STEP_SUMMARY" || true
+          exit $failed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-report
+          path: ${{ runner.temp }}/zap
+          if-no-files-found: ignore
+          retention-days: 90

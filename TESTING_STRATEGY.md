@@ -15,7 +15,8 @@
 | Infrastructure | bash smoke tests | `infra/tests/edge-smoke.sh` | Edge Nginx routing, TLS, headers, staging protection, rate limits |
 | Web apps | Vitest + Playwright | `web/` (from Phase 6) | Components, BFF auth, critical journeys in all 3 locales incl. RTL |
 | Mobile | `flutter test` + integration tests | `mobile/` (from Phase 6) | Widgets, offline queue, driver flows |
-| Load | k6 | Phase 14 | Checkout, search, bidding under expected peak |
+| Load | k6 | `loadtest/` (`.github/workflows/loadtest.yml`) | How many search, checkout and bidding flows per second the API serves within the p95 targets; report per run (see §6) |
+| Security scan | OWASP ZAP baseline (passive) | `security/zap/` (`.github/workflows/zap.yml`) | The customer site and the admin sign-in keep their security headers and cookie flags; no error or version disclosure (see §6) |
 
 ## 2. Rules for every new backend endpoint
 1. **401** without a token, and **403 `TOKEN_ABILITY_MISSING`** with a token from the wrong app.
@@ -28,6 +29,12 @@
 
 ## 3. Acceptance scenarios
 The 22 mandatory scenarios are mapped to phases in `DEVELOPMENT_ROADMAP.md`. Status:
+
+Each scenario's backend test is tagged with a Pest group, `->group('scenario-N')` (scenario 22 covers the
+authorization and cross-business 404 tests of every module). `backend/scripts/scenarios.sh [report.md]` runs the 22
+groups one by one and fails if a group has no tests, or any test fails or is skipped; it writes a markdown table
+(default `backend/storage/logs/scenarios.md`). CI runs it after the full suite, adds the table to the job summary and
+keeps it as the `scenario-report` artifact for 90 days. When you add a test that proves a scenario, tag it.
 
 | Scenario | Phase | Test |
 |---|---|---|
@@ -77,6 +84,8 @@ docker exec tolbazar-dev-postgres-1 psql -U postgres -c "CREATE DATABASE tolbaza
 docker exec tolbazar-dev-postgres-1 psql -U postgres -d tolbazar_test -c "CREATE EXTENSION postgis; CREATE EXTENSION citext; CREATE EXTENSION pgcrypto; CREATE EXTENSION btree_gist"
 cd backend && php artisan test                    # Unit, Feature, Arch and Concurrency suites; or --filter=Otp
 vendor/bin/pint --test                            # code style
+scripts/scenarios.sh                              # the 22 mandatory scenarios, one group each; report in storage/logs/scenarios.md
+php artisan test --group=scenario-12              # a single scenario
 php artisan scramble:export                       # regenerate openapi/openapi.json after API changes
 ```
 
@@ -99,9 +108,10 @@ pnpm e2e --trace off   # Playwright, Pixel 7: per-locale dir/lang, no horizontal
 Admin site (Phase 13):
 ```bash
 cd web/apps/admin
-pnpm test                 # session cookie, proxy, navigation per permission, area registry vs OpenAPI spec and recorded responses, wording
+pnpm test                 # session cookie, proxy, navigation per permission, area registry and create forms vs OpenAPI spec (paths, methods, body fields) and recorded responses, money/percent/Kabul-time parsing, wording
 e2e/backend.sh &          # fresh *_e2e database + DemoCatalogSeeder + DemoStaffSeeder, API on :8002 (PostgreSQL search; no Meilisearch needed)
-pnpm e2e --trace off      # desktop + Pixel 7: sign-in with TOTP, role-based navigation, an approval, a suspension, audit log and CSV, ps/fa RTL
+pnpm e2e --trace off      # desktop + Pixel 7: sign-in with TOTP, role-based navigation, an approval, a suspension, audit log and CSV,
+                          # a document reviewed, zone / fee rule / category / commission rule forms, a Stars wallet frozen, ps/fa RTL
 ```
 The admin browser tests change data (an approval, a suspension) and use each account's TOTP window once, so restart `e2e/backend.sh` before each run.
 
@@ -120,7 +130,24 @@ The customer app's tests run the real app against a fake API serving the respons
 
 ## 5. Test-only code
 Fakes are allowed only behind a dev/test driver and must be labelled (CLAUDE.md rule 10). Current ones:
-- `DemoStaffSeeder` (DEMO DATA): staff accounts with a public password and TOTP secret for the admin browser tests; refuses production (tested).
+- `DemoStaffSeeder` (DEMO DATA): staff accounts with a public password and TOTP secret, and one pending business with a one-page DEMO licence, for the admin browser tests; refuses production (tested).
+- `LoadTestSeeder` (LOAD TEST DATA): load-test customers with tokens, stock and the demo catalogue; runs only on a `*_e2e` or `*_load` database and never in production (tested). The token file it writes is deleted by `loadtest/run.sh` when the run ends.
 - the `array` SMS driver (tests) and the `log` SMS driver (local dev). Both **throw on boot when `APP_ENV=production`**, which is covered by a test.
 - `UserFactory` and the `makeBusiness()` / `addMember()` helpers in `tests/Pest.php` (tests only).
 - File uploads in tests use real temporary files (`realUpload()`), because `UploadedFile::fake()` reports a MIME type based on the file name and would hide content-sniffing bugs.
+
+## 6. Load test and security scan (Phase 14)
+
+**Load test.** `loadtest/run.sh` (details in `loadtest/README.md`) seeds a fresh `*_load` database with
+`LoadTestSeeder`, starts the API and runs k6 against it: search plus a product page, checkout (cart, quote,
+cash-on-delivery order with pickup) and bidding, each at rising fixed arrival rates. `report.md` gives the
+highest rate per flow that stays within the p95 target with under 1% unexpected responses. CI runs it on
+changes to `loadtest/` and on every push to `main`. **The numbers describe the CI runner, not the VPS**: the
+production php-fpm and nginx containers come in Phase 15, and the test must be repeated against staging
+before go-live. The p95 targets (search and bidding 500 ms, checkout 1 s) are proposals for the owner.
+
+**ZAP baseline.** `.github/workflows/zap.yml` builds both websites against the demo-catalogue API and runs ZAP's
+passive baseline on the customer site and the admin sign-in page. Rules marked FAIL in
+`security/zap/rules.tsv` (security headers, cookie flags, error and version disclosure, other-origin scripts)
+fail the job; everything else is listed in the job summary and the `zap-report` artifact. HSTS is ignored
+there because the scan runs over plain http; the edge nginx sets it.

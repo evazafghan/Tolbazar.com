@@ -45,7 +45,7 @@ it('creates a store and opens it once the business is approved and the store is 
     // Suspending the business hides the store
     DB::table('businesses')->where('id', $b->id)->update(['status' => 'suspended', 'status_reason' => 'x']);
     $this->getJson('/api/v1/stores/rahimi-kabul')->assertNotFound();
-});
+})->group('scenario-3');
 
 it('needs at least one fulfilment method to open', function () {
     [$b, , $t] = makeBusiness('approved');

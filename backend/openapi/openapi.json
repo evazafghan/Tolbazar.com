@@ -2924,6 +2924,29 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "seller_profile": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "description": "The seller profile is what a moderator suspends (auction-sellers/{seller}).",
+                                                        "properties": {
+                                                            "uuid": {
+                                                                "type": "string"
+                                                            },
+                                                            "display_name": {
+                                                                "type": "string"
+                                                            },
+                                                            "status": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "uuid",
+                                                            "display_name",
+                                                            "status"
+                                                        ]
+                                                    },
                                                     "amount": {
                                                         "type": [
                                                             "object",
@@ -2962,6 +2985,7 @@
                                                     "auction",
                                                     "bidder_uuid",
                                                     "seller_uuid",
+                                                    "seller_profile",
                                                     "amount",
                                                     "flags",
                                                     "placed_at"

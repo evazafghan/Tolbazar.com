@@ -105,19 +105,136 @@ test('a super admin sees the audit trail and downloads the sales report', async 
   const csv = await (await download.createReadStream()).toArray();
   expect(Buffer.concat(csv).toString('utf8').split('\n')[0]).toBe('date,store_orders,orders,cancelled,goods,completed_goods,delivery_fees,discounts,currency');
 
-  await page.getByRole('link', { name: 'Finance' }).click();
+  await page.getByRole('link', { name: 'Finance', exact: true }).click();
   await expect(page.getByTestId('finance-report')).toBeVisible();
 });
 
+test('ops reviews a document, sets up a delivery zone, fee rule and category, and freezes a Stars wallet', async ({ page }) => {
+  await signIn(page, 'ops', 'en', 1); // second ops sign-in: the next TOTP window
+
+  // Documents of the (now approved) demo business: the file opens through the admin app, then a reviewer decides.
+  await page.goto('/en/q/businesses?filter=approved');
+  await page.locator('tr', { hasText: 'Demo pending shop' }).getByTestId('documents-link').click();
+  const doc = page.locator('tr', { hasText: 'Business licence' });
+  // Fetched by the page itself, so the browser sends the HttpOnly session cookie.
+  const open = (url: string) =>
+    page.evaluate(async (u) => {
+      const r = await fetch(u);
+      return { status: r.status, type: r.headers.get('content-type'), start: (await r.text()).slice(0, 8) };
+    }, url);
+  expect(await open((await doc.getByTestId('document-file').getAttribute('href'))!)).toEqual({ status: 200, type: 'application/pdf', start: '%PDF-1.4' });
+  expect((await open('/files/business/not-a-uuid/x')).status).toBe(404);
+  await doc.getByTestId('document-reject').click();
+  await doc.getByTestId('document-reject-form').locator('textarea').fill('The photo is blurred');
+  await doc.getByTestId('document-reject-form').getByRole('button', { name: 'Confirm' }).click();
+  await expect(doc).toContainText('Rejected');
+  await expect(doc).toContainText('The photo is blurred');
+  await doc.getByTestId('document-approve').locator('button').click();
+  await expect(doc).toContainText('Approved');
+
+  // A delivery zone from GeoJSON, then a fee rule for it. Fees are typed in afghanis; a bad rate is refused in place.
+  await page.goto('/en/q/delivery-zones');
+  await page.getByTestId('create').click();
+  const zf = page.getByTestId('create-form');
+  await zf.locator('input[name=province_code]').fill('AF-KAB');
+  await zf.locator('input[name="name.ps"]').fill('ازمويښتي سيمه');
+  await zf.locator('input[name="name.fa"]').fill('منطقهٔ آزمایشی');
+  await zf.locator('input[name="name.en"]').fill('E2E zone');
+  await zf.locator('textarea[name=area]').fill('{"type":"Polygon","coordinates":[[[69.05,34.45],[69.30,34.45],[69.30,34.62],[69.05,34.62],[69.05,34.45]]]}');
+  await zf.getByRole('button', { name: 'Save' }).click();
+  const zone = page.locator('tr', { hasText: 'E2E zone' });
+  await expect(zone).toContainText('Active');
+  const zoneId = await zone.getAttribute('data-row');
+
+  await page.goto('/en/q/delivery-fee-rules');
+  await page.getByTestId('create').click();
+  const rf = page.getByTestId('create-form');
+  await rf.locator('input[name=zone]').fill(zoneId!);
+  await rf.locator('input[name=base_amount]').fill('50');
+  await rf.locator('input[name=per_km_amount]').fill('15.5');
+  await rf.locator('input[name=platform_commission_bps]').fill('lots');
+  await rf.getByRole('button', { name: 'Save' }).click();
+  await expect(rf.locator('[role=alert]')).toBeVisible();
+  await expect(rf.locator('input[name=platform_commission_bps]')).toHaveAttribute('aria-invalid', 'true');
+  await expect(rf.locator('input[name=base_amount]')).toHaveValue('50'); // what was typed is kept
+  await rf.locator('input[name=platform_commission_bps]').fill('12.5');
+  await rf.getByRole('button', { name: 'Save' }).click();
+  const rule = page.locator('tr', { hasText: 'E2E zone' });
+  await expect(rule).toContainText('12.5%');
+  await rule.getByTestId('action-deactivate').locator('button').click();
+  await expect(rule).toContainText('Inactive');
+
+  // A category, then an attribute with choices on it.
+  await page.goto('/en/q/categories');
+  await page.getByTestId('create').click();
+  const cf = page.getByTestId('create-form');
+  await cf.locator('input[name=slug]').fill('e2e-crafts');
+  await cf.locator('input[name="name.ps"]').fill('ازمويښتي لاسي صنايع');
+  await cf.locator('input[name="name.en"]').fill('E2E crafts');
+  await cf.locator('select[name=vertical]').selectOption('handicrafts');
+  await cf.getByRole('button', { name: 'Save' }).click();
+  const cat = page.locator('tr', { hasText: 'e2e-crafts' });
+  await expect(cat).toContainText('Handicrafts');
+  await cat.getByTestId('action-add-attribute').click();
+  const af = cat.getByTestId('action-add-attribute-form');
+  await af.locator('input[name=code]').fill('material');
+  await af.locator('input[name="name.en"]').fill('Material');
+  await af.locator('select[name=type]').selectOption('select');
+  await af.locator('textarea[name=options]').fill('wool | وړۍ | پشم | Wool\nsilk | ورېښم | ابریشم | Silk');
+  await af.getByRole('button', { name: 'Save' }).click();
+  await expect(cat.getByRole('status')).toHaveText('Done.');
+
+  // A customer's Stars wallet (loyalty points): freeze with a reason, then unfreeze.
+  await page.goto('/en/users?q=%2B93799009002');
+  await page.locator('tr[data-user] a').first().click();
+  const customer = page.url().split('/').at(-1)!;
+  await page.goto(`/en/stars/wallet?customer=${customer}`);
+  await expect(page.getByTestId('wallet-figures')).toBeVisible();
+  await page.getByTestId('wallet-freeze').click();
+  await page.getByTestId('wallet-freeze-form').locator('textarea').fill('Suspicious Stars activity');
+  await page.getByTestId('wallet-freeze-form').getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.locator('main')).toContainText('Frozen');
+  await expect(page.locator('main')).toContainText('Suspicious Stars activity');
+  await page.getByTestId('wallet-unfreeze').locator('button').click();
+  await expect(page.getByTestId('wallet-freeze')).toBeVisible();
+  await page.goto('/en/stars/wallet?customer=not-an-id');
+  await expect(page.locator('main [role=alert]')).toBeVisible();
+});
+
+test('finance proposes a commission rule; it waits for a second admin', async ({ page }) => {
+  await signIn(page, 'finance');
+  await page.goto('/en/q/commission-rules');
+  await page.getByTestId('create').click();
+  const f = page.getByTestId('create-form');
+  await f.locator('select[name=scope]').selectOption('global');
+  await f.locator('input[name=rate_bps]').fill('7.5');
+  await f.locator('textarea[name=note]').fill('E2E launch rate');
+  await f.getByRole('button', { name: 'Save' }).click();
+  const row = page.locator('tr', { hasText: 'E2E launch rate' });
+  await expect(row).toContainText('7.5%');
+  await expect(row).toContainText('Pending');
+  // The journal and cash screens are there for finance; operations staff do not see them.
+  await page.goto('/en/q/journal');
+  await expect(page.locator('main h1')).toHaveText('Finance journal');
+  await page.goto('/en/q/cod-remittances');
+  await expect(page.getByTestId('create')).toBeVisible();
+});
+
 test('Pashto and Dari are right-to-left on a phone, without sideways scrolling @mobile', async ({ page }) => {
-  await signIn(page, 'finance', 'ps');
+  await signIn(page, 'finance', 'ps', 1); // finance signed in once on desktop already
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expectNoHorizontalOverflow(page);
-  for (const path of ['/ps/reports?tab=finance', '/fa/q/vendor-payouts', '/fa/q/refunds', '/ps']) {
+  for (const path of ['/ps/reports?tab=finance', '/fa/q/vendor-payouts', '/fa/q/refunds', '/ps/q/journal', '/ps']) {
     await page.goto(path);
     await expect(page.locator('main h1')).toBeVisible();
     await expectNoHorizontalOverflow(page);
   }
+  // An open create form fits a phone too.
+  await page.goto('/fa/q/commission-rules');
+  await page.getByTestId('create').click();
+  await expect(page.getByTestId('create-form')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  await page.goto('/ps');
   await page.getByTestId('nav-menu').locator('summary').click();
   await expect(page.getByTestId('nav-menu').locator('[data-nav="vendor-payouts"]')).toBeVisible();
 });

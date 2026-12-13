@@ -73,4 +73,4 @@ it('returns 404 for another business\'s catalog, stock and discounts', function 
         ->and($this->offerB->refresh()->price_amount)->toBe(50000)
         ->and(Inventory::query()->find($this->offerB->id)->on_hand)->toBe(10)
         ->and(Discount::query()->whereKey($this->discountB->id)->exists())->toBeTrue();
-})->with('cross_tenant');
+})->group('scenario-22')->with('cross_tenant');

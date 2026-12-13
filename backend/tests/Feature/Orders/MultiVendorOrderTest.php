@@ -122,4 +122,4 @@ it('scenario 5: one checkout across three vendors becomes one order with three v
 
     $this->getJson('/api/v1/orders', bearer($t))->assertOk()->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.vendor_orders.1.status', 'rejected');
-});
+})->group('scenario-5');

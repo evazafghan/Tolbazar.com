@@ -1,0 +1,22 @@
+# OWASP ZAP baseline rules for TolBazar (Phase 14). Format: rule-id<TAB>IGNORE|WARN|FAIL<TAB>note.
+# Or rule-id<TAB>OUTOFSCOPE<TAB>URL regex: that rule is not applied to those URLs.
+# Rules not listed here are WARN: reported in the job summary, not failing the build.
+# FAIL = a regression we already prevent (headers set in web/apps/*/next.config.ts, cookies, error pages).
+10020	FAIL	Anti-clickjacking: CSP frame-ancestors none
+10021	FAIL	X-Content-Type-Options nosniff
+# Media: in CI the website proxies /storage/media to PHP's test server (MEDIA_PROXY_TARGET, dev/test only), which adds no headers.
+# In production the edge nginx serves it with nosniff (snippets/security-headers.conf, inherited by the /storage/media/ location).
+10021	OUTOFSCOPE	http://localhost:3100/storage/media/.*
+10038	FAIL	Content-Security-Policy header present
+10063	FAIL	Permissions-Policy header present
+10037	FAIL	No X-Powered-By (poweredByHeader false)
+10036	FAIL	No server version in Server header
+10010	FAIL	Cookies are HttpOnly
+10054	FAIL	Cookies have SameSite
+10017	FAIL	No scripts from other origins
+10098	FAIL	No permissive CORS on the websites
+10023	FAIL	No debug error messages
+90022	FAIL	No application error disclosure
+10035	IGNORE	HSTS: the scan runs over plain http; the edge nginx sets Strict-Transport-Security (infra/compose/edge/nginx/snippets/security-headers.conf)
+10109	IGNORE	Informational: modern web application
+10049	IGNORE	Informational: storable and cacheable content

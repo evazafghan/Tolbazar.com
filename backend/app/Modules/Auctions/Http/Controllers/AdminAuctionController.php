@@ -110,13 +110,17 @@ final class AdminAuctionController
     /** Bids with shill-bidding signals (AUCTION_ENGINE.md §3), newest first. */
     public function flaggedBids(): JsonResponse
     {
-        $rows = DB::table('auction_bids as b')->join('auctions as a', 'a.id', '=', 'b.auction_id')->whereRaw("b.flags <> '{}'")
-            ->orderByDesc('b.id')->limit(200)->get(['b.uuid', 'b.amount', 'b.flags', 'b.bidder_id', 'b.created_at', 'a.uuid as auction_uuid', 'a.number', 'a.seller_id', 'a.currency']);
+        $rows = DB::table('auction_bids as b')->join('auctions as a', 'a.id', '=', 'b.auction_id')->leftJoin('seller_profiles as sp', 'sp.user_id', '=', 'a.seller_id')
+            ->whereRaw("b.flags <> '{}'")
+            ->orderByDesc('b.id')->limit(200)->get(['b.uuid', 'b.amount', 'b.flags', 'b.bidder_id', 'b.created_at', 'a.uuid as auction_uuid', 'a.number', 'a.seller_id', 'a.currency',
+                'sp.uuid as profile_uuid', 'sp.display_name as profile_name', 'sp.status as profile_status']);
         $users = $this->users->findMany($rows->flatMap(fn ($r) => [(int) $r->bidder_id, (int) $r->seller_id])->unique()->values()->all());
 
         return response()->json(['data' => $rows->map(fn ($r) => [
             'uuid' => $r->uuid, 'auction' => ['uuid' => $r->auction_uuid, 'number' => $r->number],
             'bidder_uuid' => $users[(int) $r->bidder_id]->uuid ?? null, 'seller_uuid' => $users[(int) $r->seller_id]->uuid ?? null,
+            // The seller profile is what a moderator suspends (auction-sellers/{seller}).
+            'seller_profile' => $r->profile_uuid ? ['uuid' => $r->profile_uuid, 'display_name' => $r->profile_name, 'status' => $r->profile_status] : null,
             'amount' => MoneyPresenter::present((int) $r->amount, $r->currency),
             'flags' => AuctionPresenter::pgArray($r->flags), 'placed_at' => AuctionPresenter::iso($r->created_at),
         ])->all()]);

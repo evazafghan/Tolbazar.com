@@ -126,3 +126,13 @@ it('indexes into a real Meilisearch when one is configured', function () {
         Http::withToken((string) env('MEILISEARCH_TEST_KEY'))->delete(rtrim($host, '/').'/indexes/tolbazar_test_offers_'.getmypid());
     }
 });
+
+it('limits public browsing per client address, at the configured rate', function () {
+    config(['tolbazar.search.browse_per_minute' => 2]);
+    $from = fn (string $ip) => $this->withServerVariables(['REMOTE_ADDR' => $ip]);
+
+    $from('10.0.0.1')->getJson('/api/v1/products')->assertOk();
+    $from('10.0.0.1')->getJson('/api/v1/products/'.DB::table('products')->where('id', $this->phone->product_id)->value('uuid'))->assertOk();
+    $from('10.0.0.1')->getJson('/api/v1/products')->assertStatus(429)->assertJsonPath('code', 'RATE_LIMITED');
+    $from('10.0.0.2')->getJson('/api/v1/products')->assertOk(); // another address has its own allowance
+});

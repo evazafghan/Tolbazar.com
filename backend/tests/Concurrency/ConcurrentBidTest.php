@@ -76,4 +76,4 @@ it('accepts exactly one of two equal bids placed at the same time', function () 
         ->and(DB::table('auction_bids')->where('auction_id', $a->id)->pluck('bidder_id')->all())->toBe([$b1->id])
         ->and((int) $row->bid_count)->toBe(1)
         ->and((int) $row->current_price_amount)->toBe(100000);
-});
+})->group('scenario-12');

@@ -34,7 +34,7 @@ it('scenario 8: a vendor driver sees and touches only their own business\'s deli
     }
     $this->postJson('/api/v1/driver/availability', ['online' => true], bearer($ta))->assertStatus(403)->assertJsonPath('code', 'PLATFORM_DRIVER_ONLY');
     expect(DB::table('delivery_jobs')->where('id', $jobB->id)->value('status'))->toBe('assigned');
-});
+})->group('scenario-8');
 
 it('scenario 8: every vendor delivery route is 404 for another business', function () {
     [$shopA, , , $voA] = readyDeliveryOrder('vendor_delivery');
@@ -62,7 +62,7 @@ it('scenario 8: every vendor delivery route is 404 for another business', functi
     $this->postJson("$a/orders/{$voA['uuid']}/delivery/assign", ['driver' => $dB['uuid']], bearer($shopA['token']))->assertNotFound();
     expect($this->getJson("$b/delivery-jobs", $tB)->assertOk()->json('data'))->toBe([])
         ->and(DB::table('vendor_drivers')->where('uuid', $dA['uuid'])->value('status'))->toBe('active');
-});
+})->group('scenario-8', 'scenario-22');
 
 it('scenario 8 (database): cross-business and cross-model assignments are impossible', function () {
     [$shopA, , , , $jobA] = readyDeliveryOrder('vendor_delivery');
@@ -87,4 +87,4 @@ it('scenario 8 (database): cross-business and cross-model assignments are imposs
     expect(fn () => $insert(['delivery_job_id' => $platformJob->id, 'driver_id' => $platform->id]))->toThrow(QueryException::class);
     // Tracking is append-only.
     expect(fn () => DB::transaction(fn () => DB::table('delivery_tracking_events')->where('delivery_job_id', $jobA->id)->delete()))->toThrow(QueryException::class);
-});
+})->group('scenario-8');

@@ -1,0 +1,29 @@
+{
+    "data": [
+        {
+            "uuid": "01a25ec0-1f98-7ad4-999f-4c07b1ea4ec5",
+            "auction": {
+                "uuid": "01a25ec0-1efd-7b95-8d87-fdeb27f1fb6d",
+                "number": "AU-261210-6E0X3Q"
+            },
+            "bidder_uuid": "01a25ec0-1f83-75be-bdf8-1ce4b2f1107c",
+            "seller_uuid": "01a25ec0-1ed6-7887-b153-8b3971e31245",
+            "seller_profile": {
+                "uuid": "01a25ec0-1eeb-795c-802c-95cb86d238ab",
+                "display_name": "Karim Shop",
+                "status": "active"
+            },
+            "amount": {
+                "amount": 100000,
+                "currency": "AFN",
+                "formatted": "AFN 1,000"
+            },
+            "flags": [
+                "shared_ip",
+                "shared_session_ip",
+                "new_account"
+            ],
+            "placed_at": "2026-12-10T06:59:39Z"
+        }
+    ]
+}

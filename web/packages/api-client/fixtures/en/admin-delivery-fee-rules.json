@@ -1,0 +1,41 @@
+{
+    "data": [
+        {
+            "uuid": "01a25ec0-262a-7bc6-af0d-0b7761172ec1",
+            "zone": {
+                "uuid": "01a25ec0-2613-7cf5-86cb-a07365b518a5",
+                "name": {
+                    "en": "Kabul",
+                    "fa": "کابل",
+                    "ps": "کابل"
+                }
+            },
+            "base": {
+                "amount": 5000,
+                "currency": "AFN",
+                "formatted": "AFN 50"
+            },
+            "per_km": {
+                "amount": 1500,
+                "currency": "AFN",
+                "formatted": "AFN 15"
+            },
+            "min": {
+                "amount": 6000,
+                "currency": "AFN",
+                "formatted": "AFN 60"
+            },
+            "max": {
+                "amount": 30000,
+                "currency": "AFN",
+                "formatted": "AFN 300"
+            },
+            "surge_bps": 0,
+            "platform_commission_bps": 1500,
+            "priority": 0,
+            "is_active": true,
+            "valid_from": "2026-12-10T06:59:40Z",
+            "valid_to": null
+        }
+    ]
+}

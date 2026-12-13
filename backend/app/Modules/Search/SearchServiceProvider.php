@@ -12,7 +12,10 @@ use App\Modules\Search\Engines\SearchEngine;
 use App\Modules\Search\Services\ListingPresenter;
 use App\Modules\Search\Services\SearchProjector;
 use App\Modules\Shared\Outbox\OutboxMessage;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
@@ -41,6 +44,9 @@ final class SearchServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
+        // Per client address; behind the edge proxy and the web apps that is the visitor's (TRUSTED_PROXIES).
+        RateLimiter::for('browse', fn (Request $request) => Limit::perMinute((int) config('tolbazar.search.browse_per_minute'))
+            ->by('browse|'.$request->ip()));
         Route::middleware('api')->prefix('api/v1')->group(__DIR__.'/routes.php');
         foreach (array_keys(SearchProjector::EVENTS) as $event) {
             Event::listen('outbox.'.$event, fn (OutboxMessage $m) => $this->app->make(SearchProjector::class)->handle($event, $m));

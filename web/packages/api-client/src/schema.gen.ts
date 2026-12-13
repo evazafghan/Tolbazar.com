@@ -5049,6 +5049,12 @@ export interface operations {
                             };
                             bidder_uuid: string | null;
                             seller_uuid: string | null;
+                            /** @description The seller profile is what a moderator suspends (auction-sellers/{seller}). */
+                            seller_profile: {
+                                uuid: string;
+                                display_name: string;
+                                status: string;
+                            } | null;
                             amount: {
                                 amount: number;
                                 currency: string;

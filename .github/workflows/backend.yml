@@ -79,6 +79,19 @@ jobs:
         run: vendor/bin/pint --test
       - name: Tests (Pest, PostgreSQL)
         run: php artisan test
+      - name: Mandatory scenarios (22 groups, each must have tests and be green)
+        run: |
+          rc=0; scripts/scenarios.sh storage/logs/scenarios.md || rc=$?
+          cat storage/logs/scenarios.md >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+      - name: Scenario report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scenario-report
+          path: backend/storage/logs/scenarios.md
+          if-no-files-found: ignore
+          retention-days: 90
       - name: OpenAPI spec is up to date
         # Scramble reads column types from the database; use the migrated test database.
         env: { DB_DATABASE: tolbazar_test }

@@ -221,7 +221,19 @@ export function createCaller(opts: ApiOptions) {
     return { body: await res.text(), type: res.headers.get('content-type'), disposition: res.headers.get('content-disposition') };
   }
 
-  return { call, text, qs };
+  /** A file (an uploaded document) as a stream, with the same headers and error handling. */
+  async function file(url: string): Promise<{ body: ReadableStream<Uint8Array> | null; type: string | null; disposition: string | null; length: string | null }> {
+    const headers: Record<string, string> = { Accept: '*/*', 'Accept-Language': opts.locale };
+    if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
+    const res = await doFetch(`${base}${url}`, { ...opts.init, method: 'GET', headers });
+    if (!res.ok) {
+      const p = (await res.json().catch(() => null)) as Partial<Problem> | null;
+      throw new ApiError(res.status, { type: 'about:blank', title: res.statusText, status: res.status, code: p?.code ?? `HTTP_${res.status}`, ...p } as Problem);
+    }
+    return { body: res.body, type: res.headers.get('content-type'), disposition: res.headers.get('content-disposition'), length: res.headers.get('content-length') };
+  }
+
+  return { call, text, file, qs };
 }
 
 /** Query string from an object: empty values are skipped, booleans become 1/0. */

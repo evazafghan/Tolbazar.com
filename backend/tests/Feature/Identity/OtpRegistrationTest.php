@@ -39,7 +39,7 @@ it('registers a new customer with phone + SMS code', function () {
     // The token works
     $this->getJson('/api/v1/me', bearer($res->json('data.token')))
         ->assertOk()->assertJsonPath('data.uuid', $user->uuid);
-});
+})->group('scenario-1');
 
 it('logs an existing user in without creating a second account', function () {
     $user = User::factory()->withRole('customer')->create(['phone' => PHONE]);
