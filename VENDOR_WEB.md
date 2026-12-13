@@ -95,4 +95,27 @@ responses recorded from the real backend (`recordFixture`, `RECORD_FIXTURES=1`) 
 
 ## 6. What is built
 
-Filled in as parts land (see `DEVELOPMENT_STATUS.md` §P15).
+See also `DEVELOPMENT_STATUS.md` §P15.
+
+**Part 1 (2026-12-13): sign-in, business context, apply.**
+- Sign-in as in §2.1: SMS code; password + second factor (the challenge says `totp` or `sms`); `PASSWORD_LOGIN_REQUIRED`
+  moves an owner or manager to the password step with the phone filled in. Session cookie `__Host-tb_vendor`
+  (`<expiry>.<token>`), 12-hour idle window slid by `src/proxy.ts` (`VENDOR_IDLE_MINUTES`, default 720), never past
+  the token's own expiry; sign out revokes the token, "sign out everywhere" revokes them all.
+- Start page (§2.2): no business and no invitation → apply; one business → its home; otherwise invitations
+  (accept / decline) and a chooser. A business's pages live under `/{locale}/b/{business}`; another business answers
+  404 (`currentBusiness`), as the API does.
+- Apply: password first when the account has none, then business details; then documents (upload through a server
+  action, max 10 MB; opened through `/files/{business}/{document}` with `nosniff` and a locked-down CSP) and submit.
+  Business details page with legal fields locked under review / approval and for non-owners; staff see it read-only.
+  Home shows the status in words, the reviewer's reason and a checklist.
+- Account: name, set or change password, sign out everywhere.
+- Roles: `src/lib/roles.ts` copies `VendorAccess::MATRIX`; a unit test fails if the two differ.
+- API errors: vendor wording (`vendor.error.*`), then shared wording, then the API's localized title for 4xx, else a
+  generic message; a field the API refuses is marked and focused, typed values stay.
+
+**Gap closed in the backend:** `GET /me` returns `has_password` (boolean), so the site knows whether to ask for the
+current password and whether an applicant must set one first. No new endpoints.
+
+**Known limits of part 1:** the browser's own file picker text ("Choose file") follows the browser language, not the
+site's. Stores, products, stock, discounts, orders, team, drivers, money and ratings come in parts 2 and 3.

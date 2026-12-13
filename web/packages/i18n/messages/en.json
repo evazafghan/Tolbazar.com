@@ -1394,5 +1394,187 @@
       "lang_fa": "Dari",
       "lang_en": "English"
     }
+  },
+  "vendor": {
+    "title": "TolBazar sellers",
+    "forSellers": "for sellers",
+    "skipToContent": "Skip to content",
+    "signin": {
+      "title": "Sign in",
+      "subtitle": "Manage your shop on TolBazar.",
+      "expired": "You were signed out. Sign in again.",
+      "phone": "Mobile number",
+      "phoneHint": "Afghan mobile number, e.g. 0790 123 456. We send you a code by SMS.",
+      "sendCode": "Send code",
+      "otp": "Code from the SMS",
+      "otpSent": "We sent a code to",
+      "verify": "Sign in",
+      "changePhone": "Use another number",
+      "usePassword": "Owners and managers: sign in with a password",
+      "useSms": "Sign in with an SMS code instead",
+      "login": "Mobile number or e-mail",
+      "password": "Password",
+      "continue": "Continue",
+      "codeTitle": "Second step",
+      "codeHintSms": "Enter the 6-digit code we sent to your phone by SMS.",
+      "codeHintTotp": "Enter the 6-digit code from your authenticator app.",
+      "code": "Code",
+      "startOver": "Start again",
+      "signOut": "Sign out"
+    },
+    "nav": {
+      "label": "Business sections",
+      "home": "Overview",
+      "business": "Business and documents",
+      "switch": "Switch business"
+    },
+    "role": {
+      "owner": "Owner",
+      "manager": "Manager",
+      "staff": "Staff"
+    },
+    "status": {
+      "draft": "Draft",
+      "pending_review": "Waiting for review",
+      "approved": "Approved",
+      "rejected": "Changes needed",
+      "suspended": "Suspended",
+      "pending": "Waiting for review"
+    },
+    "type": {
+      "sole_trader": "Sole trader",
+      "company": "Company",
+      "cooperative": "Cooperative",
+      "ngo": "Non-profit organisation"
+    },
+    "doctype": {
+      "business_licence": "Business licence",
+      "tax_certificate": "Tax certificate",
+      "national_id": "National ID (tazkira)",
+      "other": "Other"
+    },
+    "start": {
+      "title": "Your businesses",
+      "invitations": "Invitations",
+      "invitedAs": "invites you as {role}",
+      "managerNeedsPassword": "Managers sign in with a password: set one on your account page first.",
+      "accept": "Accept",
+      "decline": "Decline",
+      "businesses": "Businesses",
+      "empty": "You do not belong to a business yet.",
+      "apply": "Apply to sell with a new business"
+    },
+    "apply": {
+      "title": "Apply to sell on TolBazar",
+      "intro": "Tell us about your business. Next you upload a verification document (for example your business licence) and send the application for review.",
+      "passwordFirst": "First, choose a password",
+      "passwordFirstHint": "As the owner you will sign in with this password and a code sent to your phone.",
+      "submit": "Save and continue"
+    },
+    "home": {
+      "title": "Overview",
+      "statusTitle": "Your application",
+      "status": {
+        "draft": "Your application is not sent yet. Add a verification document, then send it for review.",
+        "pending_review": "TolBazar is reviewing your application. We will let you know by SMS.",
+        "approved": "Your business is approved: you can sell on TolBazar.",
+        "rejected": "Your application needs changes. Fix what the reviewer asked for and send it again.",
+        "suspended": "Your business is suspended: customers cannot buy from it. Contact TolBazar support."
+      },
+      "reason": "Reviewer’s note: {reason}",
+      "step": {
+        "documents": "Upload a verification document",
+        "submitted": "Send the application for review",
+        "approved": "Approval by TolBazar"
+      },
+      "done": "done",
+      "todo": "to do",
+      "continue": "Continue your application"
+    },
+    "business": {
+      "title": "Business and documents",
+      "details": "Business details",
+      "legalLocked": "Legal name, type, licence and tax number cannot change while the application is under review or approved. Contact support to change them.",
+      "documents": "Verification documents",
+      "noDocuments": "No documents yet.",
+      "file": "File",
+      "docStatus": "Review",
+      "uploadedAt": "Uploaded",
+      "view": "Open",
+      "reviewerNote": "Note: {note}",
+      "upload": "Upload document",
+      "uploaded": "Document uploaded.",
+      "submitTitle": "Send for review",
+      "submitHint": "When your details and documents are ready, send the application. TolBazar reviews it, usually within two working days.",
+      "resubmitHint": "After fixing what the reviewer asked for, send the application again.",
+      "submit": "Send application",
+      "submitted": "Application sent for review."
+    },
+    "field": {
+      "optional": "optional",
+      "legal_name": "Legal name",
+      "legal_name_hint": "As written on your licence.",
+      "display_name": "Shop name shown to customers",
+      "display_name_hint": "At least one language. Customers see the name in their language when you give it.",
+      "display_name_edit_hint": "Now: “{name}”. Leave empty to keep it; filling it in replaces the name in every language.",
+      "type": "Business type",
+      "licence_number": "Licence number",
+      "tax_number": "Tax number (TIN)",
+      "tax_number_kept": "Saved, ending in {last4}. Leave empty to keep it.",
+      "phone": "Mobile number",
+      "phone_hint": "The business’s Afghan mobile number.",
+      "email": "E-mail",
+      "province": "Province",
+      "address_text": "Address",
+      "doc_type": "Document",
+      "file": "File",
+      "file_hint": "PDF or a photo (JPEG, PNG, WebP), up to 10 MB.",
+      "name": "Your name",
+      "current_password": "Current password",
+      "password": "New password",
+      "password_hint": "At least 10 characters, with letters and numbers.",
+      "password_confirmation": "New password again"
+    },
+    "form": {
+      "save": "Save",
+      "saved": "Saved."
+    },
+    "account": {
+      "title": "Your account",
+      "profile": "Profile",
+      "setPassword": "Set password",
+      "changePassword": "Change password",
+      "changePasswordHint": "Changing it signs you out on your other devices.",
+      "passwordSaved": "Password saved.",
+      "signOutAll": "Sign out everywhere",
+      "signOutAllHint": "Signs you out on every phone and computer, including this one. Use it if you lost a device."
+    },
+    "error": {
+      "PASSWORD_LOGIN_REQUIRED": "Owners and managers sign in with a password and a code. Enter your password.",
+      "PASSWORD_REQUIRED": "Set a password on your account first.",
+      "INVALID_CREDENTIALS": "The login or password is wrong.",
+      "CHALLENGE_EXPIRED": "The sign-in took too long. Start again.",
+      "TWO_FACTOR_INVALID": "The code is wrong.",
+      "TWO_FACTOR_ATTEMPTS_EXCEEDED": "Too many wrong codes. Start again later.",
+      "ACCOUNT_SUSPENDED": "This account is suspended. Contact TolBazar support.",
+      "VENDOR_ROLE_FORBIDDEN": "Your role in this business cannot do this.",
+      "BUSINESS_LIMIT_REACHED": "You already have the most applications allowed for one person.",
+      "BUSINESS_LEGAL_FIELDS_LOCKED": "Legal details cannot change now. Contact support.",
+      "BUSINESS_INVALID_TRANSITION": "This cannot be done in the application’s current state. Reload the page.",
+      "BUSINESS_DOCUMENTS_REQUIRED": "Upload at least one verification document first.",
+      "BUSINESS_SUSPENDED": "The business is suspended.",
+      "DOCUMENT_LIMIT_REACHED": "This business has the most documents allowed.",
+      "FILE_TOO_LARGE": "The file is larger than 10 MB.",
+      "MIMETYPES": "Only PDF, JPEG, PNG or WebP files are accepted.",
+      "PHONE_INVALID": "Enter an Afghan mobile number, e.g. 0790 123 456.",
+      "PROVINCE_INVALID": "Choose a province.",
+      "TRANSLATABLE_INVALID": "Give the name in at least one language (2 to 120 characters).",
+      "EMAIL": "Enter a valid e-mail address.",
+      "PASSWORD_INCORRECT": "The current password is wrong.",
+      "PASSWORD_TOO_WEAK": "Use at least 10 characters, with letters and numbers.",
+      "PASSWORD_MISMATCH": "The two passwords are not the same.",
+      "PASSWORD": "Use at least 10 characters, with letters and numbers.",
+      "NOT_FOUND": "Not found. It may have been removed, or it belongs to another business."
+    }
   }
 }

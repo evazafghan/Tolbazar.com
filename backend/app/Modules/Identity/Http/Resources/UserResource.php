@@ -21,6 +21,8 @@ final class UserResource extends JsonResource
             'name' => $this->name,
             'locale' => $this->locale,
             'status' => $this->status,
+            // Whether a password is set (vendor owners and managers sign in with one); never the hash.
+            'has_password' => $this->password !== null,
             'roles' => $this->getRoleNames()->values(),
             'profile' => [
                 'gender' => $profile?->gender,

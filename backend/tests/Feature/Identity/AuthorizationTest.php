@@ -137,7 +137,13 @@ it('lists my sessions, marks the current one, and revokes another', function () 
 it('never exposes internal ids or secrets in /me', function () {
     $user = User::factory()->create();
     $user->forceFill(['password' => 'Secret-password-1', 'two_factor_secret' => 'ABCDEFGHIJKLMNOP'])->save();
-    $json = $this->getJson('/api/v1/me', bearer(tokenFor($user)))->assertOk()->getContent();
+    $res = $this->getJson('/api/v1/me', bearer(tokenFor($user)))->assertOk();
+    $json = $res->getContent();
 
-    expect($json)->not->toContain('"id"')->not->toContain('password')->not->toContain('two_factor')->not->toContain('ABCDEFGHIJKLMNOP');
+    // Only whether a password is set (vendor owners and managers need one), never the password or its hash.
+    expect(array_keys($res->json('data')))->not->toContain('password')
+        ->and($res->json('data.has_password'))->toBeTrue()
+        ->and(str_replace('"has_password":true', '', $json))->not->toContain('password')
+        ->and($json)->not->toContain((string) $user->getAuthPassword())->not->toContain('$argon')->not->toContain('$2y$');
+    expect($json)->not->toContain('"id"')->not->toContain('two_factor')->not->toContain('ABCDEFGHIJKLMNOP');
 });

@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+@import '@tolbazar/tokens/theme.css';
+@import '@tolbazar/ui/styles.css';
+
+/* Shared components ship as source; let Tailwind see their classes. */
+@source '../../../../packages/ui/src';
+
+/*
+ * Self-hosted fonts (public/fonts, copied by scripts/copy-fonts.mjs). unicode-range means a
+ * page only downloads the subsets it uses. Unicode ranges come from @fontsource-variable.
+ */
+@font-face {
+  font-family: Vazirmatn;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/vazirmatn-arabic-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: Vazirmatn;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/vazirmatn-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Vazirmatn has no Afghani sign; a 0.8 KB subset of Noto Sans Arabic supplies it. Declared
+   last so it wins over the arabic subset for U+060B. */
+@font-face {
+  font-family: Vazirmatn;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 599;
+  src: url('/fonts/afghani-sign-400.woff2') format('woff2');
+  unicode-range: U+060B;
+}
+@font-face {
+  font-family: Vazirmatn;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600 900;
+  src: url('/fonts/afghani-sign-700.woff2') format('woff2');
+  unicode-range: U+060B;
+}
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}

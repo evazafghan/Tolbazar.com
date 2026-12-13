@@ -104,7 +104,9 @@ it('runs the invitation flow by phone, with consent', function () {
     // The invitee signs in (SMS code is fine for them — not yet a manager)
     $invitee = User::query()->where('phone', '+93755555555')->sole();
     $h = bearer(tokenFor($invitee, 'vendor', 'otp'));
-    $invite = $this->getJson('/api/v1/vendor/invitations', $h)->assertOk()->assertJsonCount(1, 'data')->json('data.0.uuid');
+    $res = $this->getJson('/api/v1/vendor/invitations', $h)->assertOk()->assertJsonCount(1, 'data');
+    recordFixture('vendor-invitations', $res);
+    $invite = $res->json('data.0.uuid');
 
     // Someone else can't accept it
     $this->postJson("/api/v1/vendor/invitations/$invite/accept", [], bearer($this->tokenB))->assertNotFound();

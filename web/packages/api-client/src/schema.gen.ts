@@ -4156,6 +4156,8 @@ export interface components {
             name: string | null;
             locale: string;
             status: string;
+            /** @description Whether a password is set (vendor owners and managers sign in with one); never the hash. */
+            has_password: boolean;
             roles: string[];
             profile: {
                 gender: string | null;

@@ -8,6 +8,13 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Phase 14 approved by the owner. Load-test p95 targets agreed: search 300 ms, checkout 800 ms, bidding 300 ms (`loadtest/report.py`).
 - Roadmap: the vendor website is part of Phase 15 (owner decision 2026-12-13; no phase had delivered vendor screens). The vendor Flutter app follows after the pilot.
 
+### Added — Phase 15, vendor website part 1
+- Vendor website `web/apps/vendor` (`VENDOR_WEB.md`): sign-in by SMS code, or password + second factor for owners and managers (an owner on the SMS route is moved to the password step); 12-hour idle sign-out; business chooser and invitations; apply (password first), verification documents and submit; business details with legal fields locked under review; account (name, password, sign out everywhere). Pages under `/{locale}/b/{business}`; another business's pages answer 404.
+- `vendor.*` messages in ps / fa / en (not in the mobile ARB files).
+- API client: `createVendorApi` and vendor contracts (`src/vendor.ts`) checked against responses recorded from the backend tests (`vendor-me`, `two-factor-challenge`, `vendor-business(es)`, `vendor-documents`, `vendor-invitations`).
+- `GET /me` returns `has_password` (whether a password is set; never the password or hash).
+- `DemoVendorSeeder` (DEMO DATA, dev/test only, refuses production): two demo owners with a public password, a staff member and an invited manager, for the vendor browser tests (`web/apps/vendor/e2e/backend.sh`, port 8003). CI builds the vendor site and runs its browser tests.
+
 ### Added — Phase 14 (Testing & security)
 - k6 load test (`loadtest/`): search with a product page, checkout (cart, quote, cash-on-delivery order with pickup) and bidding at rising fixed arrival rates against a throwaway API; `report.md` gives the highest passing rate per flow. `LoadTestSeeder` (LOAD TEST DATA, `*_e2e` / `*_load` databases only) makes the customers, tokens and stock. CI workflow `loadtest` puts the report in the job summary and the `loadtest-report` artifact; the numbers are for the CI runner, not the VPS.
 - OWASP ZAP baseline (`security/zap/`, CI workflow `zap`): passive scan of the customer site and the admin sign-in against the demo-catalogue API; header, cookie and disclosure rules fail the job, the rest are listed in the summary and the `zap-report` artifact.

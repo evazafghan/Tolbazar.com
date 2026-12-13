@@ -48,7 +48,9 @@ follows after the pilot.
 
 | Part | Status |
 |---|---|
-| Vendor website (`web/apps/vendor`): sign-in, apply and verification documents, stores, products and offers, stock, orders, store drivers, payouts | ⏳ in progress |
+| Vendor website (`web/apps/vendor`), part 1: sign-in (SMS code; password + second factor for owners and managers), business chooser, invitations, apply with verification documents and submit, business details, account (name, password, sign out everywhere) | ✅ built and tested locally: 11 unit tests, 6 browser tests (desktop and phone, ps RTL at 360 px) against a real API (`web/apps/vendor/e2e/backend.sh`, `DemoVendorSeeder`); added to the `web` CI workflow. Backend: `/me` now says `has_password` (the site needs it; never the password or hash: the `/me` secrets test checks this) |
+| Vendor website, part 2: stores, products, offers and stock, discounts | ⏳ next |
+| Vendor website, part 3: orders and delivery, team, store drivers, money, ratings; ZAP scan of the vendor site | ⏳ planned |
 | Production containers (php-fpm + nginx for the API, Next.js standalone for the websites), production config | ⏳ planned |
 | CI/CD: build, push and deploy pipeline with migrations and rollback | ⏳ planned |
 | Monitoring and alerting | ⏳ planned |
