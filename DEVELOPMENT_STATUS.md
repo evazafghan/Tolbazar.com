@@ -1,7 +1,8 @@
 # TolBazar — Development Status
 
-**Last updated:** 2026-12-11
-**Current phase:** Phase 14, Testing & security: **IN PROGRESS** (started 2026-12-10; §P14).
+**Last updated:** 2026-12-13
+**Current phase:** Phase 15, Production deployment: **STARTED** 2026-12-13 (§P15).
+**Phase 14:** Testing & security: **APPROVED** 2026-12-13 (§P14; owner: "Approve, start 15"); load-test targets agreed (search 300 ms, checkout 800 ms, bidding 300 ms); the backup-recovery drill moves to Phase 15, on the real server
 **Phase 13:** Admin dashboard & analytics: **APPROVED** 2026-12-10 (§P13; owner: "Approved"); editing existing categories / attributes / zone areas, a zone map and journal search stay listed as not built
 **Phase 12:** Ratings & verticals: **APPROVED** 2026-12-09 (§P12); classifieds, enquiry-only policy and native-speaker review stay open
 **Phase 11:** Stars & rewards: **APPROVED** 2026-12-08 (§P11; PR #5); reward economics and native-speaker review stay open
@@ -28,14 +29,36 @@
 | Brand references stored in repo | ✅ `docs/brand/references/` |
 | Laravel backend | ✅ Phase 3 kernel + identity, Phase 4 vendor + stores, Phase 5 catalog + inventory + search, Phase 6 cart and wishlist, Phase 7 checkout and orders, Phase 8 delivery, Phase 9 finance (cash only), Phase 10 auctions (cash only); **281 tests, 280 pass** (1 opt-in skip) on PostgreSQL 16 + Meilisearch 1.11 (see §P10, §P9, §P8, §P7, §P6, §P5, §P4, §P3). Not deployed |
 | Next.js apps | 🟡 customer website built and tested locally (Phase 6 browse and cart, Phase 7 checkout and orders, Phase 8 delivery tracking, Phase 10 auctions: browse, bid, sell, my auctions; see §P10, §P8, §P7, §P6); admin website built and tested locally (Phase 13, §P13); vendor website not started |
-| Flutter apps | 🟡 customer app (browse, cart, checkout, orders, delivery tracking, auctions: browse, bid, watch, after-sale steps), **Driver app** (Phase 8) and design-system package built and tested (see §P8, §P7, §P6); vendor app later (Phase 13). No store build yet (no signing keys) |
+| Flutter apps | 🟡 customer app (browse, cart, checkout, orders, delivery tracking, auctions: browse, bid, watch, after-sale steps), **Driver app** (Phase 8) and design-system package built and tested (see §P8, §P7, §P6); vendor app **not built** (no phase delivered it; see §P15). No store build yet (no signing keys) |
 | Infrastructure-as-code (Compose stack, edge Nginx, hardening, TLS, backups, CI) | ✅ written and **tested locally** (Phase 2, see §P2) |
 | Namecheap VPS configured | ❌ **blocked: no access** |
 | DNS records / real TLS certificates | ❌ blocked: needs VPS IP + DNS access |
 | Off-site backups running | ❌ blocked: needs VPS + storage provider |
 | Any deployment | ❌ none |
 
+## P15. Phase 15 progress report: Production deployment
+
+**Status: started 2026-12-13** after the owner approved Phase 14 ("Approve, start 15"). Exit criterion
+(`DEVELOPMENT_ROADMAP.md`): go-live checklist signed by the owner.
+
+**Gap found at the start, owner decision 2026-12-13:** no vendor website or vendor app had been built (the vendor
+API from Phases 4–9 is complete and tested, but stores had no screens, so a pilot could not run). The owner chose to
+build the **vendor website first**, as the first part of Phase 15, then the production work; the vendor Flutter app
+follows after the pilot.
+
+| Part | Status |
+|---|---|
+| Vendor website (`web/apps/vendor`): sign-in, apply and verification documents, stores, products and offers, stock, orders, store drivers, payouts | ⏳ in progress |
+| Production containers (php-fpm + nginx for the API, Next.js standalone for the websites), production config | ⏳ planned |
+| CI/CD: build, push and deploy pipeline with migrations and rollback | ⏳ planned |
+| Monitoring and alerting | ⏳ planned |
+| Backup-recovery drill on the real server (from Phase 14) | ❌ blocked: no VPS / backup storage yet |
+| Store listings (Play Store / App Store) | ❌ blocked: app-store developer accounts, signing keys |
+| Production smoke tests, go-live checklist | ⏳ planned |
+
 ## P14. Phase 14 progress report: Testing & security
+
+**Approved 2026-12-13** (owner chose "Approve, start 15"). Load-test p95 targets agreed the same day, stricter than proposed: search 300 ms, checkout 800 ms, bidding 300 ms (`loadtest/report.py`). The local run still passes 50 search, 10 checkout and 30 bid flows/s under them. The backup-recovery drill moves to Phase 15, on the real server.
 
 **Status: started 2026-12-10** after the owner approved Phase 13 ("Approved"). Exit criterion (`DEVELOPMENT_ROADMAP.md`):
 all 22 mandatory scenarios green in CI, and a load-test report.
@@ -45,9 +68,9 @@ all 22 mandatory scenarios green in CI, and a load-test report.
 | Scenario traceability: every mandatory scenario test tagged with its number; CI runs each of the 22 groups and fails if one is missing or red; report as a CI artifact | ✅ 34 tests tagged across 18 files; `backend/scripts/scenarios.sh` run locally: all 22 groups green (scenario 22: 68 tests with datasets). CI step and `scenario-report` artifact added |
 | Full regression in CI: backend, customer and admin browser tests, Flutter | ✅ already in CI (backend, web, mobile workflows) |
 | OWASP ZAP baseline scan of the customer and admin websites in CI (passive, against the CI stack) | ✅ `zap` workflow and rules (`security/zap/`); passes in CI on 36b7318. The first run found product pages answering 500 once the crawl used up the API's per-address browse limit (all from 127.0.0.1 in CI; production forwards the visitor's address). The limit is now configurable and the scan raises it. It also flagged media without `nosniff`, which only happens through the CI-only media proxy (production nginx sets it); that rule is out of scope for `/storage/media/` only. Remaining warnings (CSP `unsafe-inline`, Spectre isolation headers, suspicious comments in bundles) are reported, not failing |
-| k6 load tests for checkout, search and bidding, run against the CI stack; the report says the numbers are from a CI runner, not the production VPS | ✅ `loadtest/` (k6 script, runner, report) and the `loadtest` workflow (report in the run summary and as an artifact). Local run on a 4-core development container (PHP built-in server, database search), **not the VPS**: highest passing rates 50 search flows/s, 10 checkout flows/s, 30 bid flows/s, with 0% unexpected responses at every step. The CI run on 36b7318 (GitHub runner, Meilisearch) also had 0% unexpected responses; request p95 stayed under target up to 25 search, 10 checkout and 20 bid flows/s. p95 targets (search 500 ms, checkout 1 s, bid 500 ms) are proposals for the owner to confirm. Rerun on staging in Phase 15 |
+| k6 load tests for checkout, search and bidding, run against the CI stack; the report says the numbers are from a CI runner, not the production VPS | ✅ `loadtest/` (k6 script, runner, report) and the `loadtest` workflow (report in the run summary and as an artifact). Local run on a 4-core development container (PHP built-in server, database search), **not the VPS**: highest passing rates 50 search flows/s, 10 checkout flows/s, 30 bid flows/s, with 0% unexpected responses at every step. The CI run on 36b7318 (GitHub runner, Meilisearch) also had 0% unexpected responses; request p95 stayed under target up to 25 search, 10 checkout and 20 bid flows/s. p95 targets agreed 2026-12-13: search 300 ms, checkout 800 ms, bid 300 ms (all local passing steps stay under them). Rerun on staging in Phase 15 |
 | Flutter integration tests (customer and driver apps against a real API) | ✅ customer: search in Pashto, pickup checkout, auction bid; driver: online, real order offered, pickup, delivery with the customer's code. Run locally headless (`flutter-tester`): 4/4 passed. In CI on 36b7318 both the headless run and the Android emulator run (API 34) passed |
-| Backup-recovery drill | 🟡 restore test exists and passed locally in Phase 2; the drill on the real server is **blocked** until a VPS and backup storage exist |
+| Backup-recovery drill | 🟡 restore test exists and passed locally in Phase 2; the drill on the real server moves to Phase 15 (blocked until a VPS and backup storage exist) |
 
 ## P13. Phase 13 progress report: Admin dashboard & analytics
 

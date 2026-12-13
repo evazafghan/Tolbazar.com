@@ -11,7 +11,8 @@ import re
 import sys
 
 # Proposed targets (not yet agreed with the owner): 95% of requests within this many ms.
-TARGET_P95_MS = {'search': 500, 'checkout': 1000, 'bid': 500}
+# Agreed with the owner on 2026-12-13 (DEVELOPMENT_STATUS.md §P14).
+TARGET_P95_MS = {'search': 300, 'checkout': 800, 'bid': 300}
 MAX_UNEXPECTED = 0.01
 TITLES = {
     'search': 'Search and product page (anonymous)',
@@ -68,7 +69,7 @@ def report(d):
         out.append(f'| {k} | {env.get(k, "?")} |')
     out += ['', f'A step passes when 95% of requests finish within the target, fewer than {MAX_UNEXPECTED:.0%} of responses are unexpected '
             '(server errors, timeouts, wrong refusals), no planned flow was dropped for lack of capacity, and the rate was reached. '
-            'Targets are proposals, not yet agreed with the owner.', '']
+            'Targets were agreed with the owner on 2026-12-13.', '']
     summary = ['## Measured capacity', '', '| Flow | Target p95 | Highest passing rate |', '|---|---|---|']
     body = []
     for flow in ('search', 'checkout', 'bid'):

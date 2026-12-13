@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Changed — Phase 15 (Production deployment), started 2026-12-13
+- Phase 14 approved by the owner. Load-test p95 targets agreed: search 300 ms, checkout 800 ms, bidding 300 ms (`loadtest/report.py`).
+- Roadmap: the vendor website is part of Phase 15 (owner decision 2026-12-13; no phase had delivered vendor screens). The vendor Flutter app follows after the pilot.
+
 ### Added — Phase 14 (Testing & security)
 - k6 load test (`loadtest/`): search with a product page, checkout (cart, quote, cash-on-delivery order with pickup) and bidding at rising fixed arrival rates against a throwaway API; `report.md` gives the highest passing rate per flow. `LoadTestSeeder` (LOAD TEST DATA, `*_e2e` / `*_load` databases only) makes the customers, tokens and stock. CI workflow `loadtest` puts the report in the job summary and the `loadtest-report` artifact; the numbers are for the CI runner, not the VPS.
 - OWASP ZAP baseline (`security/zap/`, CI workflow `zap`): passive scan of the customer site and the admin sign-in against the demo-catalogue API; header, cookie and disclosure rules fail the job, the rest are listed in the summary and the `zap-report` artifact.
