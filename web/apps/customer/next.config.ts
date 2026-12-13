@@ -43,6 +43,11 @@ const config: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' },
+          // Site isolation against Spectre-style leaks: no shared browsing context with other origins'
+          // windows, and our responses are not embeddable by other sites. (COEP is not set: it would
+          // block the media origin in development, where it differs from the site's.)
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+          { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
         ],
       },
       {

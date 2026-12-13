@@ -46,10 +46,10 @@ Send reports privately to the project owner (security contact to be set up befor
 
 ### 3.4 Application security
 - Eloquent / query bindings only. Raw SQL must use bindings and is reviewed.
-- Output encoding is React's default. `dangerouslySetInnerHTML` is banned by lint. Strict CSP with nonces on Next.js apps.
+- Output encoding is React's default. `dangerouslySetInnerHTML` is banned by lint. CSP on the Next.js apps: `default-src 'self'`, no plugins, no framing, no other origins; scripts still allow `'unsafe-inline'` for Next's inline bootstrap, because nonces force every page to render per request (losing prerendered pages on 3G). Moving to nonces or hashes is an open item (ZAP warning 10055).
 - CSRF: BFF mutating routes check `Origin` plus SameSite cookies. The API itself is token-based (no cookies).
 - Rate limiting at Nginx (per IP) and Laravel (per user/route).
-- Security headers: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`.
+- Security headers: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`, `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy` (`same-origin`). Checked on every run by the websites' `security-headers` browser tests and by the ZAP baseline scan.
 - Mass-assignment protection: FormRequest DTOs only, never `$request->all()`.
 
 ### 3.5 Integrity of money, bids, Stars, ratings
