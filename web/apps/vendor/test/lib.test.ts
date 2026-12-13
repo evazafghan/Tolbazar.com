@@ -7,7 +7,18 @@ import { href, label, problemMessage } from '@/lib/locale';
 import { businessNav } from '@/lib/nav';
 import { can, MATRIX } from '@/lib/roles';
 import { decodeSession, encodeSession, idleMaxAge, SESSION_COOKIE } from '@/lib/session-cookie';
-import { afghaniToMinor, minorToInput, normalizeDigits } from '@/lib/text';
+import {
+  afghaniToMinor,
+  isoToKabulInput,
+  kabulInputToIso,
+  minorToInput,
+  normalizeDigits,
+  optionsToText,
+  parseCoordinate,
+  parseKm,
+  parseOptions,
+  percentToBps,
+} from '@/lib/text';
 import { proxy } from '@/proxy';
 
 const root = resolve(__dirname, '../../../..');
@@ -36,7 +47,7 @@ describe('roles', () => {
 
   it('hide sections a role cannot use', () => {
     const b = '01a26e1b-d80f-7f5c-8a8a-0c6fb040d2f8';
-    expect(businessNav('ps', b, 'staff').map((i) => i.key)).toEqual(['home', 'business']);
+    expect(businessNav('ps', b, 'staff').map((i) => i.key)).toEqual(['home', 'business', 'stores', 'products', 'discounts']);
     expect(businessNav('ps', b, undefined)).toEqual([]);
     expect(businessNav('fa', b, 'owner')[0]?.href).toBe(`/fa/b/${b}`);
   });
@@ -125,14 +136,32 @@ describe('messages', () => {
     const src = files(resolve(__dirname, '../src')).map((f) => readFileSync(f, 'utf8')).join('\n');
     const used = new Set<string>();
     for (const m of src.matchAll(/['`]((?:vendor|error|lang|common)\.[A-Za-z_.]+[A-Za-z_])['`]/g)) used.add(m[1]!);
-    for (const m of src.matchAll(/f\('([a-z_]+)'\)/g)) used.add(`vendor.field.${m[1]}`);
+    for (const m of src.matchAll(/\bf\('([a-z_]+)'\)/g)) used.add(`vendor.field.${m[1]}`);
     for (const m of src.matchAll(/k\('([A-Za-z]+)'\)/g)) used.add(`vendor.signin.${m[1]}`);
+    for (const [fn, ns] of [['sf', 'storeField'], ['pf', 'productField'], ['df', 'delivery']]) {
+      for (const m of src.matchAll(new RegExp(`\\b${fn}\\('([a-z_]+)'\\)`, 'g'))) used.add(`vendor.${ns}.${m[1]}`);
+    }
+    // Keys built from a value: every value they can take.
+    const each = (prefix: string, values: string[]) => values.forEach((v) => used.add(`${prefix}.${v}`));
+    each('vendor.weekday', ['0', '1', '2', '3', '4', '5', '6']);
+    each('vendor.storeStatus', ['draft', 'active', 'paused', 'closed']);
+    each('vendor.storeStatusHint', ['draft', 'active', 'paused', 'closed']);
+    each('vendor.fulfilment', ['pickup', 'platform_delivery', 'vendor_delivery']);
+    each('vendor.store.missing', ['business_approved', 'opening_hours', 'fulfillment_method']);
+    each('vendor.productStatus', ['draft', 'pending_review', 'approved', 'rejected', 'archived']);
+    each('vendor.product.missing', ['business_approved', 'active_category', 'variant', 'image', 'vertical_details', 'required_attributes']);
+    each('vendor.product.action', ['submit', 'archive', 'restore', 'delete']);
+    each('vendor.product.done', ['submit', 'archive', 'restore']);
+    each('vendor.condition', ['new', 'used', 'refurbished']);
+    each('vendor.movement', ['receive', 'return', 'damage', 'adjust', 'sale', 'transfer_in', 'transfer_out']);
+    each('vendor.movementReason', ['initial_stock', 'stock_take']);
+    each('vendor.discount.scope', ['business', 'store', 'category', 'product', 'variant']);
     for (const s of ['draft', 'pending_review', 'approved', 'rejected', 'suspended']) {
       used.add(`vendor.home.status.${s}`);
       used.add(`vendor.status.${s}`);
     }
     for (const s of ['documents', 'submitted', 'approved']) used.add(`vendor.home.step.${s}`);
-    const prefixes = ['vendor.role', 'vendor.status', 'vendor.type', 'vendor.doctype'];
+    const prefixes = ['vendor.role', 'vendor.status', 'vendor.type', 'vendor.doctype', 'vendor.storeStatus', 'vendor.storeStatusHint', 'vendor.fulfilment', 'vendor.productStatus', 'vendor.movement', 'vendor.movementReason', 'vendor.discount.scope', 'vendor.store.missing', 'vendor.product.missing'];
     const flat = (o: object, p = ''): string[] =>
       Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? flat(v, `${p}${k}.`) : [`${p}${k}`]));
     for (const locale of ['ps', 'fa', 'en'] as Locale[]) {
@@ -140,5 +169,47 @@ describe('messages', () => {
       const missing = [...used].filter((k) => !prefixes.includes(k) && !keys.has(k));
       expect(missing, locale).toEqual([]);
     }
+  });
+});
+
+describe('catalogue input', () => {
+  it('reads percentages as basis points, exactly', () => {
+    expect(percentToBps('10')).toBe(1000);
+    expect(percentToBps('12.5')).toBe(1250);
+    expect(percentToBps('۱۲٫۵')).toBe(1250);
+    expect(percentToBps('0.01')).toBe(1);
+    expect(percentToBps('1.234')).toBeNull();
+  });
+
+  it('turns Kabul times into UTC and back (UTC+4:30, no daylight saving)', () => {
+    expect(kabulInputToIso('2026-12-13T10:00')).toBe('2026-12-13T05:30:00Z');
+    expect(kabulInputToIso('2026-06-01T02:00')).toBe('2026-05-31T21:30:00Z');
+    expect(kabulInputToIso('۲۰۲۶-۱۲-۱۳T۱۰:۰۰')).toBe('2026-12-13T05:30:00Z');
+    expect(kabulInputToIso('2026-02-30T10:00')).toBeNull();
+    expect(kabulInputToIso('2026-12-13 10:00')).toBeNull();
+    expect(isoToKabulInput('2026-12-13T05:30:00Z')).toBe('2026-12-13T10:00');
+    expect(isoToKabulInput(null)).toBe('');
+  });
+
+  it('reads coordinates and distances typed by hand', () => {
+    expect(parseCoordinate('34.5281')).toBe(34.5281);
+    expect(parseCoordinate('۶۹٫۱۷')).toBe(69.17);
+    expect(parseCoordinate('34,5')).toBeNull();
+    expect(parseKm('12.5')).toBe(12.5);
+    expect(parseKm('12.55')).toBeNull();
+  });
+
+  it('reads variant options as name: value pairs', () => {
+    expect(parseOptions('color: black, size: L')).toEqual({ color: 'black', size: 'L' });
+    expect(parseOptions('رنګ: تور، اندازه: L')).toEqual({ رنګ: 'تور', اندازه: 'L' });
+    expect(parseOptions('black')).toBeNull();
+    expect(parseOptions('a: 1, b: 2, c: 3, d: 4, e: 5, f: 6')).toBeNull();
+    expect(optionsToText({ color: 'black', size: 'L' })).toBe('color: black, size: L');
+  });
+
+  it('link every catalogue page under its business', () => {
+    expect(href.stock('ps', 'b', 's')).toBe('/ps/b/b/stores/s/stock');
+    expect(href.offer('en', 'b', 's', 'o')).toBe('/en/b/b/stores/s/stock/o');
+    expect(href.newProduct('fa', 'b')).toBe('/fa/b/b/products/new');
   });
 });

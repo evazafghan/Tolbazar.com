@@ -12,14 +12,19 @@ case "$DB_DATABASE" in
   *) echo "refusing: E2E database name must end in _e2e (got $DB_DATABASE)" >&2; exit 1 ;;
 esac
 PORT="${E2E_API_PORT:-8003}"
-export APP_ENV=local APP_URL="http://localhost:${PORT}"
+# The site reaches the API (and its photos, see the CSP img-src) at 127.0.0.1, so media URLs use that origin too.
+export APP_ENV=local APP_URL="http://127.0.0.1:${PORT}"
 export SEARCH_INDEX_PREFIX=tolbazar_e2e_vendor_ CACHE_PREFIX=tolbazar_e2e_vendor_ REDIS_PREFIX=tolbazar_e2e_vendor_
 # SMS jobs run inline so the dev log driver writes codes immediately (sign-in tests read them).
 export QUEUE_CONNECTION=sync SMS_DRIVER=log
 # The vendor site never searches the catalogue: PostgreSQL full-text search (a production driver) avoids Meilisearch.
 export SEARCH_DRIVER="${E2E_SEARCH_DRIVER:-database}"
+# TEST ONLY: several spec files sign the same demo owners in (password + SMS code) within a minute. The 60-second
+# resend cooldown itself is covered by the backend tests (OtpRegistrationTest); hourly limits stay as configured.
+export OTP_RESEND_COOLDOWN_SECONDS="${E2E_OTP_RESEND_COOLDOWN_SECONDS:-5}"
 
 php artisan cache:clear --quiet   # rate-limit counters from earlier runs
+php artisan storage:link --quiet 2>/dev/null || true   # product photos are served from /storage/media
 php artisan migrate:fresh --force --quiet
 php artisan db:seed --class=DemoCatalogSeeder --force --quiet
 php artisan db:seed --class=DemoVendorSeeder --force --quiet

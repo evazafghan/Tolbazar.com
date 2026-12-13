@@ -1,0 +1,41 @@
+{
+    "data": {
+        "uuid": "01a26e34-6f1d-7db6-96d0-d98e86335faf",
+        "slug": "electronics",
+        "name": "Electronics",
+        "description": null,
+        "icon": "tv",
+        "vertical": "general",
+        "sort": 20,
+        "path": [
+            {
+                "uuid": "01a26e34-6f1d-7db6-96d0-d98e86335faf",
+                "slug": "electronics",
+                "name": "Electronics"
+            }
+        ],
+        "children": [],
+        "attributes": [
+            {
+                "uuid": "01a26e34-71bb-7368-80fd-be85334d4d86",
+                "code": "storage",
+                "name": "Storage",
+                "type": "select",
+                "unit": null,
+                "options": [
+                    {
+                        "value": "128",
+                        "label": "128 GB"
+                    },
+                    {
+                        "value": "256",
+                        "label": "256 GB"
+                    }
+                ],
+                "is_filterable": false,
+                "is_required": true,
+                "sort": 0
+            }
+        ]
+    }
+}

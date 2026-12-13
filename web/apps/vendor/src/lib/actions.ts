@@ -1,58 +1,18 @@
 'use server';
 
-import { ApiError, type BusinessInput } from '@tolbazar/api-client';
-import { createTranslator, isLocale, type Locale, type MessageKey } from '@tolbazar/i18n';
+import type { BusinessInput } from '@tolbazar/api-client';
+import { createTranslator } from '@tolbazar/i18n';
 import { redirect } from 'next/navigation';
 import type { ActionResult } from '@/components/Form';
+import { attempt, fail, localeOf, text } from './action-helpers';
 import { UUID, vendorApi } from './api';
-import { href, problemMessage } from './locale';
+import { href } from './locale';
 import { clearSession } from './session';
 import { normalizeDigits } from './text';
 
 const BUSINESS_TYPES = ['sole_trader', 'company', 'cooperative', 'ngo'] as const;
 const DOCUMENT_TYPES = ['business_licence', 'tax_certificate', 'national_id', 'other'] as const;
 const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
-
-function localeOf(form: FormData): Locale {
-  const l = form.get('locale');
-  return isLocale(l) ? l : 'ps';
-}
-const text = (form: FormData, name: string, max: number) => {
-  const v = form.get(name);
-  return typeof v === 'string' ? v.trim().slice(0, max) : '';
-};
-const fail = (locale: Locale, code: string, field?: string): ActionResult => ({
-  ok: false,
-  error: problemMessage(createTranslator(locale), code),
-  field,
-});
-
-/**
- * Runs one API call and turns the outcome into a form result. A validation problem names its fields: the form marks
- * the first one, and the message is the field's own code when the site knows it (e.g. PASSWORD_INCORRECT).
- */
-async function attempt(locale: Locale, fn: () => Promise<unknown>, done: MessageKey = 'vendor.form.saved'): Promise<ActionResult> {
-  const t = createTranslator(locale);
-  try {
-    await fn();
-    return { ok: true, message: t(done) };
-  } catch (e) {
-    if (e instanceof ApiError) {
-      if (e.status === 401) redirect(href.signIn(locale, true));
-      const errors = (e.problem as { errors?: Record<string, unknown> }).errors;
-      const [key, codes] = errors && typeof errors === 'object' ? (Object.entries(errors)[0] ?? []) : [];
-      const fieldCode = Array.isArray(codes) && typeof codes[0] === 'string' ? codes[0] : undefined;
-      const specific = fieldCode ? t(`vendor.error.${fieldCode}` as MessageKey) : undefined;
-      return {
-        ok: false,
-        error: specific && specific !== `vendor.error.${fieldCode}` ? specific : problemMessage(t, e.code, e.problem),
-        field: typeof key === 'string' ? key : undefined,
-      };
-    }
-    console.error('vendor action failed', e);
-    return { ok: false, error: t('error.generic') };
-  }
-}
 
 /** Business details from the apply / details form. Empty optional fields are left out (kept as they are). */
 function businessBody(form: FormData, creating: boolean): { body: BusinessInput } | { field: string } {

@@ -1,9 +1,12 @@
 import type { NextConfig } from 'next';
 
-// Vendor site: no third-party origins, never framed, never indexed, never cached (VENDOR_WEB.md §4).
+// Vendor site: no third-party origins, never framed, never indexed, never cached (VENDOR_WEB.md §4). Product photos
+// come from TolBazar's own media origin (the API's in development; /storage/media on the site's origin in production).
+const api = new URL(process.env.API_URL ?? 'http://127.0.0.1:8000/api/v1');
+const media = process.env.MEDIA_ORIGIN ?? api.origin;
 const csp = [
   "default-src 'self'",
-  "img-src 'self' data:",
+  `img-src 'self' data: ${media}`,
   "font-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,

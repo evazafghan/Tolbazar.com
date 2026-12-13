@@ -10,7 +10,7 @@ export default async function BusinessLayout({ children, params }: { children: R
   const { locale, t } = await routeT(params);
   const { business } = await params;
   const b = await currentBusiness(locale, business);
-  const groups = [{ label: null, items: businessNav(locale, b.uuid, b.my_role).map((i) => ({ key: i.key, href: i.href, label: t(i.label) })) }];
+  const groups = [{ label: null, items: businessNav(locale, b.uuid, b.my_role).map((i) => ({ key: i.key, href: i.href, label: t(i.label), exact: i.key === 'home' })) }];
   return (
     <div className="mx-auto grid max-w-6xl gap-4 px-4 py-4 md:grid-cols-[14rem_1fr]">
       <aside className="grid content-start gap-3">

@@ -49,8 +49,8 @@ follows after the pilot.
 | Part | Status |
 |---|---|
 | Vendor website (`web/apps/vendor`), part 1: sign-in (SMS code; password + second factor for owners and managers), business chooser, invitations, apply with verification documents and submit, business details, account (name, password, sign out everywhere) | ✅ built and tested locally: 11 unit tests, 6 browser tests (desktop and phone, ps RTL at 360 px) against a real API (`web/apps/vendor/e2e/backend.sh`, `DemoVendorSeeder`); added to the `web` CI workflow. Backend: `/me` now says `has_password` (the site needs it; never the password or hash: the `/me` secrets test checks this) |
-| Vendor website, part 2: stores, products, offers and stock, discounts | ⏳ next |
-| Vendor website, part 3: orders and delivery, team, store drivers, money, ratings; ZAP scan of the vendor site | ⏳ planned |
+| Vendor website, part 2: stores (details, open / pause / close, opening hours, own-delivery fees), products (category attributes, photos, variants, send for review, archive / restore / delete), stock and prices per store (sell an item, stock in / out with reasons, counted totals refused when stale, history), discounts | ✅ built and tested locally: 16 unit tests, 10 browser tests (4 new, incl. other businesses' stores and products answering 404 and staff read-only), 11 new API-client contracts from responses recorded by `VendorCatalogFixturesTest`. Products in real-estate, vehicle and handicraft categories (extra details) are left to part 3 |
+| Vendor website, part 3: orders and delivery, team, store drivers, money, ratings; real-estate / vehicle / handicraft product details; ZAP scan of the vendor site | ⏳ next |
 | Production containers (php-fpm + nginx for the API, Next.js standalone for the websites), production config | ⏳ planned |
 | CI/CD: build, push and deploy pipeline with migrations and rollback | ⏳ planned |
 | Monitoring and alerting | ⏳ planned |

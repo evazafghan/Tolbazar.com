@@ -52,6 +52,24 @@ export const href = {
   account: (l: Locale) => `/${l}/account`,
   business: (l: Locale, b: string) => `/${l}/b/${b}`,
   details: (l: Locale, b: string) => `/${l}/b/${b}/business`,
+  stores: (l: Locale, b: string) => `/${l}/b/${b}/stores`,
+  store: (l: Locale, b: string, s: string) => `/${l}/b/${b}/stores/${s}`,
+  stock: (l: Locale, b: string, s: string) => `/${l}/b/${b}/stores/${s}/stock`,
+  offer: (l: Locale, b: string, s: string, o: string) => `/${l}/b/${b}/stores/${s}/stock/${o}`,
+  products: (l: Locale, b: string) => `/${l}/b/${b}/products`,
+  newProduct: (l: Locale, b: string) => `/${l}/b/${b}/products/new`,
+  product: (l: Locale, b: string, p: string) => `/${l}/b/${b}/products/${p}`,
+  discounts: (l: Locale, b: string) => `/${l}/b/${b}/discounts`,
   /** Opens through the vendor site (the browser never holds the API token). */
   documentFile: (b: string, doc: string) => `/files/${b}/${doc}`,
 };
+
+/** A short list in the reader's script ("a, b" or "a، b"). */
+export const joinList = (t: Translator, items: string[]) => items.join(t.locale === 'en' ? ', ' : '، ');
+
+/** A translatable value (one string, or {ps, fa, en} from an edit read) in the reader's language, falling back ps → fa → en. */
+export function pickText(v: string | Partial<Record<'ps' | 'fa' | 'en', string>> | null | undefined, locale: Locale): string | null {
+  if (!v) return null;
+  if (typeof v === 'string') return v;
+  return v[locale] || v.ps || v.fa || v.en || null;
+}

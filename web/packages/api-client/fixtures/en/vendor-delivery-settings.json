@@ -1,0 +1,21 @@
+{
+    "data": {
+        "is_enabled": true,
+        "fee_mode": "flat",
+        "flat_fee": {
+            "amount": 10000,
+            "currency": "AFN",
+            "formatted": "AFN 100"
+        },
+        "base_fee": null,
+        "per_km": null,
+        "free_over": {
+            "amount": 500000,
+            "currency": "AFN",
+            "formatted": "AFN 5,000"
+        },
+        "max_distance_km": 8,
+        "delivery_time_min": 30,
+        "delivery_time_max": 90
+    }
+}

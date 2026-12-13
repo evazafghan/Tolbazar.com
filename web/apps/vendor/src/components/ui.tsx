@@ -82,3 +82,18 @@ export function Empty({ text }: { text: string }) {
 }
 
 export type { Locale };
+
+/** Hidden inputs that tell an action which locale and records it works on. */
+export function Hidden({ values }: { values: Record<string, string> }) {
+  return (
+    <>
+      {Object.entries(values).map(([k, v]) => (
+        <input key={k} type="hidden" name={k} value={v} />
+      ))}
+    </>
+  );
+}
+
+/** Link styled as a secondary button. */
+export const linkButton =
+  'inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-surface px-4 text-sm font-medium text-text hover:bg-background';

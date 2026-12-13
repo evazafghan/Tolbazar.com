@@ -1,0 +1,21 @@
+{
+    "data": [
+        {
+            "uuid": "01a26e34-72c7-7df3-b1a6-e7d5e6ca1bfa",
+            "name": {
+                "en": "Eid sale",
+                "ps": "د اختر تخفیف"
+            },
+            "scope": "product",
+            "scope_uuid": "01a26e34-71d1-7b85-b6c6-855703ef9ddc",
+            "type": "percent",
+            "value": 1000,
+            "currency": "AFN",
+            "starts_at": "2026-12-13T06:01:00Z",
+            "ends_at": "2026-12-20T07:01:00Z",
+            "max_uses": null,
+            "uses_count": 0,
+            "is_active": true
+        }
+    ]
+}

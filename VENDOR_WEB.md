@@ -118,4 +118,31 @@ See also `DEVELOPMENT_STATUS.md` §P15.
 current password and whether an applicant must set one first. No new endpoints.
 
 **Known limits of part 1:** the browser's own file picker text ("Choose file") follows the browser language, not the
-site's. Stores, products, stock, discounts, orders, team, drivers, money and ratings come in parts 2 and 3.
+site's.
+
+**Part 2 (2026-12-13): stores, products, stock and prices, discounts.**
+- Stores: list and create (`/b/{business}/stores`); a store's page has status (open, pause, close for good), opening
+  hours (7 days, Saturday first, Kabul time; a close before the open runs past midnight), own delivery (vendor
+  drivers: flat fee or base + per km, free-over amount, range, delivery time — from `vendor_delivery_settings`, never
+  hardcoded) and details. Location is typed as latitude / longitude: no third-party map is loaded. Opening a store
+  that is not ready shows what is still missing (`STORE_NOT_READY.missing`).
+- Products: list with search and status filter; new product in two steps (category, then details with the category's
+  attributes); a product's page has review actions (send, archive, restore, delete, by status; `PRODUCT_NOT_READY`
+  lists what is missing), photos (upload, remove; shown from the media origin), variants (options typed as
+  "name: value", main, stop selling, remove) and details. Editing an approved product warns that it goes back to review.
+- Stock and prices (`/b/{business}/stores/{store}/stock`): items the store sells with price (discounted price when a
+  discount applies), available stock and a low-stock filter; sell a new item with a starting stock; an item's page
+  takes stock in / out (a reason is required except for received stock), a counted total (sent with
+  `expected_version`: if stock changed since the page loaded, e.g. an order came in, it is refused and the person
+  counts again), price and selling rules, and the movement history. Amounts are typed in afghanis (Pashto / Dari
+  digits allowed) and sent as integer puls.
+- Discounts: list, create (whole business, a store or a product; percent or amount; start / end in Kabul time),
+  change, remove (a used discount is kept: turn it off).
+- Edit forms read `?include_translations=1`, so all three languages are shown and kept.
+- Every page under a business checks the record through the API: another business's store, stock item or product
+  answers 404 (browser test).
+
+**Known limits of part 2:** products in real-estate, vehicle and handicraft categories need extra details; the
+website lists only general categories for new products and shows those products' details read-only (part 3). Product
+lists are read up to 500 items for names next to stock and discounts. Orders, team, drivers, money and ratings come in
+part 3.

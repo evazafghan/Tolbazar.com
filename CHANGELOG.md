@@ -8,6 +8,12 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Phase 14 approved by the owner. Load-test p95 targets agreed: search 300 ms, checkout 800 ms, bidding 300 ms (`loadtest/report.py`).
 - Roadmap: the vendor website is part of Phase 15 (owner decision 2026-12-13; no phase had delivered vendor screens). The vendor Flutter app follows after the pilot.
 
+### Added — Phase 15, vendor website part 2
+- Vendor website: stores (create, details, open / pause / close; opening is refused with what is still missing), opening hours (Saturday first, Kabul time), own-delivery fees and range from `vendor_delivery_settings`; products (category with its attributes, ps / fa / en texts, photos, variants, send for review with what is still missing, archive, restore, delete); stock and prices per store (amounts typed in afghanis and sent as puls, stock in / out with a reason, counted totals sent with `expected_version` so a stale count is refused, history); discounts (whole business, a store or a product; percent or amount; Kabul-time window). New sections are shown only to roles that may use them.
+- API client: vendor store, hours, delivery settings, category, product, offer, movement and discount contracts, checked against responses recorded by `tests/Feature/Vendor/VendorCatalogFixturesTest.php`.
+- Vendor site CSP allows images from the media origin (`MEDIA_ORIGIN`, else the API's origin).
+- Vendor e2e API (`e2e/backend.sh`): serves photos (`storage:link`), uses `127.0.0.1` for `APP_URL`, and shortens the SMS resend cooldown to 5 s for the test run only.
+
 ### Added — Phase 15, vendor website part 1
 - Vendor website `web/apps/vendor` (`VENDOR_WEB.md`): sign-in by SMS code, or password + second factor for owners and managers (an owner on the SMS route is moved to the password step); 12-hour idle sign-out; business chooser and invitations; apply (password first), verification documents and submit; business details with legal fields locked under review; account (name, password, sign out everywhere). Pages under `/{locale}/b/{business}`; another business's pages answer 404.
 - `vendor.*` messages in ps / fa / en (not in the mobile ARB files).
