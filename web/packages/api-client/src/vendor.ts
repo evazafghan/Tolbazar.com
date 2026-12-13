@@ -5,7 +5,23 @@
  */
 import { z } from 'zod';
 import { createCaller, path, type ApiOptions } from './index';
-import { isoDate, money, province, user, uuid, type Category, type Province, type User } from './schemas';
+import {
+  deliveryJobStatus,
+  fulfillmentMethod,
+  imageSet,
+  isoDate,
+  money,
+  province,
+  storeRef,
+  totals,
+  user,
+  uuid,
+  vehicleType,
+  vendorOrderStatus,
+  type Category,
+  type Province,
+  type User,
+} from './schemas';
 
 export const businessRole = z.enum(['owner', 'manager', 'staff']);
 export const businessStatus = z.enum(['draft', 'pending_review', 'approved', 'rejected', 'suspended']);
@@ -272,7 +288,128 @@ export type StockMovement = z.infer<typeof stockMovement>;
 export type MovementPage = z.infer<typeof movementPage>;
 export type DiscountScope = z.infer<typeof discountScope>;
 export type Discount = z.infer<typeof discount>;
+export type StoreOrderAction = z.infer<typeof vendorOrderAction>;
+export type StoreOrder = z.infer<typeof vendorOrder>;
+export type StoreOrderPage = z.infer<typeof vendorOrderPage>;
+export type DeliveryJob = z.infer<typeof deliveryJob>;
+export type VendorDriver = z.infer<typeof vendorDriver>;
 export type VendorMe = User & { has_password: boolean };
+// Orders and delivery (VENDOR_WEB.md §6, part 3)
+export const vendorOrderAction = z.enum([
+  'accept',
+  'reject',
+  'preparing',
+  'ready',
+  'ready-for-pickup',
+  'pickup-confirm',
+  'cancel',
+  'accept-return',
+  'reject-return',
+]);
+export const vendorOrder = z.strictObject({
+  uuid,
+  number: z.string(),
+  status: vendorOrderStatus,
+  fulfillment_method: fulfillmentMethod,
+  store: storeRef.nullable(),
+  created_at: isoDate,
+  eta_minutes: z.strictObject({ min: z.number().int(), max: z.number().int() }).nullable(),
+  items: z.array(
+    z.strictObject({
+      product_uuid: uuid.nullable(),
+      variant_uuid: uuid.nullable(),
+      name: z.string().nullable(),
+      variant: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])),
+      image: imageSet.nullable(),
+      qty: z.number().int(),
+      unit_price: money,
+      discount: money,
+      line_total: money,
+    }),
+  ),
+  totals,
+  cancellation: z.strictObject({ by: z.string(), reason_code: z.string(), reason: z.string().nullable() }).nullable(),
+  refunds: z.array(z.strictObject({ uuid, amount: money, method: z.string(), status: z.string() })),
+  order_number: z.string(),
+  payment_method: z.string(),
+  /** Only while the order waits to be accepted: after this the API rejects it on the store's behalf. */
+  accept_by: isoDate.nullable(),
+  /** What the store may do next; the site shows exactly these buttons. */
+  allowed_actions: z.array(vendorOrderAction),
+  // Detail view only (GET …/orders/{vendorOrder}):
+  note: z.string().nullable().optional(),
+  /** Only for the store's own delivery. */
+  delivery_address: z
+    .strictObject({
+      label: z.string().nullable(),
+      recipient_name: z.string(),
+      recipient_phone: z.string(),
+      province_code: z.string().nullable(),
+      landmark: z.string(),
+      address_line: z.string().nullable(),
+      lat: z.number(),
+      lng: z.number(),
+    })
+    .nullable()
+    .optional(),
+  history: z
+    .array(z.strictObject({ from: vendorOrderStatus.nullable(), status: vendorOrderStatus, actor: z.string(), reason: z.string().nullable(), at: isoDate }))
+    .optional(),
+});
+export const vendorOrderPage = z.strictObject({ data: z.array(vendorOrder), meta: cursorMeta });
+
+export const deliveryJob = z.strictObject({
+  uuid,
+  mode: z.enum(['platform', 'vendor']),
+  status: deliveryJobStatus,
+  vendor_order: z.strictObject({ uuid, number: z.string(), status: vendorOrderStatus }).nullable(),
+  store: z.strictObject({
+    uuid: uuid.nullable(),
+    name: translatable,
+    province: province.nullable(),
+    address: z.string().nullable(),
+    phone: z.string().nullable(),
+    location: z.strictObject({ lat: z.number(), lng: z.number() }),
+  }),
+  dropoff: z.strictObject({
+    province: province.nullable(),
+    /** Contact details only while the job is live. */
+    recipient_name: z.string().nullable(),
+    recipient_phone: z.string().nullable(),
+    landmark: z.string().nullable(),
+    address_line: z.string().nullable(),
+    location: z.strictObject({ lat: z.number(), lng: z.number() }).nullable(),
+  }),
+  distance_m: z.number().int().nullable(),
+  cash_to_collect: money,
+  fee: money,
+  earning: money.nullable(),
+  wave: z.number().int().nullable(),
+  escalated: z.boolean(),
+  courier: z
+    .union([
+      z.strictObject({ type: z.literal('vendor'), uuid, name: z.string() }),
+      z.strictObject({ type: z.literal('platform'), name: z.string().nullable() }),
+    ])
+    .nullable(),
+  code_attempts_left: z.number().int().nullable(),
+  assigned_at: isoDate.nullable(),
+  picked_up_at: isoDate.nullable(),
+  delivered_at: isoDate.nullable(),
+  ended_at: isoDate.nullable(),
+  created_at: isoDate.nullable(),
+});
+
+/** The business's own drivers (`vendor_drivers`), never the platform's couriers (CLAUDE.md rule 7). */
+export const vendorDriver = z.strictObject({
+  uuid,
+  name: z.string(),
+  phone: z.string().nullable(),
+  vehicle_type: vehicleType,
+  status: z.enum(['active', 'inactive']),
+  last_location_at: isoDate.nullable(),
+  active_jobs: z.number().int(),
+});
 
 /** Fields of POST /vendor/businesses and PATCH /vendor/businesses/{business}. */
 export interface BusinessInput {
@@ -293,6 +430,30 @@ function qs(q: Record<string, string | number | undefined>): string {
   for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== '') sp.set(k, String(v));
   const s = sp.toString();
   return s ? `?${s}` : '';
+}
+
+/** Each order action has its own path in the spec (typed templates, no string building). */
+function orderActionPath(b: string, o: string, action: StoreOrderAction) {
+  switch (action) {
+    case 'accept':
+      return path('/vendor/businesses/{business}/orders/{vendorOrder}/accept', b, o);
+    case 'reject':
+      return path('/vendor/businesses/{business}/orders/{vendorOrder}/reject', b, o);
+    case 'preparing':
+      return path('/vendor/businesses/{business}/orders/{vendorOrder}/preparing', b, o);
+    case 'ready':
+      return path('/vendor/businesses/{business}/orders/{vendorOrder}/ready', b, o);
+    case 'ready-for-pickup':
+      return path('/vendor/businesses/{business}/orders/{vendorOrder}/ready-for-pickup', b, o);
+    case 'pickup-confirm':
+      return path('/vendor/businesses/{business}/orders/{vendorOrder}/pickup-confirm', b, o);
+    case 'cancel':
+      return path('/vendor/businesses/{business}/orders/{vendorOrder}/cancel', b, o);
+    case 'accept-return':
+      return path('/vendor/businesses/{business}/orders/{vendorOrder}/accept-return', b, o);
+    case 'reject-return':
+      return path('/vendor/businesses/{business}/orders/{vendorOrder}/reject-return', b, o);
+  }
 }
 
 export function createVendorApi(opts: ApiOptions) {
@@ -402,6 +563,37 @@ export function createVendorApi(opts: ApiOptions) {
     updateDiscount: (b: string, d: string, body: Record<string, unknown>) =>
       data(call<{ data: Discount }>('PATCH', path('/vendor/businesses/{business}/discounts/{discount}', b, d), body)),
     deleteDiscount: (b: string, d: string) => call<void>('DELETE', path('/vendor/businesses/{business}/discounts/{discount}', b, d)),
+
+    // Orders (business-scoped; another business's order answers 404)
+    orders: (b: string, q: { status?: string; store?: string; cursor?: string; limit?: number } = {}) =>
+      call<StoreOrderPage>(
+        'GET',
+        `${path('/vendor/businesses/{business}/orders', b)}${qs({ 'status[]': q.status, store: q.store, cursor: q.cursor, limit: q.limit })}`,
+      ),
+    order: (b: string, o: string) => data(call<{ data: StoreOrder }>('GET', path('/vendor/businesses/{business}/orders/{vendorOrder}', b, o))),
+    /**
+     * One of the order's `allowed_actions`. Bodies: reject {reason_code, reason?}, cancel {reason_code, reason},
+     * pickup-confirm {code}, accept-return {restock, note?}, reject-return {reason}; the others none.
+     */
+    orderAction: (b: string, o: string, action: StoreOrderAction, body: Record<string, unknown> = {}) =>
+      data(call<{ data: StoreOrder }>('POST', orderActionPath(b, o, action), body)),
+    orderDelivery: (b: string, o: string) =>
+      data(call<{ data: DeliveryJob | null }>('GET', path('/vendor/businesses/{business}/orders/{vendorOrder}/delivery', b, o))),
+    /** Own delivery: give the ready order to one of the business's active drivers (or another one before pickup). */
+    assignDriver: (b: string, o: string, driver: string) =>
+      data(call<{ data: DeliveryJob }>('POST', path('/vendor/businesses/{business}/orders/{vendorOrder}/delivery/assign', b, o), { driver })),
+    /** Platform delivery: ask for a courier again after a failed delivery. */
+    redispatch: (b: string, o: string) =>
+      data(call<{ data: DeliveryJob }>('POST', path('/vendor/businesses/{business}/orders/{vendorOrder}/delivery/redispatch', b, o))),
+    deliveryJobs: (b: string, q: { status?: string } = {}) =>
+      data(call<{ data: DeliveryJob[] }>('GET', `${path('/vendor/businesses/{business}/delivery-jobs', b)}${qs({ 'status[]': q.status })}`)),
+
+    // The business's own drivers
+    drivers: (b: string) => data(call<{ data: VendorDriver[] }>('GET', path('/vendor/businesses/{business}/drivers', b))),
+    addDriver: (b: string, body: { phone: string; name: string; vehicle_type: string }) =>
+      data(call<{ data: VendorDriver }>('POST', path('/vendor/businesses/{business}/drivers', b), body)),
+    updateDriver: (b: string, d: string, body: { name?: string; vehicle_type?: string; status?: 'active' | 'inactive' }) =>
+      data(call<{ data: VendorDriver }>('PATCH', path('/vendor/businesses/{business}/drivers/{driver}', b, d), body)),
 
     /** Other vendor areas through one typed door: the path must exist in the OpenAPI spec (see `path`). */
     get: <T = unknown>(url: string) => call<T>('GET', url),

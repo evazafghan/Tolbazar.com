@@ -60,6 +60,10 @@ export const href = {
   newProduct: (l: Locale, b: string) => `/${l}/b/${b}/products/new`,
   product: (l: Locale, b: string, p: string) => `/${l}/b/${b}/products/${p}`,
   discounts: (l: Locale, b: string) => `/${l}/b/${b}/discounts`,
+  orders: (l: Locale, b: string) => `/${l}/b/${b}/orders`,
+  order: (l: Locale, b: string, o: string) => `/${l}/b/${b}/orders/${o}`,
+  deliveries: (l: Locale, b: string) => `/${l}/b/${b}/deliveries`,
+  drivers: (l: Locale, b: string) => `/${l}/b/${b}/drivers`,
   /** Opens through the vendor site (the browser never holds the API token). */
   documentFile: (b: string, doc: string) => `/files/${b}/${doc}`,
 };

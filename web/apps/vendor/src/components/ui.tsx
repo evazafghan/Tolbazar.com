@@ -3,7 +3,7 @@ import { StatusBadge } from '@tolbazar/ui';
 import type { ReactNode } from 'react';
 import { label } from '@/lib/locale';
 
-export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
+export function PageHeader({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <h1 className="text-2xl font-bold">{title}</h1>
@@ -27,7 +27,9 @@ const TONES: Record<string, 'success' | 'pending' | 'danger' | 'info' | 'neutral
   pending_review: 'pending', pending: 'pending', requested: 'pending', open: 'pending', pending_moderation: 'pending',
   offering: 'pending', scheduled: 'info', draft: 'neutral', retired: 'neutral', ended: 'neutral', archived: 'neutral', hidden: 'neutral',
   unsold: 'neutral', rejected: 'danger', suspended: 'danger', cancelled: 'danger', removed: 'danger', banned: 'danger', disputed: 'danger',
-  pending_deletion: 'danger',
+  pending_deletion: 'danger', placed: 'pending', return_requested: 'pending', processing: 'pending', accepted: 'info',
+  preparing: 'info', ready: 'info', ready_for_pickup: 'info', out_for_delivery: 'info', assigned: 'info', picked_up: 'info',
+  failed: 'danger', inactive: 'neutral', returned: 'neutral', refunded: 'neutral',
 };
 
 export function Status({ t, value, prefix = 'vendor.status' }: { t: Translator; value: string | null | undefined; prefix?: string }) {

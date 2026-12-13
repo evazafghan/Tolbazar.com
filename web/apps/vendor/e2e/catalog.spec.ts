@@ -29,7 +29,7 @@ test('an owner opens a store, lists a product, stocks it, discounts it, and cann
   await signInWithPassword(page, OWNER);
   await expect(page).toHaveURL(/\/en\/b\/[0-9a-f-]{36}$/);
   const b = businessId(page);
-  await expect(page.getByTestId('vendor-nav').getByRole('link')).toHaveText(['Overview', 'Business and documents', 'Stores', 'Products', 'Discounts']);
+  await expect(page.getByTestId('vendor-nav').getByRole('link')).toHaveText(['Overview', 'Business and documents', 'Orders', 'Deliveries', 'Stores', 'Products', 'Discounts', 'Drivers']);
 
   await test.step('a new store opens only once it has hours', async () => {
     await nav(page, 'Stores');

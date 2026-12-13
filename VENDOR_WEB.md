@@ -146,3 +146,31 @@ site's.
 website lists only general categories for new products and shows those products' details read-only (part 3). Product
 lists are read up to 500 items for names next to stock and discounts. Orders, team, drivers, money and ratings come in
 part 3.
+
+**Part 3a (2026-12-13): orders, deliveries, the business's own drivers.**
+- Orders (`/b/{business}/orders`): newest first, filter by status and store; a row shows the accept-by time of a new
+  order (after it the API declines the order on the store's behalf). An order's page has what was ordered and the
+  totals, the customer's note, the delivery address (own delivery only: the API shares it with the delivering store
+  alone, with a map link that opens outside the site), refunds and the history (who changed what, when).
+- "What to do next" shows exactly the order's `allowed_actions`, filtered by role (`orders.fulfil` for accept, prepare,
+  ready, hand over; `orders.cancel` for cancel and returns, so staff do not see those): decline with a reason
+  (free text needed for "other"), cancel with a reason the customer sees (5–500 characters), hand over a pickup order
+  with the customer's 6-digit code (Pashto / Dari digits read), accept a return (restock or not; a cash refund of the
+  order total is recorded) or refuse it with a reason. A step the order can no longer take (someone else moved it)
+  says so and the page shows the new state.
+- Delivery on the order page: status, driver, cash to collect, fee, distance. Own delivery: a ready order is given to
+  one of the business's active drivers, or to another one until it is picked up. TolBazar delivery: after a failed
+  delivery the store asks for a courier again.
+- Deliveries (`/b/{business}/deliveries`): the business's delivery jobs with status filter.
+- Drivers (`/b/{business}/drivers`, owner and manager): the business's own drivers (`vendor_drivers`, never TolBazar's
+  couriers, CLAUDE.md rule 7): add by mobile number, name and vehicle; rename, change vehicle, stop / start using
+  (refused while the driver is delivering).
+- Browser tests place real orders through the public API (a fresh test customer, TEST DATA in the `*_e2e` database)
+  and take them through accept → ready → driver, decline, and pickup with the code; staff cannot cancel; another
+  business's owner gets 404 for the orders. The demo owner signs in once in that file: the API allows 5 SMS codes per
+  number per hour, shared by all the vendor browser tests.
+
+**Known limits of part 3a:** the delivery job of a ready order is opened by the outbox worker; until it runs, the
+page says the delivery has not started (giving the order to a driver opens it at once). Deliveries show the latest
+100 jobs (the API returns no more and has no paging). Team, store staff, money, ratings, the special-category
+product details and the ZAP scan of the vendor site follow in part 3b.

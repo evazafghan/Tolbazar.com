@@ -81,7 +81,7 @@ test('an owner trying the SMS route is moved to password + code, then lands on t
   await signInWithPassword(page, OWNER);
   await expect(page).toHaveURL(/\/en\/b\/[0-9a-f-]{36}$/);
   await expect(page.getByTestId('status-explained')).toContainText('approved');
-  await expect(page.getByTestId('vendor-nav').getByRole('link')).toHaveText(['Overview', 'Business and documents', 'Stores', 'Products', 'Discounts']);
+  await expect(page.getByTestId('vendor-nav').getByRole('link')).toHaveText(['Overview', 'Business and documents', 'Orders', 'Deliveries', 'Stores', 'Products', 'Discounts', 'Drivers']);
 
   // Another business's pages answer 404, the same as the API (rule 8)
   const res = await page.goto(`/en/b/${applied}`);

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
 
 /** DEMO vendor accounts (backend/database/seeders/DemoVendorSeeder.php): public, dev/test-only. */
 export const OWNER = '0799000001';
@@ -51,6 +51,12 @@ export async function signInWithSms(page: Page, phone: string, locale = 'en') {
   await form.locator('input[name=phone]').fill(phone);
   await form.locator('button[type=submit]').click();
   const otp = page.getByTestId('signin-otp');
+  // The same number signed in a moment ago (another spec): wait out the resend cooldown (5 s in e2e/backend.sh), once.
+  await expect(otp.or(page.locator('main p[role=alert]'))).toBeVisible();
+  if (!(await otp.isVisible())) {
+    await page.waitForTimeout(6_000);
+    await form.locator('button[type=submit]').click();
+  }
   await expect(otp).toBeVisible();
   await otp.locator('input[name=code]').fill(await latestCode(phone, before));
   await otp.locator('button[type=submit]').click();
@@ -104,4 +110,74 @@ export function solidPng(rgb: [number, number, number] = [40, 120, 90], size = 4
 /** Now plus `minutes`, as a `datetime-local` value in Kabul time (UTC+4:30). */
 export function kabulLocal(minutes = 0): string {
   return new Date(Date.now() + (270 + minutes) * 60_000).toISOString().slice(0, 16);
+}
+
+const API = process.env.E2E_API_URL ?? 'http://127.0.0.1:8003/api/v1';
+
+export interface Customer {
+  token: string;
+  address: string;
+}
+
+/** A fresh customer (TEST DATA in the *_e2e database), signed in with an SMS code, with a saved Kabul address. */
+export async function newCustomer(request: APIRequestContext): Promise<Customer> {
+  const phone = freshPhone();
+  const json = { Accept: 'application/json', 'Accept-Language': 'en' };
+  const before = smsCount(phone);
+  expect((await request.post(`${API}/auth/otp/request`, { headers: json, data: { phone } })).status()).toBe(202);
+  const verified = await request.post(`${API}/auth/otp/verify`, {
+    headers: json,
+    data: { phone, code: await latestCode(phone, before), device: { app: 'customer', name: 'vendor e2e', platform: 'web' } },
+  });
+  expect(verified.ok()).toBeTruthy();
+  const token = (await verified.json()).data.token as string;
+  const address = await request.post(`${API}/me/addresses`, {
+    headers: { ...json, Authorization: `Bearer ${token}` },
+    data: {
+      recipient_name: 'E2E customer', recipient_phone: phone, province_code: 'AF-KAB', landmark: 'TEST: next to the blue mosque',
+      address_line: 'TEST street 4', location: { lat: 34.536, lng: 69.168 }, label: 'Home',
+    },
+  });
+  expect(address.ok()).toBeTruthy();
+  return { token, address: (await address.json()).data.uuid as string };
+}
+
+/**
+ * A real order through the public API: `qty` of the product named `productName` from store `storeSlug`, cash on
+ * delivery, with `method`. Returns the store's part of it (vendor order UUID and number) and the customer's order.
+ */
+export async function placeCustomerOrder(
+  request: APIRequestContext,
+  customer: Customer,
+  { storeSlug, productName, method, qty = 1 }: { storeSlug: string; productName: string; method: 'vendor_delivery' | 'pickup' | 'platform_delivery'; qty?: number },
+): Promise<{ uuid: string; number: string; order: string; token: string }> {
+  const json = { Accept: 'application/json', 'Accept-Language': 'en' };
+  const auth = { ...json, Authorization: `Bearer ${customer.token}` };
+  const listing = await (await request.get(`${API}/stores/${storeSlug}/products`, { headers: json })).json();
+  const offer = (listing.data as { offer_uuid: string; product: { name: string } }[]).find((i) => i.product.name === productName);
+  expect(offer, `${productName} in ${storeSlug}`).toBeTruthy();
+  expect((await request.put(`${API}/cart/items/${offer!.offer_uuid}`, { headers: auth, data: { qty } })).ok()).toBeTruthy();
+
+  const store = (await (await request.get(`${API}/stores/${storeSlug}`, { headers: json })).json()).data.uuid as string;
+  const quote = await request.post(`${API}/checkout/quote`, {
+    headers: auth,
+    data: { address_id: method === 'pickup' ? null : customer.address, fulfillment: [{ store, method }] },
+  });
+  const q = (await quote.json()).data;
+  expect(q.placeable, JSON.stringify(q.issues)).toBe(true);
+  const placed = await request.post(`${API}/orders`, {
+    headers: { ...auth, 'Idempotency-Key': crypto.randomUUID() },
+    data: { quote_id: q.quote_id, payment_method: 'cod' },
+  });
+  expect(placed.status()).toBe(201);
+  const order = (await placed.json()).data as { uuid: string; vendor_orders: { uuid: string; number: string }[] };
+  return { uuid: order.vendor_orders[0]!.uuid, number: order.vendor_orders[0]!.number, order: order.uuid, token: customer.token };
+}
+
+/** The pickup code the customer sees on their order (shown to them once the store marks it ready for pickup). */
+export async function customerPickupCode(request: APIRequestContext, placed: { order: string; token: string }): Promise<string> {
+  const res = await request.get(`${API}/orders/${placed.order}`, { headers: { Accept: 'application/json', Authorization: `Bearer ${placed.token}` } });
+  const code = (await res.json()).data.vendor_orders[0].pickup?.code as string | null;
+  expect(code).toMatch(/^\d{6}$/);
+  return code!;
 }

@@ -1,10 +1,23 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { catalogs, createTranslator, type Locale } from '@tolbazar/i18n';
+import type { DeliveryJob, StoreOrder } from '@tolbazar/api-client';
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
 import { href, label, problemMessage } from '@/lib/locale';
 import { businessNav } from '@/lib/nav';
+import {
+  actionAbility,
+  canAssign,
+  canRedispatch,
+  CANCEL_REASONS,
+  JOB_STATUSES,
+  mapUrl,
+  ORDER_ACTIONS,
+  ORDER_STATUSES,
+  REJECT_REASONS,
+  VEHICLES,
+} from '@/lib/orders';
 import { can, MATRIX } from '@/lib/roles';
 import { decodeSession, encodeSession, idleMaxAge, SESSION_COOKIE } from '@/lib/session-cookie';
 import {
@@ -23,6 +36,9 @@ import { proxy } from '@/proxy';
 
 const root = resolve(__dirname, '../../../..');
 const t = createTranslator('en');
+/** A recorded API response (web/packages/api-client/fixtures/en), its `data`. */
+const fixture = (name: string): unknown =>
+  (JSON.parse(readFileSync(join(root, 'web/packages/api-client/fixtures/en', `${name}.json`), 'utf8')) as { data: unknown }).data;
 
 describe('roles', () => {
   it('match the API role matrix (VendorAccess::MATRIX) exactly', () => {
@@ -47,7 +63,8 @@ describe('roles', () => {
 
   it('hide sections a role cannot use', () => {
     const b = '01a26e1b-d80f-7f5c-8a8a-0c6fb040d2f8';
-    expect(businessNav('ps', b, 'staff').map((i) => i.key)).toEqual(['home', 'business', 'stores', 'products', 'discounts']);
+    expect(businessNav('ps', b, 'staff').map((i) => i.key)).toEqual(['home', 'business', 'orders', 'deliveries', 'stores', 'products', 'discounts']);
+    expect(businessNav('ps', b, 'manager').map((i) => i.key)).toContain('drivers');
     expect(businessNav('ps', b, undefined)).toEqual([]);
     expect(businessNav('fa', b, 'owner')[0]?.href).toBe(`/fa/b/${b}`);
   });
@@ -156,12 +173,22 @@ describe('messages', () => {
     each('vendor.movement', ['receive', 'return', 'damage', 'adjust', 'sale', 'transfer_in', 'transfer_out']);
     each('vendor.movementReason', ['initial_stock', 'stock_take']);
     each('vendor.discount.scope', ['business', 'store', 'category', 'product', 'variant']);
+    each('vendor.orderStatus', [...ORDER_STATUSES, 'pending_payment']);
+    each('vendor.orderAction', [...ORDER_ACTIONS]);
+    each('vendor.orderDone', [...ORDER_ACTIONS]);
+    each('vendor.rejectReason', [...REJECT_REASONS]);
+    each('vendor.cancelReason', [...CANCEL_REASONS]);
+    each('vendor.jobStatus', [...JOB_STATUSES]);
+    each('vendor.actor', ['customer', 'vendor', 'system', 'admin', 'driver']);
+    each('vendor.refundStatus', ['requested', 'approved', 'processing', 'completed', 'rejected']);
+    each('vendor.driverStatus', ['active', 'inactive']);
+    each('tracking.vehicle', [...VEHICLES]);
     for (const s of ['draft', 'pending_review', 'approved', 'rejected', 'suspended']) {
       used.add(`vendor.home.status.${s}`);
       used.add(`vendor.status.${s}`);
     }
     for (const s of ['documents', 'submitted', 'approved']) used.add(`vendor.home.step.${s}`);
-    const prefixes = ['vendor.role', 'vendor.status', 'vendor.type', 'vendor.doctype', 'vendor.storeStatus', 'vendor.storeStatusHint', 'vendor.fulfilment', 'vendor.productStatus', 'vendor.movement', 'vendor.movementReason', 'vendor.discount.scope', 'vendor.store.missing', 'vendor.product.missing'];
+    const prefixes = ['vendor.role', 'vendor.status', 'vendor.type', 'vendor.doctype', 'vendor.storeStatus', 'vendor.storeStatusHint', 'vendor.fulfilment', 'vendor.productStatus', 'vendor.movement', 'vendor.movementReason', 'vendor.discount.scope', 'vendor.store.missing', 'vendor.product.missing', 'vendor.orderStatus', 'vendor.orderAction', 'vendor.orderDone', 'vendor.rejectReason', 'vendor.cancelReason', 'vendor.jobStatus', 'vendor.actor', 'vendor.refundStatus', 'vendor.driverStatus'];
     const flat = (o: object, p = ''): string[] =>
       Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? flat(v, `${p}${k}.`) : [`${p}${k}`]));
     for (const locale of ['ps', 'fa', 'en'] as Locale[]) {
@@ -211,5 +238,37 @@ describe('catalogue input', () => {
     expect(href.stock('ps', 'b', 's')).toBe('/ps/b/b/stores/s/stock');
     expect(href.offer('en', 'b', 's', 'o')).toBe('/en/b/b/stores/s/stock/o');
     expect(href.newProduct('fa', 'b')).toBe('/fa/b/b/products/new');
+  });
+});
+
+describe('orders', () => {
+  const order = (over: Partial<StoreOrder>): StoreOrder => ({ ...(fixture('vendor-order') as StoreOrder), ...over });
+  const job = fixture('vendor-order-delivery') as DeliveryJob;
+
+  it('ask managers, not staff, to cancel and settle returns', () => {
+    expect(actionAbility('accept')).toBe('orders.fulfil');
+    expect(actionAbility('pickup-confirm')).toBe('orders.fulfil');
+    expect(actionAbility('cancel')).toBe('orders.cancel');
+    expect(actionAbility('accept-return')).toBe('orders.cancel');
+    expect(can('staff', actionAbility('cancel'))).toBe(false);
+  });
+
+  it('offer own drivers only for ready own-delivery orders not yet picked up', () => {
+    expect(canAssign(order({}), null)).toBe(true);
+    expect(canAssign(order({}), job)).toBe(true);
+    expect(canAssign(order({}), { ...job, status: 'picked_up' })).toBe(false);
+    expect(canAssign(order({ status: 'preparing' }), null)).toBe(false);
+    expect(canAssign(order({ fulfillment_method: 'platform_delivery' }), null)).toBe(false);
+  });
+
+  it('ask TolBazar for a courier again only after a failed delivery', () => {
+    const platform = order({ fulfillment_method: 'platform_delivery' });
+    expect(canRedispatch(platform, { ...job, mode: 'platform', status: 'failed' })).toBe(true);
+    expect(canRedispatch(platform, { ...job, mode: 'platform', status: 'offering' })).toBe(false);
+    expect(canRedispatch(order({}), { ...job, status: 'failed' })).toBe(false);
+  });
+
+  it('link the delivery address to a map', () => {
+    expect(mapUrl(34.54, 69.18)).toBe('https://www.openstreetmap.org/?mlat=34.540000&mlon=69.180000#map=17/34.540000/69.180000');
   });
 });

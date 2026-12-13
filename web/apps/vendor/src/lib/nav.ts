@@ -15,9 +15,12 @@ export function businessNav(locale: Locale, business: string, role: BusinessRole
   const items: NavItem[] = [
     { key: 'home', label: 'vendor.nav.home', href: href.business(locale, business), ability: 'business.view' },
     { key: 'business', label: 'vendor.nav.business', href: href.details(locale, business), ability: 'business.view' },
+    { key: 'orders', label: 'vendor.nav.orders', href: href.orders(locale, business), ability: 'orders.view' },
+    { key: 'deliveries', label: 'vendor.nav.deliveries', href: href.deliveries(locale, business), ability: 'orders.view' },
     { key: 'stores', label: 'vendor.nav.stores', href: href.stores(locale, business), ability: 'stores.view' },
     { key: 'products', label: 'vendor.nav.products', href: href.products(locale, business), ability: 'catalog.view' },
     { key: 'discounts', label: 'vendor.nav.discounts', href: href.discounts(locale, business), ability: 'discounts.view' },
+    { key: 'drivers', label: 'vendor.nav.drivers', href: href.drivers(locale, business), ability: 'delivery.drivers.manage' },
   ];
   return items.filter((i) => can(role, i.ability));
 }
