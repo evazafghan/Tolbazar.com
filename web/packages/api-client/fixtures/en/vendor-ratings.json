@@ -1,0 +1,38 @@
+{
+    "data": [
+        {
+            "uuid": "01a2788f-6fa5-787e-a4f5-f53895f627a3",
+            "overall": 4,
+            "scores": {
+                "quality": 5,
+                "packaging": 3
+            },
+            "comment": "Good phone, well packed.",
+            "rater": {
+                "name": "Miss E."
+            },
+            "edited": false,
+            "created_at": "2026-12-15T07:16:35Z",
+            "response": {
+                "body": "Thank you, come again.",
+                "created_at": "2026-12-15T07:16:35Z"
+            },
+            "subject": {
+                "type": "store",
+                "store": {
+                    "uuid": "01a2788f-6e57-71c6-8346-360bd3d02b77",
+                    "slug": "store-ejn46se7",
+                    "name": "Kabul Store"
+                }
+            },
+            "context": {
+                "type": "vendor_order",
+                "uuid": "01a2788f-6ebd-776c-810a-716cae5ad433"
+            },
+            "status": "published"
+        }
+    ],
+    "meta": {
+        "next_cursor": null
+    }
+}

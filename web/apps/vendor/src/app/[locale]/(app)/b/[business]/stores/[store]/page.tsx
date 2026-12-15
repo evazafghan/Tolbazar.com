@@ -10,6 +10,7 @@ import { currentBusiness, load, UUID } from '@/lib/api';
 import { saveDeliverySettings, saveHours, setStoreStatus, updateStore } from '@/lib/catalog-actions';
 import { href, joinList, label, pickText, routeT } from '@/lib/locale';
 import { can } from '@/lib/roles';
+import { removeStoreStaff, setStoreStaff } from '@/lib/team-actions';
 import { minorToInput } from '@/lib/text';
 
 export const metadata: Metadata = { title: 'Store' };
@@ -21,12 +22,15 @@ export default async function StorePage({ params }: { params: Promise<{ locale: 
   const b = await currentBusiness(locale, business);
   if (!UUID.test(storeId)) notFound();
   const manage = can(b.my_role, 'stores.manage');
-  const [store, delivery, provinces] = await load(locale, async (api) => {
+  const [store, delivery, provinces, staff, members] = await load(locale, async (api) => {
     try {
       return await Promise.all([
         api.store(b.uuid, storeId),
         api.deliverySettings(b.uuid, storeId),
         manage ? api.provinces() : Promise.resolve([]),
+        api.storeStaff(b.uuid, storeId),
+        // Managing a store implies seeing the team (owner, manager): the members a role can be given to.
+        manage ? api.members(b.uuid) : Promise.resolve([]),
       ]);
     } catch (e) {
       // Another business's store answers 404 (CLAUDE.md rule 8).
@@ -96,6 +100,50 @@ export default async function StorePage({ params }: { params: Promise<{ locale: 
             </dd>
           </dl>
         )}
+      </Card>
+
+      <Card title={t('vendor.storeStaff.title')}>
+        {staff.length ? (
+          <ul className="grid gap-2">
+            {staff.map((p) => (
+              <li key={p.member_uuid} className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm" data-testid="store-staff-row">
+                <span className="font-medium" dir="auto">
+                  {p.user?.name ?? p.user?.phone ?? t('vendor.team.noName')}
+                </span>
+                <span>{label(t, 'vendor.storeRole', p.store_role)}</span>
+                <span className="text-text-muted-strong">{label(t, 'vendor.role', p.business_role)}</span>
+                {manage ? (
+                  <Form action={removeStoreStaff} submit={t('vendor.storeStaff.remove')} tone="danger" testId="store-staff-remove-form">
+                    <Hidden values={{ ...hidden, member: p.member_uuid }} />
+                  </Form>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-text-muted-strong">{t('vendor.storeStaff.none')}</p>
+        )}
+        {manage ? (
+          <Form action={setStoreStaff} submit={t('vendor.storeStaff.assign')} testId="store-staff-form" className="mt-4 grid max-w-md gap-3">
+            <Hidden values={hidden} />
+            <Select
+              label={t('vendor.storeStaff.member')}
+              name="member"
+              required
+              hint={t('vendor.storeStaff.onlyActive')}
+              options={members
+                .filter((m) => m.status === 'active')
+                .map((m) => ({ value: m.uuid, label: `${m.user?.name ?? m.user?.phone ?? m.uuid} (${label(t, 'vendor.role', m.role)})` }))}
+            />
+            <Select
+              label={t('vendor.storeStaff.role')}
+              name="role"
+              required
+              defaultValue="cashier"
+              options={(['manager', 'cashier', 'packer'] as const).map((r) => ({ value: r, label: label(t, 'vendor.storeRole', r) }))}
+            />
+          </Form>
+        ) : null}
       </Card>
 
       {manage && !closed ? (

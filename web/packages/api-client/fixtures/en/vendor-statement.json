@@ -1,0 +1,53 @@
+{
+    "data": {
+        "payable": {
+            "amount": 50000,
+            "currency": "AFN",
+            "formatted": "AFN 500"
+        },
+        "commission_owed": {
+            "amount": 0,
+            "currency": "AFN",
+            "formatted": "AFN 0"
+        },
+        "available_for_payout": {
+            "amount": 0,
+            "currency": "AFN",
+            "formatted": "AFN 0"
+        },
+        "totals": {
+            "completed_orders": 1,
+            "sales": {
+                "amount": 50000,
+                "currency": "AFN",
+                "formatted": "AFN 500"
+            },
+            "commission": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            },
+            "paid_out": {
+                "amount": 0,
+                "currency": "AFN",
+                "formatted": "AFN 0"
+            }
+        },
+        "sales": [
+            {
+                "vendor_order_uuid": "01a2788f-6ebd-776c-810a-716cae5ad433",
+                "sales": {
+                    "amount": 50000,
+                    "currency": "AFN",
+                    "formatted": "AFN 500"
+                },
+                "commission": {
+                    "amount": 0,
+                    "currency": "AFN",
+                    "formatted": "AFN 0"
+                },
+                "settled_at": "2026-12-15T07:16:35Z"
+            }
+        ]
+    }
+}

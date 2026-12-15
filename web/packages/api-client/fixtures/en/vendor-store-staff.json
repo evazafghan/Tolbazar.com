@@ -1,0 +1,14 @@
+{
+    "data": [
+        {
+            "member_uuid": "01a2788f-6fd0-79d7-8bae-9b3f84c4a6ae",
+            "store_role": "cashier",
+            "business_role": "staff",
+            "user": {
+                "uuid": "01a2788f-6fcd-707a-82d7-b6ea9b69d0ea",
+                "name": "Clarissa Labadie",
+                "phone": "+93700000000"
+            }
+        }
+    ]
+}

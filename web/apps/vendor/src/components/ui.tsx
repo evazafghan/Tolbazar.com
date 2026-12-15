@@ -24,7 +24,7 @@ export function Card({ title, children, className = '' }: { title?: string; chil
 const TONES: Record<string, 'success' | 'pending' | 'danger' | 'info' | 'neutral'> = {
   approved: 'success', active: 'success', paid: 'success', completed: 'success', published: 'success', resolved: 'success',
   matched: 'success', live: 'success', won: 'success', delivered: 'success', resolved_buyer: 'info', resolved_seller: 'info',
-  pending_review: 'pending', pending: 'pending', requested: 'pending', open: 'pending', pending_moderation: 'pending',
+  pending_review: 'pending', pending: 'pending', requested: 'pending', invited: 'pending', open: 'pending', pending_moderation: 'pending',
   offering: 'pending', scheduled: 'info', draft: 'neutral', retired: 'neutral', ended: 'neutral', archived: 'neutral', hidden: 'neutral',
   unsold: 'neutral', rejected: 'danger', suspended: 'danger', cancelled: 'danger', removed: 'danger', banned: 'danger', disputed: 'danger',
   pending_deletion: 'danger', placed: 'pending', return_requested: 'pending', processing: 'pending', accepted: 'info',

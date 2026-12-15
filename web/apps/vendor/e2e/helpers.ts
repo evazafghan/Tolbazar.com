@@ -72,6 +72,12 @@ export async function signInWithPassword(page: Page, login: string, locale = 'en
   await pw.locator('input[name=password]').fill(PASSWORD);
   await pw.locator('button[type=submit]').click();
   const code = page.getByTestId('signin-code');
+  // The same owner signed in a moment ago (another spec): wait out the resend cooldown (5 s in e2e/backend.sh), once.
+  await expect(code.or(page.locator('main p[role=alert]'))).toBeVisible();
+  if (!(await code.isVisible())) {
+    await page.waitForTimeout(6_000);
+    await pw.locator('button[type=submit]').click();
+  }
   await expect(code).toBeVisible();
   await code.locator('input[name=code]').fill(await latestCode(login, before));
   await code.locator('button[type=submit]').click();

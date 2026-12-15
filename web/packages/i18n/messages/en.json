@@ -1432,7 +1432,10 @@
       "discounts": "Discounts",
       "orders": "Orders",
       "deliveries": "Deliveries",
-      "drivers": "Drivers"
+      "drivers": "Drivers",
+      "team": "Team",
+      "money": "Money",
+      "ratings": "Ratings"
     },
     "role": {
       "owner": "Owner",
@@ -1624,7 +1627,13 @@
       "DRIVER_ALREADY_ADDED": "This number is already one of your drivers.",
       "DRIVER_HAS_ACTIVE_JOB": "This driver is delivering an order now. Try again after it is done.",
       "STORE_LOCATION_MISSING": "Set the store’s location first.",
-      "RETURN_WINDOW_CLOSED": "The time for returns has passed."
+      "RETURN_WINDOW_CLOSED": "The time for returns has passed.",
+      "MEMBER_ALREADY_EXISTS": "This number is already in the team or invited.",
+      "MEMBER_LIMIT_REACHED": "The team is full (50 people).",
+      "AMOUNT_EXCEEDS_BALANCE": "That is more than is available to pay out.",
+      "RATING_RESPONSE_EXISTS": "This rating already has your reply.",
+      "RATING_COMMENT_CONTACT": "Remove phone numbers, links and other contact details.",
+      "IDEMPOTENCY_IN_PROGRESS": "Your last request is still being handled. Reload the page in a moment."
     },
     "yes": "Yes",
     "no": "No",
@@ -1764,7 +1773,6 @@
       "step1": "1. Choose a category",
       "step2": "2. Product details in {category}",
       "chooseCategory": "Continue",
-      "verticalLater": "Houses, land, vehicles and handicrafts need extra details: the website will take them in a later update.",
       "reviewAfterApproval": "You can prepare products now; they can be sent for review once TolBazar approves your business.",
       "rejectedReason": "The reviewer asked for changes: {reason}",
       "underReview": "TolBazar is reviewing this product. You can change it again after the review.",
@@ -2094,6 +2102,122 @@
     "driverStatus": {
       "active": "Active",
       "inactive": "Not in use"
+    },
+    "memberStatus": {
+      "invited": "Invited — not accepted yet",
+      "active": "Active"
+    },
+    "storeRole": {
+      "manager": "Store manager",
+      "cashier": "Cashier",
+      "packer": "Packer"
+    },
+    "team": {
+      "title": "Team",
+      "intro": "People who work in this business. Owners add managers and staff; managers add staff. Staff handle orders but not money, the team or legal details.",
+      "person": "Person",
+      "role": "Role",
+      "status": "Status",
+      "since": "Since",
+      "you": "(you)",
+      "noName": "Name not set yet",
+      "invite": "Invite someone",
+      "inviteHint": "They get an SMS and accept after signing in to this site with that number.",
+      "phone": "Mobile number",
+      "send": "Send invitation",
+      "invited": "Invitation sent.",
+      "changeRole": "Change role",
+      "remove": "Remove from the business",
+      "cancelInvite": "Cancel the invitation",
+      "removed": "Removed."
+    },
+    "storeStaff": {
+      "title": "Who works at this store",
+      "none": "No one is assigned to this store yet.",
+      "member": "Team member",
+      "role": "Role at this store",
+      "assign": "Assign",
+      "assigned": "Saved.",
+      "remove": "Remove from this store",
+      "onlyActive": "Only team members who accepted their invitation can be assigned."
+    },
+    "money": {
+      "title": "Money",
+      "intro": "Amounts from the TolBazar ledger. Sales count once the return window has closed.",
+      "available": "Available to pay out",
+      "payable": "TolBazar owes you",
+      "commissionOwed": "You owe TolBazar (commission)",
+      "commissionOwedHint": "Commission on cash your business collected itself (pickup, own delivery). It is subtracted from what is available to pay out.",
+      "completedOrders": "Completed orders",
+      "sales": "Sales",
+      "commission": "Commission",
+      "paidOut": "Paid out",
+      "salesTitle": "Settled sales (latest 100)",
+      "noSales": "No settled sales yet.",
+      "order": "Order",
+      "settled": "Settled",
+      "payoutsTitle": "Payouts",
+      "noPayouts": "No payouts yet.",
+      "amount": "Amount",
+      "requested": "Asked on",
+      "reference": "Payment reference",
+      "netted": "Commission taken off",
+      "rejected": "Refused: {reason}",
+      "request": "Ask for a payout",
+      "requestHint": "Up to {amount}. TolBazar finance checks and pays it.",
+      "nothingAvailable": "Nothing is available to pay out right now.",
+      "amountAfn": "Amount (afghanis)",
+      "note": "Note for TolBazar finance",
+      "send": "Ask for payout",
+      "sent": "Payout asked for.",
+      "ownerOnly": "Only the owner can ask for a payout."
+    },
+    "payoutStatus": {
+      "requested": "Waiting for TolBazar",
+      "approved": "Approved, to be paid",
+      "paid": "Paid",
+      "rejected": "Refused"
+    },
+    "rating": {
+      "title": "Ratings",
+      "intro": "What customers said about your stores (1 to 5). This is feedback, not Stars.",
+      "none": "No ratings yet.",
+      "noneFound": "No ratings for this store yet.",
+      "overall": "{score} out of 5",
+      "by": "{name}",
+      "edited": "(edited)",
+      "order": "Order",
+      "reply": "Your public reply",
+      "replyHint": "Everyone sees it under the rating. One reply per rating; no phone numbers or links.",
+      "send": "Reply",
+      "sent": "Reply published.",
+      "yourReply": "Your reply"
+    },
+    "ratingStatus": {
+      "published": "Published",
+      "pending_moderation": "Being checked by TolBazar",
+      "hidden": "Hidden by TolBazar",
+      "removed": "Removed by TolBazar"
+    },
+    "ratingCategory": {
+      "quality": "Quality",
+      "communication": "Communication",
+      "packaging": "Packaging",
+      "preparation": "Preparation time"
+    },
+    "vertical": {
+      "general": "General",
+      "real_estate": "Property",
+      "vehicles": "Vehicle",
+      "handicrafts": "Handicraft",
+      "enquiryOnly": "Customers contact the store to buy; it cannot be ordered online.",
+      "areaM2": "Area (m²)",
+      "mileageKm": "Mileage (km)",
+      "vin": "Chassis number (VIN)",
+      "hasDeed": "Has a title deed",
+      "deedType": "Kind of deed",
+      "materialsHint": "Separate with commas, e.g. wool, natural dyes.",
+      "handmadeConfirm": "I confirm it is made by hand"
     }
   }
 }

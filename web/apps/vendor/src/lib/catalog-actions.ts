@@ -7,6 +7,7 @@ import type { ActionResult } from '@/components/Form';
 import { attempt, bool, fail, int, localeOf, missingExplainer, text, translations } from './action-helpers';
 import { UUID, vendorApi } from './api';
 import { href } from './locale';
+import { FEATURES, isVertical, splitList, type Vertical } from './verticals';
 import {
   afghaniToMinor,
   kabulInputToIso,
@@ -191,6 +192,67 @@ function attributeValues(form: FormData): Record<string, string | boolean | stri
   return out;
 }
 
+/**
+ * A property's, vehicle's or handicraft's details from `details.<field>` inputs. Only the shape is checked here (a
+ * number is a number); the API checks every rule and names the field it refuses as `details.<field>`.
+ */
+function verticalDetails(form: FormData, vertical: Vertical): { details: Record<string, unknown> } | { field: string } {
+  const field = (name: string, max = 80) => text(form, `details.${name}`, max) || null;
+  const n = (name: string, required = false): number | null | { field: string } => {
+    const v = int(form, `details.${name}`);
+    if (v === undefined) return required ? { field: `details.${name}` } : null;
+    return Number.isNaN(v) ? { field: `details.${name}` } : v;
+  };
+  const yes = (name: string) => form.getAll(`details.${name}`).at(-1) === '1';
+  const numbers: Record<string, number | null> = {};
+  const wanted: [string, boolean][] =
+    vertical === 'real_estate' ? [['area_m2', true], ['rooms', false], ['floor', false]] : vertical === 'vehicles' ? [['year', true], ['mileage_km', false]] : [];
+  for (const [name, required] of wanted) {
+    const v = n(name, required);
+    if (v !== null && typeof v === 'object') return v;
+    numbers[name] = v;
+  }
+  if (vertical === 'real_estate') {
+    const hasDeed = yes('has_deed');
+    return {
+      details: {
+        purpose: field('purpose', 10),
+        property_type: field('property_type', 20),
+        ...numbers,
+        has_deed: hasDeed,
+        deed_type: hasDeed ? field('deed_type', 20) : null,
+        features: form.getAll('details.features').filter((v): v is string => typeof v === 'string' && (FEATURES as readonly string[]).includes(v)),
+      },
+    };
+  }
+  if (vertical === 'vehicles') {
+    const vin = field('vin', 17);
+    return {
+      details: {
+        make: field('make', 40),
+        model: field('model', 60),
+        ...numbers,
+        fuel: field('fuel', 10),
+        transmission: field('transmission', 10),
+        plate_province: field('plate_province', 8),
+        customs_cleared: yes('customs_cleared'),
+        vin: vin ? normalizeDigits(vin).toUpperCase() : null,
+      },
+    };
+  }
+  const materials = splitList(text(form, 'details.materials', 400));
+  if (!materials.length) return { field: 'details.materials' };
+  return {
+    details: {
+      origin_province: field('origin_province', 8),
+      artisan_name: field('artisan_name'),
+      materials,
+      technique: field('technique'),
+      handmade: bool(form, 'details.handmade'),
+    },
+  };
+}
+
 function productBody(form: FormData, creating: boolean): { body: Record<string, unknown> } | { field: string } {
   const body: Record<string, unknown> = {};
   if (creating) {
@@ -209,6 +271,12 @@ function productBody(form: FormData, creating: boolean): { body: Record<string, 
   if (!['new', 'used', 'refurbished'].includes(condition)) return { field: 'condition' };
   body.condition = condition;
   body.attributes = attributeValues(form);
+  const vertical = text(form, 'vertical', 20);
+  if (isVertical(vertical)) {
+    const details = verticalDetails(form, vertical);
+    if ('field' in details) return details;
+    body.details = details.details;
+  }
   if (creating) {
     const sku = text(form, 'sku', 64);
     if (sku) body.variants = [{ sku }];

@@ -18,6 +18,7 @@ import {
   uuid,
   vehicleType,
   vendorOrderStatus,
+  myRating,
   type Category,
   type Province,
   type User,
@@ -293,6 +294,14 @@ export type StoreOrder = z.infer<typeof vendorOrder>;
 export type StoreOrderPage = z.infer<typeof vendorOrderPage>;
 export type DeliveryJob = z.infer<typeof deliveryJob>;
 export type VendorDriver = z.infer<typeof vendorDriver>;
+export type Member = z.infer<typeof member>;
+export type StoreRole = z.infer<typeof storeRole>;
+export type StoreStaff = z.infer<typeof storeStaff>;
+export type Statement = z.infer<typeof statement>;
+export type PayoutStatus = z.infer<typeof payoutStatus>;
+export type Payout = z.infer<typeof payout>;
+export type StoreRatingForVendor = z.infer<typeof storeRatingForVendor>;
+export type StoreRatingForVendorPage = z.infer<typeof storeRatingForVendorPage>;
 export type VendorMe = User & { has_password: boolean };
 // Orders and delivery (VENDOR_WEB.md §6, part 3)
 export const vendorOrderAction = z.enum([
@@ -410,6 +419,46 @@ export const vendorDriver = z.strictObject({
   last_location_at: isoDate.nullable(),
   active_jobs: z.number().int(),
 });
+
+// Team, money and ratings (VENDOR_WEB.md §6, part 3b)
+const person = z.strictObject({ uuid, name: z.string().nullable(), phone: z.string().nullable() });
+export const member = z.strictObject({
+  uuid,
+  role: businessRole,
+  status: z.enum(['invited', 'active']),
+  user: person.nullable(),
+  joined_at: isoDate.nullable(),
+  created_at: isoDate.nullable(),
+});
+export const storeRole = z.enum(['manager', 'cashier', 'packer']);
+export const storeStaff = z.strictObject({ member_uuid: uuid, store_role: storeRole, business_role: businessRole, user: person.nullable() });
+
+export const statement = z.strictObject({
+  /** What TolBazar owes the business (sales it settled, less commission). */
+  payable: money,
+  /** Commission the business owes TolBazar on cash it collected itself. */
+  commission_owed: money,
+  available_for_payout: money,
+  totals: z.strictObject({ completed_orders: z.number().int(), sales: money, commission: money, paid_out: money }),
+  sales: z.array(z.strictObject({ vendor_order_uuid: uuid, sales: money, commission: money, settled_at: isoDate })),
+});
+export const payoutStatus = z.enum(['requested', 'approved', 'paid', 'rejected']);
+export const payout = z.strictObject({
+  uuid,
+  amount: money,
+  status: payoutStatus,
+  note: z.string().nullable(),
+  netted: money.nullable(),
+  payment_reference: z.string().nullable(),
+  rejection_reason: z.string().nullable(),
+  approved_at: isoDate.nullable(),
+  paid_at: isoDate.nullable(),
+  created_at: isoDate,
+});
+
+/** A rating of one of the business's stores (1–5 feedback, never Stars). */
+export const storeRatingForVendor = myRating.omit({ editable_until: true, can_edit: true });
+export const storeRatingForVendorPage = z.strictObject({ data: z.array(storeRatingForVendor), meta: z.strictObject({ next_cursor: uuid.nullable() }) });
 
 /** Fields of POST /vendor/businesses and PATCH /vendor/businesses/{business}. */
 export interface BusinessInput {
@@ -594,6 +643,35 @@ export function createVendorApi(opts: ApiOptions) {
       data(call<{ data: VendorDriver }>('POST', path('/vendor/businesses/{business}/drivers', b), body)),
     updateDriver: (b: string, d: string, body: { name?: string; vehicle_type?: string; status?: 'active' | 'inactive' }) =>
       data(call<{ data: VendorDriver }>('PATCH', path('/vendor/businesses/{business}/drivers/{driver}', b, d), body)),
+
+    // Team (owners manage managers and staff; managers manage staff)
+    members: (b: string) => data(call<{ data: Member[] }>('GET', path('/vendor/businesses/{business}/members', b))),
+    /** Invites by mobile number: the person gets an SMS and accepts after signing in. */
+    inviteMember: (b: string, body: { phone: string; role: 'manager' | 'staff' }) =>
+      data(call<{ data: Member }>('POST', path('/vendor/businesses/{business}/members', b), body)),
+    updateMember: (b: string, m: string, role: 'manager' | 'staff') =>
+      data(call<{ data: Member }>('PATCH', path('/vendor/businesses/{business}/members/{member}', b, m), { role })),
+    /** Removes a member or cancels an invitation; their store roles go too. */
+    removeMember: (b: string, m: string) => call<void>('DELETE', path('/vendor/businesses/{business}/members/{member}', b, m)),
+    storeStaff: (b: string, s: string) => data(call<{ data: StoreStaff[] }>('GET', path('/vendor/businesses/{business}/stores/{store}/staff', b, s))),
+    setStoreStaff: (b: string, s: string, m: string, role: StoreRole) =>
+      call<unknown>('PUT', path('/vendor/businesses/{business}/stores/{store}/staff/{member}', b, s, m), { role }),
+    removeStoreStaff: (b: string, s: string, m: string) =>
+      call<void>('DELETE', path('/vendor/businesses/{business}/stores/{store}/staff/{member}', b, s, m)),
+
+    // Money
+    statement: (b: string) => data(call<{ data: Statement }>('GET', path('/vendor/businesses/{business}/finance/statement', b))),
+    payouts: (b: string) => data(call<{ data: Payout[] }>('GET', path('/vendor/businesses/{business}/finance/payouts', b))),
+    /** Amount in puls. The same `idempotencyKey` never makes a second request (a double click, a retry). */
+    requestPayout: (b: string, body: { amount: number; note?: string | null }, idempotencyKey: string) =>
+      data(call<{ data: Payout }>('POST', path('/vendor/businesses/{business}/finance/payouts', b), body, { 'Idempotency-Key': idempotencyKey })),
+
+    // Ratings of the business's stores
+    ratings: (b: string, q: { store?: string; cursor?: string } = {}) =>
+      call<StoreRatingForVendorPage>('GET', `${path('/vendor/businesses/{business}/ratings', b)}${qs(q)}`),
+    /** The store's one public reply to a rating. */
+    respondToRating: (b: string, r: string, body: string) =>
+      data(call<{ data: StoreRatingForVendor }>('POST', path('/vendor/businesses/{business}/ratings/{rating}/response', b, r), { body })),
 
     /** Other vendor areas through one typed door: the path must exist in the OpenAPI spec (see `path`). */
     get: <T = unknown>(url: string) => call<T>('GET', url),

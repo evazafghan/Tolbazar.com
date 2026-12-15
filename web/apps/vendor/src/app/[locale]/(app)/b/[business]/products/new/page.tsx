@@ -1,23 +1,30 @@
 import { ApiError, type Category } from '@tolbazar/api-client';
+import type { Translator } from '@tolbazar/i18n';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Note } from '@/components/Field';
 import { Form } from '@/components/Form';
 import { ProductFields } from '@/components/ProductFields';
+import { VerticalFields } from '@/components/VerticalFields';
 import { Card, Hidden, PageHeader, inputClass, linkButton } from '@/components/ui';
 import { currentBusiness, load } from '@/lib/api';
 import { createProduct } from '@/lib/catalog-actions';
-import { href, routeT } from '@/lib/locale';
+import { href, label, routeT } from '@/lib/locale';
 import { can } from '@/lib/roles';
+import { isVertical } from '@/lib/verticals';
 
 export const metadata: Metadata = { title: 'New product' };
 
-/** Categories as "Parent › Child", general ones only: real estate, vehicles and handicrafts need forms of their own. */
-function flatten(nodes: Category[], trail: string[] = []): { slug: string; label: string }[] {
+/**
+ * Categories as "Parent › Child": general ones, and property, vehicle and handicraft ones (saying so: their form
+ * asks for more). Other verticals (grocery, food) are not offered on this site yet.
+ */
+function flatten(t: Translator, nodes: Category[], trail: string[] = []): { slug: string; label: string }[] {
   return nodes.flatMap((c) => {
     const here = [...trail, c.name ?? c.slug];
-    const self = c.vertical === 'general' ? [{ slug: c.slug, label: here.join(' › ') }] : [];
-    return [...self, ...flatten(c.children, here)];
+    const kind = isVertical(c.vertical) ? ` (${label(t, 'vendor.vertical', c.vertical)})` : '';
+    const self = c.vertical === 'general' || isVertical(c.vertical) ? [{ slug: c.slug, label: here.join(' › ') + kind }] : [];
+    return [...self, ...flatten(t, c.children, here)];
   });
 }
 
@@ -43,8 +50,10 @@ export default async function NewProduct({
       throw e;
     }
   });
-  const choices = flatten(tree);
-  const chosen = category && category.vertical === 'general' ? category : null;
+  const choices = flatten(t, tree);
+  const chosen = category && (category.vertical === 'general' || isVertical(category.vertical)) ? category : null;
+  const vertical = chosen && isVertical(chosen.vertical) ? chosen.vertical : null;
+  const provinces = vertical === 'vehicles' || vertical === 'handicrafts' ? await load(locale, (api) => api.provinces()) : [];
 
   return (
     <>
@@ -66,14 +75,14 @@ export default async function NewProduct({
             {t('vendor.product.chooseCategory')}
           </button>
         </form>
-        <p className="text-xs text-text-muted-strong">{t('vendor.product.verticalLater')}</p>
       </Card>
       {chosen ? (
         <Card title={t('vendor.product.step2', { category: chosen.path.map((p) => p.name ?? p.slug).join(' › ') })}>
           {b.status !== 'approved' ? <Note>{t('vendor.product.reviewAfterApproval')}</Note> : null}
           <Form action={createProduct} submit={t('vendor.product.create')} testId="product-create-form">
-            <Hidden values={{ locale, business: b.uuid, category_uuid: chosen.uuid }} />
+            <Hidden values={{ locale, business: b.uuid, category_uuid: chosen.uuid, vertical: vertical ?? 'general' }} />
             <ProductFields t={t} locale={locale} attributes={chosen.attributes} />
+            {vertical ? <VerticalFields t={t} vertical={vertical} provinces={provinces} /> : null}
           </Form>
         </Card>
       ) : null}

@@ -64,6 +64,9 @@ export const href = {
   order: (l: Locale, b: string, o: string) => `/${l}/b/${b}/orders/${o}`,
   deliveries: (l: Locale, b: string) => `/${l}/b/${b}/deliveries`,
   drivers: (l: Locale, b: string) => `/${l}/b/${b}/drivers`,
+  team: (l: Locale, b: string) => `/${l}/b/${b}/team`,
+  money: (l: Locale, b: string) => `/${l}/b/${b}/money`,
+  ratings: (l: Locale, b: string) => `/${l}/b/${b}/ratings`,
   /** Opens through the vendor site (the browser never holds the API token). */
   documentFile: (b: string, doc: string) => `/files/${b}/${doc}`,
 };

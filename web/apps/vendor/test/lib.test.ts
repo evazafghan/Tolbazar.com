@@ -6,6 +6,7 @@ import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
 import { href, label, problemMessage } from '@/lib/locale';
 import { businessNav } from '@/lib/nav';
+import { DEED_TYPES, FEATURES, FUELS, PROPERTY_TYPES, PURPOSES, TRANSMISSIONS, VERTICALS, splitList } from '@/lib/verticals';
 import {
   actionAbility,
   canAssign,
@@ -61,10 +62,16 @@ describe('roles', () => {
     expect(can(undefined, 'business.view')).toBe(false);
   });
 
+  it('split a materials list typed with Latin or Arabic commas', () => {
+    expect(splitList('wool,  natural dyes ، silk;')).toEqual(['wool', 'natural dyes', 'silk']);
+    expect(splitList(' , ')).toEqual([]);
+  });
+
   it('hide sections a role cannot use', () => {
     const b = '01a26e1b-d80f-7f5c-8a8a-0c6fb040d2f8';
-    expect(businessNav('ps', b, 'staff').map((i) => i.key)).toEqual(['home', 'business', 'orders', 'deliveries', 'stores', 'products', 'discounts']);
+    expect(businessNav('ps', b, 'staff').map((i) => i.key)).toEqual(['home', 'business', 'orders', 'deliveries', 'stores', 'products', 'discounts', 'ratings']);
     expect(businessNav('ps', b, 'manager').map((i) => i.key)).toContain('drivers');
+    expect(businessNav('ps', b, 'manager').map((i) => i.key)).toEqual(expect.arrayContaining(['ratings', 'money', 'team']));
     expect(businessNav('ps', b, undefined)).toEqual([]);
     expect(businessNav('fa', b, 'owner')[0]?.href).toBe(`/fa/b/${b}`);
   });
@@ -183,12 +190,25 @@ describe('messages', () => {
     each('vendor.refundStatus', ['requested', 'approved', 'processing', 'completed', 'rejected']);
     each('vendor.driverStatus', ['active', 'inactive']);
     each('tracking.vehicle', [...VEHICLES]);
+    each('vendor.memberStatus', ['invited', 'active']);
+    each('vendor.storeRole', ['manager', 'cashier', 'packer']);
+    each('vendor.payoutStatus', ['requested', 'approved', 'paid', 'rejected']);
+    each('vendor.ratingStatus', ['published', 'pending_moderation', 'hidden', 'removed']);
+    each('vendor.ratingCategory', ['quality', 'communication', 'packaging', 'preparation']);
+    each('vendor.vertical', [...VERTICALS]);
+    each('vertical.title', [...VERTICALS]);
+    each('vertical.purposeValue', [...PURPOSES]);
+    each('vertical.propertyTypeValue', [...PROPERTY_TYPES]);
+    each('vertical.deedValue', [...DEED_TYPES]);
+    each('vertical.feature', [...FEATURES]);
+    each('vertical.fuelValue', [...FUELS]);
+    each('vertical.transmissionValue', [...TRANSMISSIONS]);
     for (const s of ['draft', 'pending_review', 'approved', 'rejected', 'suspended']) {
       used.add(`vendor.home.status.${s}`);
       used.add(`vendor.status.${s}`);
     }
     for (const s of ['documents', 'submitted', 'approved']) used.add(`vendor.home.step.${s}`);
-    const prefixes = ['vendor.role', 'vendor.status', 'vendor.type', 'vendor.doctype', 'vendor.storeStatus', 'vendor.storeStatusHint', 'vendor.fulfilment', 'vendor.productStatus', 'vendor.movement', 'vendor.movementReason', 'vendor.discount.scope', 'vendor.store.missing', 'vendor.product.missing', 'vendor.orderStatus', 'vendor.orderAction', 'vendor.orderDone', 'vendor.rejectReason', 'vendor.cancelReason', 'vendor.jobStatus', 'vendor.actor', 'vendor.refundStatus', 'vendor.driverStatus'];
+    const prefixes = ['vendor.role', 'vendor.status', 'vendor.type', 'vendor.doctype', 'vendor.storeStatus', 'vendor.storeStatusHint', 'vendor.fulfilment', 'vendor.productStatus', 'vendor.movement', 'vendor.movementReason', 'vendor.discount.scope', 'vendor.store.missing', 'vendor.product.missing', 'vendor.orderStatus', 'vendor.orderAction', 'vendor.orderDone', 'vendor.rejectReason', 'vendor.cancelReason', 'vendor.jobStatus', 'vendor.actor', 'vendor.refundStatus', 'vendor.driverStatus', 'vendor.memberStatus', 'vendor.storeRole', 'vendor.payoutStatus', 'vendor.ratingStatus', 'vendor.ratingCategory', 'vendor.vertical', 'vertical.title', 'vertical.purposeValue', 'vertical.propertyTypeValue', 'vertical.deedValue', 'vertical.feature', 'vertical.fuelValue', 'vertical.transmissionValue'];
     const flat = (o: object, p = ''): string[] =>
       Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? flat(v, `${p}${k}.`) : [`${p}${k}`]));
     for (const locale of ['ps', 'fa', 'en'] as Locale[]) {

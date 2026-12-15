@@ -5,12 +5,14 @@ import { notFound } from 'next/navigation';
 import { Field, Note, Translatable } from '@/components/Field';
 import { Form } from '@/components/Form';
 import { ProductFields } from '@/components/ProductFields';
+import { VerticalFields, VerticalSummary } from '@/components/VerticalFields';
 import { Card, Empty, Hidden, Ltr, PageHeader, Status, Table, td } from '@/components/ui';
 import { currentBusiness, load, UUID } from '@/lib/api';
 import { addVariant, deleteImage, productAction, updateProduct, uploadImage, variantAction } from '@/lib/catalog-actions';
 import { dateTime } from '@/lib/format';
 import { href, pickText, routeT } from '@/lib/locale';
 import { can } from '@/lib/roles';
+import { isVertical } from '@/lib/verticals';
 import { optionsToText } from '@/lib/text';
 
 export const metadata: Metadata = { title: 'Product' };
@@ -32,11 +34,16 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
   const b = await currentBusiness(locale, business);
   if (!UUID.test(productId)) notFound();
   const manage = can(b.my_role, 'catalog.manage');
-  const [p, category] = await load(locale, async (api) => {
+  const [p, category, provinces] = await load(locale, async (api) => {
     try {
       const product = await api.product(b.uuid, productId);
-      const cat = manage && product.category.vertical === 'general' ? await api.category(product.category.slug).catch(() => null) : null;
-      return [product, cat] as const;
+      const v = product.category.vertical;
+      const [cat, provinces] = await Promise.all([
+        // General, property, vehicle and handicraft products are edited here; grocery and food not yet.
+        manage && (v === 'general' || isVertical(v)) ? api.category(product.category.slug).catch(() => null) : null,
+        manage && (v === 'vehicles' || v === 'handicrafts') ? api.provinces() : [],
+      ]);
+      return [product, cat, provinces] as const;
     } catch (e) {
       // Another business's product answers 404 (CLAUDE.md rule 8).
       if (e instanceof ApiError && e.status === 404) notFound();
@@ -44,6 +51,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
     }
   });
   const hidden = { locale, business: b.uuid, product: p.uuid };
+  const vertical = isVertical(p.category.vertical) ? p.category.vertical : null;
   const editable = manage && p.status !== 'pending_review' && p.status !== 'archived';
   const languages = { ps: t('lang.ps'), fa: t('lang.fa'), en: t('lang.en') };
 
@@ -165,9 +173,10 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
       <Card title={t('vendor.product.details')}>
         {editable && category ? (
           <Form action={updateProduct} submit={t('vendor.form.save')} testId="product-details-form">
-            <Hidden values={hidden} />
+            <Hidden values={{ ...hidden, vertical: vertical ?? 'general' }} />
             <p className="text-sm text-text-muted-strong">{t('vendor.product.inCategory', { category: p.category.name ?? p.category.slug })}</p>
             <ProductFields t={t} locale={locale} attributes={category.attributes} product={p} />
+            {vertical ? <VerticalFields t={t} vertical={vertical} details={p.details} provinces={provinces} /> : null}
           </Form>
         ) : (
           <dl className="grid gap-1 text-sm">
@@ -177,7 +186,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
             <dd>{p.brand ?? '—'}</dd>
             <dt className="text-text-muted-strong">{t('vendor.product.updated')}</dt>
             <dd>{dateTime(p.updated_at, locale)}</dd>
-            {p.category.vertical !== 'general' && manage ? <dd className="text-text-muted-strong">{t('vendor.product.verticalLater')}</dd> : null}
+            {vertical ? <VerticalSummary t={t} vertical={vertical} details={p.details} /> : null}
           </dl>
         )}
       </Card>

@@ -8,6 +8,12 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Phase 14 approved by the owner. Load-test p95 targets agreed: search 300 ms, checkout 800 ms, bidding 300 ms (`loadtest/report.py`).
 - Roadmap: the vendor website is part of Phase 15 (owner decision 2026-12-13; no phase had delivered vendor screens). The vendor Flutter app follows after the pilot.
 
+### Added — Phase 15, vendor website part 3b
+- Vendor website: team (members and invitations; invite by mobile number, change role, remove or cancel; owners manage managers and staff, managers staff only), store staff (store manager / cashier / packer per store), money (available to pay out, owed by and to TolBazar, totals, settled sales, payouts; the owner asks for a payout with an `Idempotency-Key` derived from a per-page nonce and the request), ratings (1–5 feedback per store with topic scores, store filter, paging, one public reply; never Stars), and real-estate, vehicle and handicraft product details on create and edit. Team and money answer 404 to staff.
+- API client: member, store staff, statement, payout and vendor rating contracts (`vendor-members`, `vendor-store-staff`, `vendor-statement`, `vendor-payouts`, `vendor-ratings`, `vendor-product-vehicle`), checked against responses recorded by `tests/Feature/Vendor/VendorTeamMoneyFixturesTest.php`.
+- CI: the `zap` workflow also builds the vendor site and scans its sign-in page.
+- Vendor browser tests: `team.spec.ts` (second demo owner and a freshly invited staff member); the password sign-in helper also waits out the test-only resend cooldown once.
+
 ### Added — Phase 15, vendor website part 3a
 - Vendor website: orders (newest first, by status and store; details with items, totals, delivery address for own delivery, history; the order's allowed steps by role — accept, decline with a reason, prepare, ready, hand over a pickup order with the customer's code, cancel with a reason, accept or refuse a return); deliveries list; the business's own drivers (`vendor_drivers`: add, rename, vehicle, stop / start using) and giving a ready own-delivery order to one; asking TolBazar for a courier again after a failed delivery.
 - API client: vendor order, delivery job and vendor driver contracts (`vendor-orders`, `vendor-order`, `vendor-order-delivery`, `vendor-delivery-jobs`, `vendor-drivers`), checked against responses recorded by `tests/Feature/Vendor/VendorOrderFixturesTest.php`. The vendor-side order type is `StoreOrder` (the customer's `VendorOrder` keeps its name).

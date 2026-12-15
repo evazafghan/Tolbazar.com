@@ -173,4 +173,36 @@ part 3.
 **Known limits of part 3a:** the delivery job of a ready order is opened by the outbox worker; until it runs, the
 page says the delivery has not started (giving the order to a driver opens it at once). Deliveries show the latest
 100 jobs (the API returns no more and has no paging). Team, store staff, money, ratings, the special-category
-product details and the ZAP scan of the vendor site follow in part 3b.
+product details and the ZAP scan of the vendor site followed in part 3b.
+
+**Part 3b (2026-12-15): team, store staff, money, ratings, property / vehicle / handicraft details, ZAP.**
+- Team (`/b/{business}/team`, owner and manager; staff get 404): members and open invitations with role, status and
+  join date. Invite by mobile number (the person accepts after signing in); owners invite, re-role and remove managers
+  and staff, managers only staff (the API refuses anything else with `VENDOR_ROLE_FORBIDDEN`); owners are never
+  changed here. Removing an invited person cancels the invitation.
+- Store staff (card on the store page): who works at the store as store manager, cashier or packer; owners and
+  managers assign active members and remove them.
+- Money (`/b/{business}/money`, owner and manager; staff get 404): what is available to pay out, what TolBazar owes,
+  commission the business owes on cash it collected itself (subtracted from what is available), totals, the latest 100
+  settled sales and the payouts with status, commission netted and payment reference. Only the owner asks for a payout
+  (amount in afghanis, sent as puls). The page renders a fresh nonce; the `Idempotency-Key` is a hash of the nonce
+  and what was asked, so a double click never asks twice and a corrected amount after a refusal is a new request (the
+  API stores refusals under their key too). The site never computes amounts: they all come from the ledger.
+- Ratings (`/b/{business}/ratings`, every role): customers' 1–5 ratings of the stores with topic scores, comment and
+  moderation status, by store, with paging; owners and managers post the one public reply (≤ 1000 characters, no
+  contact details). Feedback only: nothing on these pages touches Stars (CLAUDE.md rule 6).
+- Products: real-estate, vehicle and handicraft categories can now be chosen; their form adds the category's details
+  (inputs named `details.<field>`, as the API names a refused field) and says that property and vehicles are sold by
+  enquiry. Saved details are edited on the product's page (the VIN stays private to the business). Grocery and food
+  categories are still not offered on the site.
+- ZAP: the `zap` CI workflow also scans the vendor sign-in page (the signed-in pages need an SMS code).
+- Browser tests (`e2e/team.spec.ts`, second demo owner): invite a new staff member, who signs in, accepts and sees
+  ratings but gets 404 for team and money; give them a store role and take it away; remove them; money and ratings
+  pages; a handicraft product refused until it is confirmed handmade, then created and edited; Pashto at phone width.
+  The first business's staff get 404 for its team and money, and the second business's owner gets 404 for the first
+  business's team, money and ratings.
+
+**Known limits of part 3b:** a rating can only be given once an order is completed (after the return window), and a
+payout needs settled sales, so the browser tests see these pages empty; the reply and payout flows are covered by
+`tests/Feature/Vendor/VendorTeamMoneyFixturesTest.php` and the API-client contracts. Ratings and payouts have no
+search or date filter.

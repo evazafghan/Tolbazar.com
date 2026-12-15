@@ -55,7 +55,7 @@ test('an owner accepts an own-delivery order, makes it ready and gives it to the
   await expect(page).toHaveURL(/\/en\/b\/[0-9a-f-]{36}$/);
   businessId = page.url().split('/').pop()!;
   await expect(page.getByTestId('vendor-nav').getByRole('link')).toHaveText([
-    'Overview', 'Business and documents', 'Orders', 'Deliveries', 'Stores', 'Products', 'Discounts', 'Drivers',
+    'Overview', 'Business and documents', 'Orders', 'Deliveries', 'Stores', 'Products', 'Discounts', 'Drivers', 'Ratings', 'Money', 'Team',
   ]);
 
   await test.step('the new order is in the list, waiting to be accepted', async () => {
@@ -155,6 +155,13 @@ test('staff fulfil orders but do not cancel them or manage drivers', async ({ pa
   // Ready own-delivery order: the only step is cancelling, which staff may not take.
   await expect(page.getByText('Your role cannot change this order. A manager or the owner can.')).toBeVisible();
   await expect(page.getByTestId('assign-driver-form')).toBeVisible();
+  // Ratings yes; the team and the money no (hidden, and 404 when typed)
+  await expect(page.getByTestId('vendor-nav').getByRole('link', { name: 'Ratings' })).toBeVisible();
+  await expect(page.getByTestId('vendor-nav').getByRole('link', { name: /^(Team|Money)$/ })).toHaveCount(0);
+  expect((await page.goto(`/en/b/${businessId}/team`))?.status()).toBe(404);
+  expect((await page.goto(`/en/b/${businessId}/money`))?.status()).toBe(404);
+  await page.goto(`/en/b/${businessId}/ratings`);
+  await expect(page.getByTestId('rating-reply-form')).toHaveCount(0);
 });
 
 test('another business’s owner gets 404 for these orders', async ({ page }) => {
@@ -166,6 +173,7 @@ test('another business’s owner gets 404 for these orders', async ({ page }) =>
   // The first business's order inside my business, and my session on the first business: both 404.
   expect((await page.goto(`/en/b/${other}/orders/${pickup.uuid}`))?.status()).toBe(404);
   expect((await page.goto(`/en/b/${businessId}/orders`))?.status()).toBe(404);
+  for (const section of ['team', 'money', 'ratings']) expect((await page.goto(`/en/b/${businessId}/${section}`))?.status(), section).toBe(404);
 });
 
 test('orders read well on a phone, in Pashto @mobile', async ({ page }) => {
