@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/.turbo
+**/test-results
+**/playwright-report
+**/.lighthouse
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+apps/*/public/fonts
+Dockerfile
+.dockerignore

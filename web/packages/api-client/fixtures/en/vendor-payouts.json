@@ -1,0 +1,20 @@
+{
+    "data": [
+        {
+            "uuid": "01a2788f-6f90-7f06-9046-ebbbdf0b9ee8",
+            "amount": {
+                "amount": 50000,
+                "currency": "AFN",
+                "formatted": "AFN 500"
+            },
+            "status": "requested",
+            "note": "Weekly",
+            "netted": null,
+            "payment_reference": null,
+            "rejection_reason": null,
+            "approved_at": null,
+            "paid_at": null,
+            "created_at": "2026-12-15T07:16:35Z"
+        }
+    ]
+}

@@ -26,8 +26,10 @@ it('takes a vendor from sign-up to approval (scenario 2)', function () {
     $h = bearer($token);
 
     // 2. They must set a password before applying (owners sign in with password + code)
+    $this->getJson('/api/v1/me', $h)->assertJsonPath('data.has_password', false);
     $this->postJson('/api/v1/vendor/businesses', businessPayload(), $h)->assertStatus(422)->assertJsonPath('code', 'PASSWORD_REQUIRED');
     $this->putJson('/api/v1/me/password', ['password' => 'Strong-pass-2026', 'password_confirmation' => 'Strong-pass-2026'], $h)->assertNoContent();
+    recordFixture('vendor-me', $this->getJson('/api/v1/me', $h)->assertJsonPath('data.has_password', true));
 
     // 3. Apply → draft
     $b = $this->postJson('/api/v1/vendor/businesses', businessPayload(), $h + ['Accept-Language' => 'fa-AF'])
@@ -46,6 +48,7 @@ it('takes a vendor from sign-up to approval (scenario 2)', function () {
     $doc = $this->post("/api/v1/vendor/businesses/$b/documents", ['type' => 'business_licence', 'file' => fakePdf()], $h)
         ->assertCreated()->assertJsonPath('data.mime_type', 'application/pdf')->assertJsonPath('data.status', 'pending')->json('data.uuid');
     $this->postJson("/api/v1/vendor/businesses/$b/submit", [], $h)->assertOk()->assertJsonPath('data.status', 'pending_review');
+    recordFixture('vendor-documents', $this->getJson("/api/v1/vendor/businesses/$b/documents", $h)->assertOk()->assertJsonPath('data.0.uuid', $doc));
 
     // Legal details are now locked
     $this->patchJson("/api/v1/vendor/businesses/$b", ['legal_name' => 'Other Name'], $h)->assertStatus(409)->assertJsonPath('code', 'BUSINESS_LEGAL_FIELDS_LOCKED');
@@ -60,7 +63,8 @@ it('takes a vendor from sign-up to approval (scenario 2)', function () {
     $this->postJson("/api/v1/admin/businesses/$b/approve", [], $admin)->assertOk()->assertJsonPath('data.status', 'approved');
 
     // 7. Vendor sees approval; event + audit recorded
-    $this->getJson("/api/v1/vendor/businesses/$b", $h)->assertJsonPath('data.status', 'approved')->assertJsonPath('data.approved_at', fn ($v) => $v !== null);
+    recordFixture('vendor-business', $this->getJson("/api/v1/vendor/businesses/$b", $h)->assertJsonPath('data.status', 'approved')->assertJsonPath('data.approved_at', fn ($v) => $v !== null));
+    recordFixture('vendor-businesses', $this->getJson('/api/v1/vendor/businesses', $h)->assertOk()->assertJsonPath('data.0.my_role', 'owner'));
     expect(DB::table('outbox_events')->where('event', 'vendor.business_approved')->where('aggregate_id', $b)->count())->toBe(1)
         ->and(DB::table('audit_logs')->where('action', 'admin.vendor.business_approved')->count())->toBe(1);
 })->group('scenario-2');
@@ -127,8 +131,10 @@ it('requires password + SMS code for owners in the vendor app', function () {
 
     // Password → SMS second factor → vendor token
     $this->travel(61)->seconds();
-    $challenge = $this->postJson('/api/v1/auth/password/login', ['login' => $owner->phone, 'password' => 'Owner-pass-123', 'device' => device('vendor')])
-        ->assertOk()->assertJsonPath('data.method', 'sms')->json('data.challenge_id');
+    $res = $this->postJson('/api/v1/auth/password/login', ['login' => $owner->phone, 'password' => 'Owner-pass-123', 'device' => device('vendor')])
+        ->assertOk()->assertJsonPath('data.method', 'sms');
+    recordFixture('two-factor-challenge', $res);
+    $challenge = $res->json('data.challenge_id');
     $token = $this->postJson('/api/v1/auth/two-factor/verify', ['challenge_id' => $challenge, 'code' => lastOtp($owner->phone)])
         ->assertOk()->json('data.token');
 

@@ -19,7 +19,7 @@
 | 12 | Ratings & verticals | vendor/driver ratings, moderation, real estate, vehicles, handicrafts | Scenarios 18, 19 | none |
 | 13 | Admin dashboard & analytics | full admin app, reports, financial monitoring, operational dashboards | Every admin module usable and permission-tested | none |
 | 14 | Testing & security | full regression, Playwright E2E, Flutter integration tests, OWASP ZAP baseline, k6 load tests (measured capacity), backup-recovery drill | All 22 mandatory scenarios green in CI; load-test report | none |
-| 15 | Production deployment | production config, CI/CD, monitoring/alerting, store listings (Play Store / App Store), production smoke tests | Go-live checklist signed by owner | app-store developer accounts |
+| 15 | Production deployment | vendor website (added 2026-12-13, owner decision; vendor Flutter app after the pilot), production config, CI/CD, monitoring/alerting, store listings (Play Store / App Store), production smoke tests | Go-live checklist signed by owner | app-store developer accounts |
 | 16 | National rollout | pilot city (proposed: Kabul), vendor and driver onboarding, province-by-province activation via `provinces.is_active` | Pilot KPIs agreed with owner | business operations |
 
 ## Mandatory acceptance scenarios → phase mapping

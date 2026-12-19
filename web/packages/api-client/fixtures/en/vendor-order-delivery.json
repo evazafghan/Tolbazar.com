@@ -1,0 +1,68 @@
+{
+    "data": {
+        "uuid": "01a26f89-450f-70d0-8d74-5d5f19b70d11",
+        "mode": "vendor",
+        "status": "assigned",
+        "vendor_order": {
+            "uuid": "01a26f89-44bb-7137-a770-165f6e6e4843",
+            "number": "TB-261213-EBHK0P-1",
+            "status": "ready"
+        },
+        "store": {
+            "uuid": "01a26f89-4440-7912-a705-aa20fd6b9c4c",
+            "name": {
+                "en": "Kabul Store",
+                "ps": "د کابل پلورنځی"
+            },
+            "province": {
+                "code": "AF-KAB",
+                "name": "Kabul"
+            },
+            "address": "Shahr-e Naw",
+            "phone": "+93700000000",
+            "location": {
+                "lat": 34.53,
+                "lng": 69.17
+            }
+        },
+        "dropoff": {
+            "province": {
+                "code": "AF-KAB",
+                "name": "Kabul"
+            },
+            "recipient_name": "Ahmad",
+            "recipient_phone": "+93700000000",
+            "landmark": "Behind the blue mosque",
+            "address_line": "Street 3, house 12",
+            "location": {
+                "lat": 34.54,
+                "lng": 69.18
+            }
+        },
+        "distance_m": 1440,
+        "cash_to_collect": {
+            "amount": 55000,
+            "currency": "AFN",
+            "formatted": "AFN 550"
+        },
+        "fee": {
+            "amount": 5000,
+            "currency": "AFN",
+            "formatted": "AFN 50"
+        },
+        "earning": null,
+        "wave": null,
+        "escalated": false,
+        "courier": {
+            "type": "vendor",
+            "uuid": "01a26f89-4569-772f-be8f-39836c37981f",
+            "name": "Aziz"
+        },
+        "code_attempts_left": null,
+        "assigned_at": "2026-12-13T13:13:16Z",
+        "picked_up_at": null,
+        "delivered_at": null,
+        "ended_at": null,
+        "created_at": "2026-12-13T13:13:16Z"
+    }
+}

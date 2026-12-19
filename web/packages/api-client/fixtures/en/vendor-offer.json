@@ -1,0 +1,37 @@
+{
+    "data": {
+        "uuid": "01a26e34-7277-7974-a392-eb288d7a44f6",
+        "product_uuid": "01a26e34-71d1-7b85-b6c6-855703ef9ddc",
+        "variant_uuid": "01a26e34-71db-7d1e-9639-f7baa8a16775",
+        "sku": "SP12-BLK",
+        "product_status": "draft",
+        "price": {
+            "amount": 1250000,
+            "currency": "AFN",
+            "formatted": "AFN 12,500"
+        },
+        "compare_at": {
+            "amount": 1400000,
+            "currency": "AFN",
+            "formatted": "AFN 14,000"
+        },
+        "current_price": {
+            "amount": 1250000,
+            "currency": "AFN",
+            "formatted": "AFN 12,500"
+        },
+        "active_discount_uuid": null,
+        "is_active": true,
+        "max_per_order": null,
+        "inventory": {
+            "track_stock": true,
+            "on_hand": 4,
+            "reserved": 0,
+            "available": 4,
+            "low_stock_threshold": 2,
+            "is_low": false,
+            "version": 2
+        },
+        "updated_at": "2026-12-13T07:01:00Z"
+    }
+}

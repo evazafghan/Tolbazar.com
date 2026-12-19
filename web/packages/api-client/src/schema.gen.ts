@@ -2444,6 +2444,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vendor/invitations": {
         parameters: {
             query?: never;
@@ -4156,6 +4172,8 @@ export interface components {
             name: string | null;
             locale: string;
             status: string;
+            /** @description Whether a password is set (vendor owners and managers sign in with one); never the hash. */
+            has_password: boolean;
             roles: string[];
             profile: {
                 gender: string | null;
@@ -12346,6 +12364,25 @@ export interface operations {
                         /** @description Error overview. */
                         message: string;
                     };
+                };
+            };
+        };
+    };
+    health: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
         };

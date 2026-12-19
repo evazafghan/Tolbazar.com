@@ -1,0 +1,79 @@
+{
+    "data": {
+        "uuid": "01a26e34-71d1-7b85-b6c6-855703ef9ddc",
+        "slug": "smart-phone-12",
+        "name": {
+            "en": "Smart Phone 12",
+            "ps": "سمارټ فون"
+        },
+        "description": {
+            "en": "A fast phone."
+        },
+        "brand": "Acme",
+        "condition": "new",
+        "category": {
+            "uuid": "01a26e34-6f1d-7db6-96d0-d98e86335faf",
+            "slug": "electronics",
+            "name": "Electronics",
+            "vertical": "general"
+        },
+        "attributes": {
+            "storage": "128"
+        },
+        "details": null,
+        "status": "draft",
+        "status_reason": null,
+        "has_variants": true,
+        "variants": [
+            {
+                "uuid": "01a26e34-71db-7d1e-9639-f7baa8a16775",
+                "sku": "SP12-BLK",
+                "attributes": {
+                    "color": "black"
+                },
+                "barcode": null,
+                "weight_grams": null,
+                "is_default": true,
+                "is_active": true
+            },
+            {
+                "uuid": "01a26e34-71dd-7610-a2fe-130ef90dce13",
+                "sku": "SP12-WHT",
+                "attributes": {
+                    "color": "white"
+                },
+                "barcode": null,
+                "weight_grams": null,
+                "is_default": false,
+                "is_active": true
+            }
+        ],
+        "images": [
+            {
+                "uuid": "01a26e34-723f-7bb6-a18d-9310314a466a",
+                "variant_uuid": null,
+                "width": 800,
+                "height": 800,
+                "alt": {
+                    "en": "Front"
+                },
+                "sort": 1,
+                "urls": {
+                    "lg": {
+                        "webp": "/storage/products/01a26e34-71d1-7b85-b6c6-855703ef9ddc/01a26e34-71f9-7d6c-b71a-ee830aebcb7f/lg.webp"
+                    },
+                    "md": {
+                        "webp": "/storage/products/01a26e34-71d1-7b85-b6c6-855703ef9ddc/01a26e34-71f9-7d6c-b71a-ee830aebcb7f/md.webp"
+                    },
+                    "sm": {
+                        "webp": "/storage/products/01a26e34-71d1-7b85-b6c6-855703ef9ddc/01a26e34-71f9-7d6c-b71a-ee830aebcb7f/sm.webp"
+                    }
+                }
+            }
+        ],
+        "submitted_at": null,
+        "approved_at": null,
+        "created_at": "2026-12-13T07:01:00Z",
+        "updated_at": "2026-12-13T07:01:00Z"
+    }
+}

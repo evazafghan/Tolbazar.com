@@ -1,6 +1,6 @@
 name: zap
 
-# OWASP ZAP baseline (Phase 14): a passive scan of the customer and admin websites, running against
+# OWASP ZAP baseline (Phase 14): a passive scan of the customer, admin and vendor websites, running against
 # a throwaway API with the labelled demo catalogue. Fails on any alert security/zap/rules.tsv marks FAIL;
 # every other alert is listed in the job summary and the report artifact.
 on:
@@ -99,7 +99,12 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm --filter @tolbazar/customer-web build
           pnpm --filter @tolbazar/admin-web build
-      - name: Start the test API and both websites
+      - name: Build the vendor website (its photos come straight from the API origin)
+        working-directory: web
+        env:
+          API_URL: http://127.0.0.1:8001/api/v1
+        run: pnpm --filter @tolbazar/vendor-web build
+      - name: Start the test API and the three websites
         working-directory: web
         env:
           API_URL: http://127.0.0.1:8001/api/v1
@@ -110,9 +115,14 @@ jobs:
           for i in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:8001/api/v1/categories && break; sleep 1; done
           (cd apps/customer && nohup pnpm exec next start --port 3100 > "$RUNNER_TEMP/customer.log" 2>&1 &)
           (cd apps/admin && nohup pnpm exec next start --port 3200 > "$RUNNER_TEMP/admin.log" 2>&1 &)
-          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3100/ps && curl -sf -o /dev/null http://localhost:3200/ps/signin && exit 0; sleep 1; done
+          (cd apps/vendor && nohup pnpm exec next start --port 3300 > "$RUNNER_TEMP/vendor.log" 2>&1 &)
+          for i in $(seq 1 60); do
+            curl -sf -o /dev/null http://localhost:3100/ps && curl -sf -o /dev/null http://localhost:3200/ps/signin \
+              && curl -sf -o /dev/null http://localhost:3300/ps/signin && exit 0
+            sleep 1
+          done
           tail -50 "$RUNNER_TEMP"/*.log; exit 1
-      - name: ZAP baseline (customer site, admin sign-in)
+      - name: ZAP baseline (customer site, admin and vendor sign-in)
         run: |
           mkdir -p "$RUNNER_TEMP/zap" && cp security/zap/rules.tsv "$RUNNER_TEMP/zap/" && chmod -R 777 "$RUNNER_TEMP/zap"
           scan() { # name, url
@@ -125,6 +135,8 @@ jobs:
           failed=0
           scan customer http://localhost:3100/ps
           scan admin http://localhost:3200/ps/signin
+          # The vendor site's signed-in pages need an SMS code; the crawler sees sign-in and what it links to.
+          scan vendor http://localhost:3300/ps/signin
           python3 security/zap/summary.py security/zap/rules.tsv "$RUNNER_TEMP"/zap/*.json >> "$GITHUB_STEP_SUMMARY" || true
           exit $failed
       - uses: actions/upload-artifact@v4

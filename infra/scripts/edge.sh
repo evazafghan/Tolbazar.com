@@ -18,9 +18,17 @@ set +a
 : "${PROD_DOMAIN:?}" "${STAGING_DOMAIN:?}" "${SELFSIGNED_DIR:?}"
 compose() { docker compose -p tolbazar-edge --env-file "$ENV_FILE" -f "$ROOT/compose.yml" "$@"; }
 
+# The app networks get the fixed APP_SUBNET from each stack's env file (Laravel trusts
+# X-Forwarded-For only from it), so it does not matter whether the edge or the stack starts first.
 ensure_networks() {
-  for n in tolbazar-prod_app tolbazar-staging_app; do
-    docker network inspect "$n" >/dev/null 2>&1 || docker network create "$n" >/dev/null
+  local env n subnet
+  for env in prod staging; do
+    n="tolbazar-${env}_app"
+    docker network inspect "$n" >/dev/null 2>&1 && continue
+    subnet=""
+    [[ -r "/etc/tolbazar/$env.env" ]] && subnet="$(sed -n 's/^APP_SUBNET=\([^ #]*\).*/\1/p' "/etc/tolbazar/$env.env" | tail -n 1)"
+    if [[ -n "$subnet" ]]; then docker network create --subnet "$subnet" "$n" >/dev/null
+    else docker network create "$n" >/dev/null; fi
   done
 }
 

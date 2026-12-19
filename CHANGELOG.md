@@ -4,6 +4,42 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Changed — Phase 15 (Production deployment), started 2026-12-13
+- Phase 14 approved by the owner. Load-test p95 targets agreed: search 300 ms, checkout 800 ms, bidding 300 ms (`loadtest/report.py`).
+- Roadmap: the vendor website is part of Phase 15 (owner decision 2026-12-13; no phase had delivered vendor screens). The vendor Flutter app follows after the pilot.
+
+### Added — Phase 15, production containers and deploys
+- `GET /api/v1/health`: database and Redis check for health checks and uptime monitors (200 `ok` / 503 `fail`, never the reason, never cached).
+- Images: `backend/Dockerfile` (`api`: php-fpm as www-data, production PHP settings, entrypoint that checks required settings and caches config, routes and events; `api-http`: unprivileged nginx in front of it) and `web/Dockerfile` (one Next.js standalone image per site, `APP=customer|vendor|admin`).
+- `infra/compose/stack/compose.yml`: `php`, `api-http`, `queue`, `scheduler`, `web-customer`, `web-vendor`, `web-admin` (profile `app`), the `storage` volume, internal `fpm` network and an `egress` network for the queue worker. Fixed `APP_SUBNET` / `FPM_SUBNET` (created by `stack.sh` and `edge.sh`) are the trusted proxies.
+- `infra/scripts/deploy.sh`: backup, pull, migrations as `tolbazar_owner`, start, health and smoke checks, automatic return to the previous tag, `--rollback`, deploy history.
+- CI: `images` workflow builds and checks the five images, deploys them on a throwaway stack with `deploy.sh`, runs smoke checks and pushes them to GHCR on `main`.
+- `GO_LIVE_CHECKLIST.md`; `NAMECHEAP_DEPLOYMENT.md` §9 (application deploys).
+
+### Added — Phase 15, vendor website part 3b
+- Vendor website: team (members and invitations; invite by mobile number, change role, remove or cancel; owners manage managers and staff, managers staff only), store staff (store manager / cashier / packer per store), money (available to pay out, owed by and to TolBazar, totals, settled sales, payouts; the owner asks for a payout with an `Idempotency-Key` derived from a per-page nonce and the request), ratings (1–5 feedback per store with topic scores, store filter, paging, one public reply; never Stars), and real-estate, vehicle and handicraft product details on create and edit. Team and money answer 404 to staff.
+- API client: member, store staff, statement, payout and vendor rating contracts (`vendor-members`, `vendor-store-staff`, `vendor-statement`, `vendor-payouts`, `vendor-ratings`, `vendor-product-vehicle`), checked against responses recorded by `tests/Feature/Vendor/VendorTeamMoneyFixturesTest.php`.
+- CI: the `zap` workflow also builds the vendor site and scans its sign-in page.
+- Vendor browser tests: `team.spec.ts` (second demo owner and a freshly invited staff member); the password sign-in helper also waits out the test-only resend cooldown once.
+
+### Added — Phase 15, vendor website part 3a
+- Vendor website: orders (newest first, by status and store; details with items, totals, delivery address for own delivery, history; the order's allowed steps by role — accept, decline with a reason, prepare, ready, hand over a pickup order with the customer's code, cancel with a reason, accept or refuse a return); deliveries list; the business's own drivers (`vendor_drivers`: add, rename, vehicle, stop / start using) and giving a ready own-delivery order to one; asking TolBazar for a courier again after a failed delivery.
+- API client: vendor order, delivery job and vendor driver contracts (`vendor-orders`, `vendor-order`, `vendor-order-delivery`, `vendor-delivery-jobs`, `vendor-drivers`), checked against responses recorded by `tests/Feature/Vendor/VendorOrderFixturesTest.php`. The vendor-side order type is `StoreOrder` (the customer's `VendorOrder` keeps its name).
+- Vendor browser tests place real customer orders through the public API (fresh TEST DATA customer in the `*_e2e` database); the SMS sign-in helper waits out the test-only resend cooldown once.
+
+### Added — Phase 15, vendor website part 2
+- Vendor website: stores (create, details, open / pause / close; opening is refused with what is still missing), opening hours (Saturday first, Kabul time), own-delivery fees and range from `vendor_delivery_settings`; products (category with its attributes, ps / fa / en texts, photos, variants, send for review with what is still missing, archive, restore, delete); stock and prices per store (amounts typed in afghanis and sent as puls, stock in / out with a reason, counted totals sent with `expected_version` so a stale count is refused, history); discounts (whole business, a store or a product; percent or amount; Kabul-time window). New sections are shown only to roles that may use them.
+- API client: vendor store, hours, delivery settings, category, product, offer, movement and discount contracts, checked against responses recorded by `tests/Feature/Vendor/VendorCatalogFixturesTest.php`.
+- Vendor site CSP allows images from the media origin (`MEDIA_ORIGIN`, else the API's origin).
+- Vendor e2e API (`e2e/backend.sh`): serves photos (`storage:link`), uses `127.0.0.1` for `APP_URL`, and shortens the SMS resend cooldown to 5 s for the test run only.
+
+### Added — Phase 15, vendor website part 1
+- Vendor website `web/apps/vendor` (`VENDOR_WEB.md`): sign-in by SMS code, or password + second factor for owners and managers (an owner on the SMS route is moved to the password step); 12-hour idle sign-out; business chooser and invitations; apply (password first), verification documents and submit; business details with legal fields locked under review; account (name, password, sign out everywhere). Pages under `/{locale}/b/{business}`; another business's pages answer 404.
+- `vendor.*` messages in ps / fa / en (not in the mobile ARB files).
+- API client: `createVendorApi` and vendor contracts (`src/vendor.ts`) checked against responses recorded from the backend tests (`vendor-me`, `two-factor-challenge`, `vendor-business(es)`, `vendor-documents`, `vendor-invitations`).
+- `GET /me` returns `has_password` (whether a password is set; never the password or hash).
+- `DemoVendorSeeder` (DEMO DATA, dev/test only, refuses production): two demo owners with a public password, a staff member and an invited manager, for the vendor browser tests (`web/apps/vendor/e2e/backend.sh`, port 8003). CI builds the vendor site and runs its browser tests.
+
 ### Added — Phase 14 (Testing & security)
 - k6 load test (`loadtest/`): search with a product page, checkout (cart, quote, cash-on-delivery order with pickup) and bidding at rising fixed arrival rates against a throwaway API; `report.md` gives the highest passing rate per flow. `LoadTestSeeder` (LOAD TEST DATA, `*_e2e` / `*_load` databases only) makes the customers, tokens and stock. CI workflow `loadtest` puts the report in the job summary and the `loadtest-report` artifact; the numbers are for the CI runner, not the VPS.
 - OWASP ZAP baseline (`security/zap/`, CI workflow `zap`): passive scan of the customer site and the admin sign-in against the demo-catalogue API; header, cookie and disclosure rules fail the job, the rest are listed in the summary and the `zap-report` artifact.
