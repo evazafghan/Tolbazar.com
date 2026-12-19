@@ -8,6 +8,14 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Phase 14 approved by the owner. Load-test p95 targets agreed: search 300 ms, checkout 800 ms, bidding 300 ms (`loadtest/report.py`).
 - Roadmap: the vendor website is part of Phase 15 (owner decision 2026-12-13; no phase had delivered vendor screens). The vendor Flutter app follows after the pilot.
 
+### Added — Phase 15, production containers and deploys
+- `GET /api/v1/health`: database and Redis check for health checks and uptime monitors (200 `ok` / 503 `fail`, never the reason, never cached).
+- Images: `backend/Dockerfile` (`api`: php-fpm as www-data, production PHP settings, entrypoint that checks required settings and caches config, routes and events; `api-http`: unprivileged nginx in front of it) and `web/Dockerfile` (one Next.js standalone image per site, `APP=customer|vendor|admin`).
+- `infra/compose/stack/compose.yml`: `php`, `api-http`, `queue`, `scheduler`, `web-customer`, `web-vendor`, `web-admin` (profile `app`), the `storage` volume, internal `fpm` network and an `egress` network for the queue worker. Fixed `APP_SUBNET` / `FPM_SUBNET` (created by `stack.sh` and `edge.sh`) are the trusted proxies.
+- `infra/scripts/deploy.sh`: backup, pull, migrations as `tolbazar_owner`, start, health and smoke checks, automatic return to the previous tag, `--rollback`, deploy history.
+- CI: `images` workflow builds and checks the five images, deploys them on a throwaway stack with `deploy.sh`, runs smoke checks and pushes them to GHCR on `main`.
+- `GO_LIVE_CHECKLIST.md`; `NAMECHEAP_DEPLOYMENT.md` §9 (application deploys).
+
 ### Added — Phase 15, vendor website part 3b
 - Vendor website: team (members and invitations; invite by mobile number, change role, remove or cancel; owners manage managers and staff, managers staff only), store staff (store manager / cashier / packer per store), money (available to pay out, owed by and to TolBazar, totals, settled sales, payouts; the owner asks for a payout with an `Idempotency-Key` derived from a per-page nonce and the request), ratings (1–5 feedback per store with topic scores, store filter, paging, one public reply; never Stars), and real-estate, vehicle and handicraft product details on create and edit. Team and money answer 404 to staff.
 - API client: member, store staff, statement, payout and vendor rating contracts (`vendor-members`, `vendor-store-staff`, `vendor-statement`, `vendor-payouts`, `vendor-ratings`, `vendor-product-vehicle`), checked against responses recorded by `tests/Feature/Vendor/VendorTeamMoneyFixturesTest.php`.

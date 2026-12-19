@@ -1,6 +1,6 @@
 # TolBazar — Namecheap VPS Deployment Runbook
 
-> Phase 2. Everything in this runbook except §1–§4 on the real server has been **tested locally** (see `DEVELOPMENT_STATUS.md`). **The real VPS has not been touched yet**: no access has been provided, so its specs are unknown and nothing is assumed.
+> Phase 2, extended in Phase 15 (§9). Everything in this runbook except §1–§4 on the real server has been **tested locally** (see `DEVELOPMENT_STATUS.md`). **The real VPS has not been touched yet**: no access has been provided, so its specs are unknown and nothing is assumed.
 
 ## 0. Topology on one VPS
 
@@ -10,11 +10,11 @@ flowchart TB
   subgraph VPS[Namecheap VPS — Ubuntu, UFW: 22/80/443]
     EDGE[tolbazar-edge<br/>Nginx: TLS, headers, rate limits]
     subgraph PROD[tolbazar-prod]
-      PAPP[app network<br/>api · queue · scheduler · reverb · 3 Next.js<br/><i>Phase 3+</i>]
+      PAPP[app network<br/>api-http → php-fpm · queue · scheduler · 3 Next.js<br/><i>Phase 15 images</i>]
       PDATA[(data network — internal<br/>PostgreSQL+PostGIS · Redis · Meilisearch)]
     end
     subgraph STG[tolbazar-staging]
-      SAPP[app network<br/><i>Phase 3+</i>]
+      SAPP[app network<br/><i>same images as prod</i>]
       SDATA[(data network — internal)]
     end
     EDGE --> PAPP
@@ -108,10 +108,13 @@ sudoedit /etc/tolbazar/staging.env   # STACK_NAME=tolbazar-staging, DIFFERENT se
 sudoedit /etc/tolbazar/edge.env      # STAGING_API_KEY, LETSENCRYPT_EMAIL
 sudo htpasswd -B -c /etc/tolbazar/staging.htpasswd <name>   # apt install apache2-utils; or: openssl passwd -apr1
 
-infra/scripts/stack.sh prod up -d --wait          # add PROFILES=search if RAM allows
-infra/scripts/stack.sh staging up -d --wait
-infra/scripts/edge.sh up                           # starts with self-signed placeholder certs
+# Data services first (the application arrives with the first deploy, §9)
+sudo infra/scripts/stack.sh prod up -d --wait postgres redis      # + meilisearch: sudo PROFILES=search … up -d --wait meilisearch
+sudo infra/scripts/stack.sh staging up -d --wait postgres redis
+sudo infra/scripts/edge.sh up                      # starts with self-signed placeholder certs
 ```
+
+The env files are root-only (mode 600), so every script that reads them runs with `sudo`. Each env file needs, besides the database secrets, the application block of `stack.env.example`: `APP_KEY` (`php artisan key:generate --show`, or `echo base64:$(openssl rand -base64 32)`), `APP_URL`, `SITE_URL`, `MEDIA_ORIGIN`, `MEDIA_URL`, `EDGE_ALIAS_PREFIX` (`prod` / `staging`), `APP_ENV` (`production` / `staging`), and **different** fixed subnets per environment (`APP_SUBNET`, `FPM_SUBNET`, e.g. prod `172.30.10.0/24` + `172.30.11.0/24`, staging `172.30.20.0/24` + `172.30.21.0/24`). If `tolbazar-<env>_app` already exists without that subnet (created before Phase 15), stop the edge, `docker network rm tolbazar-<env>_app`, then run the stack and the edge again.
 
 ## 4. DNS and TLS
 
@@ -161,7 +164,11 @@ See `BACKUP_RECOVERY.md`. Backups must be running and a restore drill must have 
 | Reload Nginx after config change | `git pull && infra/scripts/edge.sh reload` (validates first) |
 | psql (superuser, local socket) | `docker exec -it tolbazar-prod-postgres-1 psql -U postgres tolbazar` |
 | Manual backup now | `sudo systemctl start tolbazar-backup@prod.service` |
-| Update images | bump the tag in compose, `stack.sh prod pull && stack.sh prod up -d --wait`, take a backup first |
+| Deploy a release | `sudo infra/scripts/deploy.sh staging <sha>`, check staging, then `sudo infra/scripts/deploy.sh prod <sha>` (§9) |
+| Roll back | `sudo infra/scripts/deploy.sh prod --rollback` (the tag deployed before the current one) |
+| Deploy history | `/etc/tolbazar/<env>.deploys` |
+| Create the first admin | `sudo infra/scripts/stack.sh prod run --rm php php artisan identity:create-admin +937XXXXXXXX --name="…"` |
+| App logs | `sudo infra/scripts/stack.sh prod logs -f --tail 100 php queue scheduler api-http` |
 
 **Forbidden without owner approval and a fresh verified backup:**
 - `docker compose down -v`
@@ -188,31 +195,48 @@ See `BACKUP_RECOVERY.md`. Backups must be running and a restore drill must have 
   - the Phase 1 schema checks
   - stack + edge boot with the 30 edge smoke checks
   - a full backup → restore drill
-- Automated deployment (GitHub Actions → SSH deploy with a restricted key) is added in Phase 3, when there is application code to deploy.
+- `.github/workflows/images.yml` (Phase 15) on every PR that touches the backend, web apps or infra, and on `main`:
+  - builds the five images (`api`, `api-http`, `web-customer`, `web-vendor`, `web-admin`)
+  - checks them: non-root user, no `.env`, tests or dev packages, the PHP extensions the API needs
+  - deploys them with `infra/scripts/deploy.sh dev` on a throwaway stack (migrations as the owner role, health checks, web apps calling the API), then checks photo serving, private files staying private, the queue worker (an OTP request) and the scheduler
+  - on `main` only, pushes them to GHCR as `ghcr.io/evazafghan/tolbazar-<image>:<commit sha>`
+- Deploying stays a manual, reviewed step on the VPS (§9). An automatic SSH deploy from GitHub is not set up: it would put a key that can change production into GitHub. The owner can decide on it later.
 
-## Application deploy step: database migrations (from Phase 3)
+## 9. Application deploys (Phase 15)
 
-The API container connects as **`tolbazar_app`** (DML only). Schema changes run as a separate one-off step with the owner role, before the new API version starts:
+**Images.** CI builds them (§8). The VPS pulls them from GHCR: if the packages are private, log in once with a read-only token (`sudo docker login ghcr.io -u <user>`, a fine-grained token with `read:packages` only). Web images are built for the production domain (their Content-Security-Policy and prerendered links name `https://tolbazar.com`); staging runs exactly the same images, so what was tested is what goes live. Staging photos come from its own origin, which the policy allows (`'self'`).
 
-```bash
-# one-off container from the new API image, owner credentials only for this command
-DB_USERNAME=tolbazar_owner DB_PASSWORD=… php artisan migrate --force
-DB_USERNAME=tolbazar_owner DB_PASSWORD=… php artisan audit:partitions   # audit_logs partitions, 12 months ahead
-DB_USERNAME=tolbazar_owner DB_PASSWORD=… php artisan delivery:ensure-partitions   # driver_locations partitions, 3 months ahead
-```
+**Containers** (`infra/compose/stack/compose.yml`, profile `app`, always on for prod and staging):
 
-**Queue worker:** run `php artisan queue:work redis --queue=sms,default` (OTP SMS jobs use the `sms` queue; a worker listening only on `default` would never send them). Run the scheduler (`php artisan schedule:work`) for `outbox:dispatch` (also feeds the search index), `inventory:expire-reservations` and `search:refresh-discounts`.
+| Service | Image | Networks | Notes |
+|---|---|---|---|
+| `api-http` | `tolbazar-api-http` (nginx, uid 101) | `fpm`, `app` (alias `<env>-api`) | serves `/storage/media/` read-only with a one-year immutable cache, 404 for anything else under `/storage/`, only `index.php` runs |
+| `php` | `tolbazar-api` (php-fpm, www-data) | `fpm`, `data` | `PHP_FPM_MAX_CHILDREN` (~60 MB each) |
+| `queue` | `tolbazar-api` | `data`, `egress` | `queue:work redis --queue=sms,default` (OTP SMS jobs use `sms`) |
+| `scheduler` | `tolbazar-api` | `data` | `schedule:work` (outbox, reservations, auctions, orders, partitions…) |
+| `web-customer` / `web-vendor` / `web-admin` | `tolbazar-web-*` (node) | `app` (aliases `<env>-web-*`) | read-only root filesystem; `API_URL=http://<env>-api:8000/api/v1` |
 
-**After migrations:** `php artisan permission:cache-reset` (roles/permissions are seeded by migrations).
+The API containers get their whole configuration from the env file through Compose (no `.env` inside the image). The entrypoint refuses to start without `APP_KEY`, `APP_URL`, database or Redis settings, and refuses `APP_DEBUG=true` in production. Photos and verification documents live on the `storage` volume (`/app/storage/app`). `TRUSTED_PROXIES` is set to `APP_SUBNET,FPM_SUBNET`, so the client address comes from `X-Forwarded-For` only when the edge, a web app or `api-http` sent it. Realtime (Reverb) is not built; the edge's `/app/` route answers 503 until it is.
+
+**Deploy** — `sudo infra/scripts/deploy.sh <staging|prod> <commit sha>`:
+
+1. encrypted off-site database backup (`/etc/tolbazar/backup-<env>.env`); the deploy stops if it fails
+2. pull the images for that SHA
+3. one-off container of the **new** image as `tolbazar_owner`: `migrate --force`, `audit:partitions`, `delivery:ensure-partitions`. The running containers keep `tolbazar_app` (DML only)
+4. start the new containers and wait for their health checks
+5. smoke checks: `/api/v1/health` through `api-http`, each website answers, the customer website reaches the API
+6. `permission:cache-reset`, then `TAG=<sha>` is written to the env file and the deploy is logged in `/etc/tolbazar/<env>.deploys`
+
+If step 4 or 5 fails, the previous tag is started again and checked. **Migrations are not reversed**, so every migration must keep the previous release working: add columns and tables in one release, remove old ones in a later release. A migration that fails is rolled back by PostgreSQL and the old containers keep running. `deploy.sh <env> --rollback` starts the tag deployed before the current one.
+
+This was tested locally: a clean deploy, a broken release (the API container exits) rolled back automatically to the previous tag, and a manual `--rollback`.
+
+**After the first deploy:** create the first admin (`identity:create-admin`, §6); if Meilisearch is on, create its limited key (below) and run `search:reindex`.
 
 **Search** (Phase 5): create a Meilisearch API key limited to the `tolbazar_offers` index (actions `search`, `documents.*`, `indexes.*`, `settings.*`, `tasks.get`) from `MEILI_MASTER_KEY`, and put it in `MEILISEARCH_KEY`; the master key never goes into the API container. After the first deploy, and after any change to the search settings, run `php artisan search:reindex` (it fills a temporary index and swaps it in, so search stays up). If Meilisearch is unavailable for a long time, `SEARCH_DRIVER=database` switches to the PostgreSQL fallback without a deploy.
 
-**Product photos** (Phase 5) go to the `media` disk (`storage/app/public/media`, owner decision: VPS disk for now). Mount it on a persistent volume and add it to the backups. Set `MEDIA_URL=https://tolbazar.com/storage/media` so photos load from the **site's own origin**: a second origin costs a full connection setup before the main product photo on 3G (Phase 6 Lighthouse finding). The edge already routes `/storage/media/` on `tolbazar.com` (and staging) to the API container, which must serve it **read-only**, without PHP execution, with `Cache-Control: public, max-age=31536000, immutable` (file names are unique UUIDs). Serving the volume directly from the edge Nginx is the later optimisation. Moving to S3-compatible storage later is a configuration change (`MEDIA_DISK`, `MEDIA_URL`) plus a one-time copy. The PHP image needs GD with WebP and JPEG (and libavif for AVIF renditions) and the `exif` extension.
+**Photos and documents.** Product photos use the `media` disk (`storage/app/public/media`) and verification documents the private `documents` disk (`storage/app/private/documents`), both on the `storage` volume. `MEDIA_URL=https://tolbazar.com/storage/media` keeps photos on the site's own origin (a second origin costs a full connection setup on 3G). **The `storage` volume is not in the database backup yet**; it must be backed up before real vendors upload documents (go-live checklist). Moving to S3-compatible storage later is a configuration change (`MEDIA_DISK`, `MEDIA_URL`, `DOCUMENTS_DISK`) plus a one-time copy.
 
-**API behind the edge** (Phase 6): set `TRUSTED_PROXIES` to the edge network's CIDR (e.g. `172.18.0.0/16`; never `*`) so rate limits and audit logs see the client IP from `X-Forwarded-For`, which both the edge and the customer website's server-side calls send.
+**SMS.** Production refuses the `log` and `array` SMS drivers, so `APP_ENV=production` needs a real provider, which the owner has not chosen yet. Staging runs with `APP_ENV=staging` and `SMS_DRIVER=log` (codes appear in `stack.sh staging logs queue`).
 
-**Customer website** (Phase 6, `web/apps/customer`, Next.js `output: standalone`, port 3000, Compose alias `prod-web-customer`). Build-time variables, because the Content-Security-Policy is computed at build: `MEDIA_ORIGIN=https://tolbazar.com` (must match `MEDIA_URL`'s origin). Runtime: `API_URL=http://prod-api:8000/api/v1` (internal network only; the browser never calls the API directly, ADR-11), `SITE_URL=https://tolbazar.com`, `NODE_ENV=production`. Session and cart cookies are `__Host-` prefixed and `Secure`, so the site only works over HTTPS. Never set `MEDIA_PROXY_TARGET` in production (it is a dev/test-only rewrite).
-
-**Verification documents** (Phase 4) are stored on the private `documents` disk (`storage/app/private/documents`). Mount it on a persistent volume and include it in backups until object storage is chosen (Phase 5), then set `DOCUMENTS_DISK` to the private S3 bucket.
-
-Take a fresh backup first (`systemctl start tolbazar-backup@prod`) and check that it uploaded. Never run `migrate:fresh`, `migrate:reset` or `db:wipe` against production (CLAUDE.md rule 12). The API image and its Compose service arrive with the first deployable build. Until then this section is the contract the deploy script must follow.
+Never run `migrate:fresh`, `migrate:reset` or `db:wipe` against production (CLAUDE.md rule 12).
