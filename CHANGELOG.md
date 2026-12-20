@@ -15,6 +15,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - `infra/scripts/deploy.sh`: backup, pull, migrations as `tolbazar_owner`, start, health and smoke checks, automatic return to the previous tag, `--rollback`, deploy history.
 - CI: `images` workflow builds and checks the five images, deploys them on a throwaway stack with `deploy.sh`, runs smoke checks and pushes them to GHCR on `main`.
 - `GO_LIVE_CHECKLIST.md`; `NAMECHEAP_DEPLOYMENT.md` §9 (application deploys).
+- Backups: `pg-backup.sh` also archives the app's `storage` volume (photos, verification documents; read-only tar, age-encrypted, file count and SHA-256 in the manifest); `restore-test.sh` checks the archive; the CI drill covers it.
 
 ### Added — Phase 15, vendor website part 3b
 - Vendor website: team (members and invitations; invite by mobile number, change role, remove or cancel; owners manage managers and staff, managers staff only), store staff (store manager / cashier / packer per store), money (available to pay out, owed by and to TolBazar, totals, settled sales, payouts; the owner asks for a payout with an `Idempotency-Key` derived from a per-page nonce and the request), ratings (1–5 feedback per store with topic scores, store filter, paging, one public reply; never Stars), and real-estate, vehicle and handicraft product details on create and edit. Team and money answer 404 to staff.

@@ -8,6 +8,8 @@
 #   • schema fingerprint (tables, indexes, constraints, triggers, functions,
 #     extensions) equals the one recorded at backup time
 #   • double-entry ledger balances (if journal_lines exists)
+#   • the storage volume archive (photos, documents), if the backup has one: checksum,
+#     decryption, and the number of files equals the count recorded at backup time
 #
 #   AGE_IDENTITY_FILE=~/tolbazar-backup.key BACKUP_ENV=... infra/backup/restore-test.sh [backup-base-name]
 #
@@ -87,6 +89,14 @@ if [[ "$(q "SELECT to_regclass('public.journal_lines') IS NOT NULL")" == t ]]; t
   [[ "$(q "SELECT COALESCE(SUM(debit_amount),0) = COALESCE(SUM(credit_amount),0) FROM journal_lines")" == t ]] \
     || die "restored ledger does not balance"
   log "ledger balanced ($(q "SELECT count(*) FROM journal_lines") lines)"
+fi
+if [[ "$(jq -r '.files.storage // empty | .name' "$M")" != "" ]]; then
+  SA="$WORK/$(jq -r .files.storage.name "$M")"
+  [[ "$(sha256sum "$SA" | cut -d' ' -f1)" == "$(jq -r .files.storage.sha256 "$M")" ]] || die "storage archive checksum mismatch"
+  age --decrypt -i "$AGE_IDENTITY_FILE" "$SA" | tar -tvf - > "$WORK/storage.list" || die "storage archive unreadable"
+  GOT=$(grep -c '^-' "$WORK/storage.list" || true)
+  [[ "$GOT" == "$(jq -r .files.storage.file_count "$M")" ]] || die "storage archive has $GOT files, expected $(jq -r .files.storage.file_count "$M")"
+  log "storage archive ok ($GOT files)"
 fi
 log "tables with rows: $(q "SELECT count(*) FROM pg_stat_user_tables WHERE n_live_tup > 0") (estimate)"
 log "RESTORE TEST PASSED for $BASE in $(( $(date +%s) - START ))s (dump $(jq .files.dump.bytes "$M") bytes)"

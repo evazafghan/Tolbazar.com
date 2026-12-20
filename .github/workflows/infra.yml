@@ -137,8 +137,12 @@ jobs:
       - name: Backup → restore drill
         run: |
           docker exec -i tolbazar-dev-postgres-1 psql -U postgres -d tolbazar -Xq -v ON_ERROR_STOP=1 < docs/schema/reference_core.sql
+          # A storage volume like the app's (photos, documents) so the drill covers the files archive too.
+          docker run --rm --network none -v tolbazar-dev_storage:/data --entrypoint sh postgis/postgis:16-3.4 -c \
+            'mkdir -p /data/public/media /data/private/documents && echo photo > /data/public/media/p.webp && echo doc > /data/private/documents/d.pdf'
           BACKUP_ENV=$T/backup.env infra/backup/pg-backup.sh
-          BACKUP_ENV=$T/backup.env AGE_IDENTITY_FILE=$T/keys/backup.key infra/backup/restore-test.sh
+          BACKUP_ENV=$T/backup.env AGE_IDENTITY_FILE=$T/keys/backup.key infra/backup/restore-test.sh | tee $T/restore.log
+          grep -q 'storage archive ok (2 files)' $T/restore.log
       - name: Logs on failure
         if: failure()
         run: |

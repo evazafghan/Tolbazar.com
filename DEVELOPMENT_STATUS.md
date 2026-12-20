@@ -57,7 +57,7 @@ follows after the pilot.
 | Monitoring and alerting | ⏳ planned |
 | Backup-recovery drill on the real server (from Phase 14) | ❌ blocked: no VPS / backup storage yet |
 | Store listings (Play Store / App Store) | ❌ blocked: app-store developer accounts, signing keys |
-| Production smoke tests, go-live checklist | 🟡 smoke checks are in `deploy.sh` and the `images` workflow; `GO_LIVE_CHECKLIST.md` written (owner sign-off is the Phase 15 exit criterion). Open blockers listed there: VPS access, backup storage and drill, a backup of the `storage` volume (photos, documents), SMS provider, DNS cut-over |
+| Production smoke tests, go-live checklist | 🟡 smoke checks are in `deploy.sh` and the `images` workflow; `GO_LIVE_CHECKLIST.md` written (owner sign-off is the Phase 15 exit criterion). Open blockers listed there: VPS access, backup storage and drill, SMS provider, DNS cut-over. The backup job now also archives the `storage` volume (photos, documents) and the restore drill checks it (local and CI) |
 
 ## P14. Phase 14 progress report: Testing & security
 

@@ -21,7 +21,7 @@
 |---|---|---|
 | 2.1 | Off-site backup storage chosen, `backup-<env>.env` written, timer running every 6 h | ❌ waits for the owner (storage account) |
 | 2.2 | Restore drill on the real server passed and recorded (`BACKUP_RECOVERY.md`) | ❌ after 2.1 (restore test passed locally and in CI) |
-| 2.3 | The `storage` volume (product photos, vendor verification documents) is backed up and restored in the drill | ❌ not built yet: the backup covers the database only. Needed before vendors upload real documents |
+| 2.3 | The `storage` volume (product photos, vendor verification documents) is backed up and restored in the drill | 🟡 built: `pg-backup.sh` archives it (encrypted) and the restore drill checks it; tested locally and in CI. Runs on the VPS with 2.1 |
 | 2.4 | Backup dead-man's switch (`HEALTHCHECK_URL`) alerts someone | ❌ after 2.1 |
 
 ## 3. Application

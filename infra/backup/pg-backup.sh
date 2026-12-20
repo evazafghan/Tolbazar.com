@@ -6,6 +6,8 @@
 #
 # Pipeline: pg_dump (custom format) ─► age (public-key encryption) ─► local file
 #           ─► sha256 + manifest ─► rclone upload ─► verify remote ─► retention.
+# Also, when it exists, the app's `storage` volume (product photos, vendor verification
+# documents): a full tar, encrypted the same way (STORAGE_VOLUME, default <STACK_NAME>_storage).
 # The age PRIVATE key is never on the server: a compromised VPS cannot decrypt
 # backups. See BACKUP_RECOVERY.md. Exit code != 0 on any failure (cron alerts).
 set -Eeuo pipefail
@@ -39,6 +41,8 @@ BASE="${STACK_NAME}_${PG_DATABASE}_${TS}"
 DUMP="$LOCAL_DIR/$BASE.dump.age"
 GLOBALS="$LOCAL_DIR/$BASE.globals.sql.age"
 MANIFEST="$LOCAL_DIR/$BASE.manifest.json"
+STORAGE_VOLUME="${STORAGE_VOLUME:-${STACK_NAME}_storage}"
+STORAGE="$LOCAL_DIR/$BASE.storage.tar.age"
 psql_q() { docker exec "$PG_CONTAINER" psql -U postgres -d "$PG_DATABASE" -XtAq -v ON_ERROR_STOP=1 -c "$1"; }
 
 log "start $BASE"
@@ -65,15 +69,37 @@ docker exec "$PG_CONTAINER" pg_dumpall -U postgres --globals-only \
   | age --encrypt -R "$AGE_RECIPIENTS_FILE" -o "$GLOBALS.partial"
 mv "$GLOBALS.partial" "$GLOBALS"
 
+# 3b) Files volume (photos, verification documents), read-only mount in a throwaway container of the
+# Postgres image (already on the server; no network). Photo and document names are unique and never
+# rewritten, so a tar taken while the site runs is consistent enough; tar exit 1 ("file changed") is
+# tolerated, anything worse fails the backup.
+STORAGE_JSON=null
+if docker volume inspect "$STORAGE_VOLUME" >/dev/null 2>&1; then
+  PG_IMAGE_ID="$(docker inspect -f '{{.Image}}' "$PG_CONTAINER")"
+  STORAGE_FILES=$(docker run --rm --network none -v "$STORAGE_VOLUME:/data:ro" --entrypoint sh "$PG_IMAGE_ID" \
+    -c 'find /data -type f | wc -l')
+  docker run --rm --network none -v "$STORAGE_VOLUME:/data:ro" --entrypoint sh "$PG_IMAGE_ID" \
+    -c 'tar -C /data -cf - . ; rc=$?; [ "$rc" -le 1 ]' \
+    | age --encrypt -R "$AGE_RECIPIENTS_FILE" -o "$STORAGE.partial"
+  mv "$STORAGE.partial" "$STORAGE"
+  STORAGE_JSON=$(jq -n --arg name "$(basename "$STORAGE")" --arg sha "$(sha256sum "$STORAGE" | cut -d' ' -f1)" \
+    --argjson bytes "$(stat -c %s "$STORAGE")" --argjson count "$STORAGE_FILES" --arg vol "$STORAGE_VOLUME" \
+    '{name:$name, sha256:$sha, bytes:$bytes, file_count:$count, volume:$vol}')
+  log "storage volume $STORAGE_VOLUME: $STORAGE_FILES files"
+else
+  log "no volume $STORAGE_VOLUME (application not deployed yet): database only"
+fi
+
 # 4) Manifest with checksums.
 DUMP_SHA=$(sha256sum "$DUMP" | cut -d' ' -f1)
 GLOBALS_SHA=$(sha256sum "$GLOBALS" | cut -d' ' -f1)
 jq -n --arg base "$BASE" --arg ts "$TS" --arg db "$PG_DATABASE" --arg stack "$STACK_NAME" \
       --arg dump "$(basename "$DUMP")" --arg dsha "$DUMP_SHA" --argjson dsize "$(stat -c %s "$DUMP")" \
       --arg glob "$(basename "$GLOBALS")" --arg gsha "$GLOBALS_SHA" \
-      --argjson fp "$FINGERPRINT" \
+      --argjson fp "$FINGERPRINT" --argjson storage "$STORAGE_JSON" \
       '{backup:$base, created_utc:$ts, stack:$stack, database:$db, encryption:"age",
-        files:{dump:{name:$dump, sha256:$dsha, bytes:$dsize}, globals:{name:$glob, sha256:$gsha}},
+        files:({dump:{name:$dump, sha256:$dsha, bytes:$dsize}, globals:{name:$glob, sha256:$gsha}}
+               + (if $storage == null then {} else {storage:$storage} end)),
         schema_fingerprint:$fp}' > "$MANIFEST"
 
 # 5) Upload off-site, then verify what arrived.
