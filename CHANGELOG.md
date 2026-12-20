@@ -11,7 +11,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ### Added — Phase 15, production containers and deploys
 - `GET /api/v1/health`: database and Redis check for health checks and uptime monitors (200 `ok` / 503 `fail`, never the reason, never cached).
 - Images: `backend/Dockerfile` (`api`: php-fpm as www-data, production PHP settings, entrypoint that checks required settings and caches config, routes and events; `api-http`: unprivileged nginx in front of it) and `web/Dockerfile` (one Next.js standalone image per site, `APP=customer|vendor|admin`).
-- `infra/compose/stack/compose.yml`: `php`, `api-http`, `queue`, `scheduler`, `web-customer`, `web-vendor`, `web-admin` (profile `app`), the `storage` volume, internal `fpm` network and an `egress` network for the queue worker. Fixed `APP_SUBNET` / `FPM_SUBNET` (created by `stack.sh` and `edge.sh`) are the trusted proxies.
+- `infra/compose/stack/compose.yml`: `php`, `api-http`, `queue`, `scheduler`, `web-customer`, `web-vendor`, `web-admin` (profile `app`), the `storage` volume, internal `fpm` network and an `egress` network for the queue worker. Fixed `APP_SUBNET` / `FPM_SUBNET` (created by `stack.sh` and `edge.sh`) are the trusted proxies. The queue worker and scheduler have a health check (Redis reachable), so `up --wait` can wait for them.
 - `infra/scripts/deploy.sh`: backup, pull, migrations as `tolbazar_owner`, start, health and smoke checks, automatic return to the previous tag, `--rollback`, deploy history.
 - CI: `images` workflow builds and checks the five images, deploys them on a throwaway stack with `deploy.sh`, runs smoke checks and pushes them to GHCR on `main`.
 - `GO_LIVE_CHECKLIST.md`; `NAMECHEAP_DEPLOYMENT.md` §9 (application deploys).

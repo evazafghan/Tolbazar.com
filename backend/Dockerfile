@@ -45,6 +45,7 @@ FROM php AS api
 WORKDIR /app
 COPY --from=vendor --chown=www-data:www-data /app /app
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/tolbazar-entrypoint
+COPY docker/worker-health.php /usr/local/bin/tolbazar-worker-health.php
 # Persistent files live on one volume mounted at /app/storage/app (photos, verification documents);
 # the directories exist in the image so a new volume starts with the right owner.
 RUN set -eux; \

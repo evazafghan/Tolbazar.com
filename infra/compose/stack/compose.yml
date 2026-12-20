@@ -104,14 +104,24 @@ services:
     networks: [data, egress]   # egress: SMS provider
     mem_limit: ${QUEUE_MEM_LIMIT:-384m}
     stop_grace_period: 60s
-    healthcheck: { disable: true }
+    healthcheck:
+      test: ["CMD", "php", "/usr/local/bin/tolbazar-worker-health.php"]   # Redis reachable (no port to probe)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   scheduler:
     <<: *app
     command: ["php", "artisan", "schedule:work"]
     networks: [data]
     mem_limit: ${SCHEDULER_MEM_LIMIT:-256m}
-    healthcheck: { disable: true }
+    healthcheck:
+      test: ["CMD", "php", "/usr/local/bin/tolbazar-worker-health.php"]   # Redis reachable (no port to probe)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   api-http:
     <<: *defaults
