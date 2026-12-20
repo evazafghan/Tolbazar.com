@@ -15,6 +15,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - `infra/scripts/deploy.sh`: backup, pull, migrations as `tolbazar_owner`, start, health and smoke checks, automatic return to the previous tag, `--rollback`, deploy history.
 - CI: `images` workflow builds and checks the five images, deploys them on a throwaway stack with `deploy.sh`, runs smoke checks and pushes them to GHCR on `main`.
 - `GO_LIVE_CHECKLIST.md`; `NAMECHEAP_DEPLOYMENT.md` §9 (application deploys).
+- Post-deploy smoke test `infra/tests/app-smoke.sh` (45 read-only checks through the edge); the `images` workflow runs it against a production-mode stack behind the edge, deployed with `deploy.sh prod` (backup included).
+- Fixed: the edge sent `Permissions-Policy`, `Referrer-Policy` and `X-Content-Type-Options` a second time, with its own values, next to the websites' (it now adds them only when the app sent none, and is the only source of `X-Robots-Tag`); the API replaced the edge's request id instead of reusing it (nginx's 32-hex id is now accepted), so one id now links the edge and API logs.
 - Monitoring: `infra/scripts/monitor.sh` and `tolbazar-monitor@.service/.timer` (every 5 min; disk, memory, containers, API health, failed jobs, outbox and queue backlog, backup age, TLS certificate; alerts through `MONITOR_URL`). `NAMECHEAP_DEPLOYMENT.md` §7 rewritten.
 - Backups: `pg-backup.sh` also archives the app's `storage` volume (photos, verification documents; read-only tar, age-encrypted, file count and SHA-256 in the manifest); `restore-test.sh` checks the archive; the CI drill covers it.
 

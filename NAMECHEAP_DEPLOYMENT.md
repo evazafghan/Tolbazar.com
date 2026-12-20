@@ -252,6 +252,17 @@ If step 4 or 5 fails, the previous tag is started again and checked. **Migration
 
 This was tested locally: a clean deploy, a broken release (the API container exits) rolled back automatically to the previous tag, and a manual `--rollback`.
 
+**After every deploy, smoke-test through the edge** — `infra/tests/app-smoke.sh` (45 checks, GET requests only, nothing written):
+
+```bash
+EDGE_IP=<VPS_IP> INSECURE=0 infra/tests/app-smoke.sh                                   # production
+EDGE_IP=<VPS_IP> INSECURE=0 ENVIRONMENT=staging STAGING_BASIC=user:pass STAGING_API_KEY=… infra/tests/app-smoke.sh
+```
+
+It checks the API (health, a public list, RFC 9457 errors without framework details, `.env` not served), the three websites (default-locale redirect, staff sites sending signed-out visitors to sign-in, Pashto right-to-left, Dari, English, CSP, indexing rules), each security header sent exactly once, one request id shared by the edge and the API, photos on the site origin with a one-year cache, private documents never served, and HTTP → HTTPS. Add `MEDIA_TEST_PATH=<a real photo path>` to check a photo too. The `images` workflow runs it on every PR against a production-mode stack behind the edge.
+
+**Headers:** the edge adds its baseline security headers only when the app has not sent its own, so each site's policy wins (the vendor and admin sites send `Referrer-Policy: no-referrer` and deny geolocation). The edge alone decides `X-Robots-Tag` (staging never indexed). The API reuses the edge's request id, so one id appears in the edge's access log, the API's logs and the `X-Request-Id` / `trace_id` the client sees. The client address the API records is the visitor's, not a proxy's; a visitor's own `X-Forwarded-For` is ignored (tested locally).
+
 **After the first deploy:** create the first admin (`identity:create-admin`, §6); if Meilisearch is on, create its limited key (below) and run `search:reindex`.
 
 **Search** (Phase 5): create a Meilisearch API key limited to the `tolbazar_offers` index (actions `search`, `documents.*`, `indexes.*`, `settings.*`, `tasks.get`) from `MEILI_MASTER_KEY`, and put it in `MEILISEARCH_KEY`; the master key never goes into the API container. After the first deploy, and after any change to the search settings, run `php artisan search:reindex` (it fills a temporary index and swaps it in, so search stays up). If Meilisearch is unavailable for a long time, `SEARCH_DRIVER=database` switches to the PostgreSQL fallback without a deploy.

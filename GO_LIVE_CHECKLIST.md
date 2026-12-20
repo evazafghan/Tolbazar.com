@@ -29,8 +29,8 @@
 | # | Item | Status |
 |---|---|---|
 | 3.1 | Images built and checked in CI and pushed to GHCR for the release commit (`images` workflow) | 🟡 passes on PR #7 (build, checks, throwaway deploy, smoke and monitoring checks); the first push to GHCR happens when PR #7 is merged to `main` |
-| 3.2 | Staging deployed with `deploy.sh staging <sha>`; staging smoke checks pass | ❌ after 1.3 |
-| 3.3 | Production deployed with `deploy.sh prod <sha>` (backup taken by the script) | ❌ after 2.2 and 3.2 |
+| 3.2 | Staging deployed with `deploy.sh staging <sha>`; `infra/tests/app-smoke.sh` passes against it (`ENVIRONMENT=staging`) | ❌ after 1.3 (the smoke test passes locally and in CI against a production-mode stack behind the edge) |
+| 3.3 | Production deployed with `deploy.sh prod <sha>` (backup taken by the script); `infra/tests/app-smoke.sh` passes with `INSECURE=0` | ❌ after 2.2 and 3.2 |
 | 3.4 | Rollback rehearsed on staging (`deploy.sh staging --rollback`) | ❌ after 3.2 (tested locally) |
 | 3.5 | SMS provider chosen and its driver built; production refuses the log driver, so no customer can sign in without it | ❌ waits for the owner (provider and contract) |
 | 3.6 | First super admin created (`identity:create-admin`), authenticator set up | ❌ after 3.3 |

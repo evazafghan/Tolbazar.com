@@ -125,9 +125,36 @@ jobs:
       - name: Monitoring checks (infra/scripts/monitor.sh)
         run: ENV_FILE=$T/dev.env infra/scripts/monitor.sh dev
 
+      - name: Behind the edge (production mode, backup in the deploy, infra/tests/app-smoke.sh)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q age rclone
+          B=$T/bk; mkdir -p "$B/off" "$B/local"
+          age-keygen -o "$B/key" 2> "$B/pub"; grep -o 'age1[0-9a-z]*' "$B/pub" > "$B/recipients"
+          printf '[offsite]\ntype = local\n' > "$B/rclone.conf"
+          printf 'STACK_NAME=tolbazar-prod\nPG_DATABASE=tolbazar\nAGE_RECIPIENTS_FILE=%s\nRCLONE_CONFIG=%s\nRCLONE_REMOTE=offsite:%s\nLOCAL_DIR=%s\n' \
+            "$B/recipients" "$B/rclone.conf" "$B/off" "$B/local" > "$B/backup.env"
+          sed -e 's/^STACK_NAME=.*/STACK_NAME=tolbazar-prod/' -e 's/^EDGE_ALIAS_PREFIX=.*/EDGE_ALIAS_PREFIX=prod/' \
+              -e 's/^APP_ENV=.*/APP_ENV=production/' -e 's|^APP_SUBNET=.*|APP_SUBNET=172.30.10.0/24|' \
+              -e 's|^FPM_SUBNET=.*|FPM_SUBNET=172.30.11.0/24|' "$T/dev.env" > "$T/prod.env"
+          chmod 600 "$T/prod.env"
+          printf 'ci:%s\n' "$(openssl passwd -apr1 ci-pass)" > "$T/staging.htpasswd"
+          sed -e "s|STAGING_API_KEY=CHANGE_ME|STAGING_API_KEY=$(openssl rand -hex 24)|" \
+              -e "s|/etc/tolbazar/staging.htpasswd|$T/staging.htpasswd|" -e "s|/etc/tolbazar/selfsigned|$T/selfsigned|" \
+              infra/compose/edge/edge.env.example > "$T/edge.env"
+          # A first production deploy: backup, migrations, start, checks (the same script as on the VPS)
+          ENV_FILE=$T/prod.env BACKUP_ENV=$B/backup.env DEPLOY_LOG=$T/prod.deploys SKIP_PULL=1 infra/scripts/deploy.sh prod "$TAG"
+          ls "$B/off" | grep -q 'manifest.json'
+          ENV_FILE=$T/edge.env infra/scripts/edge.sh up
+          for i in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' tolbazar-edge-nginx-1)" = healthy ] && break; sleep 2; done
+          ENV_FILE=$T/prod.env infra/scripts/stack.sh prod exec -T php sh -c 'echo ok > storage/app/public/media/smoke.webp'
+          MEDIA_TEST_PATH=smoke.webp infra/tests/app-smoke.sh
+
       - name: Logs on failure
         if: failure()
-        run: ENV_FILE=$T/dev.env PROFILES=app infra/scripts/stack.sh dev logs --tail 150 || true
+        run: |
+          ENV_FILE=$T/dev.env PROFILES=app infra/scripts/stack.sh dev logs --tail 150 || true
+          ENV_FILE=$T/prod.env infra/scripts/stack.sh prod logs --tail 150 || true
+          docker logs --tail 100 tolbazar-edge-nginx-1 || true
 
       - name: Push to GHCR (main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

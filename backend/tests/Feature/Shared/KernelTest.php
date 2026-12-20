@@ -9,6 +9,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 it('delivers outbox events to consumers exactly once even when re-delivered', function () {
     $calls = 0;
@@ -76,4 +77,19 @@ it('renders unknown routes and server errors as problem+json without leaking det
 it('returns a request id header that matches the problem trace_id', function () {
     $res = $this->getJson('/api/v1/me');
     expect($res->headers->get('X-Request-Id'))->toBe($res->json('trace_id'));
+});
+
+it('reuses the edge proxy request id (UUID or nginx 32-hex) and replaces anything else', function () {
+    $nginx = 'aB34f0c9e1d2a3b4c5d6e7f8091a2b3c';
+    $res = $this->getJson('/api/v1/me', ['X-Request-Id' => $nginx]);
+    expect($res->headers->get('X-Request-Id'))->toBe(strtolower($nginx))
+        ->and($res->json('trace_id'))->toBe(strtolower($nginx));
+
+    $uuid = '0193e8a1-7c2b-7d4e-9f00-123456789abc';
+    expect($this->getJson('/api/v1/me', ['X-Request-Id' => $uuid])->headers->get('X-Request-Id'))->toBe($uuid);
+
+    foreach (["evil\r\nInjected: 1", str_repeat('a', 33), 'not-an-id', '<script>'] as $bad) {
+        $id = $this->getJson('/api/v1/me', ['X-Request-Id' => $bad])->headers->get('X-Request-Id');
+        expect($id)->not->toBe($bad)->and(Str::isUuid($id))->toBeTrue();
+    }
 });
