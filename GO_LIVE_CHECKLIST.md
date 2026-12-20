@@ -28,7 +28,7 @@
 
 | # | Item | Status |
 |---|---|---|
-| 3.1 | Images built and checked in CI and pushed to GHCR for the release commit (`images` workflow) | 🟡 workflow written and run locally; first GitHub run on PR #7 |
+| 3.1 | Images built and checked in CI and pushed to GHCR for the release commit (`images` workflow) | 🟡 passes on PR #7 (build, checks, throwaway deploy, smoke and monitoring checks); the first push to GHCR happens when PR #7 is merged to `main` |
 | 3.2 | Staging deployed with `deploy.sh staging <sha>`; staging smoke checks pass | ❌ after 1.3 |
 | 3.3 | Production deployed with `deploy.sh prod <sha>` (backup taken by the script) | ❌ after 2.2 and 3.2 |
 | 3.4 | Rollback rehearsed on staging (`deploy.sh staging --rollback`) | ❌ after 3.2 (tested locally) |
@@ -49,7 +49,7 @@
 
 | # | Item | Status |
 |---|---|---|
-| 5.1 | ZAP baseline scans of the three sites pass in CI | 🟡 customer and admin pass; vendor scan added, first run on PR #7 |
+| 5.1 | ZAP baseline scans of the three sites pass in CI | ✅ all three pass in CI (PR #7, 2026-12-20) |
 | 5.2 | Load test rerun on staging against the agreed p95 targets (search 300 ms, checkout 800 ms, bidding 300 ms) | ❌ after 3.2 (passed on a CI runner, not the VPS) |
 | 5.3 | HSTS raised to one year after a few weeks of HTTPS on every name (§4) | ❌ after launch |
 | 5.4 | Owner decisions still open: CSP `'unsafe-inline'` for scripts (Next.js bootstrap), `/me` showing `has_password` | 🟡 waits for the owner |
