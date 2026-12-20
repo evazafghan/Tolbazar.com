@@ -176,16 +176,37 @@ See `BACKUP_RECOVERY.md`. Backups must be running and a restore drill must have 
 - `DROP` / `TRUNCATE`
 - Restoring over production
 
-## 7. Monitoring (Phase 2 baseline → Phase 15 full)
-- **Now:**
-  - Docker health checks on every service.
-  - Backup dead-man's switch (`HEALTHCHECK_URL`, e.g. healthchecks.io).
-  - Let's Encrypt expiry e-mails.
-- **Recommended at once:** an external uptime monitor on `https://api.tolbazar.com/api/v1/health` once the API exists.
-- **Phase 15:**
-  - Metrics and alerts (node exporter + Prometheus/Grafana, or a hosted equivalent sized to the VPS).
-  - Error reporting (Sentry or a self-hosted alternative).
-  - Log shipping.
+## 7. Monitoring (Phase 15)
+
+Sized for one small VPS: no extra always-on services. Three layers, each alerting someone:
+
+1. **Server checks every 5 minutes** — `infra/scripts/monitor.sh <env>` from `tolbazar-monitor@<env>.timer`:
+
+   | Check | Problem when |
+   |---|---|
+   | Disk (`/` and Docker's directory) | over `MONITOR_DISK_MAX_PCT` (85 %) |
+   | Memory | less than `MONITOR_MEM_MIN_MB` (300 MB) available |
+   | Containers of the environment | not running, unhealthy, or restarted 3+ times |
+   | `/api/v1/health` through the API's nginx | not `ok` (database or Redis down) |
+   | Failed queue jobs (`failed_jobs`) | any in the last hour (`MONITOR_FAILED_JOBS_MAX`) |
+   | Outbox | events waiting over `MONITOR_OUTBOX_MAX_MINUTES` (10): the scheduler is stuck |
+   | Redis queues `sms`, `default` | over `MONITOR_QUEUE_MAX` (200) jobs waiting: the worker is stuck or too slow |
+   | Last backup | older than `MONITOR_BACKUP_MAX_HOURS` (8) |
+   | TLS certificate served for the API name | expires within 14 days, or is the self-signed placeholder |
+
+   It pings `MONITOR_URL` (env file) when all pass and `<MONITOR_URL>/fail` with the list of problems otherwise (names and counts only, never settings). Use a dead-man's-switch service such as healthchecks.io: one check per environment, period 5 min, grace 10 min, alerts by e-mail or a messaging app. A dead server or a stopped timer then alerts too, because the pings stop.
+
+   ```bash
+   sudo cp infra/systemd/tolbazar-monitor@.* /etc/systemd/system/
+   sudo systemctl daemon-reload && sudo systemctl enable --now tolbazar-monitor@prod.timer tolbazar-monitor@staging.timer
+   sudo infra/scripts/monitor.sh prod                 # run by hand: prints every check
+   journalctl -u tolbazar-monitor@prod -n 50
+   ```
+
+2. **Backups** — their own dead-man's switch (`HEALTHCHECK_URL` in `backup-<env>.env`, `BACKUP_RECOVERY.md`).
+3. **From outside** — an uptime monitor (any provider, 1–5 min) on `https://api.tolbazar.com/api/v1/health`, `https://tolbazar.com/`, `https://vendor.tolbazar.com/` and `https://admin.tolbazar.com/`. It catches what the server cannot see about itself: DNS, the edge, the network path. Let's Encrypt also e-mails before a certificate expires.
+
+**Logs** stay on the VPS: every container logs to stdout/stderr (Laravel `LOG_CHANNEL=stderr`), kept by Docker's `json-file` driver (20 MB × 5 per container; 50 MB × 5 for the edge). Read them with `stack.sh <env> logs`. **Not built:** error reporting (Sentry or a self-hosted alternative) and shipping logs off the server; both need an owner decision on a provider, since they send request data to a third party.
 
 ## 8. CI/CD
 - `.github/workflows/infra.yml` runs on every PR:

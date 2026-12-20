@@ -1,0 +1,12 @@
+# Health checks for one environment (infra/scripts/monitor.sh); alerts through MONITOR_URL in the env file.
+#   systemctl enable --now tolbazar-monitor@prod.timer
+[Unit]
+Description=TolBazar health checks (%i)
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/tolbazar/app/infra/scripts/monitor.sh %i
+Nice=5
+TimeoutStartSec=2min

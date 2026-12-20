@@ -1,0 +1,11 @@
+# Every 5 minutes. The MONITOR_URL check should allow ~10 minutes before it alerts on a missing ping.
+[Unit]
+Description=TolBazar health check schedule (%i)
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

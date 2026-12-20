@@ -122,6 +122,9 @@ jobs:
           sleep 65   # the scheduler runs its every-minute commands
           st logs scheduler | grep -q 'outbox:dispatch.*DONE'
 
+      - name: Monitoring checks (infra/scripts/monitor.sh)
+        run: ENV_FILE=$T/dev.env infra/scripts/monitor.sh dev
+
       - name: Logs on failure
         if: failure()
         run: ENV_FILE=$T/dev.env PROFILES=app infra/scripts/stack.sh dev logs --tail 150 || true

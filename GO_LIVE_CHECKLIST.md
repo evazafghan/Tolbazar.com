@@ -42,8 +42,8 @@
 | # | Item | Status |
 |---|---|---|
 | 4.1 | External uptime monitor on `https://api.tolbazar.com/api/v1/health` and the three sites | ❌ after 3.3 (the health endpoint exists) |
-| 4.2 | Alerts for disk space, memory, container restarts, failed queue jobs | ❌ not built yet (next Phase 15 item) |
-| 4.3 | Error reporting and log retention | ❌ not built yet; logs are on the VPS (`docker compose logs`, 20 MB × 5 per container) |
+| 4.2 | Alerts for disk space, memory, containers, API health, failed jobs, stuck queues and outbox, backup age, certificates | 🟡 built: `monitor.sh` + `tolbazar-monitor@<env>.timer`, tested locally (healthy run, and a stopped scheduler, a failed job and a stuck outbox event reported to the alert URL) and run in CI. Needs `MONITOR_URL` (an alerting account chosen by the owner) on the VPS |
+| 4.3 | Error reporting and log retention | ❌ waits for the owner: a provider would receive request data. Until then logs stay on the VPS (20 MB × 5 per container) |
 
 ## 5. Security and quality
 
