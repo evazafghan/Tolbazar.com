@@ -1,0 +1,40 @@
+{
+    "data": [
+        {
+            "uuid": "01a2788f-6e53-7ddf-8f50-13dcb36c1d74",
+            "role": "owner",
+            "status": "active",
+            "user": {
+                "uuid": "01a2788f-6e4d-725e-ae86-df5c6cde110f",
+                "name": "Mr. Dereck Kuphal PhD",
+                "phone": "+93700000000"
+            },
+            "joined_at": "2026-12-15T07:16:35Z",
+            "created_at": "2026-12-15T07:16:35Z"
+        },
+        {
+            "uuid": "01a2788f-6fc9-7b78-8c60-69386d15a8da",
+            "role": "manager",
+            "status": "invited",
+            "user": {
+                "uuid": "01a2788f-6fc5-7851-a699-0c0beb72a832",
+                "name": null,
+                "phone": "+93700000000"
+            },
+            "joined_at": null,
+            "created_at": "2026-12-15T07:16:35Z"
+        },
+        {
+            "uuid": "01a2788f-6fd0-79d7-8bae-9b3f84c4a6ae",
+            "role": "staff",
+            "status": "active",
+            "user": {
+                "uuid": "01a2788f-6fcd-707a-82d7-b6ea9b69d0ea",
+                "name": "Clarissa Labadie",
+                "phone": "+93700000000"
+            },
+            "joined_at": "2026-12-15T07:16:35Z",
+            "created_at": "2026-12-15T07:16:35Z"
+        }
+    ]
+}

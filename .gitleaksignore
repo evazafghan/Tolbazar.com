@@ -2,3 +2,5 @@
 # checking the value is not a credential; never use this for a real secret.
 # Dummy Idempotency-Key value in an api-client unit test (replaced in a later commit).
 c1c59b1bcbe3a2dbdd48b86c3b4581f9ba8947b27a6206623945d9c34860224a:web/packages/api-client/test/client.test.ts:generic-api-key:45
+# Test-only password of a throwaway user in the vendor onboarding feature test (not a credential).
+4f305c17c913ef804549e3a246292c81b3610e9ff4626b3ae7d7af31f4a4818b:backend/tests/Feature/Vendor/VendorOnboardingTest.php:generic-api-key:134

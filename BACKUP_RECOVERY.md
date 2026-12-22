@@ -13,9 +13,8 @@
 | Data | Method | Frequency | Retention |
 |---|---|---|---|
 | PostgreSQL (all business data) | `pg_dump -Fc` + `pg_dumpall --globals-only`, age-encrypted | every 6 h (systemd timer) | 35 days off-site; newest 2 on VPS |
-| Uploaded files (product images, KYC docs) | stored in S3-compatible object storage from Phase 5 → provider versioning + cross-region replication | continuous | 90 days of versions |
-| Vendor verification documents (Phase 4, until object storage) | private `documents` disk on the VPS: **must be added to the backup job before the first real vendor uploads** (encrypted tar → same off-site remote) | every 6 h | 35 days |
-| Product photos (Phase 5, VPS disk by owner decision) | public `media` disk on the VPS: add to the same encrypted tar job **before the first real vendor uploads**. The search index is not backed up: `php artisan search:reindex` rebuilds it from PostgreSQL | every 6 h | 35 days |
+| Product photos and vendor verification documents (VPS disk by owner decision; the app's `storage` volume, `<stack>_storage`) | the same backup job (Phase 15): a full tar of the volume, read-only, age-encrypted, in the same set and manifest (file count + SHA-256). Full every time: fine for the pilot; when the archive grows past a few GB, move to object storage with versioning or to incremental file backups | every 6 h | 35 days off-site; newest 2 on VPS |
+| Search index | **not backed up**: `php artisan search:reindex` rebuilds it from PostgreSQL | none | none |
 | Redis | **not backed up**: cache and queues only; jobs are re-creatable from PostgreSQL via the outbox | none | none |
 | Meilisearch | **not backed up**: rebuilt from PostgreSQL | none | none |
 | Configuration (`/etc/tolbazar/*.env`, htpasswd) | owner keeps an encrypted copy in a password manager | on change | none |
@@ -72,13 +71,15 @@ The drill:
 4. Checks that `pg_restore` had zero errors.
 5. Checks that the schema fingerprint (tables, indexes, constraints, triggers, functions, extensions) matches the one recorded at backup time.
 6. Checks that the double-entry ledger still balances.
-7. Removes the container.
+7. If the set has a storage archive: checks its SHA-256, decrypts it and checks that it holds as many files as were counted at backup time.
+8. Removes the container.
 
 Record each drill (date, backup name, duration, result) in the table below.
 
 | Date | Backup | Result | Duration | By |
 |---|---|---|---|---|
 | 2026-12-01 | local test data (dev) | PASSED | 5 s | Claude (local verification, not the VPS) |
+| 2026-12-20 | local test data (dev) with a storage volume of 6 files | PASSED (and FAILED as expected when the manifest's file count was changed) | 5 s | Claude (local verification, not the VPS) |
 
 ## 6. Verification performed in Phase 2 (local, 2026-12-01)
 
@@ -116,5 +117,9 @@ infra/scripts/stack.sh prod up -d --wait postgres          # fresh, empty volume
 docker exec -i tolbazar-prod-postgres-1 psql -U postgres -d postgres < globals.sql   # "already exists" errors for roles are expected
 docker cp db.dump tolbazar-prod-postgres-1:/tmp/db.dump
 docker exec tolbazar-prod-postgres-1 pg_restore -U postgres -d tolbazar --clean --if-exists --exit-on-error /tmp/db.dump
+# photos and documents (if the set has <base>.storage.tar.age), into the fresh, empty volume
+age -d -i tolbazar-backup.key ./restore/<base>.storage.tar.age \
+  | docker run --rm -i --network none -v tolbazar-prod_storage:/data --entrypoint tar postgis/postgis:16-3.4 -C /data -xf -
+docker run --rm --network none -v tolbazar-prod_storage:/data --entrypoint chown postgis/postgis:16-3.4 -R 82:82 /data   # www-data in the API image
 shred -u db.dump globals.sql tolbazar-backup.key            # remove plaintext + key from the server
 ```

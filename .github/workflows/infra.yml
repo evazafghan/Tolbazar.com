@@ -134,11 +134,17 @@ jobs:
           for i in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' tolbazar-edge-nginx-1)" = healthy ] && break; sleep 2; done
           ENV_FILE=$T/edge.env infra/scripts/edge.sh test
           STAGING_BASIC=ci:ci-pass WITH_FAKE_UPSTREAM=1 infra/tests/edge-smoke.sh
+          # nginx must start cleanly (e.g. no "setrlimit ... failed" alert from worker_rlimit_nofile)
+          if docker logs tolbazar-edge-nginx-1 2>&1 | grep -E '\[(alert|crit|emerg)\]'; then exit 1; fi
       - name: Backup → restore drill
         run: |
           docker exec -i tolbazar-dev-postgres-1 psql -U postgres -d tolbazar -Xq -v ON_ERROR_STOP=1 < docs/schema/reference_core.sql
+          # A storage volume like the app's (photos, documents) so the drill covers the files archive too.
+          docker run --rm --network none -v tolbazar-dev_storage:/data --entrypoint sh postgis/postgis:16-3.4 -c \
+            'mkdir -p /data/public/media /data/private/documents && echo photo > /data/public/media/p.webp && echo doc > /data/private/documents/d.pdf'
           BACKUP_ENV=$T/backup.env infra/backup/pg-backup.sh
-          BACKUP_ENV=$T/backup.env AGE_IDENTITY_FILE=$T/keys/backup.key infra/backup/restore-test.sh
+          BACKUP_ENV=$T/backup.env AGE_IDENTITY_FILE=$T/keys/backup.key infra/backup/restore-test.sh | tee $T/restore.log
+          grep -q 'storage archive ok (2 files)' $T/restore.log
       - name: Logs on failure
         if: failure()
         run: |

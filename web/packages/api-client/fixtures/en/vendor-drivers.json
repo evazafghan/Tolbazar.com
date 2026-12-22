@@ -1,0 +1,13 @@
+{
+    "data": [
+        {
+            "uuid": "01a26f89-4569-772f-be8f-39836c37981f",
+            "name": "Aziz",
+            "phone": "+93700000000",
+            "vehicle_type": "motorcycle",
+            "status": "active",
+            "last_location_at": null,
+            "active_jobs": 1
+        }
+    ]
+}

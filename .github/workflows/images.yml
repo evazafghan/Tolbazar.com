@@ -1,0 +1,174 @@
+name: images
+
+# Production images (Phase 15): builds the API (php-fpm), its nginx and the three websites, starts them
+# with infra/scripts/deploy.sh on a throwaway stack (migrations as tolbazar_owner, health checks, the
+# real web apps calling the real API), and on main pushes them to GHCR tagged with the commit SHA.
+# Deploys on the VPS pull exactly these tags: infra/scripts/deploy.sh <staging|prod> <sha>.
+on:
+  pull_request:
+    paths: ['backend/**', 'web/**', 'infra/**', '.github/workflows/images.yml']
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-smoke-push:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    env:
+      # Web images are built for the production domain (CSP and prerendered links); staging runs the same images.
+      SITE_URL: https://tolbazar.com
+    steps:
+      - name: Checkout (SHA-256 repository; actions/checkout only inits SHA-1 repos)
+        working-directory: .
+        env:
+          TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+          # The merge ref is gone once a PR is merged or closed (e.g. a job queued behind another); fall back to the PR head.
+          HEAD_REF: ${{ github.event.pull_request && format('refs/pull/{0}/head', github.event.pull_request.number) || '' }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          if ! git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$REF"; then
+            test -n "$HEAD_REF" || exit 1
+            echo "::warning::$REF not found; checking out the PR head ($HEAD_REF) instead"
+            git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 --no-tags origin "$HEAD_REF"
+          fi
+          git checkout -q FETCH_HEAD
+          git log -1 --format='checked out %H'
+          echo "TAG=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "IMAGE_REPO=ghcr.io/$(tr 'A-Z' 'a-z' <<<"$GITHUB_REPOSITORY_OWNER")/tolbazar" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build API images
+        run: |
+          for target in api api-http; do
+            docker buildx build --load --target "$target" \
+              --cache-from "type=gha,scope=$target" --cache-to "type=gha,scope=$target,mode=max" \
+              --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.revision=$TAG" \
+              -t "$IMAGE_REPO-$target:$TAG" backend/
+          done
+
+      - name: Build web images
+        run: |
+          for app in customer vendor admin; do
+            docker buildx build --load --build-arg "APP=$app" \
+              --build-arg "MEDIA_ORIGIN=$SITE_URL" --build-arg "SITE_URL=$SITE_URL" \
+              --cache-from "type=gha,scope=web-$app" --cache-to "type=gha,scope=web-$app,mode=max" \
+              --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.revision=$TAG" \
+              -t "$IMAGE_REPO-web-$app:$TAG" web/
+          done
+          docker images "$IMAGE_REPO-*"
+
+      - name: Image checks (non-root, no secrets or dev files)
+        run: |
+          for img in api api-http web-customer web-vendor web-admin; do
+            user=$(docker image inspect -f '{{.Config.User}}' "$IMAGE_REPO-$img:$TAG")
+            echo "$img runs as '${user}'"; test -n "$user" && test "$user" != root && test "$user" != 0
+          done
+          docker run --rm --entrypoint sh "$IMAGE_REPO-api:$TAG" -c '
+            set -e; cd /app
+            test ! -e .env; test ! -d tests; test ! -d vendor/phpunit; test ! -d node_modules
+            php -m | grep -qx redis; php -m | grep -qx pdo_pgsql; php -m | grep -qx intl; php -m | grep -qi "zend opcache"
+            php -r "exit(gd_info()[\"WebP Support\"] ? 0 : 1);"
+            echo api image ok'
+
+      - name: Throwaway environment
+        run: |
+          T=$RUNNER_TEMP/tb; mkdir -p "$T"
+          r() { openssl rand -hex 16; }
+          sed -e "s/CHANGE_ME_superuser/$(r)/" -e "s/CHANGE_ME_owner/$(r)/" -e "s/CHANGE_ME_app/$(r)/" \
+              -e "s/CHANGE_ME_readonly/$(r)/" -e "s/CHANGE_ME_redis/$(r)/" -e "s/CHANGE_ME_meili_at_least_16_bytes/$(r)/" \
+              -e "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" \
+              -e "s|^IMAGE_REPO=.*|IMAGE_REPO=$IMAGE_REPO|" -e "s|^TAG=.*|TAG=|" \
+              infra/compose/stack/stack.env.example > "$T/dev.env"
+          chmod 600 "$T/dev.env"
+          echo "T=$T" >> "$GITHUB_ENV"
+
+      - name: Deploy with infra/scripts/deploy.sh (migrate as owner, start, health, web → API)
+        run: ENV_FILE=$T/dev.env DEPLOY_LOG=$T/dev.deploys SKIP_PULL=1 infra/scripts/deploy.sh dev "$TAG"
+
+      - name: Container smoke checks
+        run: |
+          st() { ENV_FILE=$T/dev.env PROFILES=app infra/scripts/stack.sh dev "$@"; }
+          st ps
+          st exec -T php sh -c 'echo ok > storage/app/public/media/ci.txt; echo no > storage/app/private/documents/ci.txt'
+          st exec -T api-http wget -qO- http://127.0.0.1:8000/storage/media/ci.txt | grep -qx ok
+          # (`! cmd` would not fail the step under bash -e, hence the if)
+          if st exec -T api-http wget -qO- http://127.0.0.1:8000/storage/app/private/documents/ci.txt; then exit 1; fi
+          if st exec -T api-http wget -qO- http://127.0.0.1:8000/.env; then exit 1; fi
+          st exec -T api-http wget -qO- http://127.0.0.1:8000/api/v1/categories | grep -q '"data"'
+          # An OTP request goes through the queue worker (log SMS driver in this throwaway stack).
+          st exec -T web-customer node -e 'fetch(process.env.API_URL+"/auth/otp/request",{method:"POST",headers:{"content-type":"application/json",accept:"application/json"},body:JSON.stringify({phone:"+93700000001",purpose:"login"})}).then(r=>process.exit(r.status===202?0:1))'
+          for i in $(seq 1 20); do st logs queue | grep -q 'SendSmsJob.*DONE' && break; sleep 1; done
+          st logs queue | grep -q 'SendSmsJob.*DONE'
+          for app in web-customer web-vendor web-admin; do
+            st exec -T "$app" node -e 'fetch("http://127.0.0.1:3000/").then(r=>process.exit(r.status===200?0:1))'
+          done
+          sleep 65   # the scheduler runs its every-minute commands
+          st logs scheduler | grep -q 'outbox:dispatch.*DONE'
+
+      - name: Monitoring checks (infra/scripts/monitor.sh)
+        run: ENV_FILE=$T/dev.env infra/scripts/monitor.sh dev
+
+      - name: Behind the edge (production mode, backup in the deploy, infra/tests/app-smoke.sh)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q age rclone
+          B=$T/bk; mkdir -p "$B/off" "$B/local"
+          age-keygen -o "$B/key" 2> "$B/pub"; grep -o 'age1[0-9a-z]*' "$B/pub" > "$B/recipients"
+          printf '[offsite]\ntype = local\n' > "$B/rclone.conf"
+          printf 'STACK_NAME=tolbazar-prod\nPG_DATABASE=tolbazar\nAGE_RECIPIENTS_FILE=%s\nRCLONE_CONFIG=%s\nRCLONE_REMOTE=offsite:%s\nLOCAL_DIR=%s\n' \
+            "$B/recipients" "$B/rclone.conf" "$B/off" "$B/local" > "$B/backup.env"
+          sed -e 's/^STACK_NAME=.*/STACK_NAME=tolbazar-prod/' -e 's/^EDGE_ALIAS_PREFIX=.*/EDGE_ALIAS_PREFIX=prod/' \
+              -e 's/^APP_ENV=.*/APP_ENV=production/' -e 's|^APP_SUBNET=.*|APP_SUBNET=172.30.10.0/24|' \
+              -e 's|^FPM_SUBNET=.*|FPM_SUBNET=172.30.11.0/24|' "$T/dev.env" > "$T/prod.env"
+          chmod 600 "$T/prod.env"
+          printf 'ci:%s\n' "$(openssl passwd -apr1 ci-pass)" > "$T/staging.htpasswd"
+          sed -e "s|STAGING_API_KEY=CHANGE_ME|STAGING_API_KEY=$(openssl rand -hex 24)|" \
+              -e "s|/etc/tolbazar/staging.htpasswd|$T/staging.htpasswd|" -e "s|/etc/tolbazar/selfsigned|$T/selfsigned|" \
+              infra/compose/edge/edge.env.example > "$T/edge.env"
+          # A first production deploy: backup, migrations, start, checks (the same script as on the VPS)
+          ENV_FILE=$T/prod.env BACKUP_ENV=$B/backup.env DEPLOY_LOG=$T/prod.deploys SKIP_PULL=1 infra/scripts/deploy.sh prod "$TAG"
+          ls "$B/off" | grep -q 'manifest.json'
+          # Once (run 50966648295) another process on the runner held port 443: name it if it happens again
+          sudo ss -ltnpH 'sport = :443' || true
+          ENV_FILE=$T/edge.env infra/scripts/edge.sh up
+          for i in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' tolbazar-edge-nginx-1)" = healthy ] && break; sleep 2; done
+          ENV_FILE=$T/prod.env infra/scripts/stack.sh prod exec -T php sh -c 'echo ok > storage/app/public/media/smoke.webp'
+          MEDIA_TEST_PATH=smoke.webp infra/tests/app-smoke.sh
+          # The sites run read-only: Next.js must not try to write its page or data cache (isrFlushToDisk: false)
+          for s in web-customer web-vendor web-admin; do
+            if docker logs "tolbazar-prod-$s-1" 2>&1 | grep -E 'ENOENT|EROFS|EACCES|Failed to update'; then
+              echo "$s tried to write to its read-only file system" >&2; exit 1
+            fi
+          done
+
+      - name: Logs on failure
+        if: failure()
+        run: |
+          ENV_FILE=$T/dev.env PROFILES=app infra/scripts/stack.sh dev logs --tail 150 || true
+          ENV_FILE=$T/prod.env infra/scripts/stack.sh prod logs --tail 150 || true
+          docker logs --tail 100 tolbazar-edge-nginx-1 || true
+
+      - name: Push to GHCR (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for img in api api-http web-customer web-vendor web-admin; do docker push --quiet "$IMAGE_REPO-$img:$TAG"; done
+          echo "Deploy with: infra/scripts/deploy.sh staging $TAG" >> "$GITHUB_STEP_SUMMARY"

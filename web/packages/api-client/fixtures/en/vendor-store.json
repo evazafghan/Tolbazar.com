@@ -1,0 +1,82 @@
+{
+    "data": {
+        "uuid": "01a26e34-714c-7316-861c-f4326af56029",
+        "slug": "fixture-kabul",
+        "name": {
+            "en": "Kabul Branch",
+            "ps": "د کابل څانګه"
+        },
+        "description": null,
+        "phone": "+93700000000",
+        "province": {
+            "code": "AF-KAB",
+            "name": "Kabul"
+        },
+        "address_text": "Shahr-e Naw, near the park",
+        "location": {
+            "lat": 34.53,
+            "lng": 69.17
+        },
+        "status": "active",
+        "supports_platform_delivery": false,
+        "supports_pickup": true,
+        "pickup_instructions": null,
+        "vendor_delivery_enabled": true,
+        "fulfillment_methods": [
+            "vendor_delivery",
+            "pickup"
+        ],
+        "min_order": {
+            "amount": 50000,
+            "currency": "AFN",
+            "formatted": "AFN 500"
+        },
+        "prep_time_minutes": 30,
+        "hours": [
+            {
+                "weekday": 0,
+                "is_closed": false,
+                "opens_at": "08:00",
+                "closes_at": "20:00"
+            },
+            {
+                "weekday": 1,
+                "is_closed": false,
+                "opens_at": "08:00",
+                "closes_at": "20:00"
+            },
+            {
+                "weekday": 2,
+                "is_closed": false,
+                "opens_at": "08:00",
+                "closes_at": "20:00"
+            },
+            {
+                "weekday": 3,
+                "is_closed": false,
+                "opens_at": "08:00",
+                "closes_at": "20:00"
+            },
+            {
+                "weekday": 4,
+                "is_closed": false,
+                "opens_at": "08:00",
+                "closes_at": "20:00"
+            },
+            {
+                "weekday": 5,
+                "is_closed": false,
+                "opens_at": "08:00",
+                "closes_at": "20:00"
+            },
+            {
+                "weekday": 6,
+                "is_closed": true,
+                "opens_at": null,
+                "closes_at": null
+            }
+        ],
+        "created_at": "2026-12-13T07:01:00Z",
+        "updated_at": "2026-12-13T07:01:00Z"
+    }
+}

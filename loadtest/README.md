@@ -37,5 +37,5 @@ What it does:
 **Limits of the numbers.** They describe the machine that ran the test. The web server is PHP's
 built-in server, not the production php-fpm and nginx containers (Phase 15), and the database,
 Redis and the load generator share the same machine. Point `BASE_URL`-based runs of `tolbazar.js`
-at staging before go-live to measure the VPS. The p95 targets in `report.py` are proposals that
-the owner has not agreed yet.
+at staging before go-live to measure the VPS. The p95 targets in `report.py` (search 300 ms,
+checkout 800 ms, bidding 300 ms) were agreed with the owner on 2026-12-13.

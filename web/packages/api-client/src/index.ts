@@ -43,6 +43,8 @@ import type {
 export type * from './schemas';
 export { createAdminApi, type AdminApi } from './admin';
 export type * from './admin';
+export { createVendorApi, type VendorApi } from './vendor';
+export type * from './vendor';
 export type { paths };
 
 /** Every route path the client calls must exist in the generated OpenAPI spec. */

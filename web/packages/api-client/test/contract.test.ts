@@ -4,12 +4,41 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import * as s from '../src/schemas';
 import * as a from '../src/admin';
+import * as v from '../src/vendor';
 
 const dir = resolve(__dirname, '../fixtures');
 const load = (name: string) => JSON.parse(readFileSync(resolve(dir, `${name}.json`), 'utf8')) as unknown;
 const data = <T extends z.ZodType>(schema: T) => z.strictObject({ data: schema });
 
 const contracts: Record<string, z.ZodType> = {
+  'vendor-me': data(v.vendorMe),
+  'two-factor-challenge': data(v.twoFactorChallenge),
+  'vendor-business': data(v.business),
+  'vendor-businesses': data(z.array(v.business)),
+  'vendor-documents': data(z.array(v.businessDocument)),
+  'vendor-invitations': data(z.array(v.invitation)),
+  'vendor-store': data(v.vendorStore),
+  'vendor-stores': data(z.array(v.vendorStore)),
+  'vendor-store-hours': data(z.array(v.storeHour)),
+  'vendor-delivery-settings': data(v.deliverySettings),
+  category: data(v.categoryDetail),
+  'vendor-product': data(v.vendorProduct),
+  'vendor-products': v.productPage,
+  'vendor-offer': data(v.offer),
+  'vendor-offers': v.offerPage,
+  'vendor-movements': v.movementPage,
+  'vendor-discounts': data(z.array(v.discount)),
+  'vendor-orders': v.vendorOrderPage,
+  'vendor-order': data(v.vendorOrder.required({ note: true, delivery_address: true, history: true })),
+  'vendor-order-delivery': data(v.deliveryJob),
+  'vendor-delivery-jobs': data(z.array(v.deliveryJob)),
+  'vendor-drivers': data(z.array(v.vendorDriver)),
+  'vendor-members': data(z.array(v.member)),
+  'vendor-store-staff': data(z.array(v.storeStaff)),
+  'vendor-statement': data(v.statement),
+  'vendor-payouts': data(z.array(v.payout)),
+  'vendor-ratings': v.storeRatingForVendorPage,
+  'vendor-product-vehicle': data(v.vendorProduct),
   'admin-me': data(a.adminMe),
   'admin-dashboard': data(a.adminDashboard),
   'admin-sales-report': data(a.salesReport),

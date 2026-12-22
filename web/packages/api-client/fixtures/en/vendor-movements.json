@@ -1,0 +1,25 @@
+{
+    "data": [
+        {
+            "type": "damage",
+            "qty": -1,
+            "on_hand_after": 4,
+            "reason": "Cracked screen",
+            "reference_type": null,
+            "reference_id": null,
+            "created_at": "2026-12-13T07:01:00Z"
+        },
+        {
+            "type": "receive",
+            "qty": 5,
+            "on_hand_after": 5,
+            "reason": "initial_stock",
+            "reference_type": null,
+            "reference_id": null,
+            "created_at": "2026-12-13T07:01:00Z"
+        }
+    ],
+    "meta": {
+        "next_cursor": null
+    }
+}

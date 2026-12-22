@@ -1,0 +1,13 @@
+{
+    "data": [
+        {
+            "uuid": "01a26e1b-d6d3-7d0e-bb7c-3d9009e8d823",
+            "role": "manager",
+            "business": {
+                "uuid": "01a26e1b-d67a-7d0a-a31d-f9733ad3fdb4",
+                "display_name": "Test Shop"
+            },
+            "created_at": "2026-12-13T06:34:07Z"
+        }
+    ]
+}

@@ -25028,6 +25028,26 @@
                 }
             }
         },
+        "/health": {
+            "get": {
+                "operationId": "health",
+                "tags": [
+                    "Health"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/vendor/invitations": {
             "get": {
                 "operationId": "vendor.invitations.index",
@@ -38868,6 +38888,10 @@
                     "status": {
                         "type": "string"
                     },
+                    "has_password": {
+                        "type": "boolean",
+                        "description": "Whether a password is set (vendor owners and managers sign in with one); never the hash."
+                    },
                     "roles": {
                         "type": "array",
                         "items": {
@@ -38907,6 +38931,7 @@
                     "name",
                     "locale",
                     "status",
+                    "has_password",
                     "roles",
                     "profile",
                     "created_at"

@@ -1,0 +1,51 @@
+{
+    "data": {
+        "uuid": "01a2788f-6fed-76e1-adfb-a631382d0fc0",
+        "slug": "toyota-corolla-2015",
+        "name": {
+            "en": "Toyota Corolla 2015",
+            "ps": "ټویوټا کرولا"
+        },
+        "description": null,
+        "brand": null,
+        "condition": "used",
+        "category": {
+            "uuid": "01a2788f-6d31-7364-86dd-e159579757e2",
+            "slug": "vehicles",
+            "name": "Vehicles",
+            "vertical": "vehicles"
+        },
+        "attributes": {},
+        "details": {
+            "vertical": "vehicles",
+            "make": "Toyota",
+            "model": "Corolla",
+            "year": 2015,
+            "mileage_km": 120000,
+            "fuel": "petrol",
+            "transmission": "automatic",
+            "plate_province": "AF-KAB",
+            "customs_cleared": true,
+            "vin": null
+        },
+        "status": "draft",
+        "status_reason": null,
+        "has_variants": false,
+        "variants": [
+            {
+                "uuid": "01a2788f-6fee-77a5-a284-b39543858eda",
+                "sku": "TB-KPPBFDGWQH",
+                "attributes": {},
+                "barcode": null,
+                "weight_grams": null,
+                "is_default": true,
+                "is_active": true
+            }
+        ],
+        "images": [],
+        "submitted_at": null,
+        "approved_at": null,
+        "created_at": "2026-12-15T07:16:35Z",
+        "updated_at": "2026-12-15T07:16:35Z"
+    }
+}

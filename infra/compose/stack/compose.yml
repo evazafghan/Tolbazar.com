@@ -6,8 +6,13 @@
 #
 # Security: PostgreSQL, Redis and Meilisearch sit on an INTERNAL network with no
 # published ports. Only the edge Nginx project (../edge) is reachable from outside.
-# Application services (api, queue, scheduler, reverb, web apps) are added in
-# Phase 3+ — they are intentionally absent here rather than stubbed.
+#
+# Application services (Phase 15): api-http (nginx) -> php (php-fpm) on the internal "fpm"
+# network; queue and scheduler run the same image. Web apps and api-http join the "app"
+# network under the aliases the edge routes to (<prefix>-api, <prefix>-web-*).
+# Images come from CI (IMAGE_REPO, TAG); deploys use infra/scripts/deploy.sh, which runs
+# migrations as tolbazar_owner before the new containers start. The runtime DB role is
+# tolbazar_app (DML only). Realtime (Reverb) is not built yet and is not deployed.
 
 name: ${STACK_NAME:?set STACK_NAME (e.g. tolbazar-prod)}
 
@@ -18,7 +23,147 @@ x-defaults: &defaults
     driver: json-file
     options: { max-size: "20m", max-file: "5" }
 
+x-app-env: &app-env
+  APP_NAME: TolBazar
+  APP_ENV: ${APP_ENV:-production}
+  APP_DEBUG: "false"
+  APP_KEY: ${APP_KEY:?required (php artisan key:generate --show)}
+  APP_URL: ${APP_URL:?required (https://api.<domain>)}
+  APP_TIMEZONE: UTC
+  APP_LOCALE: ps
+  APP_FALLBACK_LOCALE: en
+  # Requests reach PHP through the edge, a web app (server-side calls) and api-http,
+  # so all three hops must be trusted for the real client IP to be used.
+  TRUSTED_PROXIES: ${APP_SUBNET:?required},${FPM_SUBNET:?required}
+  LOG_CHANNEL: stderr
+  LOG_STACK: stderr
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_DATABASE: ${PG_DATABASE:-tolbazar}
+  DB_USERNAME: tolbazar_app
+  DB_PASSWORD: ${PG_APP_PASSWORD:?required}
+  DB_SSLMODE: disable          # internal network only
+  REDIS_CLIENT: phpredis
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+  CACHE_STORE: redis
+  CACHE_PREFIX: ${STACK_NAME}
+  QUEUE_CONNECTION: redis
+  SESSION_DRIVER: redis
+  BROADCAST_CONNECTION: log
+  FILESYSTEM_DISK: local
+  MEDIA_URL: ${MEDIA_URL:?required (https://<domain>/storage/media)}
+  SEARCH_DRIVER: ${SEARCH_DRIVER:-database}
+  MEILISEARCH_HOST: http://meilisearch:7700
+  MEILISEARCH_KEY: ${MEILI_MASTER_KEY:-}
+  SEARCH_INDEX_PREFIX: ${STACK_NAME}_
+  # Production refuses the log/array drivers (SmsManager); a real provider is an owner decision.
+  SMS_DRIVER: ${SMS_DRIVER:?required}
+  MAIL_MAILER: ${MAIL_MAILER:-log}
+  MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-reply@tolbazar.com}
+  MAIL_FROM_NAME: TolBazar
+  SCRAMBLE_DEV_TOOLS: "false"
+
+x-app: &app
+  <<: *defaults
+  profiles: ["app"]            # always on for prod/staging (stack.sh); opt-in for dev (PROFILES=app)
+  image: ${IMAGE_REPO:?required (e.g. ghcr.io/evazafghan/tolbazar)}-api:${TAG:?required}
+  environment: *app-env
+  cap_drop: [ALL]
+  volumes:
+    - storage:/app/storage/app
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+x-web: &web
+  <<: *defaults
+  profiles: ["app"]
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: ["/tmp"]
+  mem_limit: ${WEB_MEM_LIMIT:-384m}
+  depends_on:
+    api-http: { condition: service_healthy }
+
 services:
+  php:
+    <<: *app
+    networks: [fpm, data]
+    mem_limit: ${PHP_MEM_LIMIT:-768m}
+    environment:
+      <<: *app-env
+      PHP_FPM_MAX_CHILDREN: ${PHP_FPM_MAX_CHILDREN:-10}
+
+  queue:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "redis", "--queue=sms,default", "--sleep=1", "--tries=3", "--max-time=3600"]
+    networks: [data, egress]   # egress: SMS provider
+    mem_limit: ${QUEUE_MEM_LIMIT:-384m}
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "php", "/usr/local/bin/tolbazar-worker-health.php"]   # Redis reachable (no port to probe)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  scheduler:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    networks: [data]
+    mem_limit: ${SCHEDULER_MEM_LIMIT:-256m}
+    healthcheck:
+      test: ["CMD", "php", "/usr/local/bin/tolbazar-worker-health.php"]   # Redis reachable (no port to probe)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  api-http:
+    <<: *defaults
+    profiles: ["app"]
+    image: ${IMAGE_REPO}-api-http:${TAG}
+    cap_drop: [ALL]
+    environment:
+      PHP_FPM_HOST: php
+    volumes:
+      - storage:/app/storage/app:ro
+    networks:
+      fpm: {}
+      app:
+        aliases: ["${EDGE_ALIAS_PREFIX:?required (prod or staging)}-api"]
+    mem_limit: 128m
+    depends_on:
+      php: { condition: service_healthy }
+
+  web-customer:
+    <<: *web
+    image: ${IMAGE_REPO}-web-customer:${TAG}
+    environment: &web-env
+      API_URL: http://${EDGE_ALIAS_PREFIX}-api:8000/api/v1
+      MEDIA_ORIGIN: ${MEDIA_ORIGIN:?required (https://<domain>)}
+      SITE_URL: ${SITE_URL:?required (https://<domain>)}
+    networks:
+      app: { aliases: ["${EDGE_ALIAS_PREFIX}-web-customer"] }
+
+  web-vendor:
+    <<: *web
+    image: ${IMAGE_REPO}-web-vendor:${TAG}
+    environment: *web-env
+    networks:
+      app: { aliases: ["${EDGE_ALIAS_PREFIX}-web-vendor"] }
+
+  web-admin:
+    <<: *web
+    image: ${IMAGE_REPO}-web-admin:${TAG}
+    environment: *web-env
+    networks:
+      app: { aliases: ["${EDGE_ALIAS_PREFIX}-web-admin"] }
+
   postgres:
     <<: *defaults
     image: postgis/postgis:16-3.4
@@ -106,13 +251,21 @@ networks:
   data:
     name: ${STACK_NAME}_data
     internal: true            # no route to the internet, not reachable from the edge
+  fpm:
+    name: ${STACK_NAME}_fpm
+    internal: true            # api-http <-> php-fpm only
+    ipam:
+      config: [{ subnet: "${FPM_SUBNET}" }]
+  egress:
+    name: ${STACK_NAME}_egress   # outbound only (no published ports): SMS provider
   app:
-    # Phase 3 app containers join this + data; the edge Nginx joins this.
-    # Created by infra/scripts/stack.sh so the edge can attach even before apps exist.
+    # Web apps + api-http join this; the edge Nginx joins it too.
+    # Created by infra/scripts/stack.sh (with APP_SUBNET) so the edge can attach first.
     name: ${STACK_NAME}_app
     external: true
 
 volumes:
+  storage:                    # photos (public/media) and verification documents (private/documents)
   pgdata:
   redisdata:
   meilidata:

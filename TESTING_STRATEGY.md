@@ -144,7 +144,7 @@ cash-on-delivery order with pickup) and bidding, each at rising fixed arrival ra
 highest rate per flow that stays within the p95 target with under 1% unexpected responses. CI runs it on
 changes to `loadtest/` and on every push to `main`. **The numbers describe the CI runner, not the VPS**: the
 production php-fpm and nginx containers come in Phase 15, and the test must be repeated against staging
-before go-live. The p95 targets (search and bidding 500 ms, checkout 1 s) are proposals for the owner.
+before go-live. The p95 targets (search and bidding 300 ms, checkout 800 ms) were agreed with the owner on 2026-12-13.
 
 **ZAP baseline.** `.github/workflows/zap.yml` builds both websites against the demo-catalogue API and runs ZAP's
 passive baseline on the customer site and the admin sign-in page. Rules marked FAIL in
