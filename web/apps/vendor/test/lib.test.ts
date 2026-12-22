@@ -1,12 +1,12 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { catalogs, createTranslator, type Locale } from '@tolbazar/i18n';
-import type { DeliveryJob, StoreOrder } from '@tolbazar/api-client';
+import type { Category, DeliveryJob, StoreOrder } from '@tolbazar/api-client';
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
 import { href, label, problemMessage } from '@/lib/locale';
 import { businessNav } from '@/lib/nav';
-import { DEED_TYPES, FEATURES, FUELS, PROPERTY_TYPES, PURPOSES, TRANSMISSIONS, VERTICALS, splitList } from '@/lib/verticals';
+import { DEED_TYPES, FEATURES, FUELS, ORDINARY, PROPERTY_TYPES, PURPOSES, TRANSMISSIONS, VERTICALS, isListable, splitList } from '@/lib/verticals';
 import {
   actionAbility,
   canAssign,
@@ -220,6 +220,14 @@ describe('messages', () => {
 });
 
 describe('catalogue input', () => {
+  it('offers every category kind the API knows: ordinary ones and the three with details, each exactly once', () => {
+    // The API's category kinds (OpenAPI `vertical`); `satisfies` fails the typecheck if one is renamed there.
+    const api = ['general', 'real_estate', 'vehicles', 'handicrafts', 'food', 'grocery'] satisfies Category['vertical'][];
+    for (const v of api) expect(isListable(v), v).toBe(true);
+    expect([...ORDINARY, ...VERTICALS].sort()).toEqual([...api].sort());
+    expect(isListable('auction')).toBe(false);
+  });
+
   it('reads percentages as basis points, exactly', () => {
     expect(percentToBps('10')).toBe(1000);
     expect(percentToBps('12.5')).toBe(1250);

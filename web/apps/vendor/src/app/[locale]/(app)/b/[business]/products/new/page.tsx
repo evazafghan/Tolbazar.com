@@ -11,19 +11,19 @@ import { currentBusiness, load } from '@/lib/api';
 import { createProduct } from '@/lib/catalog-actions';
 import { href, label, routeT } from '@/lib/locale';
 import { can } from '@/lib/roles';
-import { isVertical } from '@/lib/verticals';
+import { isListable, isVertical } from '@/lib/verticals';
 
 export const metadata: Metadata = { title: 'New product' };
 
 /**
- * Categories as "Parent › Child": general ones, and property, vehicle and handicraft ones (saying so: their form
- * asks for more). Other verticals (grocery, food) are not offered on this site yet.
+ * Categories as "Parent › Child": ordinary ones (general, grocery, food), and property, vehicle and handicraft ones
+ * (saying so: their form asks for more).
  */
 function flatten(t: Translator, nodes: Category[], trail: string[] = []): { slug: string; label: string }[] {
   return nodes.flatMap((c) => {
     const here = [...trail, c.name ?? c.slug];
     const kind = isVertical(c.vertical) ? ` (${label(t, 'vendor.vertical', c.vertical)})` : '';
-    const self = c.vertical === 'general' || isVertical(c.vertical) ? [{ slug: c.slug, label: here.join(' › ') + kind }] : [];
+    const self = isListable(c.vertical) ? [{ slug: c.slug, label: here.join(' › ') + kind }] : [];
     return [...self, ...flatten(t, c.children, here)];
   });
 }
@@ -51,7 +51,7 @@ export default async function NewProduct({
     }
   });
   const choices = flatten(t, tree);
-  const chosen = category && (category.vertical === 'general' || isVertical(category.vertical)) ? category : null;
+  const chosen = category && isListable(category.vertical) ? category : null;
   const vertical = chosen && isVertical(chosen.vertical) ? chosen.vertical : null;
   const provinces = vertical === 'vehicles' || vertical === 'handicrafts' ? await load(locale, (api) => api.provinces()) : [];
 

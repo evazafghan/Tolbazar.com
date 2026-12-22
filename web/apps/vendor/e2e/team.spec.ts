@@ -118,6 +118,26 @@ test('an owner invites staff, who accept, get a store role and are removed again
     await page.reload();
     await expect(page.getByTestId('product-details-form').locator('input[name="details.technique"]')).toHaveValue('hand-knotted');
   });
+
+  await test.step('a grocery product is an ordinary product: no extra details, edited like any other', async () => {
+    await nav(page, 'Products');
+    await page.getByTestId('new-product').click();
+    await page.getByLabel('Category').selectOption('grocery');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    const form = page.getByTestId('product-create-form');
+    await expect(form.getByTestId('vertical-fields')).toHaveCount(0);
+    await form.getByLabel('English').first().fill(`E2E saffron ${run}`);
+    await form.getByRole('button', { name: 'Create product' }).click();
+    await expect(page).toHaveURL(new RegExp(`/en/b/${business}/products/[0-9a-f-]{36}$`));
+
+    const details = page.getByTestId('product-details-form');
+    await expect(details.getByLabel('English').first()).toHaveValue(`E2E saffron ${run}`);
+    await details.getByLabel('English').first().fill(`E2E Herat saffron ${run}`);
+    await details.getByRole('button', { name: 'Save' }).click();
+    await expect(details.getByText('Saved.')).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId('product-details-form').getByLabel('English').first()).toHaveValue(`E2E Herat saffron ${run}`);
+  });
 });
 
 test('team, money and ratings fit a phone in Pashto @mobile', async ({ page }) => {

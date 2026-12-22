@@ -193,12 +193,14 @@ product details and the ZAP scan of the vendor site followed in part 3b.
   contact details). Feedback only: nothing on these pages touches Stars (CLAUDE.md rule 6).
 - Products: real-estate, vehicle and handicraft categories can now be chosen; their form adds the category's details
   (inputs named `details.<field>`, as the API names a refused field) and says that property and vehicles are sold by
-  enquiry. Saved details are edited on the product's page (the VIN stays private to the business). Grocery and food
-  categories are still not offered on the site.
+  enquiry. Saved details are edited on the product's page (the VIN stays private to the business). Grocery and
+  restaurant-food categories are ordinary products (the API asks for no extra details) and are offered like general ones
+  (`isListable` in `src/lib/verticals.ts`; a unit test checks it covers every category kind the API knows).
 - ZAP: the `zap` CI workflow also scans the vendor sign-in page (the signed-in pages need an SMS code).
 - Browser tests (`e2e/team.spec.ts`, second demo owner): invite a new staff member, who signs in, accepts and sees
   ratings but gets 404 for team and money; give them a store role and take it away; remove them; money and ratings
-  pages; a handicraft product refused until it is confirmed handmade, then created and edited; Pashto at phone width.
+  pages; a handicraft product refused until it is confirmed handmade, then created and edited; a grocery product created
+  and renamed with no extra details; Pashto at phone width.
   The first business's staff get 404 for its team and money, and the second business's owner gets 404 for the first
   business's team, money and ratings.
 

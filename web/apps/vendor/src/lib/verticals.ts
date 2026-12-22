@@ -5,6 +5,12 @@
 export const VERTICALS = ['real_estate', 'vehicles', 'handicrafts'] as const;
 export type Vertical = (typeof VERTICALS)[number];
 export const isVertical = (v: unknown): v is Vertical => (VERTICALS as readonly unknown[]).includes(v);
+/**
+ * Categories whose products this site creates and edits: ordinary ones (general, grocery, restaurant food — the API
+ * asks for no extra details, RATING_SYSTEM.md Part B) and the verticals above, whose form asks for more.
+ */
+export const ORDINARY = ['general', 'grocery', 'food'] as const;
+export const isListable = (v: unknown): boolean => (ORDINARY as readonly unknown[]).includes(v) || isVertical(v);
 /** Customers enquire (call the store) instead of ordering online. */
 export const ENQUIRY_ONLY: readonly Vertical[] = ['real_estate', 'vehicles'];
 

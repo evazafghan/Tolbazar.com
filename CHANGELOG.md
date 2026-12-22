@@ -21,6 +21,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Backups: `pg-backup.sh` also archives the app's `storage` volume (photos, verification documents; read-only tar, age-encrypted, file count and SHA-256 in the manifest); `restore-test.sh` checks the archive; the CI drill covers it.
 
 ### Added — Phase 15, vendor website part 3b
+- Grocery and restaurant-food products can now be created and edited on the vendor site (ordinary products, no extra details).
 - Vendor website: team (members and invitations; invite by mobile number, change role, remove or cancel; owners manage managers and staff, managers staff only), store staff (store manager / cashier / packer per store), money (available to pay out, owed by and to TolBazar, totals, settled sales, payouts; the owner asks for a payout with an `Idempotency-Key` derived from a per-page nonce and the request), ratings (1–5 feedback per store with topic scores, store filter, paging, one public reply; never Stars), and real-estate, vehicle and handicraft product details on create and edit. Team and money answer 404 to staff.
 - API client: member, store staff, statement, payout and vendor rating contracts (`vendor-members`, `vendor-store-staff`, `vendor-statement`, `vendor-payouts`, `vendor-ratings`, `vendor-product-vehicle`), checked against responses recorded by `tests/Feature/Vendor/VendorTeamMoneyFixturesTest.php`.
 - CI: the `zap` workflow also builds the vendor site and scans its sign-in page.

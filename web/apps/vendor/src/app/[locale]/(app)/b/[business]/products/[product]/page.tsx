@@ -12,7 +12,7 @@ import { addVariant, deleteImage, productAction, updateProduct, uploadImage, var
 import { dateTime } from '@/lib/format';
 import { href, pickText, routeT } from '@/lib/locale';
 import { can } from '@/lib/roles';
-import { isVertical } from '@/lib/verticals';
+import { isListable, isVertical } from '@/lib/verticals';
 import { optionsToText } from '@/lib/text';
 
 export const metadata: Metadata = { title: 'Product' };
@@ -39,8 +39,8 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
       const product = await api.product(b.uuid, productId);
       const v = product.category.vertical;
       const [cat, provinces] = await Promise.all([
-        // General, property, vehicle and handicraft products are edited here; grocery and food not yet.
-        manage && (v === 'general' || isVertical(v)) ? api.category(product.category.slug).catch(() => null) : null,
+        // Every listable category is edited here (ordinary ones and the three verticals with details).
+        manage && isListable(v) ? api.category(product.category.slug).catch(() => null) : null,
         manage && (v === 'vehicles' || v === 'handicrafts') ? api.provinces() : [],
       ]);
       return [product, cat, provinces] as const;
