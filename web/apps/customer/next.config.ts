@@ -27,7 +27,9 @@ const config: NextConfig = {
   images: { unoptimized: true },
   // The Tailwind stylesheet is ~6 KB compressed; inlining it saves the render-blocking
   // round trip, which is ~1 s on a 3G link (Lighthouse 3G check: scripts/lighthouse.mjs).
-  experimental: { inlineCss: true },
+  // The production container is read-only (infra/compose/stack): regenerated pages and fetched data stay in
+  // memory (Next's LRU, 50 MB) instead of failing to be written under .next/ on every revalidation.
+  experimental: { inlineCss: true, isrFlushToDisk: false },
   // DEV/TEST ONLY: production serves /storage/media from Nginx on the site's origin
   // (infra/compose/edge). Locally, MEDIA_PROXY_TARGET=http://127.0.0.1:8000 reproduces that.
   async rewrites() {

@@ -24,7 +24,9 @@ const config: NextConfig = {
   transpilePackages: ['@tolbazar/ui', '@tolbazar/i18n', '@tolbazar/api-client', '@tolbazar/tokens'],
   images: { unoptimized: true },
   // Verification documents (max 10 MB, checked again by the API) are posted through a server action.
-  experimental: { inlineCss: true, serverActions: { bodySizeLimit: '11mb' } },
+  // The production container is read-only (infra/compose/stack): regenerated pages and fetched data stay in
+  // memory (Next's LRU, 50 MB) instead of failing to be written under .next/ on every revalidation.
+  experimental: { inlineCss: true, isrFlushToDisk: false, serverActions: { bodySizeLimit: '11mb' } },
   async headers() {
     return [
       {

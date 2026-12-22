@@ -235,7 +235,7 @@ Sized for one small VPS: no extra always-on services. Three layers, each alertin
 | `php` | `tolbazar-api` (php-fpm, www-data) | `fpm`, `data` | `PHP_FPM_MAX_CHILDREN` (~60 MB each) |
 | `queue` | `tolbazar-api` | `data`, `egress` | `queue:work redis --queue=sms,default` (OTP SMS jobs use `sms`) |
 | `scheduler` | `tolbazar-api` | `data` | `schedule:work` (outbox, reservations, auctions, orders, partitions…) |
-| `web-customer` / `web-vendor` / `web-admin` | `tolbazar-web-*` (node) | `app` (aliases `<env>-web-*`) | read-only root filesystem; `API_URL=http://<env>-api:8000/api/v1` |
+| `web-customer` / `web-vendor` / `web-admin` | `tolbazar-web-*` (node) | `app` (aliases `<env>-web-*`) | read-only root filesystem (Next.js keeps regenerated pages and fetched data in memory only, `isrFlushToDisk: false`, so it never writes under `.next/`; the `images` workflow fails if a site logs a write error); `API_URL=http://<env>-api:8000/api/v1` |
 
 The API containers get their whole configuration from the env file through Compose (no `.env` inside the image). The entrypoint refuses to start without `APP_KEY`, `APP_URL`, database or Redis settings, and refuses `APP_DEBUG=true` in production. Photos and verification documents live on the `storage` volume (`/app/storage/app`). `TRUSTED_PROXIES` is set to `APP_SUBNET,FPM_SUBNET`, so the client address comes from `X-Forwarded-For` only when the edge, a web app or `api-http` sent it. Realtime (Reverb) is not built; the edge's `/app/` route answers 503 until it is.
 

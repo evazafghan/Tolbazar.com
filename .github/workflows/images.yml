@@ -144,10 +144,18 @@ jobs:
           # A first production deploy: backup, migrations, start, checks (the same script as on the VPS)
           ENV_FILE=$T/prod.env BACKUP_ENV=$B/backup.env DEPLOY_LOG=$T/prod.deploys SKIP_PULL=1 infra/scripts/deploy.sh prod "$TAG"
           ls "$B/off" | grep -q 'manifest.json'
+          # Once (run 50966648295) another process on the runner held port 443: name it if it happens again
+          sudo ss -ltnpH 'sport = :443' || true
           ENV_FILE=$T/edge.env infra/scripts/edge.sh up
           for i in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' tolbazar-edge-nginx-1)" = healthy ] && break; sleep 2; done
           ENV_FILE=$T/prod.env infra/scripts/stack.sh prod exec -T php sh -c 'echo ok > storage/app/public/media/smoke.webp'
           MEDIA_TEST_PATH=smoke.webp infra/tests/app-smoke.sh
+          # The sites run read-only: Next.js must not try to write its page or data cache (isrFlushToDisk: false)
+          for s in web-customer web-vendor web-admin; do
+            if docker logs "tolbazar-prod-$s-1" 2>&1 | grep -E 'ENOENT|EROFS|EACCES|Failed to update'; then
+              echo "$s tried to write to its read-only file system" >&2; exit 1
+            fi
+          done
 
       - name: Logs on failure
         if: failure()

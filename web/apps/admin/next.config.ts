@@ -20,7 +20,9 @@ const config: NextConfig = {
   reactStrictMode: true,
   transpilePackages: ['@tolbazar/ui', '@tolbazar/i18n', '@tolbazar/api-client', '@tolbazar/tokens'],
   images: { unoptimized: true },
-  experimental: { inlineCss: true },
+  // The production container is read-only (infra/compose/stack): regenerated pages and fetched data stay in
+  // memory (Next's LRU, 50 MB) instead of failing to be written under .next/ on every revalidation.
+  experimental: { inlineCss: true, isrFlushToDisk: false },
   async headers() {
     return [
       {
