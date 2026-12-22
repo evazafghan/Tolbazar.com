@@ -138,6 +138,15 @@ test('an owner invites staff, who accept, get a store role and are removed again
     await page.reload();
     await expect(page.getByTestId('product-details-form').getByLabel('English').first()).toHaveValue(`E2E Herat saffron ${run}`);
   });
+
+  await test.step('a property form asks "sale or rent" in words that stand alone (en, ps)', async () => {
+    for (const [locale, text] of [['en', 'Sale or rent'], ['ps', 'پلور یا کرایه']] as const) {
+      await page.goto(`/${locale}/b/${business}/products/new?category=real-estate`);
+      const purpose = page.getByRole('combobox', { name: text, exact: true });
+      await expect(purpose).toBeVisible();
+      await expect(purpose).toHaveValue('sale');
+    }
+  });
 });
 
 test('team, money and ratings fit a phone in Pashto @mobile', async ({ page }) => {

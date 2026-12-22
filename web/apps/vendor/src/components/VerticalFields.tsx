@@ -27,7 +27,7 @@ export function VerticalFields({ t, vertical, details, provinces }: { t: Transla
       {vertical === 'real_estate' ? (
         <>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Select label={t('vertical.purpose')} name="details.purpose" required defaultValue={str(d.purpose) || 'sale'} options={options('vertical.purposeValue', PURPOSES)} />
+            <Select label={t('vendor.vertical.purpose')} name="details.purpose" required defaultValue={str(d.purpose) || 'sale'} options={options('vertical.purposeValue', PURPOSES)} />
             <Select label={t('vertical.propertyType')} name="details.property_type" required defaultValue={str(d.property_type)} options={options('vertical.propertyTypeValue', PROPERTY_TYPES)} />
             <Field label={t('vendor.vertical.areaM2')} name="details.area_m2" required ltr inputMode="numeric" max={9} defaultValue={str(d.area_m2)} />
             <Field label={t('vertical.rooms')} optional={optional} name="details.rooms" ltr inputMode="numeric" max={3} defaultValue={str(d.rooms)} />
@@ -96,7 +96,7 @@ export function VerticalSummary({ t, vertical, details }: { t: Translator; verti
   const rows: [string, string][] =
     vertical === 'real_estate'
       ? [
-          [t('vertical.purpose'), label(t, 'vertical.purposeValue', str(details.purpose))],
+          [t('vendor.vertical.purpose'), label(t, 'vertical.purposeValue', str(details.purpose))],
           [t('vertical.propertyType'), label(t, 'vertical.propertyTypeValue', str(details.property_type))],
           [t('vendor.vertical.areaM2'), str(details.area_m2) || '—'],
           [t('vertical.rooms'), str(details.rooms) || '—'],
