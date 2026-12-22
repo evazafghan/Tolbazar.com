@@ -134,6 +134,8 @@ jobs:
           for i in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' tolbazar-edge-nginx-1)" = healthy ] && break; sleep 2; done
           ENV_FILE=$T/edge.env infra/scripts/edge.sh test
           STAGING_BASIC=ci:ci-pass WITH_FAKE_UPSTREAM=1 infra/tests/edge-smoke.sh
+          # nginx must start cleanly (e.g. no "setrlimit ... failed" alert from worker_rlimit_nofile)
+          if docker logs tolbazar-edge-nginx-1 2>&1 | grep -E '\[(alert|crit|emerg)\]'; then exit 1; fi
       - name: Backup → restore drill
         run: |
           docker exec -i tolbazar-dev-postgres-1 psql -U postgres -d tolbazar -Xq -v ON_ERROR_STOP=1 < docs/schema/reference_core.sql
