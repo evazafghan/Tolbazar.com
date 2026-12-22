@@ -46,6 +46,8 @@ API from Phases 4–9 is complete and tested, but stores had no screens, so a pi
 build the **vendor website first**, as the first part of Phase 15, then the production work; the vendor Flutter app
 follows after the pilot.
 
+**PR #7 merged to `main` on 2026-12-22** (vendor website, production containers, deploys, monitoring; merge commit `6f62c7c`). The `images` run on `main` pushed the first images to GHCR. Later work goes on new branches.
+
 | Part | Status |
 |---|---|
 | Vendor website (`web/apps/vendor`), part 1: sign-in (SMS code; password + second factor for owners and managers), business chooser, invitations, apply with verification documents and submit, business details, account (name, password, sign out everywhere) | ✅ built and tested locally: 11 unit tests, 6 browser tests (desktop and phone, ps RTL at 360 px) against a real API (`web/apps/vendor/e2e/backend.sh`, `DemoVendorSeeder`); added to the `web` CI workflow. Backend: `/me` now says `has_password` (the site needs it; never the password or hash: the `/me` secrets test checks this) |
