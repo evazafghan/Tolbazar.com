@@ -18,6 +18,10 @@ test('scenario 17 in the browser: redeem Stars for a coupon and pay part of an o
   await rewards.filter({ hasText: '100 AFN off' }).getByRole('button', { name: 'Redeem' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Your coupon is ready' })).toBeVisible();
   await expect(page.getByTestId('stars-available')).toHaveText('50');
+  // Still shown once the page has refreshed to the new balance (50 < 100: this reward now says "50 more Stars needed")
+  const reward = rewards.filter({ hasText: '100 AFN off' });
+  await expect(reward).toContainText('50 more Stars needed');
+  await expect(reward.getByRole('status')).toContainText('Your coupon is ready');
   const coupon = page.getByTestId('coupon');
   await expect(coupon).toHaveCount(1);
   await expect(coupon).toContainText('Ready to use');

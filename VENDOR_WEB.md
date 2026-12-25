@@ -200,7 +200,7 @@ product details and the ZAP scan of the vendor site followed in part 3b.
 - Browser tests (`e2e/team.spec.ts`, second demo owner): invite a new staff member, who signs in, accepts and sees
   ratings but gets 404 for team and money; give them a store role and take it away; remove them; money and ratings
   pages; a handicraft product refused until it is confirmed handmade, then created and edited; a grocery product created
-  and renamed with no extra details; Pashto at phone width.
+  and renamed with no extra details; the property form's "Sale or rent" field in en and ps; Pashto at phone width.
   The first business's staff get 404 for its team and money, and the second business's owner gets 404 for the first
   business's team, money and ratings.
 
