@@ -53,7 +53,7 @@
 | 5.2 | Load test rerun on staging against the agreed p95 targets (search 300 ms, checkout 800 ms, bidding 300 ms) | ❌ after 3.2 (passed on a CI runner, not the VPS) |
 | 5.3 | HSTS raised to one year after a few weeks of HTTPS on every name (§4) | ❌ after launch |
 | 5.4 | Owner decisions still open: CSP `'unsafe-inline'` for scripts (Next.js bootstrap), `/me` showing `has_password` | 🟡 waits for the owner |
-| 5.5 | Native-speaker review of Pashto and Dari text (e.g. the vendor "Purpose" label) | ❌ waits for reviewers |
+| 5.5 | Native-speaker review of Pashto and Dari text | 🟡 ready to start: `TRANSLATION_REVIEW.md` (export every ps / fa text of the websites, apps and API to a spreadsheet, reviewers fill a corrections column, a script applies it and refuses broken placeholders). Waits for reviewers |
 
 ## 6. Apps
 
