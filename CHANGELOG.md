@@ -23,6 +23,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Backups: `pg-backup.sh` also archives the app's `storage` volume (photos, verification documents; read-only tar, age-encrypted, file count and SHA-256 in the manifest); `restore-test.sh` checks the archive; the CI drill covers it.
 
 ### Added — Phase 15, vendor website part 3b
+- Fixed: on the customer Stars page, the "Your coupon is ready" message and coupon code disappeared as soon as the page refreshed to the new balance, whenever the customer could no longer afford the same reward.
 - Translation review: `review.mjs export` / `import` (in `web/packages/i18n/scripts/`) put every Pashto and Dari text of the websites, apps and API in one spreadsheet for native speakers and apply their corrections safely; see `TRANSLATION_REVIEW.md`.
 - Fixed: the vendor property form labelled sale / rent as just "For" (Pashto "د"); it now says "Sale or rent" in all three languages.
 - Grocery and restaurant-food products can now be created and edited on the vendor site (ordinary products, no extra details).
