@@ -22,9 +22,11 @@ const UUID = /^[0-9a-f-]{36}$/i;
 const TONE = { published: 'success', pending_moderation: 'pending', hidden: 'danger', removed: 'danger' } as const;
 
 /** Ratings (feedback; RATING_SYSTEM.md): what is waiting to be rated and what the customer rated. Not Stars. */
-export default async function RatingsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ cursor?: string }> }) {
+export default async function RatingsPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ cursor?: string; rated?: string }> }) {
   const { locale, t } = await routeT(params);
   const requested = (await searchParams).cursor;
+  // Set by RatingForm after a new rating: the item has left "to rate", so the thanks is shown here instead.
+  const rated = (await searchParams).rated === '1';
   const cursor = requested && UUID.test(requested) ? requested : undefined;
   const { api, token } = await sessionApi(locale);
   const back = href.ratings(locale);
@@ -45,6 +47,11 @@ export default async function RatingsPage({ params, searchParams }: { params: Pr
         <h1 className="text-xl font-bold">{t('ratings.title')}</h1>
         <p className="text-sm text-text-muted-strong">{t('ratings.subtitle')}</p>
       </header>
+      {rated ? (
+        <p role="status" className="rounded-md bg-surface p-3 font-medium text-primary-dark shadow-card" data-testid="ratings-thanks">
+          {t('ratings.saved')}
+        </p>
+      ) : null}
 
       <section aria-labelledby="ratings-open" className="grid gap-3">
         <h2 id="ratings-open" className="text-lg font-bold">

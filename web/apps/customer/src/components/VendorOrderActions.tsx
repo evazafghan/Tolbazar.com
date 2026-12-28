@@ -28,7 +28,14 @@ export function VendorOrderActions({
   const [open, setOpen] = useState<'cancel' | 'return' | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  if (!canCancel && !canReturn) return null;
+  const alert = error ? (
+    <p role="alert" className="text-sm text-danger">
+      {error}
+    </p>
+  ) : null;
+  // A refused request refreshes the page (the order may have moved on, e.g. the store accepted it or another tab
+  // cancelled it). With no step left the buttons go, but the reason stays instead of vanishing with them.
+  if (!canCancel && !canReturn) return alert ? <div className="border-t border-border pt-3">{alert}</div> : null;
 
   async function send(e: FormEvent<HTMLFormElement>, action: 'cancel' | 'return') {
     e.preventDefault();
@@ -51,11 +58,7 @@ export function VendorOrderActions({
 
   return (
     <div className="grid gap-2 border-t border-border pt-3">
-      {error ? (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      ) : null}
+      {alert}
       {open === 'cancel' ? (
         <form onSubmit={(e) => void send(e, 'cancel')} className="grid gap-2">
           <fieldset className="grid gap-1">
