@@ -40,7 +40,8 @@ It takes about 5 minutes and stops at the first problem with a message saying wh
    (`infra/scripts/deploy.sh`, the same as on the VPS);
 5. starts the proxy on ports 80 and 443 and loads the demo data (DEMO stores, products, vendor accounts).
 
-It ends by printing what to do on each device, and the website login.
+It ends by printing what to do on each device, and the website login. `sudo infra/tests/local-server-smoke.sh` then
+checks the install the way a device would (CI runs the same install and checks on every change).
 
 Options:
 
@@ -91,6 +92,7 @@ Options:
 | Try your own changes | `sudo infra/scripts/local-server.sh update --build` |
 | Go back to the previous version | `sudo ENV_FILE=/etc/tolbazar/staging.env infra/scripts/deploy.sh staging --rollback` |
 | What is running | `sudo infra/scripts/local-server.sh status` |
+| Check it works (HTTPS, logins, API, sign-in codes) | `sudo infra/tests/local-server-smoke.sh` |
 | Stop / start | `sudo infra/scripts/local-server.sh stop` / `start`. After a reboot it starts by itself, unless you stopped it |
 | Logs | `sudo ENV_FILE=/etc/tolbazar/staging.env infra/scripts/stack.sh staging logs -f --tail 100 php queue` |
 

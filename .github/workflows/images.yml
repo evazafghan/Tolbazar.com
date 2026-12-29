@@ -157,9 +157,23 @@ jobs:
             fi
           done
 
+      - name: Local server install (infra/scripts/local-server.sh, LOCAL_SERVER.md) with the images built above
+        run: |
+          # Free ports 80/443 and memory: the local install brings its own edge proxy.
+          ENV_FILE=$T/edge.env infra/scripts/edge.sh down
+          ENV_FILE=$T/prod.env infra/scripts/stack.sh prod down
+          ENV_FILE=$T/dev.env PROFILES=app infra/scripts/stack.sh dev down
+          sudo infra/scripts/local-server.sh install --tag "$TAG"
+          sudo CREATE_ADMIN=0700111222 infra/tests/local-server-smoke.sh
+          # A second run: settings kept, a backup before the deploy, demo data not loaded twice
+          sudo infra/scripts/local-server.sh update --tag "$TAG"
+          sudo infra/tests/local-server-smoke.sh
+          sudo sh -c 'ls /var/backups/tolbazar/*.dump'
+
       - name: Logs on failure
         if: failure()
         run: |
+          sudo ENV_FILE=/etc/tolbazar/staging.env infra/scripts/stack.sh staging logs --tail 100 2>/dev/null || true
           ENV_FILE=$T/dev.env PROFILES=app infra/scripts/stack.sh dev logs --tail 150 || true
           ENV_FILE=$T/prod.env infra/scripts/stack.sh prod logs --tail 150 || true
           docker logs --tail 100 tolbazar-edge-nginx-1 || true

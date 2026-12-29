@@ -35,8 +35,21 @@ log() { printf '\n== %s\n' "$*"; }
 die() { printf 'local-server: %s\n' "$*" >&2; exit 1; }
 stack() { ENV_FILE="$ENV_FILE" "$HERE/stack.sh" staging "$@"; }
 edge() { ENV_FILE="$EDGE_ENV" "$HERE/edge.sh" "$@"; }
+# Restarts the proxy and waits until it answers again (it is recreated, so for a few seconds nothing listens).
+edge_up() {
+  edge up
+  local _
+  for _ in $(seq 1 45); do
+    [[ "$(docker inspect -f '{{.State.Health.Status}}' tolbazar-edge-nginx-1 2>/dev/null)" == healthy ]] && return 0
+    sleep 2
+  done
+  edge logs --tail 30 nginx >&2 || true
+  die "the edge proxy did not become healthy"
+}
 env_value() { sed -n "s/^$1=\\([^ #]*\\).*/\\1/p" "$2" | tail -n 1; }
 rand() { openssl rand -hex "${1:-24}"; }
+# The checkout usually belongs to the user who cloned it, not root: git refuses that under sudo unless told.
+git_() { git -c safe.directory="$REPO" -C "$REPO" "$@"; }
 
 need_root() { [[ $EUID -eq 0 ]] || die "run it with sudo (it writes $CONF and starts containers)"; }
 
@@ -146,6 +159,12 @@ write_certificates() {
   fi
 }
 
+have_images() {
+  local t
+  for t in api api-http web-customer web-vendor web-admin; do docker image inspect "$1-$t:$2" >/dev/null 2>&1 || return 1; done
+}
+
+LOCAL_IMAGES=0
 images() {
   local mode="$1" tag="$2" repo
   repo="$(env_value IMAGE_REPO "$ENV_FILE")"
@@ -162,6 +181,9 @@ images() {
       docker build ${BUILD_ARGS:-} --build-arg "APP=$t" --build-arg "MEDIA_ORIGIN=https://$domain" \
         --build-arg "SITE_URL=https://$domain" -t "$repo-web-$t:$tag" "$REPO/web"
     done
+  elif have_images "$repo" "$tag"; then
+    log "the images for $tag are already on this server"
+    LOCAL_IMAGES=1
   else
     log "checking that the images for $tag can be downloaded"
     docker manifest inspect "$repo-api:$tag" >/dev/null 2>&1 || die "cannot download $repo-api:$tag.
@@ -174,7 +196,7 @@ images() {
 
 deploy() {
   local mode="$1" tag="$2"
-  local skip=0; [[ "$mode" == build ]] && skip=1
+  local skip=0; [[ "$mode" == build || "$LOCAL_IMAGES" == 1 ]] && skip=1
   log "deploying $tag (backup, migrations, start, health checks)"
   SKIP_PULL=$skip LOCAL_BACKUP_DIR="$BACKUP_DIR" "$HERE/deploy.sh" staging "$tag"
 }
@@ -229,9 +251,9 @@ parse_image_args() {
     esac
   done
   if [[ "$MODE" == build ]]; then
-    TAG="$(git -C "$REPO" rev-parse --short=12 HEAD 2>/dev/null || date -u +%Y%m%d%H%M)-local"
+    TAG="$(git_ rev-parse --short=12 HEAD 2>/dev/null || date -u +%Y%m%d%H%M)-local"
   else
-    TAG="${TAG_ARG:-$(git -C "$REPO" rev-parse HEAD)}"
+    TAG="${TAG_ARG:-$(git_ rev-parse HEAD)}" || die "cannot read this checkout's commit; give one with --tag <commit sha>"
   fi
 }
 
@@ -247,7 +269,7 @@ case "$cmd" in
     images "$MODE" "$TAG"
     deploy "$MODE" "$TAG"
     log "starting the edge proxy (ports 80 and 443)"
-    edge up
+    edge_up
     [[ "$DEMO" == 1 ]] && demo_data
     summary
     ;;
@@ -258,7 +280,7 @@ case "$cmd" in
     write_certificates "$(env_value STAGING_DOMAIN "$EDGE_ENV")"
     images "$MODE" "$TAG"
     deploy "$MODE" "$TAG"
-    edge up
+    edge_up
     ;;
   code)
     need_root; phone="${1:?usage: code <phone>, e.g. code 0799000001}"
@@ -275,6 +297,6 @@ case "$cmd" in
     ;;
   status) need_root; stack ps; edge ps ;;
   stop)   need_root; edge stop; stack stop ;;
-  start)  need_root; stack up -d --wait; edge up ;;
+  start)  need_root; stack up -d --wait; edge_up ;;
   *) sed -n '2,8p' "$0"; exit 2 ;;
 esac

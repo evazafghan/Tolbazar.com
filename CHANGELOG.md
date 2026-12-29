@@ -23,6 +23,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Backups: `pg-backup.sh` also archives the app's `storage` volume (photos, verification documents; read-only tar, age-encrypted, file count and SHA-256 in the manifest); `restore-test.sh` checks the archive; the CI drill covers it.
 
 ### Added — Phase 15, vendor website part 3b
+- Added: `infra/tests/local-server-smoke.sh`, run by CI after a local-server install. Fixed in `local-server.sh`: git refused the checkout under `sudo`, and the proxy was not yet answering when `update`/`start` returned.
 - Added: `infra/scripts/local-server.sh` and `LOCAL_SERVER.md`: a one-command trial install on a local Linux server (same containers and deploy script as the VPS; local HTTPS, demo data, sign-in codes from the log). `deploy.sh` can take a local database dump instead of the off-site backup (`LOCAL_BACKUP_DIR`, not for prod).
 - Fixed: on the customer site, a refused order cancel lost its reason as soon as the page refreshed, and the thanks after a new rating disappeared with the rated item; both now stay.
 - Fixed: on the customer Stars page, the "Your coupon is ready" message and coupon code disappeared as soon as the page refreshed to the new balance, whenever the customer could no longer afford the same reward.
