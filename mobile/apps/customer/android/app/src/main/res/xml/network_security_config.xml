@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release builds trust only the system's certificate authorities (Android's default).
+     Debug builds also trust ones the user installed, so a test phone can reach the local trial server
+     (LOCAL_SERVER.md, which has its own certificate authority). -->
+<network-security-config>
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="system"/>
+            <certificates src="user"/>
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

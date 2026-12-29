@@ -17,6 +17,8 @@ Both have `--check` modes that CI runs, so web and app wording and colours canno
 cd mobile/apps/customer
 flutter run --dart-define=API_URL=http://10.0.2.2:8000/api/v1    # Android emulator → dev API on the host
 flutter run --dart-define=API_URL=https://api.tolbazar.com/api/v1 # production API
+# Staging or the local trial server also need its key (the proxy refuses the API without it); debug builds only:
+# sudo infra/scripts/local-server.sh apps   prints the exact command (LOCAL_SERVER.md)
 ```
 Debug builds may use plain HTTP only to `10.0.2.2` / `localhost`; release builds are HTTPS-only.
 The API token and guest cart token are kept in the platform keystore (`flutter_secure_storage`).

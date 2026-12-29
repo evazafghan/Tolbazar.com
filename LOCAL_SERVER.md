@@ -84,6 +84,22 @@ Options:
 - **Admin:** create your account: `sudo infra/scripts/local-server.sh admin 07XXXXXXXX`. It prints a password and a
   two-factor setup link **once**; add the link to an authenticator app (Google Authenticator, Aegis, …).
 
+## Phone apps (customer and driver)
+
+The apps need this server's API address and its staging key built in, so you build them yourself, on a computer
+with Flutter and the Android SDK (`mobile/README.md`). The server prints the exact commands:
+
+```bash
+sudo infra/scripts/local-server.sh apps
+```
+
+Then install the APK (`build/app/outputs/flutter-apk/app-debug.apk`) on the phone. The phone also needs the names
+from your router's DNS and the certificate authority installed (above). Only **debug** builds trust a certificate
+authority the user installed; store builds never do. The key is inside the app, so give these builds only to people
+who may use this server.
+
+Product photos load without the website login (they are public on the real site too); every page still asks for it.
+
 ## Day to day
 
 | Task | Command |

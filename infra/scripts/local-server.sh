@@ -5,6 +5,7 @@
 #   sudo infra/scripts/local-server.sh update  [--tag <commit sha> | --build]
 #   sudo infra/scripts/local-server.sh code <phone>         # latest sign-in code sent to that phone
 #   sudo infra/scripts/local-server.sh admin <phone>        # create an admin account (password + 2FA, shown once)
+#   sudo infra/scripts/local-server.sh apps                 # how to build the phone apps for this server
 #   sudo infra/scripts/local-server.sh status | stop | start
 #
 # It runs the same containers, edge proxy and deploy script as the VPS, as the "staging" environment:
@@ -311,8 +312,19 @@ case "$cmd" in
     need_root; phone="${1:?usage: admin <phone>}"
     stack exec php php artisan identity:create-admin "$phone"
     ;;
+  apps)
+    # Debug builds only: they trust the certificate authority installed on the phone (network_security_config.xml).
+    need_root; domain="$(env_value STAGING_DOMAIN "$EDGE_ENV")"; key="$(env_value STAGING_API_KEY "$EDGE_ENV")"
+    cat <<EOF
+Build the phone apps for this server on a computer with Flutter and the Android SDK (mobile/README.md):
+  cd mobile/apps/customer && flutter build apk --debug --dart-define=API_URL=https://api.$domain/api/v1 --dart-define=STAGING_KEY=$key
+  cd mobile/apps/driver   && flutter build apk --debug --dart-define=API_URL=https://api.$domain/api/v1 --dart-define=STAGING_KEY=$key
+The phone needs the four names (router DNS) and the certificate authority installed (LOCAL_SERVER.md).
+The key is in the app: give these builds only to people who may use this server.
+EOF
+    ;;
   status) need_root; stack ps; edge ps ;;
   stop)   need_root; edge stop; stack stop ;;
   start)  need_root; stack up -d --wait; edge_up ;;
-  *) sed -n '2,8p' "$0"; exit 2 ;;
+  *) sed -n '2,9p' "$0"; exit 2 ;;
 esac

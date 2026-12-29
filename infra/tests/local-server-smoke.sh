@@ -27,6 +27,8 @@ api_healthy() { c "api.$D" -H "X-Staging-Key: $KEY" "https://api.$D/api/v1/healt
 check "the customer home page shows the demo stores" home_has_demo
 check "the API refuses requests without the staging key" is "$(PATH_=/api/v1/health code_of "api.$D")" 403
 check "the API is healthy" api_healthy
+photo_open() { local c; c="$(c "$D" -o /dev/null -w '%{http_code}' "https://$D/storage/media/none.webp")"; [[ "$c" == 200 || "$c" == 404 ]] || { echo "     got $c, expected 200 or 404 (not 401)" >&2; return 1; }; }
+check "product photos load without the website login (for the apps)" photo_open
 check "plain HTTP redirects to HTTPS" is "$(curl -sS -o /dev/null -w '%{http_code}' --resolve "$D:80:127.0.0.1" "http://$D/en")" 301
 
 phone="0700$(printf '%06d' $((RANDOM * 30 % 1000000)))"
