@@ -194,8 +194,24 @@ images() {
   fi
 }
 
+# The edge proxy creates tolbazar-staging_app without a subnet when it starts before this environment exists
+# (an earlier proxy on this machine). stack.sh then refuses it; replace it while nothing is attached to it.
+fix_network() {
+  local n=tolbazar-staging_app want actual
+  want="$(env_value APP_SUBNET "$ENV_FILE")"
+  actual="$(docker network inspect -f '{{range .IPAM.Config}}{{.Subnet}}{{end}}' "$n" 2>/dev/null)" || return 0
+  [[ -z "$want" || "$actual" == "$want" ]] && return 0
+  if [[ "$(docker network inspect -f '{{len .Containers}}' "$n")" == 0 ]]; then
+    echo "re-creating $n with subnet $want (was $actual, unused)"
+    docker network rm "$n" >/dev/null
+  else
+    die "$n has subnet $actual but should have $want, and containers use it: docker network inspect $n"
+  fi
+}
+
 deploy() {
   local mode="$1" tag="$2"
+  fix_network
   local skip=0; [[ "$mode" == build || "$LOCAL_IMAGES" == 1 ]] && skip=1
   log "deploying $tag (backup, migrations, start, health checks)"
   SKIP_PULL=$skip LOCAL_BACKUP_DIR="$BACKUP_DIR" "$HERE/deploy.sh" staging "$tag"
