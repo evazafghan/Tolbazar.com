@@ -7,7 +7,8 @@
 #
 # Steps, stopping at the first failure:
 #   1. encrypted off-site database backup (BACKUP_ENV, default /etc/tolbazar/backup-<env>.env);
-#      dev skips it unless BACKUP_ENV is set
+#      dev skips it unless BACKUP_ENV is set. On a local trial server (staging or dev, never prod)
+#      LOCAL_BACKUP_DIR=<dir> takes a plain pg_dump into that directory instead (infra/scripts/local-server.sh)
 #   2. pull the new images
 #   3. migrations + partition upkeep as tolbazar_owner (one-off container; the app role cannot DDL)
 #   4. start the new containers and wait for their health checks
@@ -47,8 +48,17 @@ export TAG="$NEW"
 # 1. Backup (the database must be up for it; data services are started without touching the app).
 "$STACK" "$ENV_NAME" up -d --wait postgres redis
 BACKUP_ENV="${BACKUP_ENV:-}"
-[[ -z "$BACKUP_ENV" && "$ENV_NAME" != dev ]] && BACKUP_ENV="/etc/tolbazar/backup-$ENV_NAME.env"
-if [[ -n "$BACKUP_ENV" ]]; then
+LOCAL_BACKUP_DIR="${LOCAL_BACKUP_DIR:-}"
+[[ -n "$LOCAL_BACKUP_DIR" && "$ENV_NAME" == prod ]] && { echo "LOCAL_BACKUP_DIR is not a backup for prod: set up BACKUP_ENV (BACKUP_RECOVERY.md)" >&2; exit 2; }
+[[ -z "$BACKUP_ENV" && -z "$LOCAL_BACKUP_DIR" && "$ENV_NAME" != dev ]] && BACKUP_ENV="/etc/tolbazar/backup-$ENV_NAME.env"
+if [[ -n "$LOCAL_BACKUP_DIR" ]]; then
+  install -d -m 700 "$LOCAL_BACKUP_DIR"
+  dump="$LOCAL_BACKUP_DIR/$(env_value PG_DATABASE)-$(date -u +%Y%m%dT%H%M%SZ).dump"
+  log "local backup before deploy ($dump; this server only, not off-site)"
+  ( umask 077; "$STACK" "$ENV_NAME" exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$dump" )
+  [[ -s "$dump" ]] || { echo "local backup is empty: $dump" >&2; exit 1; }
+  ls -1t "$LOCAL_BACKUP_DIR"/*.dump | tail -n +"$(( ${LOCAL_BACKUP_KEEP:-5} + 1 ))" | xargs -r rm -f --
+elif [[ -n "$BACKUP_ENV" ]]; then
   log "backup before deploy ($BACKUP_ENV)"
   BACKUP_ENV="$BACKUP_ENV" "$HERE/../backup/pg-backup.sh"
 else

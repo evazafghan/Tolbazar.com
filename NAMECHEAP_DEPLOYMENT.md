@@ -1,5 +1,7 @@
 # TolBazar — Namecheap VPS Deployment Runbook
 
+> To try everything on a computer on your own network first, see `LOCAL_SERVER.md` (same containers and scripts).
+
 > Phase 2, extended in Phase 15 (§9). Everything in this runbook except §1–§4 on the real server has been **tested locally** (see `DEVELOPMENT_STATUS.md`). **The real VPS has not been touched yet**: no access has been provided, so its specs are unknown and nothing is assumed.
 
 ## 0. Topology on one VPS
