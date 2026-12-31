@@ -85,6 +85,11 @@ jobs:
             test ! -e .env; test ! -d tests; test ! -d vendor/phpunit; test ! -d node_modules
             php -m | grep -qx redis; php -m | grep -qx pdo_pgsql; php -m | grep -qx intl; php -m | grep -qi "zend opcache"
             php -r "exit(gd_info()[\"WebP Support\"] ? 0 : 1);"
+            # Pashto and Dari locale data (not only English): money is formatted per request language
+            for l in ps_AF fa_AF; do
+              f=$(php -r "echo (new NumberFormatter(\"$l\", NumberFormatter::CURRENCY))->formatCurrency(1100, \"AFN\");")
+              echo "$l: $f"; echo "$f" | grep -q "۱"
+            done
             echo api image ok'
 
       - name: Throwaway environment

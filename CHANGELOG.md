@@ -22,6 +22,11 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Monitoring: `infra/scripts/monitor.sh` and `tolbazar-monitor@.service/.timer` (every 5 min; disk, memory, containers, API health, failed jobs, outbox and queue backlog, backup age, TLS certificate; alerts through `MONITOR_URL`). `NAMECHEAP_DEPLOYMENT.md` §7 rewritten.
 - Backups: `pg-backup.sh` also archives the app's `storage` volume (photos, verification documents; read-only tar, age-encrypted, file count and SHA-256 in the manifest); `restore-test.sh` checks the archive; the CI drill covers it.
 
+### Fixed — Phase 15, bug hunt on the local test install
+- Every Pashto and Dari page with a price answered with a server error: the API image had English locale data only, so formatting AFN in `ps_AF`/`fa_AF` failed. `backend/Dockerfile` installs `icu-data-full`; the `images` workflow checks Pashto and Dari money formatting in the image; `local-server-smoke.sh` opens a priced store page in ps and fa.
+- In Chrome, Pashto dates, numbers and prices became English once the page was interactive (Chromium has no Pashto locale data), with a React hydration error. `@tolbazar/i18n` no longer asks `Intl` for Pashto: numbers use Dari's data (same digits), dates use Pashto month and weekday names in year-month-day order, as the Flutter apps do. New `formatPercent`, used by the vendor and admin sites.
+- English dates with a time caused a hydration error: Node writes a narrow no-break space before "PM", browsers a plain space. `formatDate` now uses plain spaces.
+
 ### Added — Phase 15, vendor website part 3b
 - PR #8 merged to `main` on 2026-12-31 (merge commit `eb09204`); its images are on GHCR.
 - Added: the phone apps can use a staging or local trial server: they send the staging key when built with `--dart-define=STAGING_KEY=...`, debug builds trust a user-installed certificate authority, staging serves product photos without the website login, and `local-server.sh apps` prints the build commands.

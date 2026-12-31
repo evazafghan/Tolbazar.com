@@ -13,8 +13,10 @@ ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.27-alpine
 FROM ${PHP_IMAGE} AS php
 # GD with JPEG, WebP and AVIF (ImageProcessor renditions), exif (photo orientation), intl, PostgreSQL,
 # phpredis (cache, queues, rate limits), pcntl (queue worker signals), bcmath (money maths), opcache.
+# icu-data-full: Alpine's icu-libs brings English locale data only (icu-data-en), so formatting money in
+# Pashto or Dari (MoneyPresenter, ps_AF / fa_AF) failed with a server error on every such API response.
 RUN set -eux; \
-    apk add --no-cache icu-libs libpq libpng libjpeg-turbo libwebp libavif freetype fcgi; \
+    apk add --no-cache icu-libs icu-data-full libpq libpng libjpeg-turbo libwebp libavif freetype fcgi; \
     apk add --no-cache --virtual .build-deps $PHPIZE_DEPS icu-dev postgresql-dev libpng-dev libjpeg-turbo-dev \
         libwebp-dev libavif-dev freetype-dev linux-headers; \
     docker-php-ext-configure gd --with-jpeg --with-webp --with-avif --with-freetype; \

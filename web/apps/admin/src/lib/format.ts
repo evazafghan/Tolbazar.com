@@ -1,4 +1,4 @@
-import { formatDate, formatMoney, formatNumber, type Locale } from '@tolbazar/i18n';
+import { formatDate, formatMoney, formatNumber, formatPercent, type Locale } from '@tolbazar/i18n';
 
 export interface MoneyValue {
   amount: number;
@@ -12,8 +12,7 @@ export const dateTime = (iso: string | null | undefined, locale: Locale) =>
 /** A calendar day from a report (YYYY-MM-DD, already in Kabul time): formatted at noon UTC so it cannot shift. */
 export const day = (ymd: string, locale: Locale) => formatDate(`${ymd}T12:00:00Z`, locale, { day: 'numeric', month: 'short' });
 /** Basis points as a percentage (150 → 1.5%). */
-export const percentBps = (bps: number, locale: Locale) =>
-  new Intl.NumberFormat(locale === 'en' ? 'en' : `${locale}-AF`, { style: 'percent', maximumFractionDigits: 2 }).format(bps / 10000);
+export const percentBps = (bps: number, locale: Locale) => formatPercent(bps / 10000, locale);
 
 /** Today and N-1 days before it as YYYY-MM-DD in Kabul time (report defaults). */
 export function kabulRange(days: number, now = new Date()): { from: string; to: string } {
