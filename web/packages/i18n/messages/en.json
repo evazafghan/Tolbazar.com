@@ -2211,6 +2211,7 @@
       "vehicles": "Vehicle",
       "handicrafts": "Handicraft",
       "enquiryOnly": "Customers contact the store to buy; it cannot be ordered online.",
+      "purpose": "Sale or rent",
       "areaM2": "Area (m²)",
       "mileageKm": "Mileage (km)",
       "vin": "Chassis number (VIN)",

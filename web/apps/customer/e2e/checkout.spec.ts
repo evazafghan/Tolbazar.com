@@ -69,6 +69,13 @@ test('customer checks out from two stores: store delivery and pickup, then cance
   await expect(pickupPart.getByTestId('pickup-code')).toHaveText(/^\d{6}$/);
   await expect(pickupPart).toContainText('Waiting for the store');
 
+  // A second tab with the same order open: its cancel form goes stale once the first tab cancels.
+  const stale = await page.context().newPage();
+  await stale.goto(page.url());
+  const stalePart = stale.getByTestId('vendor-order').filter({ hasText: 'Herat Bazaar' });
+  await stalePart.getByRole('button', { name: 'Cancel this part' }).click();
+  await stalePart.getByRole('radio', { name: 'Ordered by mistake' }).check();
+
   // Cancel the pickup part before the store accepts it; the delivery part stays.
   await pickupPart.getByRole('button', { name: 'Cancel this part' }).click();
   await pickupPart.getByRole('radio', { name: 'Ordered by mistake' }).check();
@@ -76,6 +83,13 @@ test('customer checks out from two stores: store delivery and pickup, then cance
   await expect(pickupPart.getByText('Cancelled', { exact: true }).first()).toBeVisible();
   await expect(pickupPart.getByTestId('pickup-code')).toHaveCount(0);
   await expect(parts.filter({ hasText: 'Pamir Grocery' })).toContainText('Waiting for the store');
+
+  // The stale tab's cancel is refused. Its page refreshes to "Cancelled" (no actions left), and the reason
+  // must still be shown rather than vanish with the buttons.
+  await stalePart.getByRole('button', { name: 'Cancel order' }).click();
+  await expect(stalePart.getByText('Cancelled', { exact: true }).first()).toBeVisible();
+  await expect(stalePart.getByRole('alert')).toHaveText('This order can no longer be cancelled.');
+  await stale.close();
 
   await page.goto('/en/orders');
   await expect(page.getByTestId('order-row')).toHaveCount(1);

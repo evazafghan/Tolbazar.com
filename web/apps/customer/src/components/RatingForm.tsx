@@ -51,7 +51,10 @@ export function RatingForm({ locale, messages, subject, target, onDone }: Props)
       }
       setSaved(true);
       onDone?.();
-      router.refresh();
+      // A new rating leaves the "to rate" list when the page reloads, taking this form and its thanks with it:
+      // the page shows the thanks instead (?rated=1). Navigating there also reloads the lists, like refresh().
+      if ('rating' in target) router.refresh();
+      else router.replace(`/${locale}/ratings?rated=1`);
     } catch (err) {
       if (isBffError(err) && err.status === 401) return router.replace(`/${locale}/signin?next=${encodeURIComponent(`/${locale}/ratings`)}`);
       const code = isBffError(err) ? err.problem.code : undefined;

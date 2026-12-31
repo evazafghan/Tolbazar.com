@@ -17,3 +17,6 @@ rclone.conf
 
 # Load-test output (loadtest/run.sh)
 loadtest/results/
+
+# Translation review exports (TRANSLATION_REVIEW.md): export again for each round, never commit
+i18n-review*.csv

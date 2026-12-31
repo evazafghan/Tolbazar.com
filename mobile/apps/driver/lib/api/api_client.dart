@@ -26,12 +26,17 @@ class ApiClient {
     this.token,
     http.Client? client,
     this.timeout = const Duration(seconds: 20),
+    this.stagingKey = const String.fromEnvironment('STAGING_KEY'),
   }) : _http = client ?? http.Client();
 
   final String baseUrl;
   final String locale;
   final String? token;
   final Duration timeout;
+
+  /// Staging and the local trial server (LOCAL_SERVER.md) only: the edge proxy answers `api.<staging domain>` only
+  /// with this shared header. Set at build time (--dart-define=STAGING_KEY=...); empty in production builds.
+  final String stagingKey;
   final http.Client _http;
 
   ApiClient copyWith({String? locale, String? token, bool clearToken = false}) => ApiClient(
@@ -40,6 +45,7 @@ class ApiClient {
     token: clearToken ? null : token ?? this.token,
     client: _http,
     timeout: timeout,
+    stagingKey: stagingKey,
   );
 
   Future<Object?> _call(String method, String path, {Object? body}) async {
@@ -48,6 +54,7 @@ class ApiClient {
       ..headers['Accept'] = 'application/json'
       ..headers['Accept-Language'] = locale;
     if (token != null) req.headers['Authorization'] = 'Bearer $token';
+    if (stagingKey.isNotEmpty) req.headers['X-Staging-Key'] = stagingKey;
     if (body != null) {
       req.headers['Content-Type'] = 'application/json';
       req.body = jsonEncode(body);

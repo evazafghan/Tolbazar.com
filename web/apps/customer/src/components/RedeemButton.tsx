@@ -34,9 +34,6 @@ export function RedeemButton({
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  if (!inStock) return <span className="text-sm text-text-muted-strong">{t('stars.outOfStock')}</span>;
-  if (available < cost) return <span className="text-sm text-text-muted-strong">{t('stars.needMore', { n: formatNumber(cost - available, locale) })}</span>;
-
   async function redeem() {
     setBusy(true);
     setError(null);
@@ -59,11 +56,19 @@ export function RedeemButton({
     }
   }
 
+  // The confirmation and its code stay after router.refresh(), even when the new balance or stock means this
+  // reward can no longer be redeemed (it used to disappear with the button as soon as the page refreshed).
+  const unavailable = !inStock ? t('stars.outOfStock') : available < cost ? t('stars.needMore', { n: formatNumber(cost - available, locale) }) : null;
+
   return (
     <div className="grid gap-1">
-      <button type="button" onClick={() => void redeem()} disabled={busy || disabled} aria-busy={busy} className={buttonClass('primary', 'sm', 'justify-self-start')}>
-        {busy ? t('stars.redeeming') : t('stars.redeem')}
-      </button>
+      {unavailable ? (
+        <span className="text-sm text-text-muted-strong">{unavailable}</span>
+      ) : (
+        <button type="button" onClick={() => void redeem()} disabled={busy || disabled} aria-busy={busy} className={buttonClass('primary', 'sm', 'justify-self-start')}>
+          {busy ? t('stars.redeeming') : t('stars.redeem')}
+        </button>
+      )}
       {done ? (
         <p role="status" className="text-sm font-medium text-primary-dark">
           {t('stars.redeemed_ok')}{' '}
