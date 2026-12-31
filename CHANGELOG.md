@@ -23,6 +23,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Backups: `pg-backup.sh` also archives the app's `storage` volume (photos, verification documents; read-only tar, age-encrypted, file count and SHA-256 in the manifest); `restore-test.sh` checks the archive; the CI drill covers it.
 
 ### Added — Phase 15, vendor website part 3b
+- PR #8 merged to `main` on 2026-12-31 (merge commit `eb09204`); its images are on GHCR.
 - Added: the phone apps can use a staging or local trial server: they send the staging key when built with `--dart-define=STAGING_KEY=...`, debug builds trust a user-installed certificate authority, staging serves product photos without the website login, and `local-server.sh apps` prints the build commands.
 - Added: `infra/tests/local-server-smoke.sh`, run by CI after a local-server install. Fixed in `local-server.sh`: git refused the checkout under `sudo`, and the proxy was not yet answering when `update`/`start` returned.
 - Added: `infra/scripts/local-server.sh` and `LOCAL_SERVER.md`: a one-command trial install on a local Linux server (same containers and deploy script as the VPS; local HTTPS, demo data, sign-in codes from the log). `deploy.sh` can take a local database dump instead of the off-site backup (`LOCAL_BACKUP_DIR`, not for prod).

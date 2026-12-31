@@ -47,6 +47,7 @@ build the **vendor website first**, as the first part of Phase 15, then the prod
 follows after the pilot.
 
 **PR #7 merged to `main` on 2026-12-22** (vendor website, production containers, deploys, monitoring; merge commit `6f62c7c`). The `images` run on `main` pushed the first images to GHCR. Later work goes on new branches.
+**PR #8 merged to `main` on 2026-12-31** (customer-site message fixes, vendor "Sale or rent" label, translation review tooling, local server install, phone apps on staging; merge commit `eb09204`). Every workflow on `main` passed; the `images` run pushed the images for `eb09204` and ran the local-server install and its checks. Next step is the owner's: install on their local server (`LOCAL_SERVER.md`).
 
 | Part | Status |
 |---|---|
