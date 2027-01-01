@@ -125,6 +125,7 @@ STAGING_DOMAIN=$domain
 STAGING_API_KEY=$(rand)
 STAGING_HTPASSWD_FILE=$CONF/staging.htpasswd
 SELFSIGNED_DIR=$CONF/selfsigned
+EDGE_BIND=${EDGE_BIND:-0.0.0.0}   # every address, so phones and computers on the network can reach it
 LETSENCRYPT_EMAIL=CHANGE_ME@example.com   # not used on a local server (no public DNS)
 EOF
     chmod 600 "$EDGE_ENV"

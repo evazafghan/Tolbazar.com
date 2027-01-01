@@ -25,6 +25,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ### Fixed — Phase 15, bug hunt part 2 (TolBazar-driver delivery walk-through)
 - Checkout: "Place order" is disabled, and the summary marked busy, while a new price loads after the customer changes an option; before, a tap in that moment placed the previous quote (previous delivery method and total). The checkout e2e test holds the quote request open to check it.
 - CI failed from 1 January: the birth-year rule put this year into the exported OpenAPI spec. New rule `NotAfterThisYear` (code `MAX`); the spec no longer contains a year.
+- CI: some GitHub runners have their own proxy on 127.0.0.2:443, so the edge could not listen on port 443 of every address ("address already in use"). New edge setting `EDGE_BIND` (default every address, unchanged for servers); the `images` and `infra` workflows set it to 127.0.0.1.
 
 ### Fixed — Phase 15, bug hunt on the local test install
 - Every Pashto and Dari page with a price answered with a server error: the API image had English locale data only, so formatting AFN in `ps_AF`/`fa_AF` failed. `backend/Dockerfile` installs `icu-data-full`; the `images` workflow checks Pashto and Dari money formatting in the image; `local-server-smoke.sh` opens a priced store page in ps and fa.

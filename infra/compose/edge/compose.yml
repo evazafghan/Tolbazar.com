@@ -12,8 +12,10 @@ services:
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
     ports:
-      - "80:80"
-      - "443:443"
+      # EDGE_BIND (edge.env): the address to listen on; every address by default. CI uses 127.0.0.1
+      # because some GitHub runners have their own proxy on 127.0.0.2:443.
+      - "${EDGE_BIND:-0.0.0.0}:80:80"
+      - "${EDGE_BIND:-0.0.0.0}:443:443"
     environment:
       PROD_DOMAIN: ${PROD_DOMAIN:-tolbazar.com}
       STAGING_DOMAIN: ${STAGING_DOMAIN:-staging.tolbazar.com}
