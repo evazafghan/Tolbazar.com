@@ -5,6 +5,8 @@ import {
   dir,
   formatDate,
   formatMoney,
+  formatNumber,
+  formatPercent,
   locales,
   negotiate,
   pickMessages,
@@ -84,6 +86,56 @@ describe('formatting', () => {
     expect(formatDate('2026-12-03T10:00:00Z', 'ps')).toBe('۱۴۰۵ لیندۍ ۱۲');
     expect(formatDate('2026-12-03T10:00:00Z', 'fa')).toBe('۱۲ قوس ۱۴۰۵');
     expect(formatDate('2026-12-03T10:00:00Z', 'en')).toBe('Dec 3, 2026');
+  });
+
+  it('writes Pashto dates year, month, day with Pashto names, like the Flutter apps', () => {
+    const d = '2027-01-05T09:30:00Z'; // 14:00 on 15 Jadi/Marghumay 1405 in Kabul, a Tuesday
+    expect(formatDate(d, 'ps', { dateStyle: 'medium', timeStyle: 'short' })).toBe('۱۴۰۵ مرغومی ۱۵ ۱۴:۰۰');
+    expect(formatDate(d, 'ps', { dateStyle: 'short', timeStyle: 'short' })).toBe('۱۴۰۵/۱۰/۱۵ ۱۴:۰۰');
+    expect(formatDate(d, 'ps', { day: 'numeric', month: 'short' })).toBe('مرغومی ۱۵');
+    expect(formatDate(d, 'ps', { year: 'numeric', month: 'numeric', day: 'numeric' })).toBe('۱۴۰۵/۱۰/۱۵');
+    expect(formatDate(d, 'ps', { weekday: 'long', day: 'numeric', month: 'long' })).toBe('درېنۍ، مرغومی ۱۵');
+    expect(formatDate('2027-06-21T03:05:00Z', 'ps', { dateStyle: 'medium', timeStyle: 'short' })).toBe('۱۴۰۶ غبرگولی ۳۱ ۷:۳۵');
+  });
+
+  it('uses plain spaces in dates, as browsers do (Node puts U+202F before "PM")', () => {
+    const text = formatDate('2027-01-05T09:30:00Z', 'en', { dateStyle: 'medium', timeStyle: 'short' });
+    expect(text).toBe('Jan 5, 2027, 2:00 PM');
+    expect(text).not.toMatch(/[\u202F\u00A0]/);
+  });
+
+  it('never asks Intl for Pashto data, which Chrome does not ship (it falls back to English)', () => {
+    const asked: unknown[] = [];
+    const spy = <T extends object>(ctor: T) =>
+      new Proxy(ctor, {
+        construct(target, args) {
+          asked.push(args[0]);
+          return Reflect.construct(target as never, args);
+        },
+      });
+    const { DateTimeFormat, NumberFormat } = Intl;
+    Intl.DateTimeFormat = spy(DateTimeFormat);
+    Intl.NumberFormat = spy(NumberFormat);
+    try {
+      formatDate('2027-01-05T09:30:00Z', 'ps', { dateStyle: 'medium', timeStyle: 'short' });
+      formatDate('2027-01-05T09:30:00Z', 'ps', { weekday: 'long' });
+      formatNumber(1234, 'ps');
+      formatMoney(7600, 'AFN', 'ps');
+      formatPercent(0.015, 'ps');
+      fromSubset('ps', { x: '{n}' })('x' as never, { n: 5 });
+    } finally {
+      Intl.DateTimeFormat = DateTimeFormat;
+      Intl.NumberFormat = NumberFormat;
+    }
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.filter((tag) => String(tag).toLowerCase().startsWith('ps'))).toEqual([]);
+  });
+
+  it('formats Pashto numbers, money and percentages with Eastern Arabic digits', () => {
+    expect(formatNumber(1234567, 'ps')).toBe('۱٬۲۳۴٬۵۶۷');
+    expect(formatMoney(110000, 'AFN', 'ps')).toBe('؋\u00a0۱٬۱۰۰');
+    expect(formatPercent(0.015, 'ps')).toBe('۱٫۵٪');
+    expect(formatPercent(0.015, 'en')).toBe('1.5%');
   });
 
   it('formats AFN from integer minor units, hiding zero puls', () => {

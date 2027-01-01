@@ -25,6 +25,8 @@ done
 home_has_demo() { c "$D" -u "$LOGIN" "https://$D/en" | grep -q 'Herat Bazaar'; }
 api_healthy() { c "api.$D" -H "X-Staging-Key: $KEY" "https://api.$D/api/v1/health" | grep -q '"status":"ok"'; }
 check "the customer home page shows the demo stores" home_has_demo
+# Prices are formatted by the API in the request's language; it needs Pashto and Dari locale data (icu-data-full).
+for l in ps fa; do check "a store page with prices opens in $l" is "$(PATH_=/$l/s/pamir-grocery code_of "$D" -u "$LOGIN")" 200; done
 check "the API refuses requests without the staging key" is "$(PATH_=/api/v1/health code_of "api.$D")" 403
 check "the API is healthy" api_healthy
 photo_open() { local c; c="$(c "$D" -o /dev/null -w '%{http_code}' "https://$D/storage/media/none.webp")"; [[ "$c" == 200 || "$c" == 404 ]] || { echo "     got $c, expected 200 or 404 (not 401)" >&2; return 1; }; }
