@@ -349,7 +349,8 @@ class _TransactionCardState extends State<TransactionCard> {
                     : l.auctions_tx_resolution(tx.dispute!.resolution ?? ''),
                 style: t.bodySmall,
               ),
-            if (seller && tx.commission != null)
+            // Nothing to pay (a 0% rule): no trip to a TolBazar office.
+            if (seller && (tx.commission?.amount ?? 0) > 0)
               Text(
                 '${l.auctions_tx_commission(tx.commission!.formatted)} · ${l.auctions_tx_commissionHint}',
                 style: muted,

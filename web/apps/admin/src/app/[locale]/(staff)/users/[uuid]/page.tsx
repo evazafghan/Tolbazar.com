@@ -6,7 +6,7 @@ import { Card, Ltr, PageHeader, Status } from '@/components/ui';
 import { can, currentStaff, load } from '@/lib/api';
 import { setUserRoles, suspendUser } from '@/lib/actions';
 import { dateTime } from '@/lib/format';
-import { href, label, routeT } from '@/lib/locale';
+import { href, label, problemMessage, routeT } from '@/lib/locale';
 
 const ADMIN_ROLES: AdminRole[] = ['admin_super', 'admin_ops', 'admin_finance', 'admin_support', 'admin_moderator'];
 
@@ -14,6 +14,8 @@ export default async function UserPage({ params }: { params: Promise<{ locale: s
   const { locale, t } = await routeT(params);
   const { uuid } = await params;
   const me = await currentStaff(locale);
+  // The menu hides this page from other roles; an old link or bookmark gets a clear refusal, not an error page.
+  if (!can(me.permissions, 'users.manage')) return <p role="alert">{problemMessage(t, 'FORBIDDEN')}</p>;
   if (!/^[0-9a-f-]{36}$/i.test(uuid)) notFound();
   const user = await load(locale, (api) => api.user(uuid)).catch((e) => {
     if (e instanceof ApiError && e.status === 404) notFound();

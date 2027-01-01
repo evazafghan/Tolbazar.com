@@ -46,15 +46,20 @@ class AuctionViewer {
     required this.isSeller,
     required this.isLeading,
     required this.watching,
+    this.hasBid = false,
   });
   factory AuctionViewer.fromJson(Json j) => AuctionViewer(
     isSeller: j['is_seller'] as bool,
     isLeading: j['is_leading'] as bool,
     watching: j['watching'] as bool,
+    hasBid: j['has_bid'] as bool? ?? false,
   );
   final bool isSeller;
   final bool isLeading;
   final bool watching;
+
+  /// Has bid on this auction at all: with [isLeading] false, the customer has been outbid.
+  final bool hasBid;
 }
 
 /// An auction as listed (summary) or opened (with [description] and anti-sniping rules).

@@ -184,6 +184,28 @@ void main() {
     },
   );
 
+  testWidgets('an outbid customer is told so above the bid field', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      locale: 'en',
+      saved: signedIn,
+      configure: (b) => b.hasBid = true,
+    );
+    await openAuction(tester);
+    await reveal(tester, find.byKey(const Key('bid-amount')));
+    expect(find.byKey(const Key('outbid')), findsOneWidget);
+    expect(find.text('Outbid'), findsOneWidget);
+  });
+
+  testWidgets('a customer who never bid sees no outbid note', (tester) async {
+    await pumpApp(tester, locale: 'en', saved: signedIn);
+    await openAuction(tester);
+    await reveal(tester, find.byKey(const Key('bid-amount')));
+    expect(find.byKey(const Key('outbid')), findsNothing);
+  });
+
   testWidgets('watch toggle, masked bid history and the seller page', (
     tester,
   ) async {

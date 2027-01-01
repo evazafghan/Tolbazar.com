@@ -11,6 +11,7 @@ use App\Modules\Shared\Errors\ProblemException;
 use App\Modules\Shared\Outbox\Outbox;
 use App\Modules\Shared\Support\PhoneNumber;
 use App\Modules\Shared\Validation\AfghanMobile;
+use App\Modules\Shared\Validation\NotAfterThisYear;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ final class MeController
             'locale' => ['sometimes', 'string', Rule::in(array_keys(config('tolbazar.locales.supported')))],
             'profile' => ['sometimes', 'array'],
             'profile.gender' => ['sometimes', 'nullable', Rule::in(['female', 'male'])],
-            'profile.birth_year' => ['sometimes', 'nullable', 'integer', 'between:1900,'.now()->year],
+            'profile.birth_year' => ['sometimes', 'nullable', 'integer', 'min:1900', new NotAfterThisYear],
         ]);
 
         /** @var User $user */

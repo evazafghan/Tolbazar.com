@@ -478,7 +478,7 @@ const auctionFields = {
   fulfillment: z.strictObject({ pickup: z.boolean(), seller_delivery: z.boolean() }),
   images: z.array(auctionImage),
   /** Present when the request carried a customer token. */
-  viewer: z.strictObject({ is_seller: z.boolean(), is_leading: z.boolean(), watching: z.boolean() }).optional(),
+  viewer: z.strictObject({ is_seller: z.boolean(), is_leading: z.boolean(), has_bid: z.boolean(), watching: z.boolean() }).optional(),
   // Seller only:
   rejection_reason: z.string().nullable().optional(),
   submitted_at: isoDate.nullable().optional(),

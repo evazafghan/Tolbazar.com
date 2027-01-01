@@ -636,6 +636,10 @@
                                                             "is_leading": {
                                                                 "type": "boolean"
                                                             },
+                                                            "has_bid": {
+                                                                "type": "boolean",
+                                                                "description": "Has bid here at all: with is_leading false, the viewer has been outbid."
+                                                            },
                                                             "watching": {
                                                                 "type": "boolean"
                                                             }
@@ -643,6 +647,7 @@
                                                         "required": [
                                                             "is_seller",
                                                             "is_leading",
+                                                            "has_bid",
                                                             "watching"
                                                         ]
                                                     },
@@ -1052,6 +1057,10 @@
                                                         "is_leading": {
                                                             "type": "boolean"
                                                         },
+                                                        "has_bid": {
+                                                            "type": "boolean",
+                                                            "description": "Has bid here at all: with is_leading false, the viewer has been outbid."
+                                                        },
                                                         "watching": {
                                                             "type": "boolean"
                                                         }
@@ -1059,6 +1068,7 @@
                                                     "required": [
                                                         "is_seller",
                                                         "is_leading",
+                                                        "has_bid",
                                                         "watching"
                                                     ]
                                                 },
@@ -1445,6 +1455,10 @@
                                                         "is_leading": {
                                                             "type": "boolean"
                                                         },
+                                                        "has_bid": {
+                                                            "type": "boolean",
+                                                            "description": "Has bid here at all: with is_leading false, the viewer has been outbid."
+                                                        },
                                                         "watching": {
                                                             "type": "boolean"
                                                         }
@@ -1452,6 +1466,7 @@
                                                     "required": [
                                                         "is_seller",
                                                         "is_leading",
+                                                        "has_bid",
                                                         "watching"
                                                     ]
                                                 },
@@ -1841,6 +1856,10 @@
                                                         "is_leading": {
                                                             "type": "boolean"
                                                         },
+                                                        "has_bid": {
+                                                            "type": "boolean",
+                                                            "description": "Has bid here at all: with is_leading false, the viewer has been outbid."
+                                                        },
                                                         "watching": {
                                                             "type": "boolean"
                                                         }
@@ -1848,6 +1867,7 @@
                                                     "required": [
                                                         "is_seller",
                                                         "is_leading",
+                                                        "has_bid",
                                                         "watching"
                                                     ]
                                                 },
@@ -12090,6 +12110,10 @@
                                                             "is_leading": {
                                                                 "type": "boolean"
                                                             },
+                                                            "has_bid": {
+                                                                "type": "boolean",
+                                                                "description": "Has bid here at all: with is_leading false, the viewer has been outbid."
+                                                            },
                                                             "watching": {
                                                                 "type": "boolean"
                                                             }
@@ -12097,6 +12121,7 @@
                                                         "required": [
                                                             "is_seller",
                                                             "is_leading",
+                                                            "has_bid",
                                                             "watching"
                                                         ]
                                                     },
@@ -12510,6 +12535,10 @@
                                                         "is_leading": {
                                                             "type": "boolean"
                                                         },
+                                                        "has_bid": {
+                                                            "type": "boolean",
+                                                            "description": "Has bid here at all: with is_leading false, the viewer has been outbid."
+                                                        },
                                                         "watching": {
                                                             "type": "boolean"
                                                         }
@@ -12517,6 +12546,7 @@
                                                     "required": [
                                                         "is_seller",
                                                         "is_leading",
+                                                        "has_bid",
                                                         "watching"
                                                     ]
                                                 },
@@ -13141,6 +13171,10 @@
                                                             "is_leading": {
                                                                 "type": "boolean"
                                                             },
+                                                            "has_bid": {
+                                                                "type": "boolean",
+                                                                "description": "Has bid here at all: with is_leading false, the viewer has been outbid."
+                                                            },
                                                             "watching": {
                                                                 "type": "boolean"
                                                             }
@@ -13148,6 +13182,7 @@
                                                         "required": [
                                                             "is_seller",
                                                             "is_leading",
+                                                            "has_bid",
                                                             "watching"
                                                         ]
                                                     },
@@ -25268,8 +25303,7 @@
                                                     "integer",
                                                     "null"
                                                 ],
-                                                "minimum": 1900,
-                                                "maximum": 2026
+                                                "minimum": 1900
                                             }
                                         }
                                     }
@@ -26250,6 +26284,10 @@
                                                             "is_leading": {
                                                                 "type": "boolean"
                                                             },
+                                                            "has_bid": {
+                                                                "type": "boolean",
+                                                                "description": "Has bid here at all: with is_leading false, the viewer has been outbid."
+                                                            },
                                                             "watching": {
                                                                 "type": "boolean"
                                                             }
@@ -26257,6 +26295,7 @@
                                                         "required": [
                                                             "is_seller",
                                                             "is_leading",
+                                                            "has_bid",
                                                             "watching"
                                                         ]
                                                     },
@@ -26615,6 +26654,10 @@
                                                         "is_leading": {
                                                             "type": "boolean"
                                                         },
+                                                        "has_bid": {
+                                                            "type": "boolean",
+                                                            "description": "Has bid here at all: with is_leading false, the viewer has been outbid."
+                                                        },
                                                         "watching": {
                                                             "type": "boolean"
                                                         }
@@ -26622,6 +26665,7 @@
                                                     "required": [
                                                         "is_seller",
                                                         "is_leading",
+                                                        "has_bid",
                                                         "watching"
                                                     ]
                                                 },
@@ -27007,6 +27051,10 @@
                                                         "is_leading": {
                                                             "type": "boolean"
                                                         },
+                                                        "has_bid": {
+                                                            "type": "boolean",
+                                                            "description": "Has bid here at all: with is_leading false, the viewer has been outbid."
+                                                        },
                                                         "watching": {
                                                             "type": "boolean"
                                                         }
@@ -27014,6 +27062,7 @@
                                                     "required": [
                                                         "is_seller",
                                                         "is_leading",
+                                                        "has_bid",
                                                         "watching"
                                                     ]
                                                 },
@@ -27378,6 +27427,10 @@
                                                         "is_leading": {
                                                             "type": "boolean"
                                                         },
+                                                        "has_bid": {
+                                                            "type": "boolean",
+                                                            "description": "Has bid here at all: with is_leading false, the viewer has been outbid."
+                                                        },
                                                         "watching": {
                                                             "type": "boolean"
                                                         }
@@ -27385,6 +27438,7 @@
                                                     "required": [
                                                         "is_seller",
                                                         "is_leading",
+                                                        "has_bid",
                                                         "watching"
                                                     ]
                                                 },
@@ -27751,6 +27805,10 @@
                                                         "is_leading": {
                                                             "type": "boolean"
                                                         },
+                                                        "has_bid": {
+                                                            "type": "boolean",
+                                                            "description": "Has bid here at all: with is_leading false, the viewer has been outbid."
+                                                        },
                                                         "watching": {
                                                             "type": "boolean"
                                                         }
@@ -27758,6 +27816,7 @@
                                                     "required": [
                                                         "is_seller",
                                                         "is_leading",
+                                                        "has_bid",
                                                         "watching"
                                                     ]
                                                 },
@@ -28142,6 +28201,10 @@
                                                         "is_leading": {
                                                             "type": "boolean"
                                                         },
+                                                        "has_bid": {
+                                                            "type": "boolean",
+                                                            "description": "Has bid here at all: with is_leading false, the viewer has been outbid."
+                                                        },
                                                         "watching": {
                                                             "type": "boolean"
                                                         }
@@ -28149,6 +28212,7 @@
                                                     "required": [
                                                         "is_seller",
                                                         "is_leading",
+                                                        "has_bid",
                                                         "watching"
                                                     ]
                                                 },

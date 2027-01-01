@@ -107,7 +107,8 @@ jobs:
           KEY=$(openssl rand -hex 24); echo "STAGING_API_KEY=$KEY" >> $GITHUB_ENV
           printf 'ci:%s\n' "$(openssl passwd -apr1 ci-pass)" > $T/staging.htpasswd
           sed -e "s|STAGING_API_KEY=CHANGE_ME|STAGING_API_KEY=$KEY|" -e "s|/etc/tolbazar/staging.htpasswd|$T/staging.htpasswd|" \
-              -e "s|/etc/tolbazar/selfsigned|$T/selfsigned|" infra/compose/edge/edge.env.example > $T/edge.env
+              -e "s|/etc/tolbazar/selfsigned|$T/selfsigned|" \
+              -e "s|^EDGE_BIND=.*|EDGE_BIND=127.0.0.1|" infra/compose/edge/edge.env.example > $T/edge.env
           age-keygen -o $T/keys/backup.key 2> $T/keys/pub.txt
           grep -o 'age1[0-9a-z]*' $T/keys/pub.txt > $T/keys/recipients.txt
           printf '[offsite]\ntype = local\n' > $T/rclone.conf

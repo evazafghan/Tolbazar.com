@@ -145,11 +145,12 @@ jobs:
           printf 'ci:%s\n' "$(openssl passwd -apr1 ci-pass)" > "$T/staging.htpasswd"
           sed -e "s|STAGING_API_KEY=CHANGE_ME|STAGING_API_KEY=$(openssl rand -hex 24)|" \
               -e "s|/etc/tolbazar/staging.htpasswd|$T/staging.htpasswd|" -e "s|/etc/tolbazar/selfsigned|$T/selfsigned|" \
-              infra/compose/edge/edge.env.example > "$T/edge.env"
+              -e "s|^EDGE_BIND=.*|EDGE_BIND=127.0.0.1|" infra/compose/edge/edge.env.example > "$T/edge.env"
           # A first production deploy: backup, migrations, start, checks (the same script as on the VPS)
           ENV_FILE=$T/prod.env BACKUP_ENV=$B/backup.env DEPLOY_LOG=$T/prod.deploys SKIP_PULL=1 infra/scripts/deploy.sh prod "$TAG"
           ls "$B/off" | grep -q 'manifest.json'
-          # Once (run 50966648295) another process on the runner held port 443: name it if it happens again
+          # Some runners have their own proxy on 127.0.0.2:443 (runs 50966648295, 53147174136), so the edge
+          # listens on 127.0.0.1 only (EDGE_BIND above). Name whatever holds the port, for the log.
           sudo ss -ltnpH 'sport = :443' || true
           ENV_FILE=$T/edge.env infra/scripts/edge.sh up
           for i in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' tolbazar-edge-nginx-1)" = healthy ] && break; sleep 2; done
@@ -168,7 +169,7 @@ jobs:
           ENV_FILE=$T/edge.env infra/scripts/edge.sh down
           ENV_FILE=$T/prod.env infra/scripts/stack.sh prod down
           ENV_FILE=$T/dev.env PROFILES=app infra/scripts/stack.sh dev down
-          sudo infra/scripts/local-server.sh install --tag "$TAG"
+          sudo EDGE_BIND=127.0.0.1 infra/scripts/local-server.sh install --tag "$TAG"
           sudo CREATE_ADMIN=0700111222 infra/tests/local-server-smoke.sh
           # A second run: settings kept, a backup before the deploy, demo data not loaded twice
           sudo infra/scripts/local-server.sh update --tag "$TAG"

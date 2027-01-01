@@ -389,6 +389,13 @@ class _AuctionScreenState extends State<AuctionScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (viewer.hasBid) ...[
+          KeyedSubtree(
+            key: const Key('outbid'),
+            child: note(l.auctions_my_outbid, tone: TbTone.danger),
+          ),
+          const SizedBox(height: TbSpace.s3),
+        ],
         TextField(
           key: const Key('bid-amount'),
           controller: _amount,

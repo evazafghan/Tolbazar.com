@@ -74,6 +74,8 @@ final class AuctionPresenter
             $out['viewer'] = [
                 'is_seller' => $isSeller,
                 'is_leading' => $leader !== null && (int) $leader === $viewerId,
+                // Has bid here at all: with is_leading false, the viewer has been outbid.
+                'has_bid' => DB::table('auction_bids')->where('bidder_id', $viewerId)->where('auction_id', $a->id)->exists(),
                 'watching' => DB::table('auction_watchlists')->where('user_id', $viewerId)->where('auction_id', $a->id)->exists(),
             ];
         }

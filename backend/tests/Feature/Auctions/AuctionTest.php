@@ -143,6 +143,14 @@ it('scenario 11: another customer bids; bids follow the rules and bidders stay m
     // The append-only bid row cannot be edited.
     expect(fn () => DB::transaction(fn () => DB::table('auction_bids')->where('auction_id', $a->id)->update(['amount' => 1])))->toThrow(QueryException::class);
 
+    // The auction page can tell an outbid bidder from someone who never bid.
+    $this->getJson("/api/v1/auctions/$uuid", $b2)->assertOk()
+        ->assertJsonPath('data.viewer.is_leading', false)->assertJsonPath('data.viewer.has_bid', true);
+    $this->getJson("/api/v1/auctions/$uuid", $b1)->assertOk()
+        ->assertJsonPath('data.viewer.is_leading', true)->assertJsonPath('data.viewer.has_bid', true);
+    [, $b3] = bidder();
+    $this->getJson("/api/v1/auctions/$uuid", $b3)->assertOk()->assertJsonPath('data.viewer.has_bid', false);
+
     // My bids and watchlist.
     $this->getJson('/api/v1/me/auction-bids', $b2)->assertOk()->assertJsonPath('data.0.my_highest_bid.amount', 105000)
         ->assertJsonPath('data.0.viewer.is_leading', false);

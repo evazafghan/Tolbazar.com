@@ -28,7 +28,7 @@ test('guests browse live auctions in Pashto and are asked to sign in to bid', as
   await expect(page).toHaveURL(new RegExp(`/en/signin\\?next=%2Fen%2Fauctions%2F${uuid}$`));
 });
 
-test('scenario 11 in the browser: a customer bids, leads, and sees the bid in history and My bids', async ({ page }) => {
+test('scenario 11 in the browser: a customer bids, leads, and sees the bid in history and My bids', async ({ page, browser }) => {
   const { uuid, minimum } = await liveDemoAuction();
   await signIn(page, `/en/auctions/${uuid}`);
 
@@ -56,6 +56,19 @@ test('scenario 11 in the browser: a customer bids, leads, and sees the bid in hi
   await expect(page.getByText(/Your highest bid/)).toBeVisible();
   await page.getByRole('link', { name: 'Watching' }).click();
   await expect(page.getByTestId('auction-card')).toHaveCount(1);
+
+  // Another customer outbids them: the auction page says so (it showed only the new price before).
+  await page.goto(`/en/auctions/${uuid}`);
+  await expect(page.getByText('Outbid')).toHaveCount(0);
+  const other = await (await browser.newContext()).newPage();
+  await signIn(other, `/en/auctions/${uuid}`);
+  await other.getByLabel('Your bid (AFN)').fill(String(minimum / 100 + 5000));
+  await other.getByRole('button', { name: 'Place bid' }).click();
+  await expect(other.getByText('You are the highest bidder').first()).toBeVisible();
+  await other.context().close();
+  await page.reload();
+  await expect(page.getByText('Outbid')).toBeVisible();
+  await expect(page.getByText('You are the highest bidder')).toHaveCount(0);
 });
 
 test('scenario 10 in the browser: a customer sets up a seller profile, lists an item with a photo and sends it for review', async ({ page }) => {
