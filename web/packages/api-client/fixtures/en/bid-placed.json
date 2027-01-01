@@ -89,6 +89,7 @@
             "viewer": {
                 "is_seller": false,
                 "is_leading": true,
+                "has_bid": true,
                 "watching": false
             },
             "details": null

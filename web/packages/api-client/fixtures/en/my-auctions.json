@@ -53,6 +53,7 @@
             "viewer": {
                 "is_seller": true,
                 "is_leading": false,
+                "has_bid": false,
                 "watching": false
             },
             "rejection_reason": null,
@@ -129,6 +130,7 @@
             "viewer": {
                 "is_seller": true,
                 "is_leading": false,
+                "has_bid": false,
                 "watching": false
             },
             "rejection_reason": null,
@@ -213,6 +215,7 @@
             "viewer": {
                 "is_seller": true,
                 "is_leading": false,
+                "has_bid": false,
                 "watching": false
             },
             "rejection_reason": null,

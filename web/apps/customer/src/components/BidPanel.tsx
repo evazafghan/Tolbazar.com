@@ -136,6 +136,11 @@ export function BidPanel({
           <StatusBadge tone={a.reserve.met ? 'success' : 'pending'}>{a.reserve.met ? t('auctions.reserveMet') : t('auctions.reserveNotMet')}</StatusBadge>
         ) : null}
         {a.viewer?.is_leading && a.status === 'live' ? <StatusBadge tone="success">{t('auctions.leading')}</StatusBadge> : null}
+        {a.viewer?.has_bid && !a.viewer.is_leading && a.status === 'live' ? (
+          <StatusBadge tone="danger">
+            {t('auctions.my.outbid')}
+          </StatusBadge>
+        ) : null}
 
         {notice ? (
           <p role={notice.tone === 'error' ? 'alert' : 'status'} className={`text-sm ${notice.tone === 'error' ? 'text-danger' : 'text-success'}`}>

@@ -152,7 +152,8 @@ function TransactionCard({ tx, locale, t, children }: { tx: AuctionTransaction; 
           {tx.dispute.status === 'open' ? t('auctions.tx.disputeOpen') : t('auctions.tx.resolution', { text: tx.dispute.resolution ?? '' })}
         </p>
       ) : null}
-      {seller && tx.commission ? (
+      {/* Nothing to pay (a 0% rule): no trip to a TolBazar office. */}
+      {seller && tx.commission && tx.commission.amount.amount > 0 ? (
         <p className="text-xs text-text-muted-strong">
           {t('auctions.tx.commission', { amount: tx.commission.amount.formatted })} · {t('auctions.tx.commissionHint')}
         </p>

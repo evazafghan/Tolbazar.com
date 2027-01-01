@@ -4449,6 +4449,8 @@ export interface operations {
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
+                                /** @description Has bid here at all: with is_leading false, the viewer has been outbid. */
+                                has_bid: boolean;
                                 watching: boolean;
                             };
                             rejection_reason: string | null;
@@ -4569,6 +4571,8 @@ export interface operations {
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
+                                /** @description Has bid here at all: with is_leading false, the viewer has been outbid. */
+                                has_bid: boolean;
                                 watching: boolean;
                             };
                             rejection_reason: string | null;
@@ -4671,6 +4675,8 @@ export interface operations {
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
+                                /** @description Has bid here at all: with is_leading false, the viewer has been outbid. */
+                                has_bid: boolean;
                                 watching: boolean;
                             };
                             rejection_reason: string | null;
@@ -4774,6 +4780,8 @@ export interface operations {
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
+                                /** @description Has bid here at all: with is_leading false, the viewer has been outbid. */
+                                has_bid: boolean;
                                 watching: boolean;
                             };
                             rejection_reason: string | null;
@@ -8140,6 +8148,8 @@ export interface operations {
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
+                                /** @description Has bid here at all: with is_leading false, the viewer has been outbid. */
+                                has_bid: boolean;
                                 watching: boolean;
                             };
                             rejection_reason: string | null;
@@ -8255,6 +8265,8 @@ export interface operations {
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
+                                /** @description Has bid here at all: with is_leading false, the viewer has been outbid. */
+                                has_bid: boolean;
                                 watching: boolean;
                             };
                             rejection_reason: string | null;
@@ -8483,6 +8495,8 @@ export interface operations {
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
+                                /** @description Has bid here at all: with is_leading false, the viewer has been outbid. */
+                                has_bid: boolean;
                                 watching: boolean;
                             };
                             rejection_reason: string | null;
@@ -12913,6 +12927,8 @@ export interface operations {
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
+                                /** @description Has bid here at all: with is_leading false, the viewer has been outbid. */
+                                has_bid: boolean;
                                 watching: boolean;
                             };
                             rejection_reason: string | null;
@@ -13008,6 +13024,8 @@ export interface operations {
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
+                                /** @description Has bid here at all: with is_leading false, the viewer has been outbid. */
+                                has_bid: boolean;
                                 watching: boolean;
                             };
                             rejection_reason: string | null;
@@ -13116,6 +13134,8 @@ export interface operations {
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
+                                /** @description Has bid here at all: with is_leading false, the viewer has been outbid. */
+                                has_bid: boolean;
                                 watching: boolean;
                             };
                             rejection_reason: string | null;
@@ -13212,6 +13232,8 @@ export interface operations {
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
+                                /** @description Has bid here at all: with is_leading false, the viewer has been outbid. */
+                                has_bid: boolean;
                                 watching: boolean;
                             };
                             rejection_reason: string | null;
@@ -13308,6 +13330,8 @@ export interface operations {
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
+                                /** @description Has bid here at all: with is_leading false, the viewer has been outbid. */
+                                has_bid: boolean;
                                 watching: boolean;
                             };
                             rejection_reason: string | null;
@@ -13410,6 +13434,8 @@ export interface operations {
                             viewer: {
                                 is_seller: boolean;
                                 is_leading: boolean;
+                                /** @description Has bid here at all: with is_leading false, the viewer has been outbid. */
+                                has_bid: boolean;
                                 watching: boolean;
                             };
                             rejection_reason: string | null;

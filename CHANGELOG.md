@@ -25,6 +25,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ### Fixed — Phase 15, bug hunt part 2 (TolBazar-driver delivery walk-through)
 - Checkout: "Place order" is disabled, and the summary marked busy, while a new price loads after the customer changes an option; before, a tap in that moment placed the previous quote (previous delivery method and total). The checkout e2e test holds the quote request open to check it.
 - CI failed from 1 January: the birth-year rule put this year into the exported OpenAPI spec. New rule `NotAfterThisYear` (code `MAX`); the spec no longer contains a year.
+- Auctions: a bidder who had been outbid saw only the new price on the auction page, nothing saying they no longer lead. The API's `viewer` now has `has_bid`; the website and the app show "Outbid" (existing ps/fa/en text) above the bid field. The web client's strict schema and the recorded fixtures include the new field.
+- Auctions: with a 0% commission rule, sellers were told "TolBazar commission: AFN 0 · Pay the commission at a TolBazar office". The line is now shown only when there is something to pay (website and app).
 - Admin website: staff who opened a page their role cannot use (audit log, users, a user, orders, an order), from a bookmark or a shared link, got "Something went wrong". They now get "Your role cannot do this." in their language, as the queue pages already did. The menu already hid these pages.
 - CI: some GitHub runners have their own proxy on 127.0.0.2:443, so the edge could not listen on port 443 of every address ("address already in use"). New edge setting `EDGE_BIND` (default every address, unchanged for servers); the `images` and `infra` workflows set it to 127.0.0.1.
 

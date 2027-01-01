@@ -69,6 +69,9 @@ class FakeBackend {
   /// The next bid fails: a problem code (409), or NETWORK for no response at all.
   final bidErrors = <String>[];
   bool leading = false;
+
+  /// The customer bid earlier (with [leading] false: outbid).
+  bool hasBid = false;
   bool watching = true;
 
   /// Auction transactions after the customer's steps (uuid → status changes).
@@ -91,6 +94,7 @@ class FakeBackend {
       a['viewer'] = {
         ...a['viewer'] as Map<String, dynamic>,
         'is_leading': leading,
+        'has_bid': hasBid || leading,
         'watching': watching,
       };
     }

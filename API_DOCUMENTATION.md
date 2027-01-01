@@ -296,7 +296,7 @@ seller; another seller's auction or a transaction of other people is 404.
 | Method | Path | Who | Purpose |
 |---|---|---|---|
 | GET | `/auctions?status=live\|scheduled\|ended&category=&province=&seller=&q=&sort=&page=` | P | Browse (24 per page, `meta`); sort `ending_soon`, `newest`, `price_asc`, `price_desc`, `most_bids` |
-| GET | `/auctions/{uuid}`, `/auctions/{uuid}/bids` | P | Detail; bid history with bidders masked as "Bidder N" (`is_you` for the viewer). The reserve amount is never shown, only `has_reserve` / `met` |
+| GET | `/auctions/{uuid}`, `/auctions/{uuid}/bids` | P | Detail; bid history with bidders masked as "Bidder N" (`is_you` for the viewer). The reserve amount is never shown, only `has_reserve` / `met`. Signed in: `viewer.is_seller`, `is_leading`, `has_bid` (with `is_leading` false: outbid), `watching` |
 | GET | `/sellers/{uuid}` | P | Seller profile, live auctions, completed sales |
 | GET / PUT | `/me/seller-profile` | C | Seller profile (display name, province, bio); needs a verified phone (`403 PHONE_NOT_VERIFIED`) |
 | GET / POST | `/me/auctions[?status=]` | C | Own auctions / create a draft (`403 SELLER_PROFILE_REQUIRED`, `SELLER_SUSPENDED`) |
