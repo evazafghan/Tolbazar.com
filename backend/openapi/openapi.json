@@ -25268,8 +25268,7 @@
                                                     "integer",
                                                     "null"
                                                 ],
-                                                "minimum": 1900,
-                                                "maximum": 2026
+                                                "minimum": 1900
                                             }
                                         }
                                     }

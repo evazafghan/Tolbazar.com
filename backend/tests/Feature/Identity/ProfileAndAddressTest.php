@@ -35,6 +35,17 @@ it('validates profile input with stable codes', function () {
         ->assertJsonPath('errors', fn ($e) => isset($e['profile.birth_year']));
 });
 
+it('refuses a birth year in the future, counted from today', function () {
+    $year = (int) now('Asia/Kabul')->year;
+    $this->patchJson('/api/v1/me', ['profile' => ['birth_year' => $year + 1]], $this->h)
+        ->assertStatus(422)
+        ->assertJsonPath('errors', ['profile.birth_year' => ['MAX']]);
+    $this->patchJson('/api/v1/me', ['profile' => ['birth_year' => $year]], $this->h)->assertOk();
+    $this->patchJson('/api/v1/me', ['profile' => ['birth_year' => 1899]], $this->h)
+        ->assertStatus(422)
+        ->assertJsonPath('errors', ['profile.birth_year' => ['MIN']]);
+});
+
 it('creates addresses with a map pin and landmark; first becomes default', function () {
     $first = $this->postJson('/api/v1/me/addresses', addr(), $this->h)
         ->assertCreated()

@@ -22,6 +22,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Monitoring: `infra/scripts/monitor.sh` and `tolbazar-monitor@.service/.timer` (every 5 min; disk, memory, containers, API health, failed jobs, outbox and queue backlog, backup age, TLS certificate; alerts through `MONITOR_URL`). `NAMECHEAP_DEPLOYMENT.md` §7 rewritten.
 - Backups: `pg-backup.sh` also archives the app's `storage` volume (photos, verification documents; read-only tar, age-encrypted, file count and SHA-256 in the manifest); `restore-test.sh` checks the archive; the CI drill covers it.
 
+### Fixed — Phase 15, bug hunt part 2 (TolBazar-driver delivery walk-through)
+- Checkout: "Place order" is disabled, and the summary marked busy, while a new price loads after the customer changes an option; before, a tap in that moment placed the previous quote (previous delivery method and total). The checkout e2e test holds the quote request open to check it.
+- CI failed from 1 January: the birth-year rule put this year into the exported OpenAPI spec. New rule `NotAfterThisYear` (code `MAX`); the spec no longer contains a year.
+
 ### Fixed — Phase 15, bug hunt on the local test install
 - Every Pashto and Dari page with a price answered with a server error: the API image had English locale data only, so formatting AFN in `ps_AF`/`fa_AF` failed. `backend/Dockerfile` installs `icu-data-full`; the `images` workflow checks Pashto and Dari money formatting in the image; `local-server-smoke.sh` opens a priced store page in ps and fa.
 - In Chrome, Pashto dates, numbers and prices became English once the page was interactive (Chromium has no Pashto locale data), with a React hydration error. `@tolbazar/i18n` no longer asks `Intl` for Pashto: numbers use Dari's data (same digits), dates use Pashto month and weekday names in year-month-day order, as the Flutter apps do. New `formatPercent`, used by the vendor and admin sites.

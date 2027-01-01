@@ -54,6 +54,9 @@ export function CheckoutView({
   const [adding, setAdding] = useState(initialAddresses.length === 0);
   const [note, setNote] = useState('');
   const [placing, setPlacing] = useState(false);
+  // A new price is on its way (the customer changed a choice): the quote on screen is not the one
+  // that would be placed, so "Place order" waits for it.
+  const [quoting, setQuoting] = useState(false);
   const seq = useRef(0);
 
   const errorText = useCallback(
@@ -65,6 +68,7 @@ export function CheckoutView({
     async (addr: string | null, picks: Record<string, FulfillmentMethod>, coupon: string | null) => {
       const mine = ++seq.current;
       setState((s) => (s === 'ready' ? s : 'loading'));
+      setQuoting(true);
       try {
         const { data } = await bffFetch<{ data: Quote }>(locale, 'checkout/quote', {
           method: 'POST',
@@ -73,8 +77,10 @@ export function CheckoutView({
         if (mine !== seq.current) return; // a newer request is on its way
         setQuote(data);
         setState('ready');
+        setQuoting(false);
       } catch (e) {
         if (mine !== seq.current) return;
+        setQuoting(false);
         if (isBffError(e) && e.status === 401) return router.replace(`/${locale}/signin?next=${encodeURIComponent(`/${locale}/checkout`)}`);
         if (isBffError(e) && e.problem.code === 'CART_EMPTY') return setState('empty');
         setState('failed');
@@ -100,7 +106,7 @@ export function CheckoutView({
   }
 
   async function place() {
-    if (!quote?.placeable) return;
+    if (!quote?.placeable || quoting) return;
     setPlacing(true);
     setNotice(null);
     try {
@@ -259,7 +265,12 @@ export function CheckoutView({
         </label>
       </div>
 
-      <aside className="sticky top-4 grid gap-3 rounded-lg bg-surface p-4 shadow-card" aria-label={t('checkout.total')}>
+      <aside
+        className={`sticky top-4 grid gap-3 rounded-lg bg-surface p-4 shadow-card ${quoting ? 'opacity-60' : ''}`}
+        aria-label={t('checkout.total')}
+        aria-busy={quoting}
+        data-testid="checkout-summary"
+      >
         <Row label={t('checkout.subtotal')} value={quote.totals.subtotal.formatted} />
         <Row
           label={t('checkout.deliveryFee')}
@@ -296,7 +307,7 @@ export function CheckoutView({
         <button
           type="button"
           onClick={() => void place()}
-          disabled={!quote.placeable || placing}
+          disabled={!quote.placeable || placing || quoting}
           aria-busy={placing}
           className={buttonClass('primary', 'md', 'w-full')}
         >

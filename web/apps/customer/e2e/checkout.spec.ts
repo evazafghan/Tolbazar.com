@@ -50,9 +50,22 @@ test('customer checks out from two stores: store delivery and pickup, then cance
   await expect(page.getByText('Cash when you receive it')).toBeVisible();
   const total = (await page.getByTestId('checkout-total').textContent())!;
 
-  // Switching Pamir to pickup removes the delivery fee; switching back restores it.
+  // Switching Pamir to pickup removes the delivery fee; switching back restores it. While the new
+  // price is on its way (held here, as on a slow connection) the old quote must not be placeable:
+  // it still has the previous method and total.
+  let release!: () => void;
+  const held = new Promise<void>((r) => (release = r));
+  await page.route('**/bff/checkout/quote**', async (route) => {
+    await held;
+    await route.continue();
+  });
   await pamir.getByRole('radio', { name: /Pick up at the store/ }).check();
+  await expect(page.getByRole('button', { name: 'Place order' })).toBeDisabled();
+  await expect(page.getByTestId('checkout-summary')).toHaveAttribute('aria-busy', 'true');
+  release();
   await expect(page.getByTestId('checkout-total')).not.toHaveText(total);
+  await expect(page.getByRole('button', { name: 'Place order' })).toBeEnabled();
+  await page.unroute('**/bff/checkout/quote**');
   await pamir.getByRole('radio', { name: /Store delivery/ }).check();
   await expect(page.getByTestId('checkout-total')).toHaveText(total);
 
