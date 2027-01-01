@@ -1,8 +1,8 @@
 import { buttonClass } from '@tolbazar/ui';
 import { Card, Empty, Ltr, NextPage, PageHeader, Table, inputClass, td } from '@/components/ui';
-import { currentStaff, load } from '@/lib/api';
+import { can, currentStaff, load } from '@/lib/api';
 import { dateTime, isYmd } from '@/lib/format';
-import { href, label, routeT } from '@/lib/locale';
+import { href, label, problemMessage, routeT } from '@/lib/locale';
 
 function Changes({ before, after, labels }: { before: Record<string, unknown> | null; after: Record<string, unknown> | null; labels: { before: string; after: string } }) {
   if (!before && !after) return <>—</>;
@@ -27,7 +27,9 @@ function Changes({ before, after, labels }: { before: Record<string, unknown> | 
 
 export default async function AuditPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { locale, t } = await routeT(params);
-  await currentStaff(locale);
+  const me = await currentStaff(locale);
+  // The menu hides this page from other roles; an old link or bookmark gets a clear refusal, not an error page.
+  if (!can(me.permissions, 'audit.view')) return <p role="alert">{problemMessage(t, 'FORBIDDEN')}</p>;
   const sp = await searchParams;
   const query = {
     action: sp.action?.slice(0, 100),

@@ -1,16 +1,18 @@
 import type { UserStatus } from '@tolbazar/api-client';
 import { buttonClass } from '@tolbazar/ui';
 import { Card, Empty, Ltr, NextPage, PageHeader, Status, Table, inputClass, td } from '@/components/ui';
-import { currentStaff, load } from '@/lib/api';
+import { can, currentStaff, load } from '@/lib/api';
 import { dateTime } from '@/lib/format';
-import { href, label, routeT } from '@/lib/locale';
+import { href, label, problemMessage, routeT } from '@/lib/locale';
 
 const ROLES = ['admin', 'admin_super', 'admin_ops', 'admin_finance', 'admin_support', 'admin_moderator', 'customer', 'vendor', 'driver'];
 const STATUSES: UserStatus[] = ['active', 'suspended', 'banned', 'pending_deletion'];
 
 export default async function UsersPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { locale, t } = await routeT(params);
-  await currentStaff(locale);
+  const me = await currentStaff(locale);
+  // The menu hides this page from other roles; an old link or bookmark gets a clear refusal, not an error page.
+  if (!can(me.permissions, 'users.manage')) return <p role="alert">{problemMessage(t, 'FORBIDDEN')}</p>;
   const sp = await searchParams;
   const q = sp.q?.slice(0, 100);
   const role = ROLES.includes(sp.role ?? '') ? sp.role : undefined;

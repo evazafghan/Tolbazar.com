@@ -1,14 +1,16 @@
 import { ApiError } from '@tolbazar/api-client';
 import { notFound } from 'next/navigation';
 import { Card, Ltr, PageHeader, Status, Table, td } from '@/components/ui';
-import { currentStaff, load } from '@/lib/api';
+import { can, currentStaff, load } from '@/lib/api';
 import { dateTime, money } from '@/lib/format';
-import { href, label, routeT } from '@/lib/locale';
+import { href, label, problemMessage, routeT } from '@/lib/locale';
 
 export default async function OrderPage({ params }: { params: Promise<{ locale: string; uuid: string }> }) {
   const { locale, t } = await routeT(params);
   const { uuid } = await params;
-  await currentStaff(locale);
+  const me = await currentStaff(locale);
+  // The menu hides this page from other roles; an old link or bookmark gets a clear refusal, not an error page.
+  if (!can(me.permissions, 'orders.view')) return <p role="alert">{problemMessage(t, 'FORBIDDEN')}</p>;
   if (!/^[0-9a-f-]{36}$/i.test(uuid)) notFound();
   const o = await load(locale, (api) => api.order(uuid)).catch((e) => {
     if (e instanceof ApiError && e.status === 404) notFound();

@@ -47,6 +47,13 @@ test('navigation follows the role: a moderator sees moderation, not finance or u
   // Typing the address of a finance screen does not help: the API refuses and the page says so.
   await page.goto('/en/q/vendor-payouts');
   await expect(page.locator('main [role=alert]')).toHaveText('Your role cannot do this.');
+  // The same for the screens outside the queues (they showed "Something went wrong" before).
+  for (const path of ['/en/audit', '/en/users', '/en/orders', `/en/users/${'0'.repeat(8)}-0000-7000-8000-${'0'.repeat(12)}`]) {
+    await page.goto(path);
+    await expect(page.locator('main [role=alert]'), path).toHaveText('Your role cannot do this.');
+  }
+  await page.goto('/ps/audit');
+  await expect(page.locator('main [role=alert]')).toHaveText('ستاسو رول دا کار نه شي کولی.');
 });
 
 test('ops reviews a business from the dashboard queue and approves it', async ({ page }) => {
